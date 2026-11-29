@@ -214,7 +214,8 @@ test("DEFAULT_PROVIDERS : socle DeepSeek, Groq, OpenRouter ; fournisseurs morts 
   assert.deepEqual(by("deepseek").models.map((m) => m.id), ["deepseek-v4-pro", "deepseek-flash"]);
   assert.deepEqual(by("groq").models.map((m) => m.id), ["openai/gpt-oss-120b", "qwen/qwen3.8-27b"]);
   assert.deepEqual(by("openrouter").models.map((m) => m.id), ["openrouter/free"]);   // + 1 modèle découvert dans le catalogue
-  assert.equal(by("openrouter").timeoutMs, 60_000); assert.equal(by("deepseek").timeoutMs, 200_000); assert.equal(by("deepseek").maxTokens, 8000);
+  assert.equal(by("openrouter").timeoutMs, 60_000); assert.equal(by("deepseek").timeoutMs, 200_000); assert.equal(by("deepseek").maxTokens, 2500);
+  assert.equal(by("deepseek").models.find((m) => m.id === "deepseek-v4-pro").role, "arbiter");   // hors du vote horaire
   const ids = DEFAULT_PROVIDERS.flatMap((p) => p.models.map((m) => m.id)), keys = DEFAULT_PROVIDERS.map((p) => p.keyEnv);
   for (const gone of ["mistral-small-latest", "gemini-3.5-flash-lite", "gemini-3.8-flash", "gemma-4-26b-a4b-it", "gemma-4-31b-it", "baidu/ernie-5.5-flash-preview:free",
     "llama-3.3-70b", "qwen-3-32b", "Meta-Llama-3.3-70B-Instruct", "meta-llama/llama-3.3-70b-instruct:free", "qwen/qwen3-235b-a22b:free"]) assert.ok(!ids.includes(gone), gone);
@@ -229,16 +230,19 @@ const pass = (j) => ({ ok: true, value: j });
 const BALLOT = '{"votes":[]}';
 const okBallot = async () => new Response(JSON.stringify({ choices: [{ message: { content: BALLOT } }] }), { status: 200 });
 
-test("socle réel : DeepSeek + Groq + OpenRouter votent ensemble ; requête chat completions, max_tokens par fournisseur", async () => {
+test("socle réel : DeepSeek (flash) + Groq + OpenRouter votent ensemble, deepseek-v4-pro réservé à l'arbitrage ; requête chat completions, max_tokens par fournisseur", async () => {
   const calls = [];
   const f = async (url, init) => { calls.push({ url, headers: init.headers, body: JSON.parse(init.body) }); return okBallot(url); };
   const r = new LLMRouter({ env: { DEEPSEEK_API_KEY: "secret-d", GROQ_API_KEY: "k", OPENROUTER_API_KEY: "o" }, fetch: f, sleep: async () => {} });
   const sys = [{ role: "system", content: "Règles" }, { role: "user", content: "Dossier" }];
   const v = await r.collectAll(sys, pass);
-  assert.deepEqual(v.results.map((x) => x.model).sort(), ["deepseek-flash", "deepseek-v4-pro", "openai/gpt-oss-120b", "openrouter/free", "qwen/qwen3.8-27b"]);
+  assert.deepEqual(v.results.map((x) => x.model).sort(), ["deepseek-flash", "openai/gpt-oss-120b", "openrouter/free", "qwen/qwen3.8-27b"]);
+  assert.ok(!calls.some((c) => c.body.model === "deepseek-v4-pro"));                    // pas de vote routinier
+  const arb = await r.collect(1, sys, pass, { role: "arbiter", prefer: ["deepseek-v4-pro"] });
+  assert.equal(arb.results[0].model, "deepseek-v4-pro");                                // arbitrage : toujours disponible
   const d = calls.find((c) => c.body.model === "deepseek-v4-pro");
   assert.equal(d.url, "https://api.deepseek.com/chat/completions"); assert.equal(d.headers.authorization, "Bearer secret-d");
-  assert.equal(d.body.max_tokens, 8000); assert.deepEqual(d.body.response_format, { type: "json_object" });
+  assert.equal(d.body.max_tokens, 2500); assert.deepEqual(d.body.response_format, { type: "json_object" });
   const g = calls.find((c) => c.body.model === "openai/gpt-oss-120b").body; assert.equal(g.max_tokens, 1400); assert.equal(g.reasoning_effort, "low");   // quota Groq
   // sans clé DeepSeek : les autres votent quand même (non bloquant)
   const r2 = new LLMRouter({ env: { GROQ_API_KEY: "k" }, fetch: f });

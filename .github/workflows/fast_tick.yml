@@ -1,0 +1,71 @@
+name: Tick rapide (stops, D2/D3, sans LLM)
+
+# Moteur rapide de l'agent de paper trading (lib/paper/fast_tick.mjs) : 0 appel LLM, 0 $.
+#   - livre principal : stop-loss au prix mark, échéances, funding des heures franchies, freins de drawdown ;
+#   - ligues D2 / D3 : stops et objectifs au prix courant ; barre horaire et signaux déterministes si elle est due ;
+#   - choc de marché (> 2,5 % depuis la dernière barre sur BTC, ETH ou un actif du livre) : cycle complet avec vote IA
+#     lancé dans la foulée, sans attendre l'heure suivante.
+# Déclenchement : cron-job.org (workflow_dispatch) toutes les 5 à 10 min, en évitant les minutes :00 à :25 où tournent
+# « Mise à jour des données » (:00) et le cycle horaire (:10). Raison : les trois workflows partagent le groupe de
+# concurrence « boussole » (ils réécrivent la même branche state) et GitHub annule un run EN ATTENTE quand un autre run
+# du même groupe arrive. La planification GitHub ci-dessous n'est qu'un filet de secours (souvent retardée).
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "35,45,55 * * * *"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: boussole
+  cancel-in-progress: false
+
+jobs:
+  fast:
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Récupérer l'état (branche state)
+        run: |
+          set -euo pipefail
+          mkdir -p data
+          if ! git ls-remote --exit-code --heads origin state >/dev/null; then
+            echo "Pas encore de branche state : rien à surveiller."; exit 0
+          fi
+          git fetch --depth=1 origin state
+          git --work-tree=data checkout FETCH_HEAD -- .
+          git reset -q
+          if [ ! -f data/paper/portfolio_state.json ]; then
+            echo "::error::Branche state récupérée sans portefeuille : arrêt pour ne pas écraser l'historique."
+            exit 1
+          fi
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Tick rapide (0 appel LLM)
+        id: tick
+        run: node scripts/paper.mjs --fast-tick
+
+      # Choc de marché : cycle complet (vote IA) dans le même job, avant la sauvegarde
+      - name: Cycle complet sur choc de marché
+        if: steps.tick.outputs.shock == 'true'
+        run: node scripts/paper.mjs
+        env:
+          DEEPSEEK_API_KEY: ${{ secrets.DEEPSEEK_API_KEY }}
+          GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
+          OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
+          PAPER_LLM_PROVIDERS: ${{ vars.PAPER_LLM_PROVIDERS }}
+          GITHUB_TOKEN: ${{ github.token }}
+
+      - name: Sauvegarder l'état (branche state)
+        run: |
+          cd data
+          git init -q -b state
+          git add -A
+          git -c user.name="boussole-bot" -c user.email="boussole-bot@users.noreply.github.com" commit -qm "fast-tick $(date -u +%Y-%m-%dT%H:%MZ)"
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" state

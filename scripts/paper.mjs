@@ -5,6 +5,8 @@
 //   node scripts/paper.mjs --no-llm    -> n'appelle aucun LLM (agent de secours)
 //   node scripts/paper.mjs --no-x      -> sans collecte X (flux ε / ∞)
 //   node scripts/paper.mjs --x-force   -> collecte X même si la dernière a moins de 45 min (aussi : X_FORCE=true)
+//   node scripts/paper.mjs --fast-tick -> tick rapide sans LLM (5 à 10 min) : stops du livre, stops et barre horaire D2/D3,
+//                                         détection de choc (fast_tick.mjs)
 //   --data=<dossier>                   -> autre dossier de données que ./data
 // Étapes branchées : socle, données, simulateur (funding, résolutions, stops, échéances, valorisation),
 // freins de drawdown, notes des baleines, candidats et signaux (data/paper/candidates.json), vote des LLM et exécution,
@@ -36,6 +38,11 @@ import { borderCandidates, borderNeeds, markSeen } from "../lib/paper/border.mjs
 import { runXAlpha, promptContext, compileLibrary, blueprintExtractor, builderScorer } from "../lib/paper/x_scraper.mjs";
 import { withExplain } from "../lib/paper/explain.mjs";
 import { emptyRanking, rankModels, updateHealth, recordCycle } from "../lib/paper/llm_ranking.mjs";
+import { updatePmHistory, backfillPmHistory, asHistory } from "../lib/paper/pm_history.mjs";
+import { fetchPriceHistory } from "../lib/pm.mjs";
+import { quantVaultLibrary } from "../lib/paper/quant_vault.mjs";
+import { runFastTick } from "../lib/paper/fast_tick.mjs";
+import { appendFile } from "node:fs/promises";
 
 const args = process.argv.slice(2);
 const dry = args.includes("--dry-run"), noNet = args.includes("--no-net"), noLlm = args.includes("--no-llm"), noX = args.includes("--no-x");
@@ -45,6 +52,11 @@ const PRIORS_EVERY = 24 * 3600e3;
 const now = Date.now();
 const store = new Store(dataDir);
 const portfolio = await store.loadPortfolio();
+// tick rapide : aucun LLM, aucune collecte ; le reste du cycle n'est pas exécuté
+if (args.includes("--fast-tick")) {
+  await runFastTick({ store, FILES, portfolio, now, dry, noNet, enrich, appendOutput: appendFile });
+  process.exit(0);
+}
 let scores = (await store.readJson(FILES.whaleScores)) ?? emptyScores(now);
 const snap = await loadSnapshot(dataDir, now);
 let shadow = (await store.readJson(FILES.shadow)) ?? emptyShadow();
@@ -113,6 +125,8 @@ dossier.candidates = dossier.candidates.map((c) => annotatePm(c, pmi.cache));
 const prevX = await store.readJson(FILES.xAlpha).catch(() => null);
 const xForce = args.includes("--x-force") || /^(1|true)$/i.test(process.env.X_FORCE || "");
 // Blueprints compilés APRÈS le vote (compileLibrary, plus bas) : le quota par minute de Groq reste aux votants
+// cotes Polymarket des ligues : historique horaire 14 jours (pm_history.json), alimenté par market_history.json
+let pmHist = updatePmHistory(await store.readJson(FILES.pmHistory).catch(() => null), history, { now });
 // carnet permanent : empreintes des idées déjà compilées, jamais renvoyées au LLM (chasse « Alpha & Builders »)
 const xr = noX ? { alpha: prevX, cache: null } : await runXAlpha({ prev: prevX, cache: (await store.readJson(FILES.xCache).catch(() => null)) ?? {}, now, net: !noNet, force: xForce,
   extract: noNet || noLlm ? null : undefined, scorer: noNet || noLlm ? null : undefined, deferCompile: !noNet && !noLlm, ledger: await store.readJson(FILES.ledger).catch(() => null) }).catch((e) => { problems.push(`X : ${e.message || e}`); return { alpha: prevX, cache: null }; });
@@ -138,9 +152,16 @@ let leagues = (await store.readJson(FILES.leagues).catch(() => null)) ?? emptyLe
 let live = (await store.readJson(FILES.leagueMarket).catch(() => null)) ?? { series: {} };
 // univers élargi : catalogue du cycle (tous les perps Hyperliquid, cotes Polymarket suivies) ; stratégies d'avant
 // l'élargissement migrées une fois vers le groupe de leur classe ; actifs à suivre = univers résolus des stratégies actives
-const catalog = buildCatalog({ markets: extra.markets, history, now });
+let catalog = buildCatalog({ markets: extra.markets, history: asHistory(pmHist, history), now });
 leagues = migrateUniverses(leagues, now);
 const leagueExtra = leagueAssets(leagues, catalog);
+// amorçage des cotes des ligues sous 48 points par l'historique public du CLOB (prices-history, 1 h)
+if (!noNet) try {
+  const bf = await backfillPmHistory(pmHist, (tok) => fetchPriceHistory(tok), { keys: leagueExtra.filter(isPmKey), now });
+  pmHist = bf.ph;
+  if (bf.filled.length) catalog = buildCatalog({ markets: extra.markets, history: asHistory(pmHist, history), now });
+  problems.push(...bf.errors.map((e) => `ligues : historique Polymarket ${e}`));
+} catch (e) { problems.push(`ligues : historique Polymarket : ${e.message || e}`); }
 try {
   const candles = {};
   if (!noNet) for (const [coin, T] of Object.entries(TICKER_OF)) if ((live.series[T]?.c.length ?? 0) < 200) {
@@ -151,7 +172,7 @@ try {
   if (!noNet) for (const k of leagueExtra.filter((x) => !isPmKey(x) && (live.series[x]?.c.length ?? 0) < 200).slice(0, 25)) {
     try { candles[k] = await fetchOhlc(k, "1h", 21); } catch (e) { problems.push(`ligues : bougies ${k} : ${e.message || e}`); }
   }
-  live = updateLiveMarket(live, { markets: extra.markets, xTickers: xr.alpha?.epsilon?.tickers, history, now, candles, assets: leagueExtra });
+  live = updateLiveMarket(live, { markets: extra.markets, xTickers: xr.alpha?.epsilon?.tickers, history: asHistory(pmHist, history), now, candles, assets: leagueExtra });
 } catch (e) { problems.push(`ligues : prix live : ${e.message || e}`); }
 
 // Méta-Agent de Régime Macro : calendrier économique, volatilité / funding / Flux ε, synthèse LLM (cache 2 h). Il décide
@@ -166,7 +187,10 @@ try {
 const stress = STRESS.includes(regime?.regime);
 
 try {
-  leagues = admitBlueprints(leagues, xr.alpha?.infinity?.blueprints, { now });
+  // équipes natives Quant Vault (déterministes) + bibliothèque ∞ ; une équipe déjà admise n'est jamais rejouée
+  // (carnet permanent : une équipe éliminée puis purgée de leagues.json n'est pas réadmise)
+  const tested = new Set(((await store.readJson(FILES.ledger).catch(() => null))?.strategies || []).map((s) => s.id));
+  leagues = admitBlueprints(leagues, [...quantVaultLibrary(now).filter((b) => !tested.has(b.id)), ...(xr.alpha?.infinity?.blueprints || [])], { now });
   leagues = await maybeMutate(leagues, { now, mutator: noNet || noLlm ? null : defaultMutator({ catalog }) });
   leagues = stepLeagues(leagues, live, { now, regime, catalog });
 } catch (e) { problems.push(`ligues : ${e.message || e}`); }
@@ -266,6 +290,7 @@ if (!dry) {
   await store.appendJsonl(FILES.votes, votesLog);
   await store.writeJson(FILES.whaleScores, scores);
   await store.writeJson(FILES.history, history);
+  await store.writeJson(FILES.pmHistory, pmHist);
   await store.writeJson(FILES.candidates, dossier);
   await store.writeJson(FILES.shadow, shadow);
   await store.writeJson(FILES.metrics, metrics);

@@ -92,6 +92,8 @@ jobs:
           GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
           OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
           PAPER_LLM_PROVIDERS: ${{ vars.PAPER_LLM_PROVIDERS }}
+          # Recherche GitHub de la chasse « Builders » (dépôts + issues, 10 requêtes) : 30 / min avec le jeton du run
+          GITHUB_TOKEN: ${{ github.token }}
           # Collecte X (page X Alpha). Cookies de session lus par twitter-cli ; GitHub masque les secrets dans les journaux
           # et aucune étape ne les affiche. Collecte réutilisée si la dernière réussie a moins de 45 min (anti-ban),
           # sauf lancement manuel avec « force_x ». Cookies expirés ou X en échec : secours RSS (ε) et arXiv (∞), sans clé,

@@ -171,7 +171,10 @@ test("promotion D2 → D3 : 15 trades, PSR ≥ 0,75, PF ≥ 1,30, corrélation <
   const by = Object.fromEntries(s1.entries.map((e) => [e.id, e]));
   assert.equal(by.good.division, "D3"); assert.ok(by.good.d2.metrics.psr >= 0.75 && by.good.d2.metrics.profitFactor >= 1.3);
   assert.equal(by.young.division, "D2"); assert.ok(by.young.d2.metrics.progress < 1);
-  assert.equal(by.bad.division, "OUT"); assert.match(by.bad.outReason, /PSR .* < 0\.35 après 22 trades/);
+  // 22 trades perdants en 3 jours : encore en observation (45 trades ou 7 jours) ; au-delà de 45 trades, PF < 1 → éliminée
+  assert.equal(by.bad.division, "D2");
+  const late = stepLeagues({ ...emptyLeagues(), entries: [d2Entry("bad", fakeBook(46, -0.0005, { equity: 9_900 }))] }, { series: {} }, { now: NOW });
+  assert.equal(late.entries[0].division, "OUT"); assert.match(late.entries[0].outReason, /PF .* < 1 après 46 trades/);
   // un clone (rendements identiques) d'un champion de D3 n'est pas promu : corrélation 1
   const s2 = stepLeagues({ ...s1, entries: [...s1.entries, d2Entry("clone", fakeBook(16, 0.01, { returns: by.good.d2.book.returns }))] }, { series: {} }, { now: NOW });
   assert.equal(s2.entries.find((e) => e.id === "clone").division, "D2");

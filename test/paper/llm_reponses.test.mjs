@@ -9,13 +9,13 @@ const ok = (message, extra = {}) => new Response(JSON.stringify({ choices: [{ me
 const only = (id) => DEFAULT_PROVIDERS.map((p) => ({ ...p, models: p.models.filter((m) => m.id === id) })).filter((p) => p.models.length);
 const MSG = [{ role: "system", content: "Vote on the candidates." }, { role: "user", content: "{}" }];
 
-test("DeepSeek : content vide → JSON extrait de reasoning_content ; mot « json » ajouté au prompt système avec response_format ; 8 000 tokens", async () => {
+test("DeepSeek : content vide → JSON extrait de reasoning_content ; mot « json » ajouté au prompt système avec response_format ; 2 500 tokens", async () => {
   const sent = [];
   const fetch = async (url, init) => { sent.push(JSON.parse(init.body));
     return ok({ role: "assistant", content: "", reasoning_content: 'The user wants a vote. I will answer {"action":"HOLD","conviction":40} as final.' }); };
   const r = new LLMRouter({ env: { DEEPSEEK_API_KEY: "k" }, providers: only("deepseek-flash"), fetch });
   assert.deepEqual(await r.call(r.entries[0], MSG), { action: "HOLD", conviction: 40 });
-  assert.deepEqual(sent[0].response_format, { type: "json_object" }); assert.equal(sent[0].max_tokens, 8000);
+  assert.deepEqual(sent[0].response_format, { type: "json_object" }); assert.equal(sent[0].max_tokens, 2500);
   assert.match(sent[0].messages[0].content, /^Vote on the candidates\.\nAnswer with a single valid JSON object\.$/);
   assert.equal(MSG[0].content, "Vote on the candidates.");   // messages d'origine intacts
   // prompt qui parle déjà de JSON : inchangé
@@ -23,7 +23,7 @@ test("DeepSeek : content vide → JSON extrait de reasoning_content ; mot « jso
   assert.equal(plain.request(plain.entries[0], [{ role: "system", content: "Answer in JSON only." }], true).body.messages[0].content, "Answer in JSON only.");
   // vide sans JSON dans le raisonnement, réponse tronquée : cause explicite
   const cut = new LLMRouter({ env: { DEEPSEEK_API_KEY: "k" }, providers: only("deepseek-flash"), fetch: async () => ok({ content: "", reasoning_content: "thinking…" }, { finish_reason: "length" }) });
-  await assert.rejects(cut.call(cut.entries[0], MSG), /réponse tronquée \(finish_reason length, max_tokens 8000/);
+  await assert.rejects(cut.call(cut.entries[0], MSG), /réponse tronquée \(finish_reason length, max_tokens 2500/);
   assert.equal(errorCode("réponse tronquée (finish_reason length, max_tokens 8000 épuisé par le raisonnement)"), "réponse tronquée");
 });
 

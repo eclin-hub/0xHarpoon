@@ -9,7 +9,7 @@ App.views.xalpha = (() => {
   const STATUS = { "En attente D1": "neutral", "En test": "cyan", "Promu": "up", "Éliminé D1": "down", "Éliminé D2": "down" };
   const when = (iso) => (iso ? new Date(iso).toLocaleString("fr-FR", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" }) : "—");
   // source d'un post : X (@compte), presse (RSS) ou article arXiv
-  const SRC = { x: "X", rss: "RSS", arxiv: "arXiv", reddit: "Reddit", github: "GitHub", substack: "Substack", hn: "HackerNews" };
+  const SRC = { x: "X", rss: "RSS", arxiv: "arXiv", reddit: "Reddit", github: "GitHub", substack: "Substack", hn: "HackerNews", medium: "Medium / TDS", vault: "Quant Vault" };
   const who = (src, author) => (src === "github" ? `${author} (GitHub)` : src === "reddit" ? `u/${author} (Reddit)` : src && src !== "x" ? `${author} (${SRC[src] || src})` : "@" + (author || "?"));
   // badge d'origine : X · Builder, Reddit · Quant, GitHub, arXiv (texte complet en infobulle)
   const srcBadge = (src, badge) => tag(src || "x", SRC[src] || src || "X", badge || null);
@@ -137,7 +137,9 @@ App.views.xalpha = (() => {
   const nameCell = (e, withD1 = false, withExcerpt = false) => h("td", { title: e.outReason || null }, e.url ? h("a", { href: e.url, target: "_blank", rel: "noopener noreferrer", style: "color:inherit;font-weight:600" }, e.name) : h("b", {}, e.name),
     " ", e.src && e.src !== "mutation" ? srcBadge(e.src, e.badge) : null,
     h("span", { class: "sub2" }, `${e.gen} · ${srcOf(e)}${e.testability != null ? ` · testabilité ${e.testability}/10` : ""}`), withD1 && d1Line(e) ? h("span", { class: "sub2", title: "score obtenu au labo synthétique pour monter en D2" }, d1Line(e)) : null,
-    withExcerpt ? excerptLine(e) : null);
+    withExcerpt ? excerptLine(e) : null,
+    e.recalib?.length ? h("span", { class: "sub2 warn", title: e.recalib.map((r) => `${when(r.at)} : ${r.changes.join(", ")}`).join(" · ") }, `recalibrée ×${e.recalib.length} (${e.recalib.at(-1).changes.join(", ")})`)
+      : e.diagnostic && (e.d2?.metrics?.trades ?? 0) === 0 ? h("span", { class: "sub2 warn" }, `0 trade : ${e.diagnostic.cause}`) : null);
   // Tiroir d'une stratégie D2 / D3 (x_alpha.json → leagues) : positions ouvertes et derniers trades clos
   const spc = (x, d = 2) => (x == null || !Number.isFinite(x) ? "—" : (x > 0 ? "+" : "") + (x * 100).toFixed(d) + " %");
   const pxv = (x) => (x == null ? "—" : x >= 1000 ? x.toLocaleString("fr-FR", { maximumFractionDigits: 0 }) : x >= 1 ? x.toFixed(2) : x.toFixed(4));
@@ -211,7 +213,7 @@ App.views.xalpha = (() => {
     return h("div", { style: "display:flex;flex-direction:column;gap:var(--gap)" },
       panel("3-League Strategy Arena", { sub: "les Blueprints du Flux ∞ gravissent les divisions ; seuls les champions de D3 pèsent sur l'agent",
         tools: h("a", { href: "ledger.html", target: "_blank", rel: "noopener", class: "muted", style: "font-size:.78rem;white-space:nowrap", title: "Toutes les stratégies testées depuis le début, éliminées comprises (nouvel onglet)" }, "Carnet complet des stratégies ↗"),
-        noteText: "D1 → D2 : PF ≥ 1,15, DD ≤ 18 %, survie au stress ≥ 66 % (4 scénarios sur 5), ≥ 12 trades simulés ; D2 : 6 places, 3 au plus par famille. D2 → D3 : ≥ 15 trades réels, PSR ≥ 0,75, PF ≥ 1,30, corrélation < 0,60 avec D3. Relégation D2 : après 20 trades, PSR < 0,35 ou DD > 15 %. D3 → D2 : DD > 8 % ou PSR glissant < 0,50 (pas de retour avant 72 h)." },
+        noteText: "D1 → D2 : PF ≥ 1,15, DD ≤ 18 %, survie au stress ≥ 66 % (4 scénarios sur 5), ≥ 12 trades simulés ; D2 : 6 places, 3 au plus par famille. D2 → D3 : ≥ 15 trades réels, PSR ≥ 0,75, PF ≥ 1,30, corrélation < 0,60 avec D3. Relégation D2 : DD > 16 % à tout moment ; PF < 1,0 seulement après 45 trades clos ou 7 jours (observation). Stratégie muette (0 trade en 24 h) : diagnostic et seuil d'entrée recalibré (2 fois au plus). D3 → D2 : DD > 8 % ou PSR glissant < 0,50 (pas de retour avant 72 h)." },
         pipeline(E), curves(E),
         (L.log || []).length ? h("div", { style: "margin-top:12px" }, drawer(`Journal de la compétition (${L.log.length})`, h("ul", { class: "muted log", style: "font-size:.76rem;margin:0 0 0 18px" }, L.log.map((l) => h("li", {}, `${when(l.at)} — ${l.msg}`))))) : null),
       panel(["D3 · Ensemble actif"], { sub: "champions mêlés au vote des LLM" },
@@ -220,7 +222,7 @@ App.views.xalpha = (() => {
           h("td", { class: "num" }, pctv(e.d3?.drawdown)), h("td", { class: "num", title: W[e.id] ? `PSR ${f2(W[e.id].psr)} × orthogonalité ${f2(W[e.id].orth)}` : "" }, pctv(W[e.id]?.weight, 1))), e)))
           : empty("Aucun champion en D3 : le panel LLM garde 100 % du poids.")),
       panel("D2 · Ligue live", { sub: "paramètres gelés, 10 000 $ virtuels, vrais prix horaires" },
-        d2.length ? tbl(["Stratégie", "Trades", "PF", "PSR", "Max DD", "Vers D3"], d2.flatMap((e) => withBook(h("tr", { title: `depuis ${when(e.d2.since)} · réussite ${pctv(m2(e).winRate, 0)} · rendement ${pctv(m2(e).totalReturn, 2)} · clic : positions et trades` }, nameCell(e, true),
+        d2.length ? tbl(["Stratégie", "Trades", "PF", "PSR", "Max DD", "Vers D3"], d2.flatMap((e) => withBook(h("tr", { title: `depuis ${when(e.d2.since)} · réussite ${pctv(m2(e).winRate, 0)} · rendement ${pctv(m2(e).totalReturn, 2)}${e.diagnostic ? ` · diagnostic : ${e.diagnostic.cause}` : ""} · clic : positions et trades` }, nameCell(e, true),
           h("td", { class: "num" }, m2(e).trades ?? 0), h("td", { class: "num" }, f2(m2(e).profitFactor)), h("td", { class: "num" }, f2(m2(e).psr)),
           h("td", { class: "num" }, pctv(m2(e).maxDrawdown)), h("td", { class: "num" }, prog(m2(e).progress))), e)))
           : empty("Aucune stratégie en D2.")),
