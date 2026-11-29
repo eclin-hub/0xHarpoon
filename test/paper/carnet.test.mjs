@@ -44,7 +44,8 @@ test("d1Stats : figées à l'évaluation D1 et conservées après la promotion e
 
 test("carnet : initialisé depuis l'état courant ; statuts, dates de passage, bilans et Blueprint complet", () => {
   let calls = 0;
-  let st = admitBlueprints(emptyLeagues(), [lib("win"), lib("lose", "x")], { now: NOW, bench: () => (calls++ === 0 ? PASS() : FAIL()) });
+  // l'idée X (« lose ») est évaluée en premier (priorité X au labo D1)
+  let st = admitBlueprints(emptyLeagues(), [lib("win"), lib("lose", "x")], { now: NOW, bench: () => (calls++ === 0 ? FAIL() : PASS()) });
   st = stepLeagues(st, { series: {} }, { now: NOW + H });
   const L = updateLedger(null, st, NOW + H);
   const by = Object.fromEntries(L.strategies.map((s) => [s.id, s]));

@@ -91,7 +91,7 @@ test("Google News RSS : site:x.com, Substack et r/algotrading → badges X · Bu
   assert.equal(rich.text, "Short title. Full post text with the funding arb rule");
   assert.equal(srcOfDomain("https://twitter.com", null), "x"); assert.equal(srcOfDomain("https://foo.example", "x"), "x");
   assert.match(gnewsUrl(GNEWS_QUERIES[0].q), /^https:\/\/news\.google\.com\/rss\/search\?q=site%3Ax\.com.*&hl=en-US&gl=US&ceid=US:en$/);
-  assert.deepEqual(GNEWS_QUERIES.map((q) => q.src), ["x", "substack", "reddit"]);
+  assert.deepEqual(GNEWS_QUERIES.map((q) => q.src), ["x", "substack", "reddit", "x", "x", "x"]);   // + x.com quant, fxtwitter, vxtwitter
 });
 
 test("Algolia Hacker News : stories et commentaires → badge HackerNews · Quant, puis le même filtre A", () => {
@@ -111,7 +111,7 @@ test("Algolia Hacker News : stories et commentaires → badge HackerNews · Quan
   assert.deepEqual([...HN_QUERIES], ["hyperliquid", "polymarket", "algorithmic trading", "funding rate"]);
 });
 
-test("collecte : Google News (3 requêtes) + Hacker News (4) + GitHub, comptes par badge ; une source en échec n'arrête pas les autres", async () => {
+test("collecte : Google News (6 requêtes) + Hacker News (4) + GitHub, comptes par badge ; une source en échec n'arrête pas les autres", async () => {
   const urls = [];
   const fetch = async (url) => {
     urls.push(String(url));
@@ -120,7 +120,7 @@ test("collecte : Google News (3 requêtes) + Hacker News (4) + GitHub, comptes p
     return { ok: true, status: 200, json: async () => ({ items: [{ full_name: "o/hl", description: "Funding arb bot", owner: { login: "o" }, html_url: "https://github.com/o/hl" }] }) };
   };
   const r = await collectBuilders({ fetch, now: NOW, blogs: [] });
-  assert.equal(urls.filter((u) => u.includes("news.google.com")).length, 3); assert.equal(urls.filter((u) => u.includes("hn.algolia.com")).length, 4);
+  assert.equal(urls.filter((u) => u.includes("news.google.com")).length, 6); assert.equal(urls.filter((u) => u.includes("hn.algolia.com")).length, 4);
   assert.ok(!urls.some((u) => /duckduckgo|bing\.com|reddit\.com\/r\/algotrading\/top/.test(u)));   // anciennes impasses retirées
   assert.deepEqual(r.counts, { x: 0, substack: 1, medium: 0, reddit: 0, hn: 3, github: 10 });   // GitHub : 5 sujets × (dépôts + issues)
   assert.equal(urls.filter((u) => u.includes("/search/repositories")).length, 5); assert.equal(urls.filter((u) => u.includes("/search/issues")).length, 5);
@@ -136,7 +136,7 @@ test("D1 : au plus 15 nouveaux candidats Gen-1 par 24 h glissantes, les plus int
   const lib = Array.from({ length: 18 }, (_, k) => ({ id: `bp-${k}`, name: `S${k}`, interest: k * 5, blueprint: BP, source: { src: "x", badge: "X · Builder" } }));
   const bench = () => ({ trades: 40, profitFactor: 1.6, winRate: 0.55, maxDrawdown: 0.06, sharpe: 2, psr: 0.9, stressSurvivalRate: 1 });
   let st = admitBlueprints(emptyLeagues(), lib, { now: NOW, bench });
-  assert.equal(st.entries.length, 15); assert.deepEqual(st.d1Queue, { at: new Date(NOW).toISOString(), admitted24h: 15, cap: 15, waiting: 3 });
+  assert.equal(st.entries.length, 15); assert.deepEqual(st.d1Queue, { at: new Date(NOW).toISOString(), admitted24h: 15, cap: 15, waiting: 3, vault: 0, x: 15 });
   assert.ok(!st.entries.some((e) => ["bp-0", "bp-1", "bp-2"].includes(e.id)));   // intérêt le plus faible : en attente
   st = admitBlueprints(st, lib, { now: NOW + 23 * H, bench });
   assert.equal(st.entries.length, 15);                                             // toujours dans la fenêtre de 24 h

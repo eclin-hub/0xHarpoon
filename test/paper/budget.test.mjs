@@ -54,13 +54,13 @@ test("Groq : réponse plafonnée à 1 400 tokens, gpt-oss en raisonnement court 
   assert.ok(PROMPT_BUDGET + DEFAULT_PROVIDERS.find((p) => p.name === "groq").maxTokens < 8000 / 2);
 });
 
-test("openrouter/free : champ « models » avec les 3 meilleurs :free du catalogue (Gemma et Ernie exclus) ; sans liste, inchangé", async () => {
+test("openrouter/free : champ « models » avec les 3 meilleurs :free du catalogue (Gemma, Ernie, Nemotron exclus) ; sans liste, inchangé", async () => {
   const M = (id, created, json = true) => ({ id, created, pricing: { prompt: "0", completion: "0" }, architecture: { input_modalities: ["text"], output_modalities: ["text"] }, supported_parameters: json ? ["response_format"] : [] });
   const cat = { data: [M("google/gemma-4-31b-it:free", 9), M("google/gemma-4-26b-a4b-it:free", 9), M("baidu/ernie-5.5-flash-preview:free", 9), M("particle-ai/particle-1:free", 8),
     M("recursive/flint-v1.0:free", 7), M("nvidia/nemotron-3.5-super-vl:free", 6), M("nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free", 5, false), M("acme/zeta:free", 4)] };
   const d = await discoverOpenRouter({ fetch: async () => new Response(JSON.stringify(cat), { status: 200 }), now: NOW });
-  assert.deepEqual(d.routing, ["particle-ai/particle-1:free", "recursive/flint-v1.0:free", "nvidia/nemotron-3.5-super-vl:free"]);
-  assert.deepEqual(d.models.map((m) => m.id), ["nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free"]);   // votant : ≥ 24 Md, taille connue
+  assert.deepEqual(d.routing, ["particle-ai/particle-1:free", "recursive/flint-v1.0:free", "acme/zeta:free"]);
+  assert.deepEqual(d.models.map((m) => m.id), []);   // Nemotron (réflexion qui tronque) exclu : aucun votant découvert
   assert.deepEqual(d.cache.routing, d.routing);
   const r = new LLMRouter({ env: { OPENROUTER_API_KEY: "o" }, providers: withDiscovered(DEFAULT_PROVIDERS, d.models, d.routing) });
   const body = r.request(r.entries.find((e) => e.model === "openrouter/free"), [], true).body;

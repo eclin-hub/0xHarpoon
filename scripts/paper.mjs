@@ -23,7 +23,7 @@ import { LLMRouter, metaWeights, mixDecisions, META, DEFAULT_PROVIDERS, discover
 import { evaluateMacroRegime, emptyRegimeCache, regimeContext, withRegime, STRESS, REGIME_CFG } from "../lib/paper/regime_agent.mjs";
 import { fetchCalendar } from "../lib/alt.mjs";
 import { emptyLeagues, admitBlueprints, maybeMutate, defaultMutator, updateLiveMarket, stepLeagues, championSignals, libraryStatus, TICKER_OF, updateLedger,
-  migrateUniverses, leagueAssets, leagueView } from "../lib/paper/league_engine.mjs";
+  migrateUniverses, leagueAssets, leagueView, rescueRelegated } from "../lib/paper/league_engine.mjs";
 import { buildCatalog, isPmKey } from "../lib/paper/universe.mjs";
 import { wakeReasons, decide } from "../lib/paper/decision.mjs";
 import { executeDecisions } from "../lib/paper/execute.mjs";
@@ -189,7 +189,10 @@ const stress = STRESS.includes(regime?.regime);
 try {
   // équipes natives Quant Vault (déterministes) + bibliothèque ∞ ; une équipe déjà admise n'est jamais rejouée
   // (carnet permanent : une équipe éliminée puis purgée de leagues.json n'est pas réadmise)
-  const tested = new Set(((await store.readJson(FILES.ledger).catch(() => null))?.strategies || []).map((s) => s.id));
+  const ledgerPrev = await store.readJson(FILES.ledger).catch(() => null);
+  const tested = new Set((ledgerPrev?.strategies || []).map((s) => s.id));
+  // repêchage unique des stratégies éliminées de D2 avant 45 trades sous l'ancienne règle (DD ≤ 16 %)
+  leagues = rescueRelegated(leagues, ledgerPrev, { now });
   leagues = admitBlueprints(leagues, [...quantVaultLibrary(now).filter((b) => !tested.has(b.id)), ...(xr.alpha?.infinity?.blueprints || [])], { now });
   leagues = await maybeMutate(leagues, { now, mutator: noNet || noLlm ? null : defaultMutator({ catalog }) });
   leagues = stepLeagues(leagues, live, { now, regime, catalog });

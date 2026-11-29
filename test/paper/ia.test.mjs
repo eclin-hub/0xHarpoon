@@ -19,15 +19,18 @@ test("extractJson : bloc ```json, balise <think>, texte autour, accolades dans l
   assert.throws(() => extractJson("pas de json"), /aucun JSON/);
 });
 
-test("validateVote / validateBallot : schéma strict", () => {
+test("validateVote / validateBallot : essentiel strict, champs secondaires normalisés", () => {
   const ids = ["c1", "hl-1"];
   assert.equal(validateVote(vote("c1", "OPEN", 79.6), ids).vote.conviction, 80);
-  assert.match(validateVote({ ...vote("c1", "OPEN"), size: 1e6 }, ids).error, /champ inconnu : size/);   // l'IA ne peut pas glisser une taille
+  const sized = validateVote({ ...vote("c1", "OPEN"), size: 1e6 }, ids);                                  // l'IA ne peut pas glisser une taille : champ retiré
+  assert.equal(sized.ok, true); assert.equal(sized.vote.size, undefined); assert.deepEqual(sized.vote.normalized, ["-size"]);
   assert.match(validateVote(vote("c9", "OPEN"), ids).error, /inconnu/);
   assert.match(validateVote(vote("c1", "BUY"), ids).error, /action/);
   assert.match(validateVote(vote("c1", "OPEN", 101), ids).error, /conviction/);
   const { horizon_hours, ...noH } = vote("c1", "OPEN");
-  assert.match(validateVote(noH, ids).error, /manquant : horizon_hours/);
+  assert.equal(validateVote(noH, ids).vote.horizon_hours, 24);                                          // défaut sûr
+  const { conviction, ...noC } = vote("c1", "OPEN");
+  assert.match(validateVote(noC, ids).error, /manquant : conviction/);                                  // l'essentiel reste exigé
   const b = validateBallot({ votes: [vote("c1", "OPEN"), vote("c1", "REJECT"), vote("zz", "OPEN"), vote("hl-1", "HOLD")] }, ids);
   assert.equal(b.votes.length, 2); assert.equal(b.errors.length, 2);
   assert.equal(validateBallot(vote("c1", "OPEN"), ids).votes.length, 1);
@@ -215,7 +218,8 @@ test("DEFAULT_PROVIDERS : socle DeepSeek, Groq, OpenRouter ; fournisseurs morts 
   assert.deepEqual(by("groq").models.map((m) => m.id), ["openai/gpt-oss-120b", "qwen/qwen3.8-27b"]);
   assert.deepEqual(by("openrouter").models.map((m) => m.id), ["openrouter/free"]);   // + 1 modèle découvert dans le catalogue
   assert.equal(by("openrouter").timeoutMs, 60_000); assert.equal(by("deepseek").timeoutMs, 200_000); assert.equal(by("deepseek").maxTokens, 2500);
-  assert.equal(by("deepseek").models.find((m) => m.id === "deepseek-v4-pro").role, "arbiter");   // hors du vote horaire
+  assert.deepEqual(by("deepseek").models.find((m) => m.id === "deepseek-v4-pro").role, ["arbiter", "signal-voter"]);   // vote seulement sur signal
+  assert.equal(by("deepseek").models.find((m) => m.id === "deepseek-flash").role, "compiler");                      // ne vote plus
   const ids = DEFAULT_PROVIDERS.flatMap((p) => p.models.map((m) => m.id)), keys = DEFAULT_PROVIDERS.map((p) => p.keyEnv);
   for (const gone of ["mistral-small-latest", "gemini-3.5-flash-lite", "gemini-3.8-flash", "gemma-4-26b-a4b-it", "gemma-4-31b-it", "baidu/ernie-5.5-flash-preview:free",
     "llama-3.3-70b", "qwen-3-32b", "Meta-Llama-3.3-70B-Instruct", "meta-llama/llama-3.3-70b-instruct:free", "qwen/qwen3-235b-a22b:free"]) assert.ok(!ids.includes(gone), gone);
@@ -230,13 +234,14 @@ const pass = (j) => ({ ok: true, value: j });
 const BALLOT = '{"votes":[]}';
 const okBallot = async () => new Response(JSON.stringify({ choices: [{ message: { content: BALLOT } }] }), { status: 200 });
 
-test("socle réel : DeepSeek (flash) + Groq + OpenRouter votent ensemble, deepseek-v4-pro réservé à l'arbitrage ; requête chat completions, max_tokens par fournisseur", async () => {
+test("socle réel : Groq + OpenRouter votent, deepseek-flash compile seulement, deepseek-v4-pro sur signal et arbitrage ; requête chat completions, max_tokens par fournisseur", async () => {
   const calls = [];
   const f = async (url, init) => { calls.push({ url, headers: init.headers, body: JSON.parse(init.body) }); return okBallot(url); };
   const r = new LLMRouter({ env: { DEEPSEEK_API_KEY: "secret-d", GROQ_API_KEY: "k", OPENROUTER_API_KEY: "o" }, fetch: f, sleep: async () => {} });
   const sys = [{ role: "system", content: "Règles" }, { role: "user", content: "Dossier" }];
   const v = await r.collectAll(sys, pass);
-  assert.deepEqual(v.results.map((x) => x.model).sort(), ["deepseek-flash", "openai/gpt-oss-120b", "openrouter/free", "qwen/qwen3.8-27b"]);
+  assert.deepEqual(v.results.map((x) => x.model).sort(), ["openai/gpt-oss-120b", "openrouter/free", "qwen/qwen3.8-27b"]);
+  assert.ok(!calls.some((c) => c.body.model === "deepseek-flash"));                     // compilateur, pas votant
   assert.ok(!calls.some((c) => c.body.model === "deepseek-v4-pro"));                    // pas de vote routinier
   const arb = await r.collect(1, sys, pass, { role: "arbiter", prefer: ["deepseek-v4-pro"] });
   assert.equal(arb.results[0].model, "deepseek-v4-pro");                                // arbitrage : toujours disponible

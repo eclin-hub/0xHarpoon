@@ -66,6 +66,7 @@ App.views.xalpha = (() => {
     return h("div", { style: "font-size:.78rem;margin-top:6px;display:flex;flex-direction:column;gap:3px" },
       h("div", {}, h("span", { class: "chip " + (c.made ? "up" : c.errors?.length ? "down" : "neutral") }, `${c.made} compilé(s)`), " ",
         h("span", { class: "muted" }, `au cycle de ${when(c.at)} (quota ${c.quota}) : ${c.builders} Builders + ${c.posts} posts ∞ · en attente dans le cache : ${wait} (${c.pending?.builders ?? 0} Builders, ${c.pending?.posts ?? 0} posts ∞ au seuil)`)),
+      h("div", { class: "muted" }, `X · Builder : ${D.x?.builders?.counts?.x ?? 0} post(s) X collecté(s) au dernier relevé · ${c.x?.compiled ?? 0} compilé(s) au dernier cycle · ${c.x?.pending ?? 0} en file (prioritaires en D1)`),
       h("div", { class: "muted" }, `Modèle effectif : ${models || (c.available?.posts || c.available?.builders ? "aucun (rien compilé)" : "aucun disponible (clés DeepSeek / Groq absentes)")}`),
       c.errors?.length ? h("ul", { class: "down", style: "font-size:.74rem;margin:2px 0 0 18px" }, c.errors.map((e) => h("li", {}, e))) : null);
   }
@@ -181,20 +182,34 @@ App.views.xalpha = (() => {
       box("D3", "Ensemble actif", `${count((e) => e.division === "D3")} / 3`, `LLM ${pctv(D.lg.meta?.llm ?? 1, 0)} · champions ${pctv(D.lg.meta?.d3 ?? 0, 0)}`, srcs((e) => e.division === "D3")));
   }
 
+  // Paper (livre principal) contre chaque stratégie active de D2 / D3, toutes sur la même base 0 % à leur départ.
+  // Toutes les stratégies actives sont tracées, même entrée depuis une seule barre (point de départ à 0 % ajouté) ;
+  // couleur stable par stratégie (hachage de l'identifiant) : une arrivée ou un départ ne recolore pas les autres.
+  const FAM = { trend_breakout: "tendance", mean_reversion: "retour à la moyenne", stat_arb_leadlag: "lead-lag", volatility_squeeze: "squeeze de vol.", defensive_hedge: "couverture" };
+  const PAL = ["#a78bfa", "#f5b942", "#2bffb0", "#ff5c7a", "#ff9d5c", "#7cd4ff", "#c38bff", "#9be564", "#f472b6", "#94a3b8"];
+  const colorOf = (id) => { let x = 0; for (const c of String(id)) x = (x * 31 + c.charCodeAt(0)) >>> 0; return PAL[x % PAL.length]; };
   function curves(E) {
-    const live = E.filter((e) => (e.division === "D2" || e.division === "D3") && e.d2?.book?.curve?.length > 1);
+    const live = E.filter((e) => (e.division === "D2" || e.division === "D3") && e.d2?.book);
     if (!live.length) return null;
-    const since = Math.min(...live.map((e) => e.d2.book.curve[0][0])), pal = [Ch.C.violet, Ch.C.amber, Ch.C.up, Ch.C.down, Ch.C.muted, "#ff9d5c", "#7cd4ff", "#c38bff", "#9be564"];
+    const ptsOf = (e) => {
+      const b = e.d2.book, t0 = Date.parse(e.d2.since) || b.curve?.[0]?.[0] || Date.now(), c = (b.curve || []).map(([t, v]) => [t, v / b.capital - 1]);
+      return c.length && c[0][0] <= t0 ? c : [[t0, 0], ...c];
+    };
+    const all = live.map((e) => ({ e, pts: ptsOf(e) })), since = Math.min(...all.map((x) => x.pts[0][0]));
     const main = (D.eq || []).filter((p) => Date.parse(p.at) >= since - 3600e3), m0 = main[0]?.equity;
     const series = [];
-    if (m0) series.push({ name: "0xHarpoon Main", color: Ch.C.cyan, w: 2.6, pts: main.map((p) => [Date.parse(p.at), p.equity / m0 - 1]) });
-    live.forEach((e, k) => series.push({ name: `${e.name} (${e.division})`, color: pal[k % pal.length], w: e.division === "D3" ? 2 : 1.3, opacity: 0.9, pts: e.d2.book.curve.map(([t, v]) => [t, v / e.d2.book.capital - 1]) }));
+    if (m0) { const pts = main.map((p) => [Date.parse(p.at), p.equity / m0 - 1]); series.push({ name: `Paper · livre principal · ${spc(pts.at(-1)[1], 1)}`, color: Ch.C.cyan, w: 2.6, pts }); }
+    for (const { e, pts } of all.sort((a, b) => (b.e.division === "D3") - (a.e.division === "D3") || a.e.name.localeCompare(b.e.name))) {
+      const n = e.d2.book.trades?.length ?? 0;
+      series.push({ name: `${e.name} (${e.division}) · ${FAM[e.family] || e.family || "?"} · ${spc(pts.at(-1)[1], 1)} · ${n} trade${n > 1 ? "s" : ""}`, color: colorOf(e.id), w: e.division === "D3" ? 2 : 1.3, opacity: 0.9, pts });
+    }
     const vs = series.flatMap((s) => s.pts.map((p) => p[1])), lo = Math.min(0, ...vs), hi = Math.max(0, ...vs), pad = Math.max(0.005, (hi - lo) * 0.15);
     const host = h("div", {});
     requestAnimationFrame(() => Ch.line(host, series, { height: 260, min: lo - pad, max: hi + pad, fmt: (v) => (v >= 0 ? "+" : "") + (v * 100).toFixed(1) + " %", timeFmt: (x) => new Date(x).toLocaleString("fr-FR", { day: "2-digit", month: "2-digit", hour: "2-digit" }) }));
-    return h("div", {}, h("div", { class: "muted", style: "font-size:.78rem;margin:4px 0" }, "Équité comparée (rendement cumulé) : stratégies D2 / D3 face à 0xHarpoon Main"), host,
+    return h("div", {}, h("div", { class: "muted", style: "font-size:.78rem;margin:4px 0" }, `Paper contre les ${live.length} stratégie(s) active(s) en D2 / D3 : rendement cumulé, base 0 % au départ de chacune`), host,
       h("div", { class: "legend", style: "margin-top:8px" }, series.map((s) => h("span", {}, h("i", { style: `background:${s.color}` }), s.name))));
   }
+
 
   // Arène : un panneau de synthèse (pipeline, courbes, règles), puis un panneau par division, 6 colonnes au plus
   function leagues() {
