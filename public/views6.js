@@ -122,18 +122,23 @@ App.views.xalpha = (() => {
   const spc = (x, d = 2) => (x == null || !Number.isFinite(x) ? "—" : (x > 0 ? "+" : "") + (x * 100).toFixed(d) + " %");
   const pxv = (x) => (x == null ? "—" : x >= 1000 ? x.toLocaleString("fr-FR", { maximumFractionDigits: 0 }) : x >= 1 ? x.toFixed(2) : x.toFixed(4));
   const sideTag = (sd) => h("span", { class: "chip " + (sd === "long" ? "up" : "down") }, sd === "long" ? "LONG" : "SHORT");
+  // Polymarket : la colonne « Sens » devient le pari (OUI / NON / contre une issue), prix en probabilité de l'issue pariée,
+  // en %. Exemple : « ETH atteindra 1 600 ? · Non » en LONG = pari NON (gagne si l'ETH n'atteint pas 1 600).
+  const betTag = (b) => h("span", { class: "chip " + (b === "Oui" ? "up" : b === "Non" ? "down" : "neutral"), title: "Pari Polymarket : issue achetée" }, b === "Oui" || b === "Non" ? b.toUpperCase() : b);
+  const prob = (x) => (x == null || !Number.isFinite(x) ? "—" : `${(x * 100).toFixed(1)} %`);
+  const assetCell = (r) => (r.bet ? h("td", { title: r.question }, r.question, h("span", { class: "sub2" }, "Polymarket · pari sur l'issue")) : h("td", { title: r.label }, r.label));
   function bookDetail(e) {
     const v = (D.x?.leagues?.strategies || []).find((x) => x.id === e.id);
     if (!v) return h("p", { class: "muted", style: "margin:0;font-size:.8rem" }, "Détail des positions publié au prochain cycle de l'agent.");
     const mini = (heads, rows) => h("div", { class: "scroll" }, h("table", {}, h("thead", {}, h("tr", {}, heads.map((x, i) => h("th", { scope: "col", class: i >= 2 ? "num" : null }, x)))), h("tbody", {}, rows)));
     return h("div", { style: "display:flex;flex-direction:column;gap:10px;white-space:normal" },
       h("div", { class: "muted", style: "font-size:.76rem" }, `Univers : ${(v.universe || []).join(", ")} → ${v.assets ?? "?"} actif(s) suivis · équité virtuelle ${v.equity?.toLocaleString("fr-FR")} $ sur ${v.capital?.toLocaleString("fr-FR")} $ · ${v.trades} trade(s) clos`),
-      v.open.length ? mini(["Actif", "Sens", "Entrée", "Dernier prix", "PnL latent", "Taille virtuelle"], v.open.map((o) => h("tr", { title: `depuis ${when(o.since)} · stop ${pxv(o.stop)}${o.tp ? ` · objectif ${pxv(o.tp)}` : ""}` },
-        h("td", { title: o.label }, o.label), h("td", {}, sideTag(o.side)), h("td", { class: "num" }, pxv(o.entry)), h("td", { class: "num" }, pxv(o.mark)),
+      v.open.length ? mini(["Actif", "Sens / pari", "Entrée", "Dernier prix", "PnL latent", "Taille virtuelle"], v.open.map((o) => h("tr", { title: o.bet ? `depuis ${when(o.since)} · pari ${o.bet} · stop ${prob(o.betStop)}${o.betTp != null ? ` · objectif ${prob(o.betTp)}` : ""} (probabilité de l'issue pariée)` : `depuis ${when(o.since)} · stop ${pxv(o.stop)}${o.tp ? ` · objectif ${pxv(o.tp)}` : ""}` },
+        assetCell(o), h("td", {}, o.bet ? betTag(o.bet) : sideTag(o.side)), h("td", { class: "num" }, o.bet ? prob(o.betEntry) : pxv(o.entry)), h("td", { class: "num" }, o.bet ? prob(o.betMark) : pxv(o.mark)),
         h("td", { class: "num " + (o.pnlPct > 0 ? "up" : o.pnlPct < 0 ? "down" : "") }, spc(o.pnlPct)), h("td", { class: "num" }, `${Math.round(o.notional).toLocaleString("fr-FR")} $`))))
         : h("p", { class: "muted", style: "margin:0;font-size:.8rem" }, "Aucune position ouverte."),
-      v.closed.length ? mini(["Actif", "Sens", "Entrée → sortie", "PnL réalisé", "Motif", "Clôture"], v.closed.map((c) => h("tr", {},
-        h("td", { title: c.label }, c.label), h("td", {}, sideTag(c.side)), h("td", { class: "num" }, `${pxv(c.entry)} → ${pxv(c.exit)}`),
+      v.closed.length ? mini(["Actif", "Sens / pari", "Entrée → sortie", "PnL réalisé", "Motif", "Clôture"], v.closed.map((c) => h("tr", {},
+        assetCell(c), h("td", {}, c.bet ? betTag(c.bet) : sideTag(c.side)), h("td", { class: "num" }, c.bet ? `${prob(c.betEntry)} → ${prob(c.betExit)}` : `${pxv(c.entry)} → ${pxv(c.exit)}`),
         h("td", { class: "num " + (c.pnlPct > 0 ? "up" : c.pnlPct < 0 ? "down" : "") }, `${spc(c.pnlPct)} · ${c.pnlUsd > 0 ? "+" : ""}${c.pnlUsd} $`), h("td", { class: "muted" }, c.reason), h("td", { class: "num muted" }, when(c.closed)))))
         : h("p", { class: "muted", style: "margin:0;font-size:.8rem" }, "Aucun trade clos pour l'instant."));
   }

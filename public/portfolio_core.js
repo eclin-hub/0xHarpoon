@@ -161,5 +161,13 @@
     return !!obj && typeof obj === "object" && Number.isFinite(obj.cash) && Array.isArray(obj.positions) && Array.isArray(obj.closed) && Array.isArray(obj.curve);
   }
 
-  root.ManualBook = { FEE, LIQ_LOSS, MAX_LEV, VERSION, newBook, equityOf, liqPrice, open, add, reduce, setStops, setNotes, markAll, stats, returnsOf, maxDrawdown, downPhases, crashTable, newest, validate, upnl };
+  // Pari Polymarket lisible (même règle que lib/paper/universe.pmBet) : LONG = acheter l'issue de la clé ; SHORT = parier
+  // contre elle (l'autre issue d'un marché Oui / Non) ; conv(p) : prix dans la probabilité de l'issue pariée
+  function pmBet(key, side) {
+    const outcome = String(key).match(/^PM:[^|]+\|(.+)$/i)?.[1] ?? "", o = outcome.toLowerCase(), long = side !== "short", FR = { yes: "Oui", no: "Non" };
+    const yesNo = o === "yes" || o === "no";
+    return { bet: yesNo ? FR[long ? o : o === "yes" ? "no" : "yes"] : long ? outcome : `Contre « ${outcome} »`, yesNo, outcome, conv: (p) => (p == null || !Number.isFinite(p) ? null : long ? p : 1 - p) };
+  }
+
+  root.ManualBook = { pmBet, FEE, LIQ_LOSS, MAX_LEV, VERSION, newBook, equityOf, liqPrice, open, add, reduce, setStops, setNotes, markAll, stats, returnsOf, maxDrawdown, downPhases, crashTable, newest, validate, upnl };
 })(typeof globalThis !== "undefined" ? globalThis : window);

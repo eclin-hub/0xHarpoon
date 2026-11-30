@@ -15,6 +15,9 @@ App.views.manuel = (() => {
   const pct = (x, d = 2) => (x == null || !Number.isFinite(x) ? "—" : `${x > 0 ? "+" : ""}${(x * 100).toFixed(d)} %`);
   const px = (x) => (x == null || !Number.isFinite(x) ? "—" : x >= 1000 ? x.toLocaleString("fr-FR", { maximumFractionDigits: 1 }) : x >= 1 ? x.toFixed(3) : x.toFixed(4));
   const when = (t) => (t ? new Date(t).toLocaleString("fr-FR", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" }) : "—");
+  // Polymarket : pari OUI / NON (issue achetée) au lieu de LONG / SHORT ; prix en probabilité de l'issue pariée
+  const betChip = (key, side) => { const b = MB.pmBet(key, side); return h("span", { class: "chip " + (b.bet === "Oui" ? "up" : b.bet === "Non" ? "down" : "neutral"), title: "Pari Polymarket : issue achetée" }, b.bet === "Oui" || b.bet === "Non" ? b.bet.toUpperCase() : b.bet); };
+  const prob = (key, side, p) => { const v = MB.pmBet(key, side).conv(p); return v == null ? "—" : `${(v * 100).toFixed(1)} %`; };
   const say = (msg, kind = "ok") => { ui.msg = { msg, kind }; if (typeof toast === "function") toast(msg, kind === "err" ? "err" : ""); };
 
   /* ---------- persistance ---------- */
@@ -124,11 +127,11 @@ App.views.manuel = (() => {
     notes.addEventListener("input", () => { ui.notes = notes.value; });
     const go = () => {
       if (!s) return say("Choisis d'abord un actif.", "err");
-      const r = MB.open(book, { key: s.key, venue: s.venue, name: isPm ? `${s.name} · ${s.outcome}` : s.name, side: ui.side, lev, amount: Number(ui.amount), unit: ui.unit,
+      const r = MB.open(book, { key: s.key, venue: s.venue, name: isPm ? `${s.name} · ${s.outcome}` : s.name, side: isPm ? "long" : ui.side, lev, amount: Number(ui.amount), unit: ui.unit,
         stop: Number(ui.stop) || null, tp: Number(ui.tp) || null, notes: ui.notes, meta: isPm ? { id: s.id, idx: s.idx, token: s.token } : { dex: s.dex } }, s.mark, Date.now());
       if (!r.ok) return say(r.error, "err");
       marks[s.key] = s.mark; Object.assign(ui, { stop: "", tp: "", notes: "" });
-      save(); say(`${ui.side === "long" ? "LONG" : "SHORT"} ${r.position.name} ouvert à ${px(s.mark)}`); render();
+      save(); say(isPm ? `Pari ${MB.pmBet(s.key, "long").bet.toUpperCase()} ouvert : ${s.name} à ${(s.mark * 100).toFixed(1)} %` : `${ui.side === "long" ? "LONG" : "SHORT"} ${r.position.name} ouvert à ${px(s.mark)}`); render();
     };
     return panel("Passer un ordre", { sub: "tout Hyperliquid (dex HIP-3 compris) et Polymarket · prix live · aucune règle imposée", tools: venue,
       noteText: "Marge isolée : la marge engagée × levier donne le notionnel ; frais taker 0,035 % par côté sur Hyperliquid. Liquidation quand la perte atteint 90 % de la marge (perte plafonnée à la marge). Polymarket : on achète la cote d'une issue (0 à 1), sans levier ni liquidation ; SHORT = pari contre la hausse de la cote. Stop-loss et take-profit facultatifs, vérifiés à chaque relevé de prix (ouverture de l'onglet, toutes les 15 min, bouton Actualiser)." },
@@ -139,7 +142,8 @@ App.views.manuel = (() => {
         h("span", { class: "mono" }, ` ${px(s.mark)} `), h("span", { class: cls(s.chg) }, pct(s.chg, 1) + " 24 h"), isPm ? null : h("span", { class: "muted" }, ` · levier max ${s.maxLev}× · funding ${(s.funding * 100).toFixed(4)} %/h`))
         : h("p", { class: "muted", style: "margin:8px 0" }, "Cherche un actif ci-dessus (tous les contrats, au-delà des 8 tickers suivis par l'agent)."),
       h("div", { class: "form", style: "margin-top:10px" },
-        field("Sens", h("div", { class: "seg" }, ["long", "short"].map((k) => h("button", { type: "button", "aria-pressed": String(ui.side === k), onclick: () => { ui.side = k; render(); } }, k === "long" ? "LONG" : "SHORT")))),
+        isPm ? field("Pari", h("div", { style: "display:flex;gap:8px;align-items:center;min-height:34px" }, betChip(s.key, "long"), h("span", { class: "muted", style: "font-size:.74rem" }, `achat de « ${s.outcome} » à ${(s.mark * 100).toFixed(1)} % ; pour l'autre issue, choisis-la dans la liste`)))
+          : field("Sens", h("div", { class: "seg" }, ["long", "short"].map((k) => h("button", { type: "button", "aria-pressed": String(ui.side === k), onclick: () => { ui.side = k; render(); } }, k === "long" ? "LONG" : "SHORT")))),
         field(isPm ? "Levier (Polymarket : 1×)" : "Levier", h("div", { style: "display:flex;gap:8px;align-items:center" }, levIn, levOut)),
         field("Montant engagé", h("div", { style: "display:flex;gap:6px" }, num("amount", "1000"), (() => { const sl = h("select", { "aria-label": "Unité" }, h("option", { value: "usd", selected: ui.unit === "usd" ? "" : null }, "$"), h("option", { value: "pct", selected: ui.unit === "pct" ? "" : null }, "% équité")); sl.addEventListener("change", () => { ui.unit = sl.value; render(); }); return sl; })())),
         field("Stop-loss (prix, facultatif)", num("stop", "aucun")), field("Take-profit (prix, facultatif)", num("tp", "aucun"))),
@@ -156,7 +160,8 @@ App.views.manuel = (() => {
       const red = (f) => () => { const r = MB.reduce(book, p.id, f, m, Date.now(), f >= 1 ? "clôture manuelle" : "réduction manuelle"); if (!r.ok) return say(r.error, "err"); save(); say(`${f >= 1 ? "Clôturée" : `Réduite de ${f * 100} %`} : ${u >= 0 ? "" : ""}${usd(r.pnl)}`); render(); };
       const tr = h("tr", {},
         h("td", { title: p.notes || null }, h("b", {}, p.name), h("span", { class: "sub2" }, `${p.venue === "pm" ? "Polymarket" : p.meta?.dex ? `HIP-3 ${p.meta.dex}` : "Hyperliquid"} · ouverte ${when(p.openedAt)}${p.notes ? " · 📝" : ""}`)),
-        h("td", {}, tag(p.side), h("span", { class: "sub2" }, `${p.lev}×`)), h("td", { class: "num" }, px(p.entry)), h("td", { class: "num" }, px(m)),
+        h("td", {}, p.venue === "pm" ? betChip(p.key, p.side) : tag(p.side), h("span", { class: "sub2" }, p.venue === "pm" ? "pari" : `${p.lev}×`)),
+        h("td", { class: "num" }, p.venue === "pm" ? prob(p.key, p.side, p.entry) : px(p.entry)), h("td", { class: "num" }, p.venue === "pm" ? prob(p.key, p.side, m) : px(m)),
         h("td", { class: "num " + cls(u) }, usd(u), h("span", { class: "sub2" }, pct(u / p.margin))), h("td", { class: "num" }, usd(p.margin, 0), h("span", { class: "sub2" }, `notionnel ${usd(p.qty * m, 0)}`)),
         h("td", { class: "num muted" }, `${p.stop ? px(p.stop) : "—"} / ${p.tp ? px(p.tp) : "—"}`, h("span", { class: "sub2" }, lp ? `liq. ${px(lp)}` : "sans liquidation")),
         h("td", {}, h("div", { style: "display:flex;gap:4px;flex-wrap:wrap" }, act("Gérer", () => { ui.edit = ui.edit === p.id ? null : p.id; render(); }), act("−25 %", red(0.25)), act("−50 %", red(0.5)), act("Clôturer", red(1), "hot"))));
@@ -181,7 +186,8 @@ App.views.manuel = (() => {
     return panel("Journal des trades clos", { sub: `${book.closed.length} trade(s) · PnL % sur la marge engagée` },
       h("div", { class: "scroll" }, h("table", {}, h("thead", {}, h("tr", {}, ["Actif", "Sens", "Entrée → sortie", "PnL", "Durée", "DD max subi", "Motif", "Clôture"].map((x) => h("th", { scope: "col" }, x)))),
         h("tbody", {}, book.closed.map((c) => h("tr", { title: c.notes || null }, h("td", {}, h("b", {}, c.name), c.partial ? h("span", { class: "sub2" }, "clôture partielle") : null),
-          h("td", {}, tag(c.side), h("span", { class: "sub2" }, `${c.lev}×`)), h("td", { class: "num" }, `${px(c.entry)} → ${px(c.exit)}`),
+          h("td", {}, c.venue === "pm" ? betChip(c.key, c.side) : tag(c.side), h("span", { class: "sub2" }, c.venue === "pm" ? "pari" : `${c.lev}×`)),
+          h("td", { class: "num" }, c.venue === "pm" ? `${prob(c.key, c.side, c.entry)} → ${prob(c.key, c.side, c.exit)}` : `${px(c.entry)} → ${px(c.exit)}`),
           h("td", { class: "num " + cls(c.pnl) }, usd(c.pnl), h("span", { class: "sub2" }, pct(c.pnlPct))), h("td", { class: "num" }, c.durationH < 48 ? `${c.durationH} h` : `${(c.durationH / 24).toFixed(1)} j`),
           h("td", { class: "num down" }, pct(c.maxDD)), h("td", { class: "muted" }, c.reason), h("td", { class: "num muted" }, when(c.closedAt))))))));
   }

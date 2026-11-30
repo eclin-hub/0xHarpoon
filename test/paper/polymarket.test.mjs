@@ -117,3 +117,27 @@ test("Mon Portefeuille depuis la France : gamma-api bloqué (ANJ) → marchés P
     assert.deepEqual(await globalThis.Markets.marks([{ key: "PM:0xaa|Yes", venue: "pm" }]), { "PM:0xaa|Yes": 0.69 });
   } finally { Object.assign(globalThis, saved); }
 });
+
+/* ---------------- pari Oui / Non au lieu de LONG / SHORT ---------------- */
+
+test("pari Polymarket lisible : LONG « Non » = pari NON, SHORT « Non » = pari OUI (prix 1 − p), issue multiple → « Contre … » ; vue D2", async () => {
+  const { pmBet } = await import("../../lib/paper/universe.mjs");
+  const { leagueView, emptyLeagues } = await import("../../lib/paper/league_engine.mjs");
+  assert.equal(pmBet("PM:0xaa|No", "long").bet, "Non"); assert.equal(pmBet("PM:0xaa|No", "short").bet, "Oui");
+  assert.equal(pmBet("PM:0xaa|Yes", "long").bet, "Oui"); assert.equal(pmBet("PM:0xaa|Yes", "short").bet, "Non");
+  assert.equal(pmBet("PM:0xaa|Trump", "short").bet, "Contre « Trump »"); assert.equal(pmBet("PM:0xaa|Trump", "long").bet, "Trump");
+  assert.ok(Math.abs(pmBet("PM:0xaa|No", "short").conv(0.69) - 0.31) < 1e-12); assert.equal(pmBet("PM:0xaa|No", "long").conv(0.69), 0.69);
+  // « Ethereum atteindra 1 600 ? · Non » en LONG à 0,69 : pari NON à 69 % ; en SHORT : pari OUI à 31 %
+  const K = "PM:0xee|No", hist = { pm: { "0xee|No": { cid: "0xee", outcome: "No", title: "Will Ethereum reach $1,600?", pts: [[NOW, 0.72]] } } };
+  const book = (dir) => ({ capital: 10_000, equity: 10_000, positions: { [K]: { dir, qty: 1000, entry: 0.69, fee: 0, stop: dir > 0 ? 0.53 : 0.85, tp: dir > 0 ? 0.93 : 0.45, bars: 3, t0: NOW - 3 * H } },
+    trades: [{ T: K, side: dir > 0 ? "long" : "short", entry: 0.6, exit: 0.65, pnl: 50, ret: 0.005, bars: 4, reason: "objectif", tOpen: NOW - 9 * H, tClose: NOW - 5 * H }] });
+  const st = { ...emptyLeagues(), entries: [{ id: "a", name: "A", division: "D2", blueprint: { universe: ["ALL_PM"] }, d2: { book: book(1) } }, { id: "b", name: "B", division: "D2", blueprint: { universe: ["ALL_PM"] }, d2: { book: book(-1) } }] };
+  const v = leagueView(st, { series: { [K]: { c: [0.72] } } }, { history: hist, now: NOW });
+  const [a, b] = v.strategies;
+  assert.deepEqual({ bet: a.open[0].bet, q: a.open[0].question, e: a.open[0].betEntry, m: a.open[0].betMark, s: a.open[0].betStop }, { bet: "Non", q: "Will Ethereum reach $1,600?", e: 0.69, m: 0.72, s: 0.53 });
+  assert.deepEqual({ bet: b.open[0].bet, e: b.open[0].betEntry, m: b.open[0].betMark, s: b.open[0].betStop }, { bet: "Oui", e: 0.31, m: 0.28, s: 0.15 });
+  assert.equal(a.open[0].side, "long"); assert.equal(b.closed[0].bet, "Oui"); assert.deepEqual([b.closed[0].betEntry, b.closed[0].betExit], [0.4, 0.35]);
+  assert.equal(a.open[0].pnlPct, b.open[0].pnlPct * -1);                                          // PnL inchangé : même série, sens opposé
+  await import("../../public/portfolio_core.js");
+  assert.equal(globalThis.ManualBook.pmBet(K, "short").bet, "Oui");                               // même règle dans « Mon Portefeuille »
+});
