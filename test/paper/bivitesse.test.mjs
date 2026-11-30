@@ -90,7 +90,7 @@ test("relégation D2 : observation de 45 trades clos ou 7 jours ; avant, seul DD
   assert.equal(relegationReason(E(60, 1.05, 0.08, 10), NOW), null);
   assert.equal(relegationReason(E(0, null, 0, 8), NOW), null);                               // muette, pas encore recalibrée 2 fois
   assert.match(relegationReason(E(0, null, 0, 8, { recalib: [{}, {}] }), NOW), /aucun trade en 8\.0 jours malgré 2 recalibrages/);
-  assert.deepEqual(LEAGUE.d2.relegate, { graceTrades: 45, graceDays: 7, minPF: 1, maxDD: 0.16 });
+  assert.deepEqual(LEAGUE.d2.relegate, { graceTrades: 45, graceDays: 7, minPF: 1, maxDD: 0.16, maxDDpm: 0.2 });   // 20 % : profil Polymarket
 });
 
 /* ---------------- 3. idées et équipes Quant Vault ---------------- */

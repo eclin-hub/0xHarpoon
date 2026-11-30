@@ -30,15 +30,30 @@ const Markets = (() => {
     }));
     return out;
   }
-  const pmRows = (m) => {
-    const outs = json(m.outcomes), px = json(m.outcomePrices), toks = json(m.clobTokenIds);
-    return outs.map((o, i) => ({ key: `PM:${m.conditionId}|${o}`, venue: "pm", group: "Polymarket", name: m.question, outcome: o, mark: num(px[i]), chg: i === 0 ? num(m.oneDayPriceChange) : -num(m.oneDayPriceChange),
-      vol: num(m.volume24hr), oi: num(m.liquidity), id: String(m.id), idx: i, token: toks[i] || null, end: m.endDate || null, slug: m.slug || null })).filter((x) => x.mark > 0 && x.mark < 1);
-  };
+  // issue : clé d'origine (« Yes ») gardée pour les prix ; libellé affiché en français
+  const FR = { yes: "Oui", no: "Non" };
+  const pmRow = (m, o, i) => ({ key: `PM:${m.cid}|${o.name}`, venue: "pm", group: "Polymarket", name: m.q, outcome: FR[String(o.name).toLowerCase()] || o.name, outcomeKey: o.name,
+    mark: num(o.price), chg: i === 0 ? num(m.chg24) : -num(m.chg24), vol: num(m.vol24), oi: num(m.liq), id: m.id, idx: i, token: o.token, end: m.end, slug: m.slug, hist: m.hist?.[o.name] || null });
+  const fromGamma = (m) => ({ id: String(m.id), cid: m.conditionId, q: m.question, slug: m.slug, end: m.endDate, vol24: num(m.volume24hr), liq: num(m.liquidity), chg24: num(m.oneDayPriceChange),
+    outcomes: json(m.outcomes).map((name, i) => ({ name, price: num(json(m.outcomePrices)[i]), token: json(m.clobTokenIds)[i] || null })) });
+  // 1. catalogue relayé par le runner GitHub Actions (Polymarket est bloqué en France par l'ANJ) : copie du site et copie de
+  //    la branche state (rafraîchie toutes les 10 min par le tick rapide), la plus récente gagne ;
+  // 2. lecture directe de gamma-api (fetch simple, sans en-tête : pas de requête préalable CORS), qui remplace les prix si
+  //    elle aboutit (hors de France, ou réseau non filtré).
+  async function pmCatalog() {
+    const repo = (() => { const hst = location.hostname, seg = location.pathname.split("/").filter(Boolean)[0]; return hst.endsWith(".github.io") && seg ? `${hst.split(".")[0]}/${seg}` : "eclin-hub/0xHarpoon"; })();
+    const urls = [`https://raw.githubusercontent.com/${repo}/state/paper/pm_catalog.json`, App?.PAGES ? "paper/pm_catalog.json" : "/api/paper/pm_catalog.json"];
+    const got = await Promise.all(urls.map((u) => fetch(u, { cache: "no-store" }).then((r) => (r.ok ? r.json() : null)).catch(() => null)));
+    return got.filter((c) => c?.markets?.length).sort((a, b) => Date.parse(b.at) - Date.parse(a.at))[0] || null;
+  }
   async function pm() {
-    const r = await fetch(`${GAMMA}/markets?active=true&closed=false&limit=400&order=volume24hr&ascending=false`);
-    if (!r.ok) throw new Error("Polymarket HTTP " + r.status);
-    const rows = (await r.json()).flatMap(pmRows);
+    const [cat, live] = await Promise.all([pmCatalog(),
+      fetch(`${GAMMA}/markets?active=true&closed=false&limit=100&order=volume24hr&ascending=false`, { signal: AbortSignal.timeout(8000) }).then((r) => (r.ok ? r.json() : null)).catch(() => null)]);
+    const byCid = new Map((cat?.markets || []).map((m) => [m.cid, m]));
+    if (Array.isArray(live)) for (const g of live) { const m = fromGamma(g); if (!m.cid) continue; const old = byCid.get(m.cid); byCid.set(m.cid, old ? { ...old, ...m, hist: old.hist } : m); }
+    S.pmSource = Array.isArray(live) ? "direct (gamma-api)" + (cat ? ` + relais GitHub` : "") : cat ? `relais GitHub (${new Date(cat.at).toLocaleString("fr-FR", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" })})` : null;
+    if (!cat && !Array.isArray(live)) throw new Error("Polymarket inaccessible (blocage ANJ en France) et relais GitHub absent");
+    const rows = [...byCid.values()].flatMap((m) => m.outcomes.map((o, i) => pmRow(m, o, i))).filter((x) => x.mark > 0 && x.mark < 1).sort((a, b) => b.vol - a.vol);
     for (const x of rows) S.pmById.set(x.key, x);
     return rows;
   }
@@ -60,6 +75,7 @@ const Markets = (() => {
     await Promise.all(items.map(async (it) => {
       const hit = by.get(it.key);
       if (hit) { out[it.key] = hit.mark; return; }
+      if (it.venue === "pm" && S.pmById.has(it.key)) { out[it.key] = S.pmById.get(it.key).mark; return; }
       if (it.venue === "pm" && it.meta?.id != null) {
         try { const r = await fetch(`${GAMMA}/markets/${encodeURIComponent(it.meta.id)}`); if (r.ok) { const p = json((await r.json()).outcomePrices)[it.meta.idx ?? 0]; if (num(p) > 0) out[it.key] = num(p); } } catch {}
       }
@@ -72,6 +88,6 @@ const Markets = (() => {
     return (list || []).filter((x) => (venue === "all" || (venue === "hip3" ? x.venue === "hl" && x.dex : venue === "hl" ? x.venue === "hl" && !x.dex : x.venue === venue))
       && words.every((w) => `${x.name} ${x.outcome || ""} ${x.group}`.toLowerCase().includes(w))).slice(0, limit);
   }
-  return { all, marks, search, errors: () => S.errors, at: () => S.at };
+  return { all, marks, search, errors: () => S.errors, at: () => S.at, pmSource: () => S.pmSource || null };
 })();
 if (typeof globalThis !== "undefined") globalThis.Markets = Markets;

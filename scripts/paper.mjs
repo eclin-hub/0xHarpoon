@@ -41,6 +41,7 @@ import { emptyRanking, rankModels, updateHealth, recordCycle } from "../lib/pape
 import { updatePmHistory, backfillPmHistory, asHistory } from "../lib/paper/pm_history.mjs";
 import { fetchPriceHistory } from "../lib/pm.mjs";
 import { quantVaultLibrary } from "../lib/paper/quant_vault.mjs";
+import { refreshPmCatalog } from "../lib/paper/pm_catalog.mjs";
 import { runFastTick } from "../lib/paper/fast_tick.mjs";
 import { appendFile } from "node:fs/promises";
 
@@ -54,7 +55,8 @@ const store = new Store(dataDir);
 const portfolio = await store.loadPortfolio();
 // tick rapide : aucun LLM, aucune collecte ; le reste du cycle n'est pas exécuté
 if (args.includes("--fast-tick")) {
-  await runFastTick({ store, FILES, portfolio, now, dry, noNet, enrich, appendOutput: appendFile });
+  const { fetchJson } = await import("../lib/util.mjs");
+  await runFastTick({ store, FILES, portfolio, now, dry, noNet, enrich, appendOutput: appendFile, getPmJson: (u) => fetchJson(u, {}, 2) });
   process.exit(0);
 }
 let scores = (await store.readJson(FILES.whaleScores)) ?? emptyScores(now);
@@ -127,6 +129,9 @@ const xForce = args.includes("--x-force") || /^(1|true)$/i.test(process.env.X_FO
 // Blueprints compilés APRÈS le vote (compileLibrary, plus bas) : le quota par minute de Groq reste aux votants
 // cotes Polymarket des ligues : historique horaire 14 jours (pm_history.json), alimenté par market_history.json
 let pmHist = updatePmHistory(await store.readJson(FILES.pmHistory).catch(() => null), history, { now });
+// catalogue Polymarket public (pm_catalog.json) : relais pour « Mon Portefeuille » (Polymarket bloqué en France par l'ANJ)
+let pmCatalog = (await store.readJson(FILES.pmCatalog).catch(() => null)) ?? null;
+if (!noNet) { const pc = await refreshPmCatalog(pmCatalog, { now, pmHistory: pmHist }); pmCatalog = pc.catalog; if (pc.error) problems.push(pc.error); }
 // carnet permanent : empreintes des idées déjà compilées, jamais renvoyées au LLM (chasse « Alpha & Builders »)
 const xr = noX ? { alpha: prevX, cache: null } : await runXAlpha({ prev: prevX, cache: (await store.readJson(FILES.xCache).catch(() => null)) ?? {}, now, net: !noNet, force: xForce,
   extract: noNet || noLlm ? null : undefined, scorer: noNet || noLlm ? null : undefined, deferCompile: !noNet && !noLlm, ledger: await store.readJson(FILES.ledger).catch(() => null) }).catch((e) => { problems.push(`X : ${e.message || e}`); return { alpha: prevX, cache: null }; });
@@ -294,6 +299,7 @@ if (!dry) {
   await store.writeJson(FILES.whaleScores, scores);
   await store.writeJson(FILES.history, history);
   await store.writeJson(FILES.pmHistory, pmHist);
+  if (pmCatalog) await store.writeJson(FILES.pmCatalog, pmCatalog);
   await store.writeJson(FILES.candidates, dossier);
   await store.writeJson(FILES.shadow, shadow);
   await store.writeJson(FILES.metrics, metrics);

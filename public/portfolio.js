@@ -133,6 +133,8 @@ App.views.manuel = (() => {
     return panel("Passer un ordre", { sub: "tout Hyperliquid (dex HIP-3 compris) et Polymarket · prix live · aucune règle imposée", tools: venue,
       noteText: "Marge isolée : la marge engagée × levier donne le notionnel ; frais taker 0,035 % par côté sur Hyperliquid. Liquidation quand la perte atteint 90 % de la marge (perte plafonnée à la marge). Polymarket : on achète la cote d'une issue (0 à 1), sans levier ni liquidation ; SHORT = pari contre la hausse de la cote. Stop-loss et take-profit facultatifs, vérifiés à chaque relevé de prix (ouverture de l'onglet, toutes les 15 min, bouton Actualiser)." },
       h("div", { style: "position:relative" }, input, results),
+      h("p", { class: "muted", style: "font-size:.72rem;margin:4px 0 0" }, `Polymarket : ${Markets.pmSource() || "chargement…"}`,
+        Markets.pmSource()?.startsWith("relais") ? " · depuis la France, Polymarket est bloqué par l'ANJ : les cotes viennent du runner GitHub Actions (toutes les 10 min environ)" : ""),
       s ? h("div", { class: "msel" }, tag(isPm ? "pm" : "hl", isPm ? "Polymarket" : s.dex ? `HIP-3 ${s.dex}` : "Hyperliquid"), " ", h("b", {}, isPm ? `${s.name} · ${s.outcome}` : s.name),
         h("span", { class: "mono" }, ` ${px(s.mark)} `), h("span", { class: cls(s.chg) }, pct(s.chg, 1) + " 24 h"), isPm ? null : h("span", { class: "muted" }, ` · levier max ${s.maxLev}× · funding ${(s.funding * 100).toFixed(4)} %/h`))
         : h("p", { class: "muted", style: "margin:8px 0" }, "Cherche un actif ci-dessus (tous les contrats, au-delà des 8 tickers suivis par l'agent)."),
