@@ -107,6 +107,6 @@ test("mise aux plafonds d'un carnet déjà ouvert (une fois) : positions réduit
     blueprint: { name: "GraphFactorStatArb", thesis: "arbitrage statistique", universe: keys, side: "both", horizon_hours: 24, blocks: [{ type: "momentum", weight: 1, params: {} }], entry: { score_above: 0.9 }, exit: { stop_atr: 2, max_hold_hours: 24 } },
     d2: { since: new Date(NOW - 48 * H).toISOString(), book: old(), metrics: null } };
   const st = stepLeagues({ ...emptyLeagues(), entries: [d2] }, live, { now: NOW });
-  assert.equal(Object.keys(st.entries[0].d2.book.positions).length, 2); assert.equal(st.entries[0].capsV, 3);   // v3 : profil Polymarket
+  assert.equal(Object.keys(st.entries[0].d2.book.positions).length, 2); assert.equal(st.entries[0].capsV, 4);   // v4 : profil Polymarket + un pari par marché
   assert.match(st.log[0].msg, /mises aux plafonds.*5 → 2 position/);
 });

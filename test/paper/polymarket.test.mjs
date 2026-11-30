@@ -141,3 +141,28 @@ test("pari Polymarket lisible : LONG « Non » = pari NON, SHORT « Non » = par
   await import("../../public/portfolio_core.js");
   assert.equal(globalThis.ManualBook.pmBet(K, "short").bet, "Oui");                               // même règle dans « Mon Portefeuille »
 });
+
+test("un pari par marché Polymarket : LONG « Yes » puis SHORT « No » du même marché refusé ; doublon existant fermé (le plus récent)", async () => {
+  const { pmMarketOf } = await import("../../lib/paper/blueprint_eval.mjs");
+  const { stepLeagues, emptyLeagues } = await import("../../lib/paper/league_engine.mjs");
+  const C = "0x" + "4b".repeat(32), YES = `PM:${C}|Yes`, NO = `PM:${C}|No`, OTHER = `PM:0x${"77".repeat(32)}|Yes`;
+  assert.equal(pmMarketOf(YES), pmMarketOf(NO)); assert.notEqual(pmMarketOf(YES), pmMarketOf(OTHER)); assert.equal(pmMarketOf("BTC"), null);
+  // Yes monte (LONG Yes) et No baisse (SHORT No) : deux fois le même pari OUI → une seule position
+  const up = Array.from({ length: 61 }, (_, k) => Math.round((0.1 + (0.05 * k) / 60) * 1000) / 1000);
+  const market = { [YES]: pmSeries(up), [NO]: pmSeries(up.map((p) => Math.round((1 - p) * 1000) / 1000)), [OTHER]: pmSeries(up) };
+  const bp = { ...BP, universe: [YES, NO, OTHER], side: "both" }, b = newBook(10_000);
+  stepBook(b, bp, market, () => 60, market[YES].t[60], SIM);
+  assert.deepEqual(Object.keys(b.positions).sort(), [OTHER, YES].sort()); assert.equal(b.sameMarket, 1);
+  // carnet ouvert avant la règle (état réel : Fama-MacBeth, LONG Yes à 0,152 puis SHORT No à 0,848) : le SHORT, plus récent, est fermé
+  const book = newBook(10_000);
+  book.positions[YES] = { dir: 1, qty: 6000, entry: 0.152, fee: 0, stop: 0.01, tp: 0.95, bars: 5, t0: NOW - 5 * H, equity0: 10_000 };
+  book.positions[NO] = { dir: -1, qty: 1100, entry: 0.848, fee: 0, stop: 0.99, tp: 0.05, bars: 2, t0: NOW - 2 * H, equity0: 10_000 };
+  const live = { series: { [YES]: pmSeries([0.152]), [NO]: pmSeries([0.848]) } };
+  live.series[YES].t = [NOW]; live.series[NO].t = [NOW];
+  const st = stepLeagues({ ...emptyLeagues(), entries: [{ id: "fm", name: "Fama-MacBeth · Dérive des cotes", gen: "Gen-1", src: "vault", family: "trend_breakout", blueprint: { ...BP, universe: ["ALL_PM"] },
+    division: "D2", capsV: 3, d2: { since: iso(NOW - 24 * H), book, metrics: null } }] }, live, { now: NOW });
+  const e = st.entries[0];
+  assert.deepEqual(Object.keys(e.d2.book.positions), [YES]); assert.equal(e.capsV, 4);
+  assert.equal(e.d2.book.trades.at(-1).reason, "même marché"); assert.equal(e.d2.book.trades.at(-1).T, NO);
+  assert.match(st.log[0].msg, /un pari par marché/);
+});
