@@ -247,7 +247,7 @@ test("socle réel : Groq + OpenRouter votent, deepseek-flash compile seulement, 
   assert.equal(arb.results[0].model, "deepseek-v4-pro");                                // arbitrage : toujours disponible
   const d = calls.find((c) => c.body.model === "deepseek-v4-pro");
   assert.equal(d.url, "https://api.deepseek.com/chat/completions"); assert.equal(d.headers.authorization, "Bearer secret-d");
-  assert.equal(d.body.max_tokens, 2500); assert.deepEqual(d.body.response_format, { type: "json_object" });
+  assert.equal(d.body.max_tokens, 6000); assert.deepEqual(d.body.response_format, { type: "json_object" });   // deepseek-v4-pro : budget propre (raisonnement)
   const g = calls.find((c) => c.body.model === "openai/gpt-oss-120b").body; assert.equal(g.max_tokens, 1400); assert.equal(g.reasoning_effort, "low");   // quota Groq
   // sans clé DeepSeek : les autres votent quand même (non bloquant)
   const r2 = new LLMRouter({ env: { GROQ_API_KEY: "k" }, fetch: f });

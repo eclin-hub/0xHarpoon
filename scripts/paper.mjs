@@ -34,7 +34,7 @@ import { pmInfoFromSnapshot, resolvePmInfo, annotatePm, withSignalOdds } from ".
 import { exitKey } from "../lib/paper/risk.mjs";
 import { emptyShadow, addShadows, updateShadows, modelStats } from "../lib/paper/shadow.mjs";
 import { summarize } from "../lib/paper/metrics.mjs";
-import { borderCandidates, borderNeeds, markSeen } from "../lib/paper/border.mjs";
+import { borderCandidates, borderNeeds, markSeen, pmMoverCandidates } from "../lib/paper/border.mjs";
 import { runXAlpha, promptContext, compileLibrary, blueprintExtractor, builderScorer } from "../lib/paper/x_scraper.mjs";
 import { withExplain } from "../lib/paper/explain.mjs";
 import { emptyRanking, rankModels, updateHealth, recordCycle } from "../lib/paper/llm_ranking.mjs";
@@ -111,8 +111,16 @@ rejected.push(...ll.rejected);
 const sel = selectCandidates([...hlFinal, ...pmFinal, ...pairs, ...ll.candidates], t.portfolio);
 const border = borderCandidates(borderFile, borderSeen, { markets: extra.markets, ohlc: data.ohlc, pmBooks: extra.pmBooks }, now);   // en plus des 5 meilleurs
 if (borderFile?.error) problems.push(`border_proposals.json : ${borderFile.error}`);
-const dossier = { at: new Date(now).toISOString(), wakeLLM: sel.wakeLLM || border.candidates.length > 0, minScore: CONFIG.signals.minScore,
-  candidates: [...sel.candidates, ...border.candidates], rejected: [...sel.rejected, ...border.rejected, ...rejected].slice(0, 80) };
+// cotes Polymarket des ligues : historique horaire 14 jours (pm_history.json), alimenté par market_history.json
+let pmHist = updatePmHistory(await store.readJson(FILES.pmHistory).catch(() => null), history, { now });
+// catalogue Polymarket public (pm_catalog.json) : relais pour « Mon Portefeuille » (Polymarket bloqué en France par l'ANJ)
+let pmCatalog = (await store.readJson(FILES.pmCatalog).catch(() => null)) ?? null;
+if (!noNet) { const pc = await refreshPmCatalog(pmCatalog, { now, pmHistory: pmHist }); pmCatalog = pc.catalog; if (pc.error) problems.push(pc.error); }
+// livre principal : les 3 plus forts mouvements de cote Polymarket (2 h / 24 h) soumis au vote à chaque cycle, en plus des
+// autres candidats (LONG de l'issue qui monte ou de l'issue opposée, jamais de SHORT, un pari par marché)
+const pmMoves = pmMoverCandidates(pmHist, { pmCatalog, portfolio: t.portfolio, taken: [...sel.candidates, ...border.candidates], now });
+const dossier = { at: new Date(now).toISOString(), wakeLLM: sel.wakeLLM || border.candidates.length > 0 || pmMoves.candidates.length > 0, minScore: CONFIG.signals.minScore,
+  candidates: [...sel.candidates, ...border.candidates, ...pmMoves.candidates], rejected: [...sel.rejected, ...border.rejected, ...pmMoves.rejected, ...rejected].slice(0, 80) };
 problems.push(...t.problems);
 
 // intitulés lisibles des marchés Polymarket (titre, échéance, lien) : candidats, positions ouvertes, et rattrapage des
@@ -127,11 +135,6 @@ dossier.candidates = dossier.candidates.map((c) => annotatePm(c, pmi.cache));
 const prevX = await store.readJson(FILES.xAlpha).catch(() => null);
 const xForce = args.includes("--x-force") || /^(1|true)$/i.test(process.env.X_FORCE || "");
 // Blueprints compilés APRÈS le vote (compileLibrary, plus bas) : le quota par minute de Groq reste aux votants
-// cotes Polymarket des ligues : historique horaire 14 jours (pm_history.json), alimenté par market_history.json
-let pmHist = updatePmHistory(await store.readJson(FILES.pmHistory).catch(() => null), history, { now });
-// catalogue Polymarket public (pm_catalog.json) : relais pour « Mon Portefeuille » (Polymarket bloqué en France par l'ANJ)
-let pmCatalog = (await store.readJson(FILES.pmCatalog).catch(() => null)) ?? null;
-if (!noNet) { const pc = await refreshPmCatalog(pmCatalog, { now, pmHistory: pmHist }); pmCatalog = pc.catalog; if (pc.error) problems.push(pc.error); }
 // carnet permanent : empreintes des idées déjà compilées, jamais renvoyées au LLM (chasse « Alpha & Builders »)
 const xr = noX ? { alpha: prevX, cache: null } : await runXAlpha({ prev: prevX, cache: (await store.readJson(FILES.xCache).catch(() => null)) ?? {}, now, net: !noNet, force: xForce,
   extract: noNet || noLlm ? null : undefined, scorer: noNet || noLlm ? null : undefined, deferCompile: !noNet && !noLlm, ledger: await store.readJson(FILES.ledger).catch(() => null) }).catch((e) => { problems.push(`X : ${e.message || e}`); return { alpha: prevX, cache: null }; });
@@ -277,7 +280,7 @@ const summary = {
   portfolio: { equity: point.equity, cash: point.cash, drawdown: point.drawdown, positions: next.positions.length, mode: next.mode },
   trades: trades.map((x) => `${x.type} ${x.id || ""} ${x.coin || x.title || x.token || x.to || ""} ${x.reason || ""} pnl=${x.pnl == null ? "-" : x.pnl.toFixed(2)}`),
   funding: t.funding.length,
-  candidates: { kept: sel.candidates.map((c) => `${c.id} score=${c.score}`), wakeLLM: sel.wakeLLM, rejected: dossier.rejected.length },
+  candidates: { kept: sel.candidates.map((c) => `${c.id} score=${c.score}`), pmMoves: pmMoves.candidates.map((c) => `${c.id} p=${c.metrics.price} score=${c.score}`), wakeLLM: dossier.wakeLLM, rejected: dossier.rejected.length },
   ai,
   regime: regime ? { regime: regime.regime, source: regime.source, reasons: regime.reasons, next: regime.calendar.next, cut: regime.policy.cut, risk: regime.risk } : null,
   openrouter: { voter: orModels.map((m) => m.id), routing: orRouting },
