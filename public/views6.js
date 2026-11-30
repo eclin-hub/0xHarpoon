@@ -71,30 +71,7 @@ App.views.xalpha = (() => {
       c.errors?.length ? h("ul", { class: "down", style: "font-size:.74rem;margin:2px 0 0 18px" }, c.errors.map((e) => h("li", {}, e))) : null);
   }
 
-  function epsilon() {
-    const e = D.x.epsilon || {}, r = e.router || {}, list = Object.values(e.tickers || {}).sort((a, b) => (b.active - a.active) || (b.mentionVelocityRatio || 0) - (a.mentionVelocityRatio || 0));
-    const used = (t) => (r.tickers || []).includes(t);
-    const isLive = (s) => s.active && Date.parse(s.expiresAt) > Date.now(), expired = list.filter((s) => !isLive(s));
-    const stat = (l, v, c, title) => h("div", { title }, h("div", { class: "muted", style: "font-size:.68rem" }, l), h("div", { class: "mono " + (c || ""), style: "white-space:nowrap" }, v));
-    const cards = list.filter(isLive).map((s) => {
-      const live = true;
-      return h("div", { class: "card", style: `padding:14px;border-radius:8px;background:var(--bg-2);border:1px solid ${s.squeezeWarning ? "var(--down)" : "var(--line)"}` },
-        h("div", { style: "display:flex;justify-content:space-between;align-items:center;gap:8px" }, h("span", {}, tag("eps"), " ", h("b", {}, s.ticker)),
-          h("span", { style: "display:flex;gap:6px" }, s.squeezeWarning ? h("span", { class: "chip down", title: `vélocité ≥ ${e.squeeze?.velocity ?? 2.2}× et biais haussier > ${e.squeeze?.bias ?? 0.35} : pas de SHORT sans confirmation technique` }, "SQUEEZE") : null, ttl(s.expiresAt))),
-        h("div", { style: "display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px" },
-          stat("Vélocité", `${f2(s.mentionVelocityRatio)}×`, (s.mentionVelocityRatio ?? 0) >= 2.2 ? "down" : ""),
-          stat("Biais net", (s.netNarrativeBias > 0 ? "+" : "") + f2(s.netNarrativeBias), cls(s.netNarrativeBias || 0)),
-          stat("Mentions", `${s.mentions1h} · ${s.mentions24h}`, "", "dernière heure · 24 h")),
-        biasBar(s.netNarrativeBias),
-        h("div", { class: "muted", style: "font-size:.72rem;margin:6px 0" }, live ? (used(s.ticker) ? `injecté dans le dossier des votants (${when(r.at)})` : "prêt : injecté au prochain réveil des votants") : "non transmis aux votants (expiré)"),
-        h("ol", { style: "margin:4px 0 0 16px;padding:0;font-size:.78rem;display:flex;flex-direction:column;gap:4px" }, (s.catalysts || []).map((c) => h("li", { class: "clamp2", title: c.text },
-          c.url ? h("a", { href: c.url, target: "_blank", rel: "noopener noreferrer", style: "color:inherit" }, c.text) : c.text,
-          h("span", { class: "muted" }, ` — ${who(c.src, c.author)}${c.tier === 1 && (c.src || "x") === "x" ? " ★" : ""} · ${when(c.t)}`)))));
-    });
-    return panel("Flux ε : radar d'alpha direct", { sub: "signaux X et presse crypto / macro (RSS) sur nos tickers, demi-vie < 4 h", noteText: `Vélocité : mentions pondérées de la dernière heure contre la moyenne horaire des 23 h précédentes. ★ = compte de référence. Dernier réveil des votants avec ce contexte : ${r.at ? when(r.at) : "aucun"}.` },
-      cards.length ? h("div", { style: "display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:12px" }, cards) : empty("Aucun signal court terme actif sur nos tickers."),
-      expired.length ? h("p", { class: "muted", style: "margin:12px 0 0;font-size:.78rem" }, `Expirés (plus de 4 h sans nouvelle mention) : ${expired.map((x) => x.ticker).join(", ")}`) : null);
-  }
+  // (bloc « Flux ε par actif » des 8 tickers retiré le 30/11/2026 : remplacé par le bandeau Flash Macro / Alpha)
 
   function blockText(b) {
     const p = Object.entries(b.params || {}).map(([k, v]) => `${k}=${Array.isArray(v) ? v.join("/") : v}`).join(", ");
@@ -193,7 +170,8 @@ App.views.xalpha = (() => {
     if (!live.length) return null;
     const ptsOf = (e) => {
       const b = e.d2.book, t0 = Date.parse(e.d2.since) || b.curve?.[0]?.[0] || Date.now(), c = (b.curve || []).map(([t, v]) => [t, v / b.capital - 1]);
-      return c.length && c[0][0] <= t0 ? c : [[t0, 0], ...c];
+      const out = c.length && c[0][0] <= t0 ? c : [[t0, 0], ...c];
+      return out.length > 1 ? out : [...out, [Math.max(Date.now(), out[0][0] + 60e3), out[0][1]]];   // carnet neuf : segment plat à 0 %
     };
     const all = live.map((e) => ({ e, pts: ptsOf(e) })), since = Math.min(...all.map((x) => x.pts[0][0]));
     const main = (D.eq || []).filter((p) => Date.parse(p.at) >= since - 3600e3), m0 = main[0]?.equity;
@@ -249,13 +227,93 @@ App.views.xalpha = (() => {
           : empty("Aucun Blueprint évalué pour l'instant.")));
   }
 
+  /* ---------- Bandeau Flash Macro / Alpha (x_alpha.json → flash, filtre déterministe, 0 LLM) ---------- */
+  const CAT_TONE = { taux: "cyan", "énergie": "warn", liquidations: "down", "régulation": "violet", "géopolitique": "down", quant: "up" };
+  const SRC_LBL = { news: "Presse", x: "X", hn: "HN", substack: "Substack", medium: "Medium", github: "GitHub", reddit: "Reddit" };
+  function flashTape() {
+    const f = D.x?.flash, items = (f?.items || []).slice(0, 30);
+    if (!items.length) return panel("Flash Macro / Alpha", { sub: "taux, énergie, liquidations, régulation, géopolitique, recherche quant" }, empty("Bandeau alimenté au prochain cycle de l'agent."));
+    const age = (t) => { const m = Math.max(0, Math.round((Date.now() - Date.parse(t)) / 60e3)); return m < 60 ? `${m} min` : m < 2880 ? `${Math.round(m / 60)} h` : `${Math.round(m / 1440)} j`; };
+    const one = (x) => h(x.url ? "a" : "span", { class: "flash-item", ...(x.url ? { href: x.url, target: "_blank", rel: "noopener noreferrer" } : {}), title: x.title },
+      h("span", { class: "chip " + (CAT_TONE[x.cat] || "neutral") }, x.cat), " ", h("span", {}, x.title), h("span", { class: "muted" }, ` · ${SRC_LBL[x.src] || x.src}${x.via ? ` (${String(x.via).slice(0, 24)})` : ""} · ${age(x.t)}`));
+    // piste doublée pour une boucle sans à-coup ; vitesse proportionnelle à la longueur ; pause au survol et au focus
+    const track = h("div", { class: "flash-track", style: `--dur:${Math.max(40, items.length * 7)}s` }, items.map(one), items.map((x) => { const e = one(x); e.setAttribute("aria-hidden", "true"); e.tabIndex = -1; return e; }));
+    const s = f.stats || {};
+    return panel("Flash Macro / Alpha", { sub: `${items.length} événement(s) structurant(s) sur 48 h · survol pour mettre en pause`,
+      noteText: `Sources : Google News (banques centrales, énergie, géopolitique, régulation, chocs de marché), Hacker News, Substack, Medium / TDS, threads X indexés, GitHub. Filtre déterministe avant tout LLM (aucun appel) : clickbait grand public (« Top 10 stocks », « Why … is trending today », prédictions de prix), promotions crypto et sujets sans événement structurant écartés ; quasi-doublons fusionnés. Dernier tri : ${s.read ?? 0} lus, ${s.kept ?? 0} gardés, ${s.clickbait ?? 0} clickbait, ${s.promo ?? 0} promotions, ${s.offTopic ?? 0} hors sujet, ${s.dup ?? 0} doublons.` },
+      h("div", { class: "flash", role: "region", "aria-label": "Bandeau Flash Macro / Alpha" }, track));
+  }
+
+  /* ---------- Explorateur de tout le marché + recherche niche à la demande (navigateur, 0 LLM) ---------- */
+  const EX = { list: null, q: "", venue: "all", open: false, sel: null, res: null, loading: false };
+  async function nicheSearch(x) {
+    // requête : symbole + contexte (un ticker court comme « HYPE » est un mot courant) ; question Polymarket → mots clés
+    const STOP = /^(will|the|a|an|of|in|on|by|to|be|before|after|and|or|for|at|is|than|more|less|end|2026|2027)$/i;
+    const sym = x.name.replace(/^[a-z0-9]+:/i, "");
+    const q = x.venue === "pm" ? x.name.replace(/[?"]/g, "").split(/\s+/).filter((w) => w.length > 2 && !STOP.test(w)).slice(0, 6).join(" ")
+      : x.dex ? sym : `${sym} crypto`;
+    EX.sel = x; EX.res = { loading: true }; render();
+    const ent = { amp: "&", lt: "<", gt: ">", quot: '"', apos: "'", nbsp: " " };
+    const strip = (s) => String(s || "").replace(/<[^>]+>/g, " ").replace(/&(#x[0-9a-f]+|#\d+|[a-z]+);/gi, (m, e) => e[0] === "#" ? String.fromCodePoint(e[1].toLowerCase() === "x" ? parseInt(e.slice(2), 16) : Number(e.slice(1))) : ent[e.toLowerCase()] ?? m).replace(/\s+/g, " ").trim();
+    const [hn, bs] = await Promise.all([
+      fetch(`https://hn.algolia.com/api/v1/search?tags=story&query=${encodeURIComponent(q)}&hitsPerPage=20&numericFilters=created_at_i>${Math.floor(Date.now() / 1000) - 90 * 86400}`).then((r) => r.json()).then((j) => (j.hits || []).map((x) => ({ src: "HN", t: x.created_at, text: strip(x.title || x.story_title ? `${x.title || x.story_title}${x.comment_text ? " — " + x.comment_text : ""}` : x.comment_text).slice(0, 220), url: `https://news.ycombinator.com/item?id=${x.objectID}` }))).catch((e) => [{ err: "Hacker News : " + e.message }]),
+      fetch(`https://api.bsky.app/xrpc/app.bsky.feed.searchPosts?q=${encodeURIComponent(x.venue === "pm" ? q : (x.dex ? sym : "$" + sym))}&limit=25&sort=latest`).then((r) => { if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); }).then((j) => (j.posts || []).map((p) => ({ src: "Bluesky", t: p.record?.createdAt, text: strip(p.record?.text).slice(0, 220), url: `https://bsky.app/profile/${p.author?.handle}/post/${String(p.uri).split("/").pop()}`, who: p.author?.handle }))).catch((e) => [{ err: "Bluesky : " + e.message }]),
+    ]);
+    // pertinence locale : un symbole court (≤ 6 caractères) doit apparaître en capitales ou en $SYMBOLE (« HYPE » ≠ « hype ») ;
+    // une question Polymarket : au moins deux de ses mots clés
+    const keys = q.toLowerCase().split(/\s+/).filter((w) => w !== "crypto");
+    // perp crypto du marché principal : « $HYPE », ou « HYPE » en capitales avec un mot de marché à côté (« IM HYPE » ≠ signal)
+    const S0 = sym.replace(/[^A-Za-z0-9]/g, ""), CTX = /\b(crypto|token|coin|perps?|hyperliquid|price|chart|funding|long|short|liquidat\w*|pump|dump|ath|market cap|tvl|airdrop|staking|bitcoin|btc|eth|sol)\b/i;
+    const relevant = (r) => r.err || (x.venue === "pm" ? keys.filter((w) => r.text.toLowerCase().includes(w)).length >= Math.min(2, keys.length)
+      : sym.length <= 6 ? (new RegExp(`\\$${S0}\\b`).test(r.text) || (new RegExp(`(^|[^A-Za-z0-9])${S0}([^A-Za-z0-9]|$)`).test(r.text) && (x.dex || CTX.test(r.text))))
+      : r.text.toLowerCase().includes(sym.toLowerCase()));
+    const items = [...hn, ...bs].filter(relevant).sort((a, b) => (b.err ? -1 : 0) || Date.parse(b.t || 0) - Date.parse(a.t || 0));
+    EX.res = { q, items, dropped: hn.length + bs.length - items.length }; render();
+  }
+  function explorer() {
+    const body = h("div", {});
+    const det = h("details", { class: "fold", ...(EX.open ? { open: "" } : {}) }, h("summary", {}, "Explorer tout le marché & recherche niche"), h("div", { class: "in" }, body));
+    det.addEventListener("toggle", () => { EX.open = det.open; if (det.open && !EX.list && !EX.loading) { EX.loading = true; Markets.all().then((l) => { EX.list = l; EX.loading = false; render(); }).catch(() => { EX.loading = false; render(); }); } });
+    if (!EX.open) return panel("Explorateur", { sub: "tout Hyperliquid (dex HIP-3 compris) et tout Polymarket, chargé à la demande" }, det);
+    if (!EX.list) { body.append(h("p", { class: "muted" }, "Chargement de tous les contrats Hyperliquid et des marchés Polymarket…")); return panel("Explorateur", {}, det); }
+    const rowsBox = h("div", {});
+    const input = h("input", { type: "search", placeholder: "Chercher un actif (DOGE, xyz:CL, gold, Fed, élection…)", value: EX.q, "aria-label": "Chercher un actif" });
+    const fill = () => {
+      const rows = Markets.search(EX.list, EX.q, { venue: EX.venue, limit: 50 });
+      rowsBox.replaceChildren(h("div", { class: "scroll" }, h("table", {}, h("thead", {}, h("tr", {}, ["Actif", "Marché", "Prix", "24 h", "Volume 24 h", "Funding / h", ""].map((x) => h("th", { scope: "col" }, x)))),
+        h("tbody", {}, rows.map((x) => h("tr", {}, h("td", { title: x.name }, h("b", {}, x.venue === "pm" ? x.name.slice(0, 70) : x.name), x.venue === "pm" ? h("span", { class: "sub2" }, x.outcome) : null),
+          h("td", {}, tag(x.venue === "pm" ? "pm" : "hl", x.group)), h("td", { class: "num" }, x.mark >= 1 ? x.mark.toLocaleString("fr-FR", { maximumFractionDigits: 4 }) : x.mark.toFixed(4)),
+          h("td", { class: "num " + cls(x.chg) }, `${x.chg > 0 ? "+" : ""}${(x.chg * 100).toFixed(1)} %`), h("td", { class: "num" }, `${Math.round(x.vol).toLocaleString("fr-FR")} $`),
+          h("td", { class: "num" }, x.venue === "hl" ? `${(x.funding * 100).toFixed(4)} %` : "—"),
+          h("td", {}, h("button", { type: "button", class: "btn", style: "padding:3px 9px;font-size:.72rem", onclick: () => nicheSearch(x) }, "Rechercher les signaux X/News sur cet actif"))))))),
+        h("p", { class: "muted", style: "font-size:.76rem" }, `${rows.length} résultat(s) affiché(s) sur ${EX.list.length} actifs${Markets.errors().length ? " · " + Markets.errors().join(" · ") : ""}`));
+    };
+    input.addEventListener("input", () => { EX.q = input.value; fill(); });
+    fill();
+    const venue = h("div", { class: "seg", role: "group" }, [["all", "Tous"], ["hl", "Hyperliquid"], ["hip3", "HIP-3"], ["pm", "Polymarket"]].map(([k, l]) => h("button", { type: "button", "aria-pressed": String(EX.venue === k), onclick: () => { EX.venue = k; render(); } }, l)));
+    body.append(h("div", { class: "toolbar" }, h("div", { style: "flex:1;min-width:220px" }, input), venue), rowsBox);
+    if (EX.sel) {
+      const q = EX.res?.q || EX.sel.name, links = [["Google News", `https://news.google.com/search?q=${encodeURIComponent(q)}&hl=fr`], ["X (recherche live)", `https://x.com/search?q=${encodeURIComponent(q)}&f=live`], ["Polymarket", `https://polymarket.com/search?q=${encodeURIComponent(q)}`]];
+      body.append(h("div", { class: "card", style: "margin-top:12px;padding:12px;border:1px solid var(--line);border-radius:8px" },
+        h("div", { style: "display:flex;gap:8px;align-items:center;flex-wrap:wrap" }, h("b", {}, `Signaux : ${q}`), h("span", { class: "muted", style: "font-size:.76rem" }, "recherche à la demande dans le navigateur · 0 token LLM"),
+          h("span", { style: "margin-left:auto;display:flex;gap:8px" }, links.map(([l, u]) => h("a", { href: u, target: "_blank", rel: "noopener noreferrer", class: "muted", style: "font-size:.78rem" }, l + " ↗")))),
+        EX.res?.loading ? h("p", { class: "muted" }, "Recherche…") : h("ul", { style: "margin:8px 0 0 18px;font-size:.8rem;display:flex;flex-direction:column;gap:4px" },
+          (EX.res?.items || []).map((r) => r.err ? h("li", { class: "muted" }, r.err) : h("li", {}, h("span", { class: "chip neutral" }, r.src), " ", r.url ? h("a", { href: r.url, target: "_blank", rel: "noopener noreferrer", style: "color:inherit" }, r.text || "(sans texte)") : r.text,
+            h("span", { class: "muted" }, ` · ${r.who ? "@" + r.who + " · " : ""}${r.t ? when(r.t) : ""}`))),
+          (EX.res?.items || []).length ? null : h("li", { class: "muted" }, "Aucun signal pertinent sur Hacker News ni Bluesky : essaie les liens Google News et X ci-dessus."),
+          EX.res?.dropped ? h("li", { class: "muted", style: "list-style:none;font-size:.72rem" }, `${EX.res.dropped} résultat(s) hors sujet écarté(s) (symbole absent du texte)`) : null),
+        h("p", { class: "muted", style: "font-size:.72rem;margin:8px 0 0" }, "Google News et X ne se lisent pas depuis une page web (CORS) : ils s'ouvrent dans un nouvel onglet. Hacker News et Bluesky sont interrogés directement.")));
+    }
+    return panel("Explorateur", { sub: "tout Hyperliquid (dex HIP-3 compris) et tout Polymarket · recherche niche à la demande" }, det);
+  }
+
   function render() {
     if (!z.box) return;
     if (!base()) return z.box.replaceChildren(empty("Instantané : la page X Alpha n'est visible que sur le site en ligne ou dans la version locale (node server.mjs)."));
     if (D.err) return z.box.replaceChildren(empty(D.err), leagues());
     if (!D.x) return z.box.replaceChildren(empty("Chargement…"));
-    z.box.replaceChildren(head(), regimeBand(D.x?.regime) || "", epsilon(), infinity(), leagues(),
-      h("p", { class: "disclaimer" }, "Posts filtrés (spams, airdrops, parrainage, doublons) et pondérés par crédibilité et engagement ; le flux ε ne sert que de contexte aux votants, jamais de déclencheur."));
+    z.box.replaceChildren(head(), regimeBand(D.x?.regime) || "", infinity(), leagues(), flashTape(), explorer(),
+      h("p", { class: "disclaimer" }, "Posts filtrés (spams, airdrops, parrainage, doublons) et pondérés par crédibilité et engagement ; le flux ε par actif sert toujours de contexte aux votants (dossier des LLM), jamais de déclencheur."));
   }
 
   return {
