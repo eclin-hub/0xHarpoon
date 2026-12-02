@@ -52,6 +52,7 @@ import { updateEcology, ecologyMap, predatorVeto } from "../lib/paper/predator_p
 import { redTeam, logRedTeam } from "../lib/paper/red_team.mjs";
 import { immuneLibrary } from "../lib/paper/immune_evolution.mjs";
 import { liquidationWall } from "../lib/paper/candidates.mjs";
+import { acousticMap, measureCrowdHypnosis, findPolymarketConvexityBugs } from "../lib/paper/orpheus.mjs";
 import { appendFile } from "node:fs/promises";
 
 const args = process.argv.slice(2);
@@ -255,7 +256,7 @@ const trades = [...t.trades], votesLog = [];
 // Project Chimera : régime spectral (PCA glissante), inefficiences Polymarket ↔ Hyperliquid, poids bayésiens des votants par
 // régime. Jamais bloquant ; publié dans cross_venue_signals.json. Les inefficiences les plus sûres (LONG Oui / Non, 2 au plus)
 // rejoignent le dossier comme candidats Polymarket, soumis au même vote et au même moteur de risque.
-let chimera = null, spectral = null, bayesMult = null, cvScan = null;
+let chimera = null, spectral = null, bayesMult = null, cvScan = null, orpheus = null;
 try {
   spectral = spectralRegime(live.series);
   cvScan = crossVenueScan({ pmCatalog, pmHistory: pmHist, pmMarkets: pmi.cache, series: live.series, markets: extra.markets, now });
@@ -264,6 +265,9 @@ try {
   const xvCands = crossVenueCandidates(cvScan, { portfolio: t.portfolio, taken: dossier.candidates });
   if (xvCands.length) { dossier.candidates = [...dossier.candidates, ...xvCands]; dossier.wakeLLM = true; }
   chimera = { ...cvScan, spectral, bayes: { regime: spectral?.regime ?? null, active: bayesMult, table }, injected: xvCands.map((c) => c.id) };
+  // Project Orpheus : bugs de convexité / monotonie inter-strikes Polymarket et hypnose lexicale de la foule X (posts déjà
+  // collectés) ; la résonance acoustique des carnets est ajoutée plus bas, une fois les carnets des candidats chargés
+  orpheus = { at: new Date(now).toISOString(), convexity: findPolymarketConvexityBugs(cvScan), hypnosis: measureCrowdHypnosis(Object.values(xr.cache?.posts || {}).filter((x) => x.src === "x"), { now }), acoustic: {} };
 } catch (e) { problems.push(`chimera : ${e.message || e}`); }
 // contexte de marché des candidats Hyperliquid (tendance 24 h / 7 j, position dans le range 7 j, déséquilibre du carnet) :
 // ajouté à leurs métriques avant le vote (market_context.mjs). Jamais bloquant.
@@ -280,6 +284,7 @@ try {
     const oiHist = Object.fromEntries(Object.entries(ecoState?.coins || {}).map(([c, pts]) => [keyOfCoin(c), pts.map((x) => [x[0], x[1]])]));
     const thKeys = [...new Set(["BTC", "ETH", "SOL", "HYPE", "XRP", "DOGE", "NVDA", "SOXL", "BRENTOIL", ...ctxCoins.map(keyOfCoin)])];
     thermo = thermoMap(live.series, { keys: thKeys, oiHist, pmJumps: pmJumpSeries(cvScan, pmHist) });
+    if (orpheus) orpheus.acoustic = acousticMap({ books, ecology: ecoState });
     dossier.candidates = dossier.candidates.map((c) => { if (c.venue !== "hl" || c.type === "pair" || !c.coin) return c;
       const th = thermo[keyOfCoin(c.coin)], tr = eco[c.coin];
       const add = Object.fromEntries(Object.entries({ hurst: th?.hurst, temp: th?.T, trap_score: tr && (tr.dynamic || Math.abs(tr.trap_score) >= 0.2) ? tr.trap_score : null }).filter(([, v]) => v != null));
@@ -311,7 +316,7 @@ if (!ai.mode) {
     const riskCfg = withSpectral(withRegime(CONFIG, regime), spectral);
     const tv = thermoVeto(sv.decisions, dossier, thermo, { minConviction: riskCfg.regime?.minConviction ?? CONFIG.ai.minConviction, keyOf: keyOfCoin });
     const pv = predatorVeto(tv.decisions, dossier, eco);
-    const rt = redTeam(pv.decisions, dossier, { thermo, eco, spectral, portfolio: p, keyOf: keyOfCoin, pmBooks: extra.pmBooks });
+    const rt = redTeam(pv.decisions, dossier, { thermo, eco, spectral, portfolio: p, keyOf: keyOfCoin, pmBooks: extra.pmBooks, hypnosis: orpheus?.hypnosis });
     if (ecoState) ecoState = { ...ecoState, redTeam: logRedTeam(ecoState.redTeam, rt, now) };
     const ex = await executeDecisions(p, rt.decisions, dossier, { markets: extra.markets, deps: { fetchL2Book, fetchBook }, now, exits }, riskCfg);
     ex.refused.push(...mix.vetoed, ...sv.vetoed, ...tv.vetoed, ...pv.vetoed, ...rt.vetoed);
@@ -365,6 +370,8 @@ const summary = {
   ai,
   regime: regime ? { regime: regime.regime, source: regime.source, reasons: regime.reasons, next: regime.calendar.next, cut: regime.policy.cut, risk: regime.risk } : null,
   openrouter: { voter: orModels.map((m) => m.id), routing: orRouting },
+  orpheus: orpheus ? { convexityBugs: orpheus.convexity.length, hypnosis: Object.entries(orpheus.hypnosis).filter(([, x]) => x.state === "CROWD_HYPNOSIS").map(([k]) => k),
+    mechanical: Object.entries(orpheus.acoustic).filter(([, x]) => x.mechanical).map(([k]) => k) } : null,
   dionysos: { thermo: Object.fromEntries(Object.entries(thermo).map(([k, x]) => [k, `${x.temperature} H=${x.hurst} ${x.phase}`])),
     traps: Object.entries(eco).filter(([, x]) => Math.abs(x.trap_score) >= 0.2).map(([c, x]) => `${c} ${x.trap_score}${x.dynamic ? "" : " (statique)"}`),
     redTeam: dionysosPub.redTeam.total ? `${dionysosPub.redTeam.vetoes} veto(s), ${dionysosPub.redTeam.halved} taille(s) ÷ 2 sur ${dionysosPub.redTeam.total}` : "aucun ordre examiné" },
@@ -399,7 +406,7 @@ if (!dry) {
   await store.writeJson(FILES.llmRanking, ranking);
   if (orCache) await store.writeJson(FILES.openrouterModels, orCache);
   await store.writeJson(FILES.regimeCache, regimeCache);
-  if (chimera) await store.writeJson(FILES.crossVenue, { ...chimera, dionysos: dionysosPub });
+  if (chimera) await store.writeJson(FILES.crossVenue, { ...chimera, dionysos: dionysosPub, ...(orpheus ? { orpheus } : {}) });
   if (ecoState) await store.writeJson(FILES.ecology, ecoState);
   if (xr.alpha && !noX) {
     if (xr.alpha.epsilon && !xr.alpha.epsilon.router.at && prevX?.epsilon?.router?.at) xr.alpha.epsilon.router = prevX.epsilon.router;   // dernier réveil connu

@@ -30,15 +30,15 @@ const ChimeraCore = (() => {
     const weights = Object.entries(active).filter(([, m]) => num(m) != null).sort((a, b) => b[1] - a[1])
       .map(([model, m]) => ({ model, mult: m.toFixed(2).replace(".", ",") + "×", tone: m > 1.02 ? "up" : m < 0.98 ? "down" : "neutral", n: table[model]?.n ?? 0, p: table[model]?.p != null ? p2(table[model].p) : "—" }));
     const stats = d.stats && typeof d.stats === "object" ? d.stats : null;
-    const dionysos = dionysosModel(d.dionysos);
-    return { at: d.at || null, empty: !gauge && !rows.length && !weights.length, regime: reg, gauge, rows, leads, weights, dionysos,
+    const dionysos = dionysosModel(d.dionysos), orpheus = orpheusModel(d.orpheus);
+    return { at: d.at || null, empty: !gauge && !rows.length && !weights.length, regime: reg, gauge, rows, leads, weights, dionysos, orpheus,
       bayesRegime: d.bayes?.regime || null, stats, techBlock: !!sp?.blockTechShorts, techDivergence: num(sp?.techDivergence),
       loadings: sp?.loadings && typeof sp.loadings === "object" ? Object.entries(sp.loadings).map(([k, v]) => ({ asset: k, f1: num(v?.f1), f2: num(v?.f2), block: v?.block || "" })) : [] };
   }
   /* Project Dionysos : horloge thermodynamique, Hurst, pièges Lotka-Volterra, journal du Saboteur Red-Team */
   const TEMP = { FROZEN: ["Gelé", "cyan"], COLD: ["Froid", "cyan"], WARM: ["Tiède", "neutral"], HOT: ["Chaud", "warn"], CRITICAL_SURGE: ["Poussée critique", "down"] };
   const PHASE = { CRYSTALLINE: ["Cristallin", "up"], NOISE: ["Bruit", "neutral"], TRANSITION: ["Transition", "warn"], BALLISTIC: ["Balistique", "down"] };
-  const ATTACK = { entropy: "entropique", trap: "piège", longshot: "longshot", lag: "retard", phantom: "corrélation fantôme" };
+  const ATTACK = { entropy: "entropique", trap: "piège", longshot: "longshot", lag: "retard", phantom: "corrélation fantôme", hypnosis: "hypnose de foule" };
   const MAJORS = ["BTC", "ETH", "SOL", "HYPE", "XRP", "DOGE", "NVDA", "SOXL", "BRENTOIL"];
   function dionysosModel(x) {
     const d = x && typeof x === "object" ? x : {};
@@ -58,6 +58,24 @@ const ChimeraCore = (() => {
     return { empty: !thermo.length && !traps.length && !total, thermo, traps, alerts: traps.filter((t) => t.alert).length,
       redTeam: { total, vetoes: num(rt.vetoes) ?? 0, halved: num(rt.halved) ?? 0, recent } };
   }
-  return { model, dionysosModel, REGIMES, HERDING };
+  /* Project Orpheus : bugs de convexité Polymarket, hypnose lexicale de la foule, résonance acoustique des carnets */
+  const BUG = { strike_monotonicity: "Inversion de strike", calendar_monotonicity: "Inversion d'échéance", duplicate_divergence: "Doublon divergent" };
+  function orpheusModel(x) {
+    const d = x && typeof x === "object" ? x : {};
+    const bugs = (Array.isArray(d.convexity) ? d.convexity : []).filter((b) => b && typeof b === "object").map((b) => ({ type: BUG[b.type] || String(b.type || "?"), asset: b.asset || "",
+      gap: num(b.gap) == null ? "—" : (b.gap * 100).toFixed(1).replace(".", ",") + " pts", cost: num(b.cost) == null ? "—" : b.cost.toFixed(3).replace(".", ","),
+      rich: b.rich ? `${String(b.rich.q || "").slice(0, 70)} (${p2(b.rich.p)})` : "—", cheap: b.cheap ? `${String(b.cheap.q || "").slice(0, 70)} (${p2(b.cheap.p)})` : "—", trade: String(b.trade || "") }));
+    const hy = d.hypnosis && typeof d.hypnosis === "object" ? d.hypnosis : {};
+    const crowd = Object.entries(hy).filter(([k, v]) => v && typeof v === "object" && k !== "_ALL").sort((a, b) => (b[1].hhiRatio ?? 0) - (a[1].hhiRatio ?? 0))
+      .map(([asset, v]) => ({ asset, state: v.state === "CROWD_HYPNOSIS" ? "Hypnose" : "Lucide", tone: v.state === "CROWD_HYPNOSIS" ? "down" : "up", posts: num(v.posts) ?? 0,
+        hhi: num(v.hhiRatio) == null ? "—" : v.hhiRatio.toFixed(2).replace(".", ",") + "×", lzw: num(v.lzwDrop) == null ? "—" : (v.lzwDrop > 0 ? "−" : "+") + Math.abs(Math.round(v.lzwDrop * 100)) + " %",
+        top: (Array.isArray(v.top) ? v.top : []).slice(0, 3).map((t) => (Array.isArray(t) ? t[0] : t)).join(" · ") }));
+    const ac = d.acoustic && typeof d.acoustic === "object" ? d.acoustic : {};
+    const acoustic = Object.entries(ac).filter(([, v]) => v && typeof v === "object").map(([coin, v]) => ({ coin, mechanical: !!v.mechanical,
+      spatial: num(v.spatial?.purity) == null ? "—" : Math.round(v.spatial.purity * 100) + " %", temporal: num(v.temporal?.purity) == null ? "—" : Math.round(v.temporal.purity * 100) + " %",
+      period: num(v.spatial?.period) ?? num(v.temporal?.period) })).sort((a, b) => b.mechanical - a.mechanical);
+    return { empty: !bugs.length && !crowd.length && !acoustic.length, bugs, crowd, hypnotized: crowd.filter((c) => c.tone === "down").length, acoustic };
+  }
+  return { model, dionysosModel, orpheusModel, REGIMES, HERDING };
 })();
 if (typeof globalThis !== "undefined") globalThis.ChimeraCore = ChimeraCore;
