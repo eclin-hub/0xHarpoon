@@ -45,15 +45,15 @@ test("repêchage : éliminée de D2 avec < 45 trades et DD ≤ 16 % → D2 tout 
 
 /* ---------------- 3. quota D1 : découvertes externes, X d'abord ---------------- */
 
-test("quota D1 : les 16 équipes Quant Vault n'en consomment pas ; les idées X passent avant les autres sources", () => {
+test("quota D1 : les 17 équipes Quant Vault n'en consomment pas ; les idées X passent avant les autres sources", () => {
   const ext = (id, src, interest) => ({ id, name: id, interest, blueprint: BP, source: { src, badge: src === "x" ? "X · Builder" : src } });
   const lib = [...quantVaultLibrary(NOW), ...Array.from({ length: 14 }, (_, k) => ext(`hn${k}`, "hn", 90)), ext("x1", "x", 60), ext("x2", "x", 61), ext("x3", "x", 62)];
   const bench = () => ({ trades: 20, profitFactor: 1.3, winRate: 0.5, maxDrawdown: 0.1, sharpe: 1, psr: 0.8, stressSurvivalRate: 0.8 });
   const st = admitBlueprints(emptyLeagues(), lib, { now: NOW, bench });
-  assert.equal(st.entries.filter((e) => e.src === "vault").length, 16);
-  assert.equal(st.entries.filter((e) => e.src !== "vault").length, LEAGUE.d1.maxPerDay);     // 15 externes en plus des 16 internes
+  assert.equal(st.entries.filter((e) => e.src === "vault").length, 17);
+  assert.equal(st.entries.filter((e) => e.src !== "vault").length, LEAGUE.d1.maxPerDay);     // 15 externes en plus des 17 internes
   assert.ok(["x1", "x2", "x3"].every((id) => st.entries.some((e) => e.id === id)));          // X d'abord malgré un intérêt plus bas
-  assert.deepEqual({ admitted: st.d1Queue.admitted24h, vault: st.d1Queue.vault, x: st.d1Queue.x, waiting: st.d1Queue.waiting }, { admitted: 15, vault: 16, x: 3, waiting: 2 });
+  assert.deepEqual({ admitted: st.d1Queue.admitted24h, vault: st.d1Queue.vault, x: st.d1Queue.x, waiting: st.d1Queue.waiting }, { admitted: 15, vault: 17, x: 3, waiting: 2 });
   // fxtwitter / vxtwitter : comptés comme X
   assert.equal(srcOfDomain("https://fxtwitter.com"), "x"); assert.equal(srcOfDomain("https://vxtwitter.com"), "x");
   assert.deepEqual(GNEWS_QUERIES.filter((q) => /fxtwitter|vxtwitter/.test(q.q)).map((q) => q.src), ["x", "x"]);

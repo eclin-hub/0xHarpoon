@@ -460,3 +460,9 @@ textarea { background: rgba(5, 8, 22, 0.7); border: 1px solid var(--line); borde
 .chim-thr { position: absolute; top: -5px; bottom: -5px; width: 2px; background: var(--rose); border-radius: 2px; }
 .chim-scale { position: relative; height: 16px; margin-top: 4px; font-size: 0.64rem; color: var(--muted); }
 .chim-scale span { position: absolute; transform: translateX(-50%); } .chim-scale span:first-child { left: 0; transform: none; } .chim-scale span:last-child { right: 0; transform: none; }
+
+/* Project Dionysos : réglette de l'exposant de Hurst (0 anti-persistant · 0,5 bruit · 1 persistant) */
+.dio-h { position: relative; display: inline-flex; align-items: center; justify-content: flex-end; gap: 8px; width: 120px; height: 18px; }
+.dio-h::before { content: ""; position: absolute; left: 0; right: 44px; top: 8px; height: 3px; border-radius: 3px; background: linear-gradient(90deg, var(--mint), rgba(255,255,255,.15) 42%, rgba(255,255,255,.15) 58%, var(--rose)); }
+.dio-h-mark { position: absolute; top: 3px; width: 3px; height: 13px; margin-left: -1px; border-radius: 2px; background: var(--cyan); box-shadow: 0 0 8px rgba(34,230,255,.7); transform: scaleX(1); }
+.dio-h > .mono { position: relative; min-width: 36px; text-align: right; }

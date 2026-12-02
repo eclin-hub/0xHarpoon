@@ -47,6 +47,11 @@ import { withMarketContext } from "../lib/paper/market_context.mjs";
 import { crossVenueScan, crossVenueCandidates } from "../lib/paper/cross_venue.mjs";
 import { spectralRegime, spectralContext, spectralVeto, withSpectral } from "../lib/paper/spectral_regime.mjs";
 import { bayesTable, labelTrades, multipliersFor } from "../lib/paper/bayesian_weights.mjs";
+import { thermoMap, thermoVeto, pmJumpSeries } from "../lib/paper/thermodynamics.mjs";
+import { updateEcology, ecologyMap, predatorVeto } from "../lib/paper/predator_prey.mjs";
+import { redTeam, logRedTeam } from "../lib/paper/red_team.mjs";
+import { immuneLibrary } from "../lib/paper/immune_evolution.mjs";
+import { liquidationWall } from "../lib/paper/candidates.mjs";
 import { appendFile } from "node:fs/promises";
 
 const args = process.argv.slice(2);
@@ -203,6 +208,17 @@ try {
 } catch (e) { problems.push(`régime : ${e.message || e}`); }
 const stress = STRESS.includes(regime?.regime);
 
+// Project Dionysos : état écologique (open interest, profondeur L2, funding par actif, ecology_state.json) et pièges
+// Lotka-Volterra, calculés avant les ligues (porte trap_veto des Blueprints) puis affinés avec les carnets des candidats.
+let ecoState = (await store.readJson(FILES.ecology).catch(() => null)) ?? null, eco = {}, thermo = {};
+const keyOfCoin = (c) => TICKER_OF[c] ?? c;
+const liqWallOf = (coin) => { const m = extra.markets[coin], atr = data.ohlc?.[coin]?.atr; if (!(m?.mark > 0 && atr > 0) || !snap.hl?.length) return null;
+  return { long: liquidationWall(snap.hl, coin, "long", m.mark, atr).share, short: liquidationWall(snap.hl, coin, "short", m.mark, atr).share }; };
+const ecoCoins = [...Object.keys(TICKER_OF), ...dossier.candidates.filter((c) => c.venue === "hl" && c.coin).map((c) => c.coin), ...t.portfolio.positions.filter((q) => q.venue === "hl").map((q) => q.coin)];
+try {
+  if (!noNet) ecoState = updateEcology(ecoState, { markets: extra.markets, coins: ecoCoins, now });
+  eco = ecologyMap(ecoState, { markets: extra.markets, liqWallOf });
+} catch (e) { problems.push(`dionysos · écologie : ${e.message || e}`); }
 try {
   // équipes natives Quant Vault (déterministes) + bibliothèque ∞ ; une équipe déjà admise n'est jamais rejouée
   // (carnet permanent : une équipe éliminée puis purgée de leagues.json n'est pas réadmise)
@@ -212,7 +228,12 @@ try {
   leagues = rescueRelegated(leagues, ledgerPrev, { now });
   leagues = admitBlueprints(leagues, [...quantVaultLibrary(now).filter((b) => !tested.has(b.id)), ...(xr.alpha?.infinity?.blueprints || [])], { now });
   leagues = await maybeMutate(leagues, { now, mutator: noNet || noLlm ? null : defaultMutator({ catalog }) });
-  leagues = stepLeagues(leagues, live, { now, regime, catalog });
+  leagues = stepLeagues(leagues, live, { now, regime, catalog, traps: Object.fromEntries(Object.entries(eco).map(([c, x]) => [keyOfCoin(c), x.trap_score])) });
+  // sélection immunitaire : une stratégie éliminée de D2 ce cycle est autopsiée (5 pires trades) et son descendant Gen-4
+  // vacciné passe le Labo D1 avec le protocole 35 graines
+  const im = immuneLibrary(leagues, live.series, now);
+  if (im.items.length) leagues = admitBlueprints(leagues, im.items, { now });
+  problems.push(...im.notes.map((n) => `immunité : ${n}`));
 } catch (e) { problems.push(`ligues : ${e.message || e}`); }
 const champions = championSignals(leagues, live, regime);
 // en stress, le meta-ensemble relève aussi sa conviction minimale (60 → 70)
@@ -251,6 +272,19 @@ try {
   const books = {};
   if (!noNet) for (const coin of ctxCoins) { try { books[coin] = await fetchL2Book(coin); } catch { /* carnet indisponible : champ absent */ } }
   dossier.candidates = withMarketContext(dossier.candidates, live.series, { books, now, crossVenue: cvScan });
+  // Dionysos : profondeur des carnets des candidats versée à l'écologie, horloge thermodynamique et Hurst par actif ;
+  // hurst, temp et trap_score ajoutés aux métriques des candidats Hyperliquid
+  try {
+    if (!noNet && Object.keys(books).length) ecoState = updateEcology(ecoState, { markets: extra.markets, books, coins: Object.keys(books), now });
+    eco = ecologyMap(ecoState, { markets: extra.markets, books, liqWallOf });
+    const oiHist = Object.fromEntries(Object.entries(ecoState?.coins || {}).map(([c, pts]) => [keyOfCoin(c), pts.map((x) => [x[0], x[1]])]));
+    const thKeys = [...new Set(["BTC", "ETH", "SOL", "HYPE", "XRP", "DOGE", "NVDA", "SOXL", "BRENTOIL", ...ctxCoins.map(keyOfCoin)])];
+    thermo = thermoMap(live.series, { keys: thKeys, oiHist, pmJumps: pmJumpSeries(cvScan, pmHist) });
+    dossier.candidates = dossier.candidates.map((c) => { if (c.venue !== "hl" || c.type === "pair" || !c.coin) return c;
+      const th = thermo[keyOfCoin(c.coin)], tr = eco[c.coin];
+      const add = Object.fromEntries(Object.entries({ hurst: th?.hurst, temp: th?.T, trap_score: tr && (tr.dynamic || Math.abs(tr.trap_score) >= 0.2) ? tr.trap_score : null }).filter(([, v]) => v != null));
+      return Object.keys(add).length ? { ...c, metrics: { ...c.metrics, ...add } } : c; });
+  } catch (e) { problems.push(`dionysos : ${e.message || e}`); }
 } catch (e) { problems.push(`contexte de marché : ${e.message || e}`); }
 const wake = wakeReasons({ dossier, portfolio: p, markets: extra.markets, now });
 const ai = { wake, mode: noNet || noLlm ? "désactivé" : wake.length ? null : "en veille", decisions: [], refused: [], models: [] };
@@ -271,8 +305,18 @@ if (!ai.mode) {
     // régime spectral : ROTATION à divergence tech positive → pas de SHORT sur actions / indices ; SYSTEMIC_HERDING → taille
     // × 0,65 et au plus 2 positions du panier corrélé dans le même sens (withSpectral, cumulé au régime macro)
     const sv = spectralVeto(mix.decisions, dossier, spectral);
-    const ex = await executeDecisions(p, sv.decisions, dossier, { markets: extra.markets, deps: { fetchL2Book, fetchBook }, now, exits }, withSpectral(withRegime(CONFIG, regime), spectral));
-    ex.refused.push(...mix.vetoed, ...sv.vetoed);
+    // Dionysos : phase de Hurst (marche aléatoire : conviction + 8 ; balistique : pas de contre-tendance), piège
+    // Lotka-Volterra (veto dans le sens du troupeau piégé, conviction + 10 × |trap| à contre-troupeau), puis Saboteur
+    // Red-Team déterministe (5 attaques : 2 ou plus → veto, 1 critique → taille ÷ 2). Aucun appel LLM.
+    const riskCfg = withSpectral(withRegime(CONFIG, regime), spectral);
+    const tv = thermoVeto(sv.decisions, dossier, thermo, { minConviction: riskCfg.regime?.minConviction ?? CONFIG.ai.minConviction, keyOf: keyOfCoin });
+    const pv = predatorVeto(tv.decisions, dossier, eco);
+    const rt = redTeam(pv.decisions, dossier, { thermo, eco, spectral, portfolio: p, keyOf: keyOfCoin, pmBooks: extra.pmBooks });
+    if (ecoState) ecoState = { ...ecoState, redTeam: logRedTeam(ecoState.redTeam, rt, now) };
+    const ex = await executeDecisions(p, rt.decisions, dossier, { markets: extra.markets, deps: { fetchL2Book, fetchBook }, now, exits }, riskCfg);
+    ex.refused.push(...mix.vetoed, ...sv.vetoed, ...tv.vetoed, ...pv.vetoed, ...rt.vetoed);
+    if (pv.amplified.length || rt.halved.length) votesLog.push(...pv.amplified.map((a) => ({ at: new Date(now).toISOString(), type: "dionysos", candidate_id: a.id, amplified: a })),
+      ...rt.halved.map((x) => ({ at: new Date(now).toISOString(), type: "dionysos", candidate_id: x.id, halved: x.reason })));
     if (mix.mixed.length) votesLog.push(...mix.mixed.map((m) => ({ at: new Date(now).toISOString(), type: "meta", candidate_id: m.id, ...m })));
     p = ex.portfolio; trades.push(...ex.trades); votesLog.push(...d.votes, ...d.records);
     shadow = addShadows(shadow, d.votes, dossier, now).book;
@@ -307,6 +351,10 @@ const regimePub = regime ? { at: regime.at, regime: regime.regime, label: regime
 metrics.regime = regimePub;
 if (xr.alpha) xr.alpha.regime = regimePub;
 
+// Dionysos publié dans cross_venue_signals.json (onglet Chimera) : horloge thermodynamique, pièges, journal Red-Team
+const dionysosPub = { at: new Date(now).toISOString(), thermo, traps: Object.fromEntries(Object.entries(eco).filter(([, x]) => x.crowd)),
+  redTeam: { total: ecoState?.redTeam?.total ?? 0, vetoes: ecoState?.redTeam?.vetoes ?? 0, halved: ecoState?.redTeam?.halved ?? 0, recent: (ecoState?.redTeam?.log || []).slice(-20) },
+  ecologyPoints: Object.fromEntries(Object.entries(ecoState?.coins || {}).map(([c, pts]) => [c, pts.length])) };
 const summary = {
   at: next.lastTick, dryRun: dry,
   snapshot: { ageMin: snap.ageMin == null ? null : Math.round(snap.ageMin), fresh: snap.fresh, hl: snap.hl.length, pm: snap.pm.length, events: snap.events.length },
@@ -317,6 +365,9 @@ const summary = {
   ai,
   regime: regime ? { regime: regime.regime, source: regime.source, reasons: regime.reasons, next: regime.calendar.next, cut: regime.policy.cut, risk: regime.risk } : null,
   openrouter: { voter: orModels.map((m) => m.id), routing: orRouting },
+  dionysos: { thermo: Object.fromEntries(Object.entries(thermo).map(([k, x]) => [k, `${x.temperature} H=${x.hurst} ${x.phase}`])),
+    traps: Object.entries(eco).filter(([, x]) => Math.abs(x.trap_score) >= 0.2).map(([c, x]) => `${c} ${x.trap_score}${x.dynamic ? "" : " (statique)"}`),
+    redTeam: dionysosPub.redTeam.total ? `${dionysosPub.redTeam.vetoes} veto(s), ${dionysosPub.redTeam.halved} taille(s) ÷ 2 sur ${dionysosPub.redTeam.total}` : "aucun ordre examiné" },
   chimera: chimera ? { spectral: spectral?.regime ?? null, absorption: spectral?.absorption ?? null, blockTechShorts: !!spectral?.blockTechShorts, ...chimera.stats,
     top: chimera.top.map((a) => `${a.side} ${a.q.slice(0, 50)} ΔP=${a.dP} z=${a.z}`), injected: chimera.injected, bayes: bayesMult } : null,
   ranking: { active: ranking.active.length, target: ranking.target, cycle: ranking.applied ?? null, silent: ranking.models.filter((m) => m.cycleError).map((m) => `${m.model} : ${m.cycleError.code}`) },
@@ -348,7 +399,8 @@ if (!dry) {
   await store.writeJson(FILES.llmRanking, ranking);
   if (orCache) await store.writeJson(FILES.openrouterModels, orCache);
   await store.writeJson(FILES.regimeCache, regimeCache);
-  if (chimera) await store.writeJson(FILES.crossVenue, chimera);
+  if (chimera) await store.writeJson(FILES.crossVenue, { ...chimera, dionysos: dionysosPub });
+  if (ecoState) await store.writeJson(FILES.ecology, ecoState);
   if (xr.alpha && !noX) {
     if (xr.alpha.epsilon && !xr.alpha.epsilon.router.at && prevX?.epsilon?.router?.at) xr.alpha.epsilon.router = prevX.epsilon.router;   // dernier réveil connu
     await store.writeJson(FILES.xAlpha, xr.alpha);
