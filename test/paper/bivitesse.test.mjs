@@ -95,17 +95,17 @@ test("relégation D2 : observation de 45 trades clos ou 7 jours ; avant, seul DD
 
 /* ---------------- 3. idées et équipes Quant Vault ---------------- */
 
-test("Quant Vault : 15 équipes déterministes valides (dont 3 hybrides Gen-3), 7 modules, toutes les familles, admises une fois avec leur badge", () => {
+test("Quant Vault : 16 équipes déterministes valides (dont 4 Gen-3, Chimera compris), 7 modules, toutes les familles, admises une fois avec leur badge", () => {
   const lib = quantVaultLibrary(NOW);
-  assert.equal(lib.length, 15); assert.ok(lib.every((x) => validateBlueprint(x.blueprint).ok));
+  assert.equal(lib.length, 16); assert.ok(lib.every((x) => validateBlueprint(x.blueprint).ok));
   assert.deepEqual([...new Set(QUANT_VAULT_TEAMS.map((t) => t.module))], ["Kalman / DFM", "Facteurs cachés & covariance", "GJR-GARCH volatilité", "Bêta / contagion", "Cône de volatilité & frontière 3D", "Fama-MacBeth cross-section", "Hybrides Gen-3"]);
   assert.deepEqual([...new Set(lib.map((x) => x.family))].sort(), [...FAMILIES].sort());
   assert.ok(lib.some((x) => x.blueprint.universe.includes("ALL_PM")));                       // des équipes Polymarket
   assert.deepEqual(lib.map((x) => x.id), quantVaultLibrary(NOW + H).map((x) => x.id));        // identifiants stables
   const bench = () => ({ trades: 20, profitFactor: 1.3, winRate: 0.5, maxDrawdown: 0.1, sharpe: 1, psr: 0.8, stressSurvivalRate: 0.8 });
   let st = admitBlueprints(emptyLeagues(), lib, { now: NOW, bench });
-  assert.equal(st.entries.length, 15); assert.ok(st.entries.every((e) => e.src === "vault" && /^Quant Vault · /.test(e.badge)));
-  assert.equal(admitBlueprints(st, lib, { now: NOW + 25 * H, bench }).entries.length, 15);    // jamais rejouées
+  assert.equal(st.entries.length, 16); assert.ok(st.entries.every((e) => e.src === "vault" && /^Quant Vault · /.test(e.badge)));
+  assert.equal(admitBlueprints(st, lib, { now: NOW + 25 * H, bench }).entries.length, 16);    // jamais rejouées
   assert.equal(updateLedger(null, st, NOW).strategies[0].source.startsWith("Quant Vault · "), true);
 });
 

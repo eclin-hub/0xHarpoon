@@ -44,6 +44,9 @@ import { quantVaultLibrary } from "../lib/paper/quant_vault.mjs";
 import { refreshPmCatalog } from "../lib/paper/pm_catalog.mjs";
 import { runFastTick } from "../lib/paper/fast_tick.mjs";
 import { withMarketContext } from "../lib/paper/market_context.mjs";
+import { crossVenueScan, crossVenueCandidates } from "../lib/paper/cross_venue.mjs";
+import { spectralRegime, spectralContext, spectralVeto, withSpectral } from "../lib/paper/spectral_regime.mjs";
+import { bayesTable, labelTrades, multipliersFor } from "../lib/paper/bayesian_weights.mjs";
 import { appendFile } from "node:fs/promises";
 
 const args = process.argv.slice(2);
@@ -228,13 +231,26 @@ if (xr.alpha?.infinity?.blueprints) {   // statut des Blueprints dans la bibliot
 // IA (SPEC §4) : réveillée seulement sur événement ; l'exécution passe par le moteur de risque puis le simulateur
 let p = t.portfolio, point = t.point;
 const trades = [...t.trades], votesLog = [];
+// Project Chimera : régime spectral (PCA glissante), inefficiences Polymarket ↔ Hyperliquid, poids bayésiens des votants par
+// régime. Jamais bloquant ; publié dans cross_venue_signals.json. Les inefficiences les plus sûres (LONG Oui / Non, 2 au plus)
+// rejoignent le dossier comme candidats Polymarket, soumis au même vote et au même moteur de risque.
+let chimera = null, spectral = null, bayesMult = null, cvScan = null;
+try {
+  spectral = spectralRegime(live.series);
+  cvScan = crossVenueScan({ pmCatalog, pmHistory: pmHist, pmMarkets: pmi.cache, series: live.series, markets: extra.markets, now });
+  const table = bayesTable(labelTrades(shadow, live.series));
+  bayesMult = spectral?.regime ? multipliersFor(table, spectral.regime) : null;
+  const xvCands = crossVenueCandidates(cvScan, { portfolio: t.portfolio, taken: dossier.candidates });
+  if (xvCands.length) { dossier.candidates = [...dossier.candidates, ...xvCands]; dossier.wakeLLM = true; }
+  chimera = { ...cvScan, spectral, bayes: { regime: spectral?.regime ?? null, active: bayesMult, table }, injected: xvCands.map((c) => c.id) };
+} catch (e) { problems.push(`chimera : ${e.message || e}`); }
 // contexte de marché des candidats Hyperliquid (tendance 24 h / 7 j, position dans le range 7 j, déséquilibre du carnet) :
 // ajouté à leurs métriques avant le vote (market_context.mjs). Jamais bloquant.
 try {
   const ctxCoins = [...new Set(dossier.candidates.filter((c) => c.venue === "hl" && c.type !== "pair" && c.coin).map((c) => c.coin))].slice(0, 8);
   const books = {};
   if (!noNet) for (const coin of ctxCoins) { try { books[coin] = await fetchL2Book(coin); } catch { /* carnet indisponible : champ absent */ } }
-  dossier.candidates = withMarketContext(dossier.candidates, live.series, { books, now });
+  dossier.candidates = withMarketContext(dossier.candidates, live.series, { books, now, crossVenue: cvScan });
 } catch (e) { problems.push(`contexte de marché : ${e.message || e}`); }
 const wake = wakeReasons({ dossier, portfolio: p, markets: extra.markets, now });
 const ai = { wake, mode: noNet || noLlm ? "désactivé" : wake.length ? null : "en veille", decisions: [], refused: [], models: [] };
@@ -242,7 +258,7 @@ if (!ai.mode) {
   const router = llmRouter;
   if (!router.available().length) { ai.mode = "secours"; problems.push("aucune clé LLM (DEEPSEEK_API_KEY, GROQ_API_KEY, OPENROUTER_API_KEY) : agent de secours, aucune ouverture"); }
   else {
-    const d = await decide({ router, dossier, portfolio: p, markets: extra.markets, now, xContext, ranking, regime: regimeContext(regime) });
+    const d = await decide({ router, dossier, portfolio: p, markets: extra.markets, now, xContext, ranking, regime: regimeContext(regime), spectral: spectralContext(spectral), bayes: bayesMult });
     ranking = recordCycle({ ...ranking, health: updateHealth(ranking.health, router.log, now) }, d.weights ?? {}, router.log);
     if (xr.alpha && d.mode !== "fallback") xr.alpha.epsilon.router = { injected: d.xInjected.length > 0, at: new Date(now).toISOString(), tickers: d.xInjected };
     const exits = {};   // dernière fermeture complète par actif ou marché (délai de ré-entrée)
@@ -252,8 +268,11 @@ if (!ai.mode) {
     const mix = mixDecisions(d.decisions, dossier, champions, metaWeights(champions, p, metaCfg), { tickerOf: (c) => TICKER_OF[c] ?? c, cfg: metaCfg });
     leagues.meta = { ...leagues.meta, ...metaWeights(champions, p, metaCfg), mixed: mix.mixed, vetoed: mix.vetoed };
     // régime de stress : taille × 0,5 et conviction minimale 70 pour toute nouvelle ouverture (risk.mjs)
-    const ex = await executeDecisions(p, mix.decisions, dossier, { markets: extra.markets, deps: { fetchL2Book, fetchBook }, now, exits }, withRegime(CONFIG, regime));
-    ex.refused.push(...mix.vetoed);
+    // régime spectral : ROTATION à divergence tech positive → pas de SHORT sur actions / indices ; SYSTEMIC_HERDING → taille
+    // × 0,65 et au plus 2 positions du panier corrélé dans le même sens (withSpectral, cumulé au régime macro)
+    const sv = spectralVeto(mix.decisions, dossier, spectral);
+    const ex = await executeDecisions(p, sv.decisions, dossier, { markets: extra.markets, deps: { fetchL2Book, fetchBook }, now, exits }, withSpectral(withRegime(CONFIG, regime), spectral));
+    ex.refused.push(...mix.vetoed, ...sv.vetoed);
     if (mix.mixed.length) votesLog.push(...mix.mixed.map((m) => ({ at: new Date(now).toISOString(), type: "meta", candidate_id: m.id, ...m })));
     p = ex.portfolio; trades.push(...ex.trades); votesLog.push(...d.votes, ...d.records);
     shadow = addShadows(shadow, d.votes, dossier, now).book;
@@ -298,6 +317,8 @@ const summary = {
   ai,
   regime: regime ? { regime: regime.regime, source: regime.source, reasons: regime.reasons, next: regime.calendar.next, cut: regime.policy.cut, risk: regime.risk } : null,
   openrouter: { voter: orModels.map((m) => m.id), routing: orRouting },
+  chimera: chimera ? { spectral: spectral?.regime ?? null, absorption: spectral?.absorption ?? null, blockTechShorts: !!spectral?.blockTechShorts, ...chimera.stats,
+    top: chimera.top.map((a) => `${a.side} ${a.q.slice(0, 50)} ΔP=${a.dP} z=${a.z}`), injected: chimera.injected, bayes: bayesMult } : null,
   ranking: { active: ranking.active.length, target: ranking.target, cycle: ranking.applied ?? null, silent: ranking.models.filter((m) => m.cycleError).map((m) => `${m.model} : ${m.cycleError.code}`) },
   metrics: { sharpe: metrics.performance.sharpe, maxDrawdown: metrics.performance.maxDrawdown, closedTrades: metrics.trades.closed, shadowOpen: shadow.open.length, shadowClosed: sh.closed.length },
   leagues: { d1q: leagues.entries.filter((e) => e.division === "D1Q").length, d2: leagues.entries.filter((e) => e.division === "D2").length,
@@ -327,6 +348,7 @@ if (!dry) {
   await store.writeJson(FILES.llmRanking, ranking);
   if (orCache) await store.writeJson(FILES.openrouterModels, orCache);
   await store.writeJson(FILES.regimeCache, regimeCache);
+  if (chimera) await store.writeJson(FILES.crossVenue, chimera);
   if (xr.alpha && !noX) {
     if (xr.alpha.epsilon && !xr.alpha.epsilon.router.at && prevX?.epsilon?.router?.at) xr.alpha.epsilon.router = prevX.epsilon.router;   // dernier réveil connu
     await store.writeJson(FILES.xAlpha, xr.alpha);

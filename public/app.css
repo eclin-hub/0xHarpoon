@@ -451,3 +451,12 @@ a.flash-item:hover span:nth-child(3) { text-decoration: underline; }
 .mrow:hover, .mrow:focus { background: rgba(34, 230, 255, 0.08); outline: none; }
 .msel { margin: 10px 0 0; display: flex; gap: 6px; align-items: center; flex-wrap: wrap; font-size: .86rem; }
 textarea { background: rgba(5, 8, 22, 0.7); border: 1px solid var(--line); border-radius: 10px; padding: 8px 11px; font: inherit; font-size: .84rem; }
+
+/* Project Chimera : jauge d'absorption systémique (λ₁ / Σλ) */
+.chim-gauge { margin-top: 12px; }
+.chim-track { position: relative; height: 12px; border-radius: 99px; background: rgba(255, 255, 255, 0.06); border: 1px solid var(--line); overflow: visible; }
+.chim-fill { height: 100%; border-radius: 99px; background: linear-gradient(90deg, var(--mint), var(--cyan)); box-shadow: 0 0 14px rgba(34, 230, 255, 0.35); transition: width .9s cubic-bezier(.2,.9,.2,1); }
+.chim-fill.hot { background: linear-gradient(90deg, var(--amber), var(--rose)); box-shadow: 0 0 14px rgba(255, 61, 134, 0.4); }
+.chim-thr { position: absolute; top: -5px; bottom: -5px; width: 2px; background: var(--rose); border-radius: 2px; }
+.chim-scale { position: relative; height: 16px; margin-top: 4px; font-size: 0.64rem; color: var(--muted); }
+.chim-scale span { position: absolute; transform: translateX(-50%); } .chim-scale span:first-child { left: 0; transform: none; } .chim-scale span:last-child { right: 0; transform: none; }
