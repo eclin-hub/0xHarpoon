@@ -23,7 +23,7 @@ import { LLMRouter, metaWeights, mixDecisions, META, DEFAULT_PROVIDERS, discover
 import { evaluateMacroRegime, emptyRegimeCache, regimeContext, withRegime, STRESS, REGIME_CFG } from "../lib/paper/regime_agent.mjs";
 import { fetchCalendar } from "../lib/alt.mjs";
 import { emptyLeagues, admitBlueprints, maybeMutate, defaultMutator, updateLiveMarket, stepLeagues, championSignals, libraryStatus, TICKER_OF, updateLedger,
-  migrateUniverses, leagueAssets, leagueView, rescueRelegated } from "../lib/paper/league_engine.mjs";
+  migrateUniverses, leagueAssets, leagueView, rescueRelegated, rollPmUniverses } from "../lib/paper/league_engine.mjs";
 import { buildCatalog, isPmKey } from "../lib/paper/universe.mjs";
 import { wakeReasons, decide } from "../lib/paper/decision.mjs";
 import { executeDecisions } from "../lib/paper/execute.mjs";
@@ -38,11 +38,12 @@ import { borderCandidates, borderNeeds, markSeen, pmMoverCandidates } from "../l
 import { runXAlpha, promptContext, compileLibrary, blueprintExtractor, builderScorer } from "../lib/paper/x_scraper.mjs";
 import { withExplain } from "../lib/paper/explain.mjs";
 import { emptyRanking, rankModels, updateHealth, recordCycle } from "../lib/paper/llm_ranking.mjs";
-import { updatePmHistory, backfillPmHistory, asHistory } from "../lib/paper/pm_history.mjs";
+import { updatePmHistory, backfillPmHistory, asHistory, ingestCatalog } from "../lib/paper/pm_history.mjs";
 import { fetchPriceHistory } from "../lib/pm.mjs";
 import { quantVaultLibrary } from "../lib/paper/quant_vault.mjs";
 import { refreshPmCatalog } from "../lib/paper/pm_catalog.mjs";
 import { runFastTick } from "../lib/paper/fast_tick.mjs";
+import { withMarketContext } from "../lib/paper/market_context.mjs";
 import { appendFile } from "node:fs/promises";
 
 const args = process.argv.slice(2);
@@ -116,6 +117,9 @@ let pmHist = updatePmHistory(await store.readJson(FILES.pmHistory).catch(() => n
 // catalogue Polymarket public (pm_catalog.json) : relais pour « Mon Portefeuille » (Polymarket bloqué en France par l'ANJ)
 let pmCatalog = (await store.readJson(FILES.pmCatalog).catch(() => null)) ?? null;
 if (!noNet) { const pc = await refreshPmCatalog(pmCatalog, { now, pmHistory: pmHist }); pmCatalog = pc.catalog; if (pc.error) problems.push(pc.error); }
+// cotes du catalogue versées dans pm_history.json pour les marchés déjà suivis (les deux issues) : une issue quittée par
+// les baleines garde une cote fraîche au lieu de se figer
+pmHist = ingestCatalog(pmHist, pmCatalog, { now }).ph;
 // livre principal : les 3 plus forts mouvements de cote Polymarket (2 h / 24 h) soumis au vote à chaque cycle, en plus des
 // autres candidats (LONG de l'issue qui monte ou de l'issue opposée, jamais de SHORT, un pari par marché)
 const pmMoves = pmMoverCandidates(pmHist, { pmCatalog, portfolio: t.portfolio, taken: [...sel.candidates, ...border.candidates], now });
@@ -162,6 +166,8 @@ let live = (await store.readJson(FILES.leagueMarket).catch(() => null)) ?? { ser
 // l'élargissement migrées une fois vers le groupe de leur classe ; actifs à suivre = univers résolus des stratégies actives
 let catalog = buildCatalog({ markets: extra.markets, history: asHistory(pmHist, history), now });
 leagues = migrateUniverses(leagues, now);
+// marchés Polymarket résolus ou figés dans un univers explicite : remplacés par des marchés vivants du même thème
+try { leagues = rollPmUniverses(leagues, catalog, asHistory(pmHist, history), now); } catch (e) { problems.push(`ligues : univers Polymarket : ${e.message || e}`); }
 const leagueExtra = leagueAssets(leagues, catalog);
 // amorçage des cotes des ligues sous 48 points par l'historique public du CLOB (prices-history, 1 h)
 if (!noNet) try {
@@ -222,6 +228,14 @@ if (xr.alpha?.infinity?.blueprints) {   // statut des Blueprints dans la bibliot
 // IA (SPEC §4) : réveillée seulement sur événement ; l'exécution passe par le moteur de risque puis le simulateur
 let p = t.portfolio, point = t.point;
 const trades = [...t.trades], votesLog = [];
+// contexte de marché des candidats Hyperliquid (tendance 24 h / 7 j, position dans le range 7 j, déséquilibre du carnet) :
+// ajouté à leurs métriques avant le vote (market_context.mjs). Jamais bloquant.
+try {
+  const ctxCoins = [...new Set(dossier.candidates.filter((c) => c.venue === "hl" && c.type !== "pair" && c.coin).map((c) => c.coin))].slice(0, 8);
+  const books = {};
+  if (!noNet) for (const coin of ctxCoins) { try { books[coin] = await fetchL2Book(coin); } catch { /* carnet indisponible : champ absent */ } }
+  dossier.candidates = withMarketContext(dossier.candidates, live.series, { books, now });
+} catch (e) { problems.push(`contexte de marché : ${e.message || e}`); }
 const wake = wakeReasons({ dossier, portfolio: p, markets: extra.markets, now });
 const ai = { wake, mode: noNet || noLlm ? "désactivé" : wake.length ? null : "en veille", decisions: [], refused: [], models: [] };
 if (!ai.mode) {
