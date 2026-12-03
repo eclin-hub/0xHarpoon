@@ -3,7 +3,8 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import vm from "node:vm";
-import { parseThreshold, dateFromTitle, probHL, Phi, analyzeMarket, leadLag, crossVenueScan, crossVenueCandidates, realizedVol } from "../../lib/paper/cross_venue.mjs";
+import { parseThreshold, dateFromTitle, probHL, Phi, analyzeMarket, leadLag, crossVenueScan, crossVenueCandidates, realizedVol, thresholdMarkets } from "../../lib/paper/cross_venue.mjs";
+import { resolvePmTokens, pmTokensFromSnapshot, pmTokenOf } from "../../lib/paper/pminfo.mjs";
 import { jacobiEigen, correlation, spectralRegime, withSpectral, spectralVeto, spectralContext } from "../../lib/paper/spectral_regime.mjs";
 import { bayesTable, multipliersFor, tiltWeights, labelTrades } from "../../lib/paper/bayesian_weights.mjs";
 import { crossVenueBias, withMarketContext } from "../../lib/paper/market_context.mjs";
@@ -255,4 +256,38 @@ test("panneau Chimera : repli gracieux (fichier absent, vide, partiel) et rendu 
   const core = readFileSync(new URL("../../public/core.js", import.meta.url), "utf8"), idx = readFileSync(new URL("../../public/index.html", import.meta.url), "utf8"), snap = readFileSync(new URL("../../scripts/snapshot.mjs", import.meta.url), "utf8");
   assert.match(core, /id: "chimera"/); assert.match(idx, /chimera_core\.js[\s\S]*chimera\.js/); assert.match(snap, /"chimera_core\.js", "chimera\.js"/);
   assert.match(readFileSync(new URL("../../public/chimera.js", import.meta.url), "utf8"), /App\.views\.chimera/);
+});
+
+test("jeton Non manquant (marché suivi par pm_history, issue Oui seule) : résolu par le CLOB, gardé en cache, signal LONG Non retenu", async () => {
+  const NOW2 = Date.UTC(2026, 11, 3, 0, 10), H2 = 3600e3, CID = "0x01c4f328aefc2054b29c05e989ce60eb39000000000000000000000000000000";
+  // BTC très calme (σ plancher) à 59 000 $, Polymarket paie 40 % un passage sous 30 000 $ en 4 semaines : LONG Non
+  const t = Array.from({ length: 400 }, (_, i) => NOW2 - (399 - i) * H2), series = { BTC: { t, c: t.map((_, i) => 59_000 * (1 + 0.001 * Math.sin(i))), funding: t.map(() => 0) } };
+  const pmHistory = { pm: { [`${CID}|Yes`]: { cid: CID, outcome: "Yes", title: "Will Bitcoin dip to $30,000 in December?", token: "111", pts: [[NOW2 - 2 * H2, 0.4], [NOW2 - H2, 0.4], [NOW2, 0.4]] } } };
+  const pmMarkets = { [CID]: { title: "Will Bitcoin dip to $30,000 in December?", endDate: "2027-01-01" } };
+  // avant : pas de jeton Non → le signal est écarté sans bruit
+  const before = crossVenueScan({ pmHistory, pmMarkets, series, now: NOW2 });
+  assert.equal(before.top[0]?.side, "LONG No"); assert.equal(before.top[0].noToken, null);
+  assert.deepEqual(crossVenueCandidates(before, { minConf: 0 }), []);
+  assert.deepEqual(thresholdMarkets({ pmHistory, pmMarkets, now: NOW2 }).filter((m) => !m.no?.token).map((m) => m.cid), [CID]);
+  // résolution : relevé des baleines sans le jeton Non, puis CLOB /markets/{cid}
+  const known = pmTokensFromSnapshot({ pm: [{ positions: [{ cid: CID, outcome: "Yes", token: "111" }] }] }, pmHistory);
+  assert.deepEqual(known[CID.toLowerCase()], { Yes: "111" });
+  let calls = 0;
+  const fetchTokens = async (cid) => { calls++; assert.equal(cid, CID.toLowerCase()); return [{ token: "111", outcome: "Yes" }, { token: "222", outcome: "No" }]; };
+  const r = await resolvePmTokens([CID], pmMarkets, { known, fetchTokens, now: NOW2 });
+  assert.equal(calls, 1); assert.equal(r.filled, 1); assert.deepEqual(r.errors, []);
+  assert.equal(pmTokenOf(r.cache, CID, "No"), "222"); assert.equal(pmMarkets[CID].tokens, undefined);        // cache d'origine intact
+  const after = crossVenueScan({ pmHistory, pmMarkets: r.cache, series, now: NOW2 });
+  assert.equal(after.top[0].noToken, "222"); assert.equal(after.top[0].yesToken, "111");
+  const c = crossVenueCandidates(after, { minConf: 0 });
+  assert.equal(c.length, 1); assert.equal(c[0].token, "222"); assert.equal(c[0].outcome, "No");
+  // déjà en cache : aucun nouvel appel ; marché introuvable : un essai par jour, erreur explicite
+  await resolvePmTokens([CID], r.cache, { fetchTokens, now: NOW2 + H2 }); assert.equal(calls, 1);
+  const bad = await resolvePmTokens(["0x" + "ab".repeat(32)], {}, { fetchTokens: async () => { calls++; throw new Error("HTTP 404"); }, now: NOW2 });
+  assert.match(bad.errors[0], /CLOB 0xabababab… : HTTP 404/);
+  await resolvePmTokens(["0x" + "ab".repeat(32)], bad.cache, { fetchTokens: async () => { calls++; return []; }, now: NOW2 + H2 }); assert.equal(calls, 2);
+  // sans réseau (fetchTokens null) : rien n'est inventé ; plafond d'appels par cycle
+  assert.equal((await resolvePmTokens([CID], {}, { now: NOW2 })).filled, 0);
+  const many = Array.from({ length: 20 }, (_, i) => "0x" + String(i).padStart(64, "0"));
+  assert.equal((await resolvePmTokens(many, {}, { fetchTokens: async () => [{ token: "1", outcome: "Yes" }, { token: "2", outcome: "No" }], max: 15, now: NOW2 })).calls, 15);
 });

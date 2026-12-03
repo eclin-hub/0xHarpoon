@@ -80,7 +80,7 @@ test("vote JSON valide sans horizon_hours ni invalidation : normalisé avec des 
 
 /* ---------------- 5. OpenRouter et panel ---------------- */
 
-test("OpenRouter : Nemotron, DeepSeek-R1, QwQ, Gemma 4 exclus ; llama-3.3-70b / qwen-2.5-72b / mistral-small préférés ; openrouter/free en ombre s'ils sont là", () => {
+test("OpenRouter : Nemotron, DeepSeek-R1, QwQ, Gemma 4 exclus ; llama-3.3-70b / qwen-2.5-72b / mistral-small préférés ; openrouter/free ne vote plus (compilation seulement)", () => {
   const M = (id, created = 1) => ({ id, created, pricing: { prompt: "0", completion: "0" }, architecture: { input_modalities: ["text"], output_modalities: ["text"] }, supported_parameters: ["response_format"] });
   const cat = { data: [M("nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free", 9), M("nvidia/nemotron-3-ultra-550b-a55b:free", 9), M("deepseek/deepseek-r1-distill-llama-70b:free", 9), M("qwen/qwq-32b:free", 9),
     M("google/gemma-4-31b-it:free", 9), M("acme/big-120b:free", 9), M("mistralai/mistral-small-3.1-24b-instruct:free"), M("meta-llama/llama-3.3-70b-instruct:free"), M("qwen/qwen-2.5-72b-instruct:free")] };
@@ -89,11 +89,12 @@ test("OpenRouter : Nemotron, DeepSeek-R1, QwQ, Gemma 4 exclus ; llama-3.3-70b / 
   const routing = selectFreeModels(cat, DEFAULT_PROVIDERS, { now: NOW, cfg: { ...OPENROUTER_CFG, max: 10, requireSize: false } }).map((m) => m.id);
   assert.ok(!routing.some((id) => /nemotron|deepseek-r1|qwq|gemma-4/i.test(id)), routing.join());
   const withPref = new LLMRouter({ env: { OPENROUTER_API_KEY: "o" }, providers: withDiscovered(DEFAULT_PROVIDERS, selectFreeModels(cat, DEFAULT_PROVIDERS, { now: NOW }), []) });
-  assert.deepEqual(withPref.available().map((m) => m.model), ["meta-llama/llama-3.3-70b-instruct:free", "qwen/qwen-2.5-72b-instruct:free"]);
-  assert.deepEqual(withPref.shadowModels().map((m) => m.model), ["openrouter/free"]);
-  // catalogue réel du 30/11/2026 : aucun préféré → openrouter/free reste votant de secours
+  assert.deepEqual(withPref.rankable().map((m) => m.model), ["meta-llama/llama-3.3-70b-instruct:free", "qwen/qwen-2.5-72b-instruct:free"]);
+  assert.deepEqual(withPref.shadowModels(), []);
+  // catalogue réel : aucun modèle découvert → OpenRouter n'a plus de votant ; openrouter/free reste compilateur de secours
   const none = new LLMRouter({ env: { OPENROUTER_API_KEY: "o" }, providers: withDiscovered(DEFAULT_PROVIDERS, [], []) });
-  assert.deepEqual(none.available().map((m) => m.model), ["openrouter/free"]);
+  assert.deepEqual(none.rankable(), []);
+  assert.deepEqual(none.available().map((m) => [m.model, m.role]), [["openrouter/free", "compiler"]]);
 });
 
 test("panel : deepseek-flash compile mais ne vote pas ; deepseek-v4-pro vote seulement si un candidat passe le filtre", async () => {

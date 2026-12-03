@@ -160,6 +160,11 @@ Les 3 violations de convexité, à valider seulement si les règles de résoluti
 ## 4. Points ouverts
 
 1. **deepseek-v4-pro** : la troncature par le raisonnement lui fait manquer environ 1 cycle sur 2. **Corrigé dans un commit suivant** : quand la réponse revient vide et tronquée (`finish_reason length`), une seule relance part avec 12 000 tokens (`DEEPSEEK_PRO_RETRY_TOKENS`) et elle est journalisée (`retried`). Un JSON partiel garde la récupération vote par vote, et les autres modèles ne sont jamais relancés. Effet à confirmer sur les cycles réels.
-2. **openrouter/free** : délai dépassé à chaque cycle. À retirer du socle, ou à remplacer par un modèle découvert.
-3. **Marchés Chimera sans `noToken`** (34 sur 130) : résoudre le token Non par le CLOB, pour ne pas perdre de signaux LONG Non.
-4. **Dionysos** : la lecture dynamique de Lotka-Volterra reste limitée à BTC et HYPE, faute de profondeur L2 enregistrée pour les autres actifs.
+2. **openrouter/free** : **corrigé**. Il est passé au rôle `compiler` : il ne vote plus, n'arbitre plus et n'est plus classé. Il reste le dernier secours des tâches de compilation et de mutation. Le panel compte maintenant gpt-oss-120b, qwen3.8-27b et deepseek-v4-pro (ce dernier sur signal) : 3 votants pondérés à ⅓ chacun, quorum de 2.
+3. **Marchés Chimera sans `noToken`** : **corrigé**.
+   - Pour un marché à seuil sans jeton Non, `resolvePmTokens` lit d'abord le relevé des baleines et `pm_history`, puis interroge le CLOB (`/markets/{cid}`, au plus 15 appels par cycle).
+   - Le résultat est mis en cache dans `pm_markets.json`. `thresholdMarkets` utilise ce cache.
+   - Au 03/12 00:35, les sources locales ne couvraient aucun des 38 marchés concernés : le CLOB les complétera en 3 cycles environ.
+4. **Lotka-Volterra limité à BTC et HYPE** : **corrigé**.
+   - Le panier principal (BTC, ETH, SOL, HYPE, XRP, DOGE, NVDA, SOXL, BRENTOIL) reçoit un carnet L2 à chaque cycle horaire : 9 requêtes `l2Book` séquentielles, espacées de 150 ms, qui réutilisent les carnets déjà chargés (`collectBooks`).
+   - La lecture dynamique demande 6 points de profondeur : tout le panier y passera environ 6 h après le déploiement.

@@ -4,7 +4,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import vm from "node:vm";
 import { hurstRS, expectedRS, thermoState, temperatureClass, hurstPhase, thermoVeto, thermoMap, pmJumpSeries } from "../../lib/paper/thermodynamics.mjs";
-import { updateEcology, trapScore, ecologyMap, predatorVeto, LV_CFG } from "../../lib/paper/predator_prey.mjs";
+import { updateEcology, trapScore, ecologyMap, predatorVeto, LV_CFG, ECO_BASKET, collectBooks } from "../../lib/paper/predator_prey.mjs";
 import { attacks, redTeam, logRedTeam } from "../../lib/paper/red_team.mjs";
 import { physicsAt, antigenOf, autopsy, vaccinate, immuneLibrary } from "../../lib/paper/immune_evolution.mjs";
 import { quantVaultLibrary } from "../../lib/paper/quant_vault.mjs";
@@ -212,4 +212,34 @@ test("panneau Dionysos : repli gracieux et rendu (températures, Hurst, pièges,
   assert.deepEqual([m.redTeam.total, m.redTeam.vetoes, m.redTeam.halved], [9, 2, 3]); assert.equal(m.redTeam.recent[0].hits, "piège, retard"); assert.equal(m.redTeam.recent[0].verdict, "Veto");
   const view = readFileSync(new URL("../../public/chimera.js", import.meta.url), "utf8");
   assert.match(view, /Dionysos · Physique, Écologie & Red-Team/); assert.match(view, /dz\.thermo/);
+});
+
+test("relevé L2 du panier principal : 9 carnets à chaque cycle, Lotka-Volterra dynamique sur tout le panier (plus seulement BTC / HYPE)", async () => {
+  assert.deepEqual([...ECO_BASKET], ["BTC", "ETH", "SOL", "HYPE", "XRP", "DOGE", "xyz:NVDA", "xyz:SOXL", "xyz:BRENTOIL"]);
+  const book = (k) => ({ bids: [[100, 50 + k], [99, 40]], asks: [[101, 45 + k], [102, 30]] });
+  // un carnet déjà chargé (candidat du cycle) est réutilisé ; requêtes séquentielles espacées ; un échec n'arrête rien
+  const asked = [], waits = [];
+  const fetchL2 = async (coin) => { asked.push(coin); if (coin === "DOGE") throw new Error("HTTP 429"); if (coin === "xyz:SOXL") return { bids: [], asks: [] }; return book(1); };
+  const r = await collectBooks(ECO_BASKET, fetchL2, { have: { HYPE: book(2) }, spacingMs: 150, sleep: async (ms) => { waits.push(ms); } });
+  assert.deepEqual(asked, ECO_BASKET.filter((c) => c !== "HYPE"));
+  assert.equal(r.fetched, 8); assert.deepEqual(waits, Array(7).fill(150));
+  assert.deepEqual(Object.keys(r.books).sort(), ECO_BASKET.filter((c) => !["DOGE", "xyz:SOXL"].includes(c)).sort());
+  assert.equal(r.books.HYPE.bids[0][1], 52);
+  assert.deepEqual(r.errors, ["DOGE : HTTP 429", "xyz:SOXL : carnet vide"]);
+  assert.deepEqual((await collectBooks(["BTC"], null)).books, {});                       // sans réseau : rien
+  // 14 cycles horaires avec OI et carnets pour tout le panier : chaque actif passe en lecture dynamique
+  let st = null;
+  const markets = Object.fromEntries(ECO_BASKET.map((c, i) => [c, { oi: 1e8 * (i + 1), funding: 0.00002 }]));
+  for (let k = 0; k < 14; k++) {
+    const mk = Object.fromEntries(Object.entries(markets).map(([c, m]) => [c, { ...m, oi: m.oi * (1 + 0.01 * Math.sin(k + c.length)) }]));
+    const bk = (await collectBooks(ECO_BASKET, async () => book(k % 3), { sleep: async () => {} })).books;
+    st = updateEcology(st, { markets: mk, books: bk, coins: ECO_BASKET, now: NOW + k * H });
+  }
+  for (const c of ECO_BASKET) assert.ok(st.coins[c].every((p) => p[2] > 0 && p[3] > 0), c);  // profondeur sur chaque point
+  const eco = ecologyMap(st, { markets });
+  assert.deepEqual(ECO_BASKET.filter((c) => eco[c].dynamic), [...ECO_BASKET]);
+  // sans carnet (ancien comportement) : OI seul, aucune lecture dynamique
+  let old = null;
+  for (let k = 0; k < 14; k++) old = updateEcology(old, { markets, coins: ECO_BASKET, now: NOW + k * H });
+  assert.ok(!Object.values(ecologyMap(old, { markets })).some((x) => x.dynamic));
 });

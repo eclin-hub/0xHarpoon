@@ -29,8 +29,8 @@ import { wakeReasons, decide } from "../lib/paper/decision.mjs";
 import { executeDecisions } from "../lib/paper/execute.mjs";
 import { markToMarket } from "../lib/paper/simulator.mjs";
 import { fetchL2Book, fetchOhlc } from "../lib/hl.mjs";
-import { fetchBook, fetchGammaMarket } from "../lib/pm.mjs";
-import { pmInfoFromSnapshot, resolvePmInfo, annotatePm, withSignalOdds } from "../lib/paper/pminfo.mjs";
+import { fetchBook, fetchGammaMarket, fetchResolution } from "../lib/pm.mjs";
+import { pmInfoFromSnapshot, resolvePmInfo, annotatePm, withSignalOdds, pmTokensFromSnapshot, resolvePmTokens } from "../lib/paper/pminfo.mjs";
 import { exitKey } from "../lib/paper/risk.mjs";
 import { emptyShadow, addShadows, updateShadows, modelStats } from "../lib/paper/shadow.mjs";
 import { summarize } from "../lib/paper/metrics.mjs";
@@ -44,11 +44,11 @@ import { quantVaultLibrary } from "../lib/paper/quant_vault.mjs";
 import { refreshPmCatalog } from "../lib/paper/pm_catalog.mjs";
 import { runFastTick } from "../lib/paper/fast_tick.mjs";
 import { withMarketContext } from "../lib/paper/market_context.mjs";
-import { crossVenueScan, crossVenueCandidates } from "../lib/paper/cross_venue.mjs";
+import { crossVenueScan, crossVenueCandidates, thresholdMarkets } from "../lib/paper/cross_venue.mjs";
 import { spectralRegime, spectralContext, spectralVeto, withSpectral } from "../lib/paper/spectral_regime.mjs";
 import { bayesTable, labelTrades, multipliersFor } from "../lib/paper/bayesian_weights.mjs";
 import { thermoMap, thermoVeto, pmJumpSeries } from "../lib/paper/thermodynamics.mjs";
-import { updateEcology, ecologyMap, predatorVeto } from "../lib/paper/predator_prey.mjs";
+import { updateEcology, ecologyMap, predatorVeto, ECO_BASKET, collectBooks } from "../lib/paper/predator_prey.mjs";
 import { redTeam, logRedTeam } from "../lib/paper/red_team.mjs";
 import { immuneLibrary } from "../lib/paper/immune_evolution.mjs";
 import { liquidationWall } from "../lib/paper/candidates.mjs";
@@ -211,14 +211,20 @@ const stress = STRESS.includes(regime?.regime);
 
 // Project Dionysos : état écologique (open interest, profondeur L2, funding par actif, ecology_state.json) et pièges
 // Lotka-Volterra, calculés avant les ligues (porte trap_veto des Blueprints) puis affinés avec les carnets des candidats.
-let ecoState = (await store.readJson(FILES.ecology).catch(() => null)) ?? null, eco = {}, thermo = {};
+let ecoState = (await store.readJson(FILES.ecology).catch(() => null)) ?? null, eco = {}, thermo = {}, ecoBooks = {};
 const keyOfCoin = (c) => TICKER_OF[c] ?? c;
 const liqWallOf = (coin) => { const m = extra.markets[coin], atr = data.ohlc?.[coin]?.atr; if (!(m?.mark > 0 && atr > 0) || !snap.hl?.length) return null;
   return { long: liquidationWall(snap.hl, coin, "long", m.mark, atr).share, short: liquidationWall(snap.hl, coin, "short", m.mark, atr).share }; };
-const ecoCoins = [...Object.keys(TICKER_OF), ...dossier.candidates.filter((c) => c.venue === "hl" && c.coin).map((c) => c.coin), ...t.portfolio.positions.filter((q) => q.venue === "hl").map((q) => q.coin)];
+const ecoCoins = [...Object.keys(TICKER_OF), ...ECO_BASKET, ...dossier.candidates.filter((c) => c.venue === "hl" && c.coin).map((c) => c.coin), ...t.portfolio.positions.filter((q) => q.venue === "hl").map((q) => q.coin)];
 try {
-  if (!noNet) ecoState = updateEcology(ecoState, { markets: extra.markets, coins: ecoCoins, now });
-  eco = ecologyMap(ecoState, { markets: extra.markets, liqWallOf });
+  // profondeur L2 du panier principal à chaque cycle (proies de Lotka-Volterra sur tout le panier, pas seulement les candidats)
+  if (!noNet) {
+    const lb = await collectBooks(ECO_BASKET, fetchL2Book, { have: extra.hlBooks });
+    ecoBooks = lb.books;
+    if (lb.errors.length) problems.push(`dionysos · carnets L2 : ${lb.errors.slice(0, 4).join(" ; ")}`);
+    ecoState = updateEcology(ecoState, { markets: extra.markets, books: ecoBooks, coins: ecoCoins, now });
+  }
+  eco = ecologyMap(ecoState, { markets: extra.markets, books: ecoBooks, liqWallOf });
 } catch (e) { problems.push(`dionysos · écologie : ${e.message || e}`); }
 try {
   // équipes natives Quant Vault (déterministes) + bibliothèque ∞ ; une équipe déjà admise n'est jamais rejouée
@@ -261,6 +267,13 @@ const trades = [...t.trades], votesLog = [];
 let chimera = null, spectral = null, bayesMult = null, cvScan = null, orpheus = null;
 try {
   spectral = spectralRegime(live.series);
+  // jeton Non des marchés à seuil connus seulement par pm_history : relevé des baleines, puis CLOB (gardé dans pm_markets.json)
+  try {
+    const noNo = thresholdMarkets({ pmCatalog, pmHistory: pmHist, pmMarkets: pmi.cache, now }).filter((m) => !m.no?.token || !m.yes?.token).map((m) => m.cid);
+    const tk = await resolvePmTokens(noNo, pmi.cache, { known: pmTokensFromSnapshot(snap, pmHist), fetchTokens: noNet ? null : async (cid) => (await fetchResolution(cid)).tokens, now });
+    pmi.cache = tk.cache;
+    problems.push(...tk.errors.slice(0, 5).map((e) => `chimera · jetons : ${e}`));
+  } catch (e) { problems.push(`chimera · jetons : ${e.message || e}`); }
   cvScan = crossVenueScan({ pmCatalog, pmHistory: pmHist, pmMarkets: pmi.cache, series: live.series, markets: extra.markets, now });
   const table = bayesTable(labelTrades(shadow, live.series));
   bayesMult = spectral?.regime ? multipliersFor(table, spectral.regime) : null;
@@ -282,7 +295,7 @@ try {
   // hurst, temp et trap_score ajoutés aux métriques des candidats Hyperliquid
   try {
     if (!noNet && Object.keys(books).length) ecoState = updateEcology(ecoState, { markets: extra.markets, books, coins: Object.keys(books), now });
-    eco = ecologyMap(ecoState, { markets: extra.markets, books, liqWallOf });
+    eco = ecologyMap(ecoState, { markets: extra.markets, books: { ...ecoBooks, ...books }, liqWallOf });
     const oiHist = Object.fromEntries(Object.entries(ecoState?.coins || {}).map(([c, pts]) => [keyOfCoin(c), pts.map((x) => [x[0], x[1]])]));
     const thKeys = [...new Set(["BTC", "ETH", "SOL", "HYPE", "XRP", "DOGE", "NVDA", "SOXL", "BRENTOIL", ...ctxCoins.map(keyOfCoin)])];
     thermo = thermoMap(live.series, { keys: thKeys, oiHist, pmJumps: pmJumpSeries(cvScan, pmHist) });

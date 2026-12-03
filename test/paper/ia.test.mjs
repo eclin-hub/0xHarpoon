@@ -234,13 +234,24 @@ const pass = (j) => ({ ok: true, value: j });
 const BALLOT = '{"votes":[]}';
 const okBallot = async () => new Response(JSON.stringify({ choices: [{ message: { content: BALLOT } }] }), { status: 200 });
 
-test("socle réel : Groq + OpenRouter votent, deepseek-flash compile seulement, deepseek-v4-pro sur signal et arbitrage ; requête chat completions, max_tokens par fournisseur", async () => {
+test("socle réel : Groq vote (openrouter/free retiré du vote le 03/12/2026), deepseek-flash compile seulement, deepseek-v4-pro sur signal et arbitrage ; requête chat completions, max_tokens par fournisseur", async () => {
   const calls = [];
   const f = async (url, init) => { calls.push({ url, headers: init.headers, body: JSON.parse(init.body) }); return okBallot(url); };
   const r = new LLMRouter({ env: { DEEPSEEK_API_KEY: "secret-d", GROQ_API_KEY: "k", OPENROUTER_API_KEY: "o" }, fetch: f, sleep: async () => {} });
   const sys = [{ role: "system", content: "Règles" }, { role: "user", content: "Dossier" }];
   const v = await r.collectAll(sys, pass);
-  assert.deepEqual(v.results.map((x) => x.model).sort(), ["openai/gpt-oss-120b", "openrouter/free", "qwen/qwen3.8-27b"]);
+  assert.deepEqual(v.results.map((x) => x.model).sort(), ["openai/gpt-oss-120b", "qwen/qwen3.8-27b"]);
+  assert.ok(!calls.some((c) => c.body.model === "openrouter/free"));                    // timeouts à ~100 % : plus de vote
+  assert.ok(!r.rankable().some((m) => m.model === "openrouter/free"));                  // ni de classement
+  {   // routeur à part : avec deepseek-v4-pro sur signal, 3 votants (quorum de 2) ; en compilation, openrouter/free dernier secours
+    const seen = [], env = { DEEPSEEK_API_KEY: "d", GROQ_API_KEY: "k", OPENROUTER_API_KEY: "o" };
+    const r2 = new LLMRouter({ env, fetch: async (url, init) => { seen.push(JSON.parse(init.body).model); return okBallot(url); }, sleep: async () => {} });
+    const sig = await r2.collectAll(sys, pass, { alsoRoles: ["signal-voter"] });
+    assert.deepEqual(sig.results.map((x) => x.model).sort(), ["deepseek-v4-pro", "openai/gpt-oss-120b", "qwen/qwen3.8-27b"]);
+    assert.ok(!seen.includes("openrouter/free"));
+    const comp = await r2.collect(1, sys, () => ({ ok: false, error: "x" }), { role: "compiler", prefer: [...(await import("../../lib/paper/router.mjs")).TASK_PREFER] });
+    assert.equal(comp.results.length, 0); assert.equal(seen.at(-1), "openrouter/free");
+  }
   assert.ok(!calls.some((c) => c.body.model === "deepseek-flash"));                     // compilateur, pas votant
   assert.ok(!calls.some((c) => c.body.model === "deepseek-v4-pro"));                    // pas de vote routinier
   const arb = await r.collect(1, sys, pass, { role: "arbiter", prefer: ["deepseek-v4-pro"] });
