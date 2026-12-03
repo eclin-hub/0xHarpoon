@@ -25,7 +25,7 @@ import { fetchCalendar } from "../lib/alt.mjs";
 import { emptyLeagues, admitBlueprints, maybeMutate, defaultMutator, updateLiveMarket, stepLeagues, championSignals, libraryStatus, TICKER_OF, updateLedger,
   migrateUniverses, leagueAssets, leagueView, rescueRelegated, rollPmUniverses, applyEarlyRelegations } from "../lib/paper/league_engine.mjs";
 import { buildCatalog, isPmKey } from "../lib/paper/universe.mjs";
-import { wakeReasons, decide } from "../lib/paper/decision.mjs";
+import { wakeReasons, decide, underlyingMoves } from "../lib/paper/decision.mjs";
 import { executeDecisions } from "../lib/paper/execute.mjs";
 import { markToMarket } from "../lib/paper/simulator.mjs";
 import { fetchL2Book, fetchOhlc } from "../lib/hl.mjs";
@@ -331,7 +331,10 @@ if (!ai.mode) {
   const router = llmRouter;
   if (!router.available().length) { ai.mode = "secours"; problems.push("aucune clé LLM (DEEPSEEK_API_KEY, GROQ_API_KEY, OPENROUTER_API_KEY) : agent de secours, aucune ouverture"); }
   else {
-    const d = await decide({ router, dossier, portfolio: p, markets: extra.markets, now, xContext, ranking, regime: regimeContext(regime), spectral: spectralContext(spectral), bayes: bayesMult });
+    // rendements 4 h / 24 h par sous-jacent (verrou anti-contre-tendance en krach), sous la clé de série et sous la clé Hyperliquid
+    const moves = underlyingMoves(live.series);
+    for (const [coin, T] of Object.entries(TICKER_OF)) if (moves[T]) moves[coin] ??= moves[T];
+    const d = await decide({ router, dossier, portfolio: p, markets: extra.markets, now, xContext, ranking, regime: regimeContext(regime), spectral: spectralContext(spectral), bayes: bayesMult, moves });
     ranking = recordCycle({ ...ranking, health: updateHealth(ranking.health, router.log, now) }, d.weights ?? {}, router.log);
     if (xr.alpha && d.mode !== "fallback") xr.alpha.epsilon.router = { injected: d.xInjected.length > 0, at: new Date(now).toISOString(), tickers: d.xInjected };
     const exits = {};   // dernière fermeture complète par actif ou marché (délai de ré-entrée)
