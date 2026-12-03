@@ -23,7 +23,7 @@ import { LLMRouter, metaWeights, mixDecisions, META, DEFAULT_PROVIDERS, discover
 import { evaluateMacroRegime, emptyRegimeCache, regimeContext, withRegime, STRESS, REGIME_CFG } from "../lib/paper/regime_agent.mjs";
 import { fetchCalendar } from "../lib/alt.mjs";
 import { emptyLeagues, admitBlueprints, maybeMutate, defaultMutator, updateLiveMarket, stepLeagues, championSignals, libraryStatus, TICKER_OF, updateLedger,
-  migrateUniverses, leagueAssets, leagueView, rescueRelegated, rollPmUniverses } from "../lib/paper/league_engine.mjs";
+  migrateUniverses, leagueAssets, leagueView, rescueRelegated, rollPmUniverses, applyEarlyRelegations } from "../lib/paper/league_engine.mjs";
 import { buildCatalog, isPmKey } from "../lib/paper/universe.mjs";
 import { wakeReasons, decide } from "../lib/paper/decision.mjs";
 import { executeDecisions } from "../lib/paper/execute.mjs";
@@ -229,6 +229,8 @@ try {
   leagues = rescueRelegated(leagues, ledgerPrev, { now });
   leagues = admitBlueprints(leagues, [...quantVaultLibrary(now).filter((b) => !tested.has(b.id)), ...(xr.alpha?.infinity?.blueprints || [])], { now });
   leagues = await maybeMutate(leagues, { now, mutator: noNet || noLlm ? null : defaultMutator({ catalog }) });
+  // relégations anticipées (EARLY_RELEGATIONS, une fois chacune) : avant stepLeagues, qui remplit la place libérée ce cycle
+  leagues = applyEarlyRelegations(leagues, undefined, { now });
   leagues = stepLeagues(leagues, live, { now, regime, catalog, traps: Object.fromEntries(Object.entries(eco).map(([c, x]) => [keyOfCoin(c), x.trap_score])) });
   // sélection immunitaire : une stratégie éliminée de D2 ce cycle est autopsiée (5 pires trades) et son descendant Gen-4
   // vacciné passe le Labo D1 avec le protocole 35 graines

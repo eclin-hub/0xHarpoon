@@ -5,7 +5,7 @@ import { coerceBlueprint, validateBlueprint, BLUEPRINT_PROMPT_V } from "../../li
 import { blueprintExtractor, runXAlpha, updateLibrary, ingest, X_CONFIG } from "../../lib/paper/x_scraper.mjs";
 import { generateScenario, runSyntheticBenchmark, GJR } from "../../lib/paper/synthetic_market.mjs";
 import { newBook } from "../../lib/paper/blueprint_eval.mjs";
-import { emptyLeagues, admitBlueprints, stepLeagues, maybeMutate, defaultMutator, championSignals, libraryStatus, updateLiveMarket, d1Verdict, LEAGUE } from "../../lib/paper/league_engine.mjs";
+import { emptyLeagues, admitBlueprints, stepLeagues, maybeMutate, defaultMutator, championSignals, libraryStatus, updateLiveMarket, d1Verdict, LEAGUE, applyEarlyRelegations, EARLY_RELEGATIONS } from "../../lib/paper/league_engine.mjs";
 import { metaWeights, mixDecisions, DEFAULT_PROVIDERS } from "../../lib/paper/router.mjs";
 
 const NOW = Date.UTC(2026, 10, 28, 12), H = 3600e3;
@@ -258,4 +258,43 @@ test("meta-ensemble : LLM 65 % / D3 35 % au prorata du PSR et de l'orthogonalit�
   assert.equal(m.decisions.find((d) => d.id === "c1").via, "unanimité + D3");
   // sans champion : décisions inchangées
   assert.deepEqual(mixDecisions(dec, dossier, [], metaWeights([], pf)).decisions, dec);
+});
+
+test("relégation anticipée (bilan du 03/12/2026) : autopsie des 5 pires trades, une seule fois, place remplie au cycle même", () => {
+  // stratégie en observation (17 trades < 45, 3 jours < 7) : le verdict automatique la garderait en D2
+  const losing = fakeBook(17, -0.002, { equity: 9_870 });
+  losing.trades.forEach((t, k) => Object.assign(t, { T: `PM:0x${k}|Yes`, side: "long", tOpen: NOW - (40 - k) * H }));
+  const ord = [{ order: "o-1", id: "fm", why: "relégation anticipée (test)" }];
+  const full = Array.from({ length: 5 }, (_, k) => d2Entry(`keep${k}`, fakeBook(3, 0.001)));
+  const st = { ...emptyLeagues(), entries: [d2Entry("fm", losing), ...full, { id: "q", name: "Qualifié", gen: "Gen-4", src: "vault", blueprint: BP, division: "D1Q", d1: PASS() }] };
+  assert.equal(stepLeagues(st, { series: {} }, { now: NOW }).entries.find((e) => e.id === "fm").division, "D2");
+  const s1 = applyEarlyRelegations(st, ord, { now: NOW });
+  const fm = s1.entries.find((e) => e.id === "fm");
+  assert.equal(fm.division, "OUT"); assert.match(fm.outReason, /^D2 : relégation anticipée \(test\) : 17 trades/);
+  assert.equal(fm.autopsy.trades.length, 5); assert.ok(fm.autopsy.trades.every((t, k, a) => t.pnl < 0 && (!k || a[k - 1].pnl <= t.pnl)));
+  assert.deepEqual(s1.earlyRelegations, ["o-1"]);
+  // idempotent : un ordre exécuté ne rejoue jamais, même si la stratégie revient en D2 (repêchage)
+  const back = structuredClone(s1); Object.assign(back.entries.find((e) => e.id === "fm"), { division: "D2", d2: { since: new Date(NOW).toISOString(), book: fakeBook(1, 0.01), metrics: null } });
+  assert.equal(applyEarlyRelegations(back, ord, { now: NOW + H }).entries.find((e) => e.id === "fm").division, "D2");
+  // stratégie déjà hors de D2 : ordre clos sans effet
+  const d3 = applyEarlyRelegations({ ...emptyLeagues(), entries: [d2Entry("fm", losing, { division: "D3" })] }, ord, { now: NOW });
+  assert.equal(d3.entries[0].division, "D3"); assert.deepEqual(d3.earlyRelegations, ["o-1"]);
+  // la place libérée est prise par le qualifié D1 au même cycle ; l'autopsie survit à la purge des éliminées
+  const s2 = stepLeagues(s1, { series: {} }, { now: NOW, cfg: { ...LEAGUE, d2: { ...LEAGUE.d2, maxPerFamily: Infinity } } });   // une seule famille ici
+  assert.equal(s2.entries.find((e) => e.id === "q").division, "D2");
+  assert.equal(s2.entries.filter((e) => e.division === "D2").length, 6);
+  assert.equal(s2.entries.find((e) => e.id === "fm").autopsy.trades.length, 5);
+  // ordre de production : Fama-MacBeth · Dérive des cotes
+  assert.ok(EARLY_RELEGATIONS.some((o) => o.id === "vault-fm-odds"));
+});
+
+test("purge des éliminées : par date d'élimination, jamais une autopsie pas encore vaccinée", () => {
+  const old = (k) => ({ id: `old${k}`, name: `old${k}`, gen: "Gen-1", blueprint: BP, division: "OUT", outAt: new Date(NOW - (100 - k) * H).toISOString(), outReason: "D1 : PF 0.9 < 1.15", d1: FAIL() });
+  // rang 0 du tableau : un vieux champion éliminé ce cycle, avec autopsie en attente de vaccin
+  const champ = d2Entry("champ", fakeBook(3, 0.001), { division: "OUT", outAt: new Date(NOW).toISOString(), outReason: "D2 : DD 20 % > 16 %", autopsy: { at: new Date(NOW).toISOString(), trades: [] } });
+  const entries = [champ, ...Array.from({ length: LEAGUE.outKeep + 2 }, (_, k) => old(k))];
+  const s = stepLeagues({ ...emptyLeagues(), entries }, { series: {} }, { now: NOW });
+  assert.ok(s.entries.some((e) => e.id === "champ"));
+  assert.equal(s.entries.filter((e) => e.division === "OUT").length, LEAGUE.outKeep);
+  assert.ok(!s.entries.some((e) => ["old0", "old1", "old2"].includes(e.id)));   // les plus anciennes partent
 });
