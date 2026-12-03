@@ -53,6 +53,8 @@ import { redTeam, logRedTeam } from "../lib/paper/red_team.mjs";
 import { immuneLibrary } from "../lib/paper/immune_evolution.mjs";
 import { liquidationWall } from "../lib/paper/candidates.mjs";
 import { acousticMap, measureCrowdHypnosis, findPolymarketConvexityBugs } from "../lib/paper/orpheus.mjs";
+import { detectWeatherMarkets, fetchWeatherEvents, collectForecasts } from "../lib/paper/weather_oracle.mjs";
+import { runZephyrCycle } from "../lib/paper/weather_strategies.mjs";
 import { appendFile } from "node:fs/promises";
 
 const args = process.argv.slice(2);
@@ -306,6 +308,23 @@ try {
       return Object.keys(add).length ? { ...c, metrics: { ...c.metrics, ...add } } : c; });
   } catch (e) { problems.push(`dionysos : ${e.message || e}`); }
 } catch (e) { problems.push(`contexte de marché : ${e.message || e}`); }
+// Project Zephyr : marchés Polymarket de température maximale quotidienne, ensemble Open-Meteo (ECMWF / GFS / ICON),
+// deux stratégies algorithmiques et leurs carnets 10 000 $ / 1 000 $ (ligue Zephyr parallèle). Aucun appel LLM, aucun
+// effet sur le carnet principal. Jamais bloquant ; publié dans zephyr.json (onglet Zephyr).
+let zephyr = null, zephyrPub = null, zephyrSummary = null;
+try {
+  zephyr = (await store.readJson(FILES.zephyrState).catch(() => null)) ?? null;
+  const wev = noNet ? { events: [], errors: [] } : await fetchWeatherEvents();
+  problems.push(...wev.errors);
+  const wGroups = detectWeatherMarkets({ events: wev.events, catalog: pmCatalog, now });
+  const fc = noNet || !wGroups.length ? null : await collectForecasts(wGroups, { cache: zephyr?.cache ?? {}, now });
+  if (fc) problems.push(...fc.errors.slice(0, 5));
+  const z = await runZephyrCycle(zephyr, { groups: wGroups, forecasts: fc, deps: { fetchBook, fetchResolution }, now, noNet });
+  zephyr = z.state; zephyrPub = z.pub;
+  problems.push(...z.problems.slice(0, 5));
+  zephyrSummary = { events: wev.events.length, groups: wGroups.length, signals: z.pub.signals.length, opened: z.opened,
+    league: z.state.entries.map((e) => `${e.id} ${e.division}${e.outReason ? " (" + e.outReason + ")" : ""} · ${e.books.paper.trades.length} trade(s), ${e.books.paper.positions.length} ouverte(s)`) };
+} catch (e) { problems.push(`zephyr : ${e.message || e}`); }
 const wake = wakeReasons({ dossier, portfolio: p, markets: extra.markets, now });
 const ai = { wake, mode: noNet || noLlm ? "désactivé" : wake.length ? null : "en veille", decisions: [], refused: [], models: [] };
 if (!ai.mode) {
@@ -390,6 +409,7 @@ const summary = {
   dionysos: { thermo: Object.fromEntries(Object.entries(thermo).map(([k, x]) => [k, `${x.temperature} H=${x.hurst} ${x.phase}`])),
     traps: Object.entries(eco).filter(([, x]) => Math.abs(x.trap_score) >= 0.2).map(([c, x]) => `${c} ${x.trap_score}${x.dynamic ? "" : " (statique)"}`),
     redTeam: dionysosPub.redTeam.total ? `${dionysosPub.redTeam.vetoes} veto(s), ${dionysosPub.redTeam.halved} taille(s) ÷ 2 sur ${dionysosPub.redTeam.total}` : "aucun ordre examiné" },
+  zephyr: zephyrSummary,
   chimera: chimera ? { spectral: spectral?.regime ?? null, absorption: spectral?.absorption ?? null, blockTechShorts: !!spectral?.blockTechShorts, ...chimera.stats,
     top: chimera.top.map((a) => `${a.side} ${a.q.slice(0, 50)} ΔP=${a.dP} z=${a.z}`), injected: chimera.injected, bayes: bayesMult } : null,
   ranking: { active: ranking.active.length, target: ranking.target, cycle: ranking.applied ?? null, silent: ranking.models.filter((m) => m.cycleError).map((m) => `${m.model} : ${m.cycleError.code}`) },
@@ -423,6 +443,8 @@ if (!dry) {
   await store.writeJson(FILES.regimeCache, regimeCache);
   if (chimera) await store.writeJson(FILES.crossVenue, { ...chimera, dionysos: dionysosPub, ...(orpheus ? { orpheus } : {}) });
   if (ecoState) await store.writeJson(FILES.ecology, ecoState);
+  if (zephyr) await store.writeJson(FILES.zephyrState, zephyr);
+  if (zephyrPub) await store.writeJson(FILES.zephyr, zephyrPub);
   if (xr.alpha && !noX) {
     if (xr.alpha.epsilon && !xr.alpha.epsilon.router.at && prevX?.epsilon?.router?.at) xr.alpha.epsilon.router = prevX.epsilon.router;   // dernier réveil connu
     await store.writeJson(FILES.xAlpha, xr.alpha);
