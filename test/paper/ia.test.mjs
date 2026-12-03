@@ -6,6 +6,9 @@ import { decide, wakeReasons, nearStop, tallyCandidate } from "../../lib/paper/d
 import { executeDecisions } from "../../lib/paper/execute.mjs";
 import { initialPortfolio } from "../../lib/paper/store.mjs";
 import { openHl } from "../../lib/paper/simulator.mjs";
+import { CONFIG as CONFIG_PANEL } from "../../lib/paper/config.mjs";
+// mécanique du panel LLM seul : le 4ᵉ siège contrarien (Brique 4) est testé à part (adversarial.test.mjs)
+const PANEL = { ...CONFIG_PANEL, ai: { ...CONFIG_PANEL.ai, critic: false } };
 
 const close = (a, b, eps = 1e-6) => assert.ok(Math.abs(a - b) <= eps, `${a} ≠ ${b}`);
 const NOW = Date.UTC(2026, 10, 24, 10);
@@ -113,7 +116,7 @@ const ballot = (family, votes) => ({ family, json: { votes } });
 
 test("decide : unanimité OPEN → conviction moyenne, sans arbitre", async () => {
   const r = new FakeRouter([ballot("a", [vote(CAND.id, "OPEN", 70)]), ballot("b", [vote(CAND.id, "OPEN", 80)]), ballot("c", [vote(CAND.id, "OPEN", 90)])]);
-  const d = await decide({ router: r, dossier: dossier(), portfolio: initialPortfolio(), now: NOW });
+  const d = await decide({ router: r, dossier: dossier(), portfolio: initialPortfolio(), now: NOW }, PANEL);
   assert.equal(d.mode, "vote"); assert.deepEqual(d.decisions.map((x) => [x.action, x.via, x.conviction]), [["OPEN", "unanimité", 80]]);
   assert.equal(r.calls.length, 1); assert.equal(d.votes.length, 3);
   assert.equal(d.decisions[0].horizonH, 72);
@@ -123,31 +126,31 @@ test("decide : 2 contre 1 → arbitre (deepseek-v4-pro d'abord, puis le n° 1 du
   const cited = [ballot("a", [vote(CAND.id, "OPEN")]), ballot("b", [vote(CAND.id, "OPEN")]), ballot("c", [vote(CAND.id, "REJECT", 70, "dist_atr = 0.55 : trop tard")])];
   const arb = { family: "d", json: { candidate_id: CAND.id, action: "REJECT", conviction: 65, reason: "trop tard", cited_metric: "dist_atr 0.55" } };
   const r = new FakeRouter(cited, arb);
-  const d = await decide({ router: r, dossier: dossier(), portfolio: initialPortfolio(), now: NOW });
+  const d = await decide({ router: r, dossier: dossier(), portfolio: initialPortfolio(), now: NOW }, PANEL);
   assert.equal(d.decisions.length, 0); assert.equal(d.records[0].via, "arbitre"); assert.equal(d.records[0].arbiter.family, "d");
   assert.deepEqual(r.calls[1].exclude, []); assert.equal(r.calls[1].prefer[0], "deepseek-v4-pro");   // il peut avoir voté : il tranche sur les votes chiffrés
   const r2 = new FakeRouter(cited, arb);
-  await decide({ router: r2, dossier: dossier(), portfolio: initialPortfolio(), now: NOW, ranking: { order: ["qwen/qwen3.8-27b", "openai/gpt-oss-120b"], scores: {} } });
+  await decide({ router: r2, dossier: dossier(), portfolio: initialPortfolio(), now: NOW, ranking: { order: ["qwen/qwen3.8-27b", "openai/gpt-oss-120b"], scores: {} } }, PANEL);
   assert.deepEqual(r2.calls[1].prefer, ["deepseek-v4-pro", "qwen/qwen3.8-27b", "openai/gpt-oss-120b"]);   // repli : ordre du classement
   // même vote contre, mais sans métrique : écarté → unanimité des 2 votes valides
   const vague = [cited[0], cited[1], ballot("c", [vote(CAND.id, "REJECT", 70, "je n'aime pas")])];
-  const d2 = await decide({ router: new FakeRouter(vague), dossier: dossier(), portfolio: initialPortfolio(), now: NOW });
+  const d2 = await decide({ router: new FakeRouter(vague), dossier: dossier(), portfolio: initialPortfolio(), now: NOW }, PANEL);
   assert.equal(d2.decisions[0].via, "unanimité");
   assert.equal(d2.votes.find((v) => v.family === "c").valid, false);
   // arbitre indisponible : pas d'ouverture
-  const d3 = await decide({ router: new FakeRouter(cited), dossier: dossier(), portfolio: initialPortfolio(), now: NOW });
+  const d3 = await decide({ router: new FakeRouter(cited), dossier: dossier(), portfolio: initialPortfolio(), now: NOW }, PANEL);
   assert.equal(d3.records[0].via, "arbitre indisponible"); assert.equal(d3.decisions.length, 0);
 });
 
 test("decide : 1 contre 1, un seul modèle, aucun modèle", async () => {
   const two = new FakeRouter([ballot("a", [vote(CAND.id, "OPEN")]), ballot("b", [vote(CAND.id, "HOLD")])]);
-  assert.equal((await decide({ router: two, dossier: dossier(), portfolio: initialPortfolio(), now: NOW })).records[0].via, "1 contre 1");
+  assert.equal((await decide({ router: two, dossier: dossier(), portfolio: initialPortfolio(), now: NOW }, PANEL)).records[0].via, "1 contre 1");
   // un seul modèle : il peut fermer une position, pas en ouvrir
   const p = openHl(initialPortfolio(), { coin: "ETH", side: "long", usd: 100 }, { asks: [[50, 10]], bids: [[49.9, 10]] }, NOW).portfolio;
   const single = new FakeRouter([ballot("a", [vote(CAND.id, "OPEN", 95), vote("hl-1", "CLOSE")])]);
-  const d = await decide({ router: single, dossier: dossier(), portfolio: p, now: NOW });
+  const d = await decide({ router: single, dossier: dossier(), portfolio: p, now: NOW }, PANEL);
   assert.equal(d.mode, "single"); assert.deepEqual(d.decisions.map((x) => x.action), ["CLOSE"]);
-  const none = await decide({ router: new FakeRouter([]), dossier: dossier(), portfolio: p, now: NOW });
+  const none = await decide({ router: new FakeRouter([]), dossier: dossier(), portfolio: p, now: NOW }, PANEL);
   assert.equal(none.mode, "fallback"); assert.equal(none.decisions.length, 0);
   assert.equal(tallyCandidate("x", []).status, "no_quorum");
 });
@@ -214,7 +217,8 @@ test("DEFAULT_PROVIDERS : socle DeepSeek, Groq, OpenRouter ; fournisseurs morts 
   assert.deepEqual(DEFAULT_PROVIDERS.map((p) => p.name), ["deepseek", "groq", "openrouter"]);
   const by = (n) => DEFAULT_PROVIDERS.find((p) => p.name === n);
   assert.deepEqual([by("deepseek").keyEnv, by("deepseek").url], ["DEEPSEEK_API_KEY", "https://api.deepseek.com/chat/completions"]);
-  assert.deepEqual(by("deepseek").models.map((m) => m.id), ["deepseek-v4-pro", "deepseek-flash"]);
+  assert.deepEqual(by("deepseek").models.map((m) => m.id), ["deepseek-v4-pro", "deepseek-flash", "deepseek-adversarial"]);
+  assert.deepEqual(by("deepseek").models.find((m) => m.id === "deepseek-adversarial"), { id: "deepseek-adversarial", apiModel: "deepseek-chat", family: "deepseek-adversarial", role: "critic", maxTokens: 180 });
   assert.deepEqual(by("groq").models.map((m) => m.id), ["openai/gpt-oss-120b", "qwen/qwen3.8-27b"]);
   assert.deepEqual(by("openrouter").models.map((m) => m.id), ["openrouter/free"]);   // + 1 modèle découvert dans le catalogue
   assert.equal(by("openrouter").timeoutMs, 60_000); assert.equal(by("deepseek").timeoutMs, 200_000); assert.equal(by("deepseek").maxTokens, 2500);
@@ -225,7 +229,7 @@ test("DEFAULT_PROVIDERS : socle DeepSeek, Groq, OpenRouter ; fournisseurs morts 
     "llama-3.3-70b", "qwen-3-32b", "Meta-Llama-3.3-70B-Instruct", "meta-llama/llama-3.3-70b-instruct:free", "qwen/qwen3-235b-a22b:free"]) assert.ok(!ids.includes(gone), gone);
   for (const k of ["MISTRAL_API_KEY", "GEMINI_API_KEY", "CEREBRAS_API_KEY", "SAMBANOVA_API_KEY"]) assert.ok(!keys.includes(k), k);
   assert.ok(!DEFAULT_PROVIDERS.some((p) => /googleapis|models\.github\.ai|azure/.test(p.url)));
-  assert.equal(new Set(DEFAULT_PROVIDERS.flatMap((p) => p.models).filter((m) => !m.shadowOnly).map((m) => m.family)).size, 5);   // 5 familles fixes + 1 découverte
+  assert.equal(new Set(DEFAULT_PROVIDERS.flatMap((p) => p.models).filter((m) => !m.shadowOnly).map((m) => m.family)).size, 6);   // 6 familles fixes (dont le 4ᵉ siège contrarien) + 1 découverte
   assert.deepEqual(ARBITER_PREFER, ["deepseek-v4-pro"]); assert.equal(TASK_PREFER[0], "deepseek-flash");
 });
 

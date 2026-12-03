@@ -14,6 +14,9 @@ import { emptyLeagues, admitBlueprints, stepLeagues, updateLiveMarket, migrateUn
 import { newBook } from "../../lib/paper/blueprint_eval.mjs";
 import { runSyntheticBenchmark } from "../../lib/paper/synthetic_market.mjs";
 import { catalogPrompt } from "../../lib/paper/universe.mjs";
+import { CONFIG as CONFIG_PANEL } from "../../lib/paper/config.mjs";
+// mécanique du panel LLM seul : le 4ᵉ siège contrarien (Brique 4) est testé à part (adversarial.test.mjs)
+const PANEL = { ...CONFIG_PANEL, ai: { ...CONFIG_PANEL.ai, critic: false } };
 
 const NOW = Date.UTC(2026, 10, 28, 12), H = 3600e3, iso = (t) => new Date(t).toISOString();
 const deep = (px, sz = 1e6) => ({ asks: [[px, sz]], bids: [[px * 0.999, sz]] });
@@ -28,7 +31,7 @@ test("clôture par le panel (hors stop) : votes CLOSE / HOLD, poids et raisons e
   const f = async (url, init) => { const m = JSON.parse(init.body).model, [action, reason] = said[m];
     return new Response(JSON.stringify({ choices: [{ message: { content: JSON.stringify({ votes: [{ candidate_id: id, action, conviction: 80, invalidation_condition: "repasse sous 95", horizon_hours: 24, cited_risk_metric: "pnl_pct = 0.02", reason }] }) } }] }), { status: 200 }); };
   const router = new LLMRouter({ env: { K: "k" }, providers, fetch: f });
-  const d = await decide({ router, dossier: { wakeLLM: true, candidates: [], rejected: [] }, portfolio: opened, markets: { ETH: { mark: 102 } }, now: NOW });
+  const d = await decide({ router, dossier: { wakeLLM: true, candidates: [], rejected: [] }, portfolio: opened, markets: { ETH: { mark: 102 } }, now: NOW }, PANEL);
   const dec = d.decisions.find((x) => x.action === "CLOSE");
   assert.ok(dec); assert.equal(dec.votes.n, 3);
   assert.deepEqual(dec.votes.yes.map((v) => v.model).sort(), ["a", "b"]); assert.deepEqual(dec.votes.no.map((v) => [v.model, v.action]), [["c", "HOLD"]]);
@@ -50,7 +53,7 @@ test("ouverture par le panel : phrase « Ouvert par x/n modèles » gardée sur 
   const cand = { id: "hl|BTC|long", type: "whale", venue: "hl", coin: "BTC", side: "long", pocket: "core", score: 3, metrics: { mark: 100, atr14: 2, dist_atr: 0.55 } };
   const providers = [{ name: "p", url: "https://p.test/v1", keyEnv: "K", models: ["a", "b"].map((m) => ({ id: m, family: m })) }];
   const f = async () => new Response(JSON.stringify({ choices: [{ message: { content: JSON.stringify({ votes: [{ candidate_id: cand.id, action: "OPEN", conviction: 82, invalidation_condition: "retour sous 95", horizon_hours: 48, cited_risk_metric: "dist_atr = 0.55", reason: "baleines entrées près du prix actuel" }] }) } }] }), { status: 200 });
-  const d = await decide({ router: new LLMRouter({ env: { K: "k" }, providers, fetch: f }), dossier: { wakeLLM: true, candidates: [cand], rejected: [] }, portfolio: initialPortfolio(), now: NOW });
+  const d = await decide({ router: new LLMRouter({ env: { K: "k" }, providers, fetch: f }), dossier: { wakeLLM: true, candidates: [cand], rejected: [] }, portfolio: initialPortfolio(), now: NOW }, PANEL);
   assert.match(d.decisions[0].explain, /^Ouvert par 2\/2 modèles \(100 % du poids\) : baleines entrées près du prix actuel$/);
   const ex = await executeDecisions(initialPortfolio(), d.decisions, { candidates: [cand] }, { markets: { BTC: { mark: 100 } }, deps: { fetchL2Book: async () => deep(100), fetchBook: async () => null }, now: NOW });
   assert.equal(ex.portfolio.positions[0].openExplain, d.decisions[0].explain);

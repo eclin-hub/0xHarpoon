@@ -100,7 +100,7 @@ test("OpenRouter : Nemotron, DeepSeek-R1, QwQ, Gemma 4 exclus ; llama-3.3-70b / 
 test("panel : deepseek-flash compile mais ne vote pas ; deepseek-v4-pro vote seulement si un candidat passe le filtre", async () => {
   const env = { DEEPSEEK_API_KEY: "d", GROQ_API_KEY: "g" };
   const r = new LLMRouter({ env });
-  assert.deepEqual(r.rankable().map((m) => m.model).sort(), ["deepseek-v4-pro", "openai/gpt-oss-120b", "qwen/qwen3.8-27b"]);   // flash hors classement des votants
+  assert.deepEqual(r.rankable().map((m) => m.model).sort(), ["deepseek-adversarial", "deepseek-v4-pro", "openai/gpt-oss-120b", "qwen/qwen3.8-27b"]);   // flash hors classement ; 4ᵉ siège contrarien classé
   const comp = new LLMRouter({ env, providers: compileProviders() });
   assert.equal(comp.available()[0].model, "deepseek-flash");                                     // compilateur en tête
   const called = [];

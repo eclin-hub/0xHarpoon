@@ -10,6 +10,9 @@ import { voteCloseCheck, reentryCheck, correlatedCheck, parseBarrier, barrierChe
 import { detectLeadLag } from "../../lib/paper/cross.mjs";
 import { withSignalOdds } from "../../lib/paper/pminfo.mjs";
 import { initialPortfolio } from "../../lib/paper/store.mjs";
+import { CONFIG as CONFIG_PANEL } from "../../lib/paper/config.mjs";
+// mécanique du panel LLM seul : le 4ᵉ siège contrarien (Brique 4) est testé à part (adversarial.test.mjs)
+const PANEL = { ...CONFIG_PANEL, ai: { ...CONFIG_PANEL.ai, critic: false } };
 
 const NOW = Date.UTC(2026, 10, 27, 10), H = 3600e3;
 const vote = (id, action, conviction = 80) => ({ candidate_id: id, action, conviction, invalidation_condition: "retour sous l'entrée", horizon_hours: 48, cited_risk_metric: "dist_atr = 0.55" });
@@ -30,7 +33,7 @@ test("(a) modèles ombre (shadowOnly) : poids nul dans le consensus, suivis dans
   };
   const router = new LLMRouter({ env: { K: "k" }, providers, fetch: f });
   assert.deepEqual(router.available().map((m) => m.model), ["a", "b"]);
-  const d = await decide({ router, dossier: dossier(), portfolio: initialPortfolio(), now: NOW });
+  const d = await decide({ router, dossier: dossier(), portfolio: initialPortfolio(), now: NOW }, PANEL);
   assert.equal(d.mode, "vote");
   assert.deepEqual(d.votes.filter((v) => v.weight > 0).map((v) => [v.model, v.weight]), [["a", 0.5], ["b", 0.5]]);   // poids égaux sans classement
   assert.deepEqual(d.errors, []); assert.deepEqual(d.shadowErrors, []);

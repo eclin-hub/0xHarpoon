@@ -168,3 +168,9 @@ Les 3 violations de convexité, à valider seulement si les règles de résoluti
 4. **Lotka-Volterra limité à BTC et HYPE** : **corrigé**.
    - Le panier principal (BTC, ETH, SOL, HYPE, XRP, DOGE, NVDA, SOXL, BRENTOIL) reçoit un carnet L2 à chaque cycle horaire : 9 requêtes `l2Book` séquentielles, espacées de 150 ms, qui réutilisent les carnets déjà chargés (`collectBooks`).
    - La lecture dynamique demande 6 points de profondeur : tout le panier y passera environ 6 h après le déploiement.
+5. **Biais de groupe du panel (votes unanimes sur un même dossier)** : **4ᵉ siège décorrélé ajouté** (Brique 4, `lib/paper/adversarial.mjs`).
+   - Siège `deepseek-adversarial` : `deepseek-chat`, persona avocat du diable, `max_tokens` 180 (≈ 0,0002 $ par cycle), dossier réduit aux candidats et réponse compacte `{"v":[["c1","R",80,"range_pos_7d = 0.91"]]}`.
+   - Secours `math_critic` à 0 $ : il tient le siège sans clé DeepSeek, en cas d'échec ou pour un candidat non couvert. Il s'appuie sur `range_pos_7d`, `trap_score`, `funding_apr` et `hurst`, plus la cote, la confiance, le z-score, l'échéance et la liquidité pour Polymarket.
+   - Le critique pèse dans la part pondérée des OPEN, mais **pas dans le quorum** : un seul LLM plus le critique n'ouvre jamais.
+   - Il ne fait que durcir un verdict du panel ou provoquer un arbitrage. Il ne rouvre ni un « 1 contre 1 » ni un rejet unanime.
+   - Il est suivi à part dans le shadow book, le classement et la table bayésienne par régime.

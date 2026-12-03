@@ -11,6 +11,9 @@ import { decide, tallyCandidate } from "../../lib/paper/decision.mjs";
 import { addShadows } from "../../lib/paper/shadow.mjs";
 import { runXAlpha, compileLibrary, blueprintExtractor } from "../../lib/paper/x_scraper.mjs";
 import { initialPortfolio } from "../../lib/paper/store.mjs";
+import { CONFIG as CONFIG_PANEL } from "../../lib/paper/config.mjs";
+// mécanique du panel LLM seul : le 4ᵉ siège contrarien (Brique 4) est testé à part (adversarial.test.mjs)
+const PANEL = { ...CONFIG_PANEL, ai: { ...CONFIG_PANEL.ai, critic: false } };
 
 const NOW = Date.UTC(2026, 10, 28, 12), H = 3600e3, D = 24 * H;
 const iso = (t) => new Date(t).toISOString();
@@ -47,7 +50,7 @@ test("(1) tous les modèles non shadowOnly participent à chaque réveil, sans l
   // vrai routeur, faux serveur : les 12 votent, les 2 modèles ombre aussi (poids nul)
   const asked = [];
   const router = routerFor(MODELS, reply((m) => { asked.push(m); return ballot(m.startsWith("sh") ? "OPEN" : "REJECT"); }));
-  const d = await decide({ router, dossier: { wakeLLM: true, candidates: [CAND], rejected: [] }, portfolio: initialPortfolio(), now: NOW, ranking: r });
+  const d = await decide({ router, dossier: { wakeLLM: true, candidates: [CAND], rejected: [] }, portfolio: initialPortfolio(), now: NOW, ranking: r }, PANEL);
   assert.equal(asked.length, 14); assert.equal(new Set(asked).size, 14);
   assert.deepEqual(Object.keys(d.weights).sort(), r.active.slice().sort());
   assert.equal(d.records[0].n, 12); assert.equal(d.decisions.length, 0);
@@ -95,7 +98,7 @@ test("une voix par modèle : les copies d'un même modèle (même famille, plusi
   assert.equal(both["llama-cerebras"], 0.1); assert.equal(one["llama-cerebras"], 0.2); assert.equal(one.a, 0.2);
   // décision réelle : 6 bulletins, mais la somme des poids des deux copies ne dépasse pas une voix
   const router = routerFor(ms, reply(() => ballot("REJECT")));
-  const d = await decide({ router, dossier: { wakeLLM: true, candidates: [CAND], rejected: [] }, portfolio: initialPortfolio(), now: NOW, ranking: r });
+  const d = await decide({ router, dossier: { wakeLLM: true, candidates: [CAND], rejected: [] }, portfolio: initialPortfolio(), now: NOW, ranking: r }, PANEL);
   assert.equal(d.records[0].n, 6); assert.equal(d.weights["llama-cerebras"] + d.weights["llama-openrouter"], 0.2);
 });
 
@@ -104,7 +107,7 @@ test("(3) poids 0 % uniquement pour les modèles shadowOnly ; leurs votes resten
   for (const m of r.models) assert.equal(m.weight === 0, m.shadowOnly, m.model);
   assert.equal(r.models.find((m) => m.model === "sh1").status, "Ombre (config)");
   const router = routerFor(MODELS, reply((m) => ballot(m.startsWith("sh") ? "OPEN" : "REJECT")));
-  const d = await decide({ router, dossier: { wakeLLM: true, candidates: [CAND], rejected: [] }, portfolio: initialPortfolio(), now: NOW, ranking: r });
+  const d = await decide({ router, dossier: { wakeLLM: true, candidates: [CAND], rejected: [] }, portfolio: initialPortfolio(), now: NOW, ranking: r }, PANEL);
   const zero = d.votes.filter((v) => v.weight === 0).map((v) => v.model).sort();
   assert.deepEqual(zero, ["sh1", "sh2"]); assert.ok(d.votes.filter((v) => !v.shadowOnly).every((v) => v.weight >= 0.04 - 1e-9 && v.weight <= 0.3 + 1e-9));
   const sb = addShadows(null, d.votes, { candidates: [CAND] }, NOW).book;
@@ -116,7 +119,7 @@ test("modèle actif sans réponse : 0 sur ce cycle, sa part redistribuée au pro
   const f = reply((m) => (m === "m2" ? new Response('{"error":{"message":"Rate limit reached for model in organization on tokens per minute (TPM): Limit 8000, Used 7900"}}', { status: 429 })
     : m === "m3" ? "Je ne peux pas répondre." : ballot("REJECT")));
   const router = routerFor(ms, f);
-  const d = await decide({ router, dossier: { wakeLLM: true, candidates: [CAND], rejected: [] }, portfolio: initialPortfolio(), now: NOW, ranking: r });
+  const d = await decide({ router, dossier: { wakeLLM: true, candidates: [CAND], rejected: [] }, portfolio: initialPortfolio(), now: NOW, ranking: r }, PANEL);
   const answered = ["m1", "m4", "m5", "m6", "m7", "m8"];
   assert.deepEqual(Object.keys(d.weights).sort(), answered);
   assert.ok(Math.abs(sum(d.weights) - 1) < 1e-3);
