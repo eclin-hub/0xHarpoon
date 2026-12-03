@@ -159,7 +159,7 @@ Les 3 violations de convexité, à valider seulement si les règles de résoluti
 
 ## 4. Points ouverts
 
-1. **deepseek-v4-pro** : la troncature par le raisonnement lui fait manquer environ 1 cycle sur 2. Pistes : relever `max_tokens` ou réduire l'effort de raisonnement.
+1. **deepseek-v4-pro** : la troncature par le raisonnement lui fait manquer environ 1 cycle sur 2. **Corrigé dans un commit suivant** : quand la réponse revient vide et tronquée (`finish_reason length`), une seule relance part avec 12 000 tokens (`DEEPSEEK_PRO_RETRY_TOKENS`) et elle est journalisée (`retried`). Un JSON partiel garde la récupération vote par vote, et les autres modèles ne sont jamais relancés. Effet à confirmer sur les cycles réels.
 2. **openrouter/free** : délai dépassé à chaque cycle. À retirer du socle, ou à remplacer par un modèle découvert.
 3. **Marchés Chimera sans `noToken`** (34 sur 130) : résoudre le token Non par le CLOB, pour ne pas perdre de signaux LONG Non.
 4. **Dionysos** : la lecture dynamique de Lotka-Volterra reste limitée à BTC et HYPE, faute de profondeur L2 enregistrée pour les autres actifs.

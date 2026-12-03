@@ -3,7 +3,7 @@
 // normalisés comme en D2 (LONG de l'issue achetée seulement, un pari par marché).
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { LLMRouter, DEFAULT_PROVIDERS, DEEPSEEK_PRO_TOKENS, DEEPSEEK_PRO_HINT, compileProviders, COMPILE_DEEPSEEK_TOKENS } from "../../lib/paper/router.mjs";
+import { LLMRouter, DEFAULT_PROVIDERS, DEEPSEEK_PRO_TOKENS, DEEPSEEK_PRO_RETRY_TOKENS, DEEPSEEK_PRO_HINT, compileProviders, COMPILE_DEEPSEEK_TOKENS } from "../../lib/paper/router.mjs";
 import { salvageJson, validateBallot } from "../../lib/paper/schema.mjs";
 import { pmMoverCandidates, PM_MOVERS } from "../../lib/paper/border.mjs";
 import { decide } from "../../lib/paper/decision.mjs";
@@ -136,4 +136,31 @@ test("livre principal : les candidats Polymarket normalisés sont soumis au pane
   const a = ex.portfolio.positions.find((q) => q.cid === "0xa");
   assert.ok(a, JSON.stringify(ex.refused)); assert.equal(a.venue, "pm"); assert.equal(a.outcome, "No"); assert.equal(a.token, "0xa-No");
   assert.equal(ex.portfolio.positions.filter((q) => q.cid === "0xa").length, 1);
+});
+
+test("deepseek-v4-pro : budget épuisé par le raisonnement (content vide) → une relance à 12 000 tokens, puis cause explicite", async () => {
+  const exhausted = () => ok({ content: "", reasoning_content: "je réfléchis longuement sans conclure" }, { finish_reason: "length" });
+  const full = ok({ content: JSON.stringify({ votes: [VOTE("a")] }) }, { finish_reason: "stop" });
+  // 1re réponse vide et tronquée, relance complète : le vote est compté, la relance est journalisée
+  const sent = [];
+  const r = new LLMRouter({ env: { DEEPSEEK_API_KEY: "k" }, providers: only("deepseek-v4-pro"), fetch: async (u, init) => { sent.push(JSON.parse(init.body)); return sent.length === 1 ? exhausted() : full; } });
+  const check = (j) => { const b = validateBallot(j, ["a"]); return b.ok ? { ok: true, value: b } : { ok: false, error: b.errors.join(" ; ") }; };
+  const v = await r.collectAll(MSG, check, { role: "voter", alsoRoles: ["signal-voter"] });
+  assert.deepEqual(sent.map((b) => b.max_tokens), [DEEPSEEK_PRO_TOKENS, DEEPSEEK_PRO_RETRY_TOKENS]);
+  assert.equal(DEEPSEEK_PRO_RETRY_TOKENS, 12000);
+  assert.deepEqual(sent[1].messages, sent[0].messages); assert.deepEqual(sent[1].response_format, sent[0].response_format);
+  assert.deepEqual(v.errors, []); assert.deepEqual(v.results[0].value.votes.map((x) => x.candidate_id), ["a"]);
+  assert.deepEqual(r.log[0].retried, { from: 6000, to: 12000 });
+  // relance épuisée elle aussi : une seule relance, cause explicite
+  let n = 0;
+  const r2 = new LLMRouter({ env: { DEEPSEEK_API_KEY: "k" }, providers: only("deepseek-v4-pro"), fetch: async () => { n++; return exhausted(); } });
+  await assert.rejects(r2.call(r2.entries[0], MSG), /réponse tronquée \(finish_reason length, max_tokens 12000 épuisé par le raisonnement, après relance à 12000\)/);
+  assert.equal(n, 2);
+  // JSON partiel (content non vide) : pas de relance, récupération vote par vote inchangée ; autres modèles : jamais de relance
+  let m = 0;
+  const r3 = new LLMRouter({ env: { DEEPSEEK_API_KEY: "k" }, providers: only("deepseek-v4-pro"), fetch: async () => { m++; return ok({ content: `{"votes":[${JSON.stringify(VOTE("a"))},{"cand` }, { finish_reason: "length" }); } });
+  assert.equal((await r3.call(r3.entries[0], MSG)).votes.length, 1); assert.equal(m, 1);
+  let k = 0;
+  const r4 = new LLMRouter({ env: { DEEPSEEK_API_KEY: "k" }, providers: only("deepseek-flash"), fetch: async () => { k++; return exhausted(); } });
+  await assert.rejects(r4.call(r4.entries[0], MSG), /max_tokens 2500 épuisé par le raisonnement\)/); assert.equal(k, 1);
 });
