@@ -466,3 +466,24 @@ textarea { background: rgba(5, 8, 22, 0.7); border: 1px solid var(--line); borde
 .dio-h::before { content: ""; position: absolute; left: 0; right: 44px; top: 8px; height: 3px; border-radius: 3px; background: linear-gradient(90deg, var(--mint), rgba(255,255,255,.15) 42%, rgba(255,255,255,.15) 58%, var(--rose)); }
 .dio-h-mark { position: absolute; top: 3px; width: 3px; height: 13px; margin-left: -1px; border-radius: 2px; background: var(--cyan); box-shadow: 0 0 8px rgba(34,230,255,.7); transform: scaleX(1); }
 .dio-h > .mono { position: relative; min-width: 36px; text-align: right; }
+
+/* ---------- Labo & Infra Alpha (labo.js) : terminal haute densité ---------- */
+.lab-heat { font-size: .74rem; border-collapse: separate; border-spacing: 2px; }
+.lab-heat th, .lab-heat td { padding: 4px 6px; white-space: nowrap; }
+.lab-heat thead th { color: var(--muted); font-weight: 600; }
+.lab-heat tbody th { color: var(--fg); text-align: left; }
+.lab-cell { border-radius: 4px; min-width: 48px; }
+.lab-cell.up { background: color-mix(in srgb, var(--up) calc(var(--a, .2) * 100%), transparent); color: var(--fg); }
+.lab-cell.down { background: color-mix(in srgb, var(--down) calc(var(--a, .2) * 100%), transparent); color: var(--fg); }
+.lab-cell.self { color: var(--dim); }
+.lab-qs { font-size: .78rem; }
+.lab-qs td, .lab-qs th { padding: 6px 8px; white-space: nowrap; }
+.lab-meter { position: relative; width: 74px; height: 18px; margin-left: auto; border-radius: 4px; background: rgba(255, 255, 255, .05); border: 1px solid var(--line); overflow: hidden; }
+.lab-meter-fill { position: absolute; inset: 0 auto 0 0; background: color-mix(in srgb, var(--cyan) 40%, transparent); }
+.lab-meter-fill.ok { background: color-mix(in srgb, var(--up) 55%, transparent); }
+.lab-meter span { position: relative; display: block; text-align: center; font-size: .66rem; line-height: 18px; color: var(--fg); }
+.lab-pipe { display: flex; align-items: stretch; gap: 8px; flex-wrap: wrap; }
+.lab-step { flex: 1 1 110px; padding: 10px 12px; border: 1px solid var(--line); border-radius: 8px; background: rgba(255, 255, 255, .02); }
+.lab-step .v { font-size: 1.4rem; color: var(--cyan); }
+.lab-arrow { align-self: center; color: var(--dim); font-size: 1.1rem; }
+.sechead:focus { outline: 1px dashed var(--line-hi); outline-offset: 4px; }
