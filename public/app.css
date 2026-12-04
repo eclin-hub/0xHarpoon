@@ -487,3 +487,12 @@ textarea { background: rgba(5, 8, 22, 0.7); border: 1px solid var(--line); borde
 .lab-step .v { font-size: 1.4rem; color: var(--cyan); }
 .lab-arrow { align-self: center; color: var(--dim); font-size: 1.1rem; }
 .sechead:focus { outline: 1px dashed var(--line-hi); outline-offset: 4px; }
+/* Labo · depth map temps × actif (règles de lse-terminal : échelle √, gris = inconnu) */
+.lab-depth { display: flex; flex-direction: column; gap: 2px; }
+.lab-depth-row { display: flex; align-items: center; gap: 8px; }
+.lab-depth-axis { font-size: .7rem; margin-bottom: 2px; }
+.lab-depth-coin { width: 74px; flex: none; font-size: .74rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.lab-depth-last { width: 64px; flex: none; text-align: right; font-size: .72rem; color: var(--muted); }
+.lab-depth-cells { flex: 1; display: grid; gap: 0; height: 14px; border-radius: 3px; overflow: hidden; background: rgba(255, 255, 255, .03); }
+.lab-depth-cells i { display: block; height: 100%; }
+.lab-depth-cells i.unk { background: repeating-linear-gradient(45deg, rgba(128, 128, 128, .28) 0 2px, rgba(128, 128, 128, .12) 2px 4px); }

@@ -45,7 +45,7 @@ import { quantVaultLibrary } from "../lib/paper/quant_vault.mjs";
 import { refreshPmCatalog } from "../lib/paper/pm_catalog.mjs";
 import { runFastTick } from "../lib/paper/fast_tick.mjs";
 import { withMarketContext } from "../lib/paper/market_context.mjs";
-import { crossVenueScan, crossVenueCandidates, thresholdMarkets, levyBookFlows } from "../lib/paper/cross_venue.mjs";
+import { crossVenueScan, crossVenueCandidates, thresholdMarkets, levyBookFlows, microPanel } from "../lib/paper/cross_venue.mjs";
 import { spectralRegime, spectralContext, spectralVeto, withSpectral } from "../lib/paper/spectral_regime.mjs";
 import { bayesTable, labelTrades, multipliersFor } from "../lib/paper/bayesian_weights.mjs";
 import { thermoMap, thermoVeto, pmJumpSeries } from "../lib/paper/thermodynamics.mjs";
@@ -289,6 +289,7 @@ try {
   chimera = { ...cvScan, spectral, bayes: { regime: spectral?.regime ?? null, active: bayesMult, table }, injected: xvCands.map((c) => c.id) };
   // aire de Lévy : flux du carnet L2 (ecology_state.json) → prix, en plus de PM ↔ HL et de la matrice des majeurs (cvScan.levy)
   try { chimera.levy = { ...(cvScan.levy || {}), books: levyBookFlows(ecoState, live.series, { keyOf: keyOfCoin }) }; } catch (e) { problems.push(`chimera · Lévy : ${e.message || e}`); }
+  try { chimera.micro = microPanel(ecoState, ecoBooks, { now, keyOf: keyOfCoin }); } catch (e) { problems.push(`chimera · micro-prix : ${e.message || e}`); }
   // Project Orpheus : bugs de convexité / monotonie inter-strikes Polymarket et hypnose lexicale de la foule X (posts déjà
   // collectés) ; la résonance acoustique des carnets est ajoutée plus bas, une fois les carnets des candidats chargés
   orpheus = { at: new Date(now).toISOString(), convexity: findPolymarketConvexityBugs(cvScan), hypnosis: measureCrowdHypnosis(Object.values(xr.cache?.posts || {}).filter((x) => x.src === "x"), { now }), acoustic: {} };

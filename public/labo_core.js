@@ -53,6 +53,46 @@ const LaboCore = (() => {
     }).sort((a, b) => (b.division === "D3") - (a.division === "D3") || Math.min(b.prog.trades, b.prog.psr, b.prog.pf) - Math.min(a.prog.trades, a.prog.psr, a.prog.pf));
   }
 
+  /* ---------- microstructure L2 : depth map temps × actif et micro-prix ---------- */
+  // Règles reprises de la depth map de londonstrategicedge/lse-terminal (MIT) : échelle racine carrée contre une référence au
+  // 99,5ᵉ centile (une valeur extrême n'écrase pas l'image), dégradé bleu nuit → bleu → blanc → jaune, heure inconnue en gris
+  // (jamais dessinée comme un carnet vide). Ici chaque ligne (actif) a sa propre référence : BTC et un titre xyz n'ont pas la
+  // même profondeur, on lit la variation de chaque carnet dans le temps. Mode « imb » : (bids − asks) / total, divergent.
+  const STOPS = [[0, 12, 18, 48], [0.35, 33, 96, 196], [0.7, 236, 242, 250], [1, 250, 204, 21]];
+  const ramp = (t) => { let k = 0; while (k < STOPS.length - 2 && t > STOPS[k + 1][0]) k++;
+    const [t0, r0, g0, b0] = STOPS[k], [t1, r1, g1, b1] = STOPS[k + 1], f = clamp01((t - t0) / (t1 - t0));
+    return `rgb(${Math.round(r0 + (r1 - r0) * f)},${Math.round(g0 + (g1 - g0) * f)},${Math.round(b0 + (b1 - b0) * f)})`; };
+  const refOf = (vals) => { const v = vals.filter((x) => x != null && x > 0).sort((a, b) => a - b); return v.length ? v[Math.min(v.length - 1, Math.floor(v.length * 0.995))] : 1; };
+  const usd = (x) => (num(x) == null ? "—" : x >= 1e6 ? (x / 1e6).toFixed(1).replace(".", ",") + " M$" : x >= 1e3 ? Math.round(x / 1e3) + " k$" : Math.round(x) + " $");
+  function microModel(micro, mode = "depth") {
+    const M = micro && typeof micro === "object" ? micro : {}, D = M.depth || {}, coins = Array.isArray(D.coins) ? D.coins.map(String) : [], T = Array.isArray(D.t) ? D.t : [];
+    const hh = (t) => { const x = new Date(t).toLocaleString("fr-FR", { day: "2-digit", month: "2-digit", hour: "2-digit" }); return /h$/.test(x) ? x : x + " h"; };
+    const rows = coins.map((coin, i) => {
+      const b = D.bid?.[i] || [], a = D.ask?.[i] || [];
+      const tot = T.map((_, k) => (num(b[k]) != null && num(a[k]) != null ? b[k] + a[k] : null)), ref = refOf(tot);
+      const cells = T.map((t, k) => {
+        if (tot[k] == null) return { bg: null, unknown: true, title: `${coin.replace(/^xyz:/, "")} · ${hh(t)} : pas de relevé` };
+        const imb = (b[k] - a[k]) / tot[k];
+        if (mode === "imb") { const x = Math.sqrt(Math.min(1, Math.abs(imb) / 0.6));
+          return { bg: imb >= 0 ? `rgba(34,197,94,${(0.08 + 0.85 * x).toFixed(2)})` : `rgba(239,68,68,${(0.08 + 0.85 * x).toFixed(2)})`, unknown: false, title: `${coin.replace(/^xyz:/, "")} · ${hh(t)} : déséquilibre ${sgn(imb)}` }; }
+        return { bg: ramp(Math.sqrt(Math.min(1, tot[k] / ref))), unknown: false, title: `${coin.replace(/^xyz:/, "")} · ${hh(t)} : ${usd(tot[k])} (bids ${usd(b[k])} / asks ${usd(a[k])})` };
+      });
+      const lastK = tot.map((x, k) => (x == null ? -1 : k)).reduce((m, k) => Math.max(m, k), -1);
+      return { coin: coin.replace(/^xyz:/, ""), cells, last: lastK >= 0 ? tot[lastK] : null, lastTxt: lastK >= 0 ? usd(tot[lastK]) : "—", known: tot.filter((x) => x != null).length };
+    }).filter((r) => r.known).sort((x, y) => (y.last ?? 0) - (x.last ?? 0));
+    const books = Object.entries(M.books && typeof M.books === "object" ? M.books : {}).filter(([, x]) => x && num(x.mps) != null)
+      .sort((x, y) => Math.abs(y[1].mps) - Math.abs(x[1].mps)).map(([coin, x]) => ({ coin: coin.replace(/^xyz:/, ""), gap: num(x.gapBps) == null ? "—" : sgn(x.gapBps, 2) + " bp",
+        spread: num(x.spreadBps) == null ? "—" : fr(x.spreadBps, 2) + " bp", l1: sgn(x.l1), imbW: sgn(x.imbW), slope: sgn(x.slopeAsym), mps: sgn(x.mps),
+        tone: x.mps >= 0.25 ? "up" : x.mps <= -0.25 ? "down" : "neutral", read: x.slopeAsym >= 0.3 ? "vide côté vendeurs" : x.slopeAsym <= -0.3 ? "vide côté acheteurs" : "carnet équilibré" }));
+    return { empty: !rows.length && !books.length, hours: T.length, from: T[0] ? hh(T[0]) : null, to: T.length ? hh(T.at(-1)) : null, rows, books, mode: mode === "imb" ? "imb" : "depth" };
+  }
+
+  // gènes essayés et non admis (protocole 35 graines) : le verdict reste affiché, la méthode est dans docs/LSE_TERMINAL_NOTES.md
+  const REJECTED = Object.freeze([
+    { name: "MicroPriceSlope · micro-prix L2", text: "162 réglages (Labo) · meilleur PF hors Labo 1,134 (9 635 trades) < 1,30 · DD 7,8 %", why: "avance d'une barre trop courte face aux coûts" },
+    { name: "KalmanRegimeFilter · Kalman niveau / vitesse", text: "216 réglages (Labo) · meilleur Labo PF 1,302 → hors Labo 0,779 (614 trades)", why: "surapprentissage du Labo" },
+  ]);
+
   /* ---------- expériences en cours et pipeline ---------- */
   const DIV = { D1: "Labo D1", D1Q: "D1Q · attente D2", D2: "D2 · ligue live", D3: "D3 · champion", OUT: "éliminée" };
   function labModel({ leagues = null, xAlpha = null, crossVenue = null } = {}) {
@@ -78,9 +118,9 @@ const LaboCore = (() => {
       free: xAlpha?.free ? `${xAlpha.free.rss ?? 0} RSS · ${xAlpha.free.arxiv ?? 0} arXiv` : null };
     const lv = crossVenue?.levy || null;
     const stats = { pairs: lv?.assets?.pairs?.length ?? 0, pmHl: lv?.pmHl?.length ?? 0, books: Object.keys(lv?.books || {}).length };
-    return { pipeline, levy, x, stats, at: crossVenue?.at || leagues?.updatedAt || null };
+    return { pipeline, levy, x, stats, rejected: REJECTED.map((r) => ({ ...r })), at: crossVenue?.at || leagues?.updatedAt || null };
   }
 
-  return { levyModel, quantRows, labModel, PROMOTE };
+  return { levyModel, quantRows, labModel, microModel, PROMOTE };
 })();
 if (typeof globalThis !== "undefined") globalThis.LaboCore = LaboCore;
