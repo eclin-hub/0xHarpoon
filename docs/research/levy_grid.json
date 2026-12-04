@@ -1,0 +1,6 @@
+{
+  "blueprint": {"name": "LevyPathLeadLag", "thesis": "Grille de recherche du gène levy_leadlag (flux L2 meneur).", "universe": ["BTC", "ETH", "SOL", "HYPE"], "side": "both", "horizon_hours": 12,
+    "blocks": [{"type": "levy_leadlag", "weight": 0.8, "params": {"lookback": 168, "window": 4, "min_score": 0.15, "horizon": 2}}, {"type": "volatility_regime", "weight": 0.1, "params": {"lookback": 50, "max_atr_pct": 0.05}}],
+    "entry": {"score_above": 0.4}, "exit": {"stop_atr": 2, "take_profit_atr": 3, "max_hold_hours": 12}},
+  "grid": {"blocks.0.params.lookback": [48, 96, 168], "blocks.0.params.window": [4, 8], "blocks.0.params.min_score": [0.05, 0.15], "entry.score_above": [0.25, 0.4]}
+}
