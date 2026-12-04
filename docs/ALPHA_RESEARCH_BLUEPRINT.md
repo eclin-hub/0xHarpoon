@@ -119,7 +119,7 @@ Sur 11 workers, la grille d'exemple (24 réglages × 5 scénarios de 500 h) pren
 
 ## 5. Benchmark externe : ce qu'on garde, ce qu'on écarte
 
-**« LSE Terminal ».** Aucune source publique vérifiable n'a été trouvée sous ce nom (recherche web du 04/12/2026 : seuls l'Open-Source Risk Engine du LSEG, Fincept Terminal, QuantConnect LEAN et OpenBB ressortent). On retient donc les principes génériques d'un terminal quant, appliqués à l'onglet « Labo & Infra Alpha » : **densité** (une valeur signée par cellule, couleur proportionnelle à la force), **clavier** (1 / 2 / 3 pour sauter de bloc), **panneaux de flux** (carnet L2 → prix, cote → perp) et **pipeline visible** (local → D1Q → D2 → D3).
+**« LSE Terminal ».** *Mise à jour (après-midi du 04/12/2026) :* le dépôt est `londonstrategicedge/lse-terminal` (MIT) ; la recherche web du matin ne l'avait pas trouvé. Audit complet, briques retenues et écartées : [`LSE_TERMINAL_NOTES.md`](LSE_TERMINAL_NOTES.md). Depuis : depth map temps × actif et panneau micro-prix dans l'onglet « Labo & Infra Alpha » (raccourcis 1 / 2 / 3 / 4, D) ; gènes `micro_price` et `kalman_regime` testés au protocole 35 graines, non admis.
 
 | Dépôt | Ce qu'on retient | Ce qu'on écarte |
 |---|---|---|
