@@ -1,0 +1,6 @@
+{
+  "blueprint": {"name": "MicroPriceSlope", "thesis": "Grille de recherche du gène micro_price (micro-prix L2 multi-niveaux et vide de liquidité).", "universe": ["BTC", "ETH", "SOL", "HYPE"], "side": "both", "horizon_hours": 6,
+    "blocks": [{"type": "micro_price", "weight": 0.8, "params": {"lookback": 96, "smooth": 2, "slope_weight": 0.3, "min_z": 0.5}}, {"type": "volatility_regime", "weight": 0.1, "params": {"lookback": 50, "max_atr_pct": 0.05}}],
+    "entry": {"score_above": 0.4}, "exit": {"stop_atr": 2, "take_profit_atr": 3, "max_hold_hours": 6}},
+  "grid": {"blocks.0.params.lookback": [48, 96, 168], "blocks.0.params.smooth": [1, 2, 4], "blocks.0.params.slope_weight": [0, 0.3, 0.6], "blocks.0.params.min_z": [0, 0.5, 1], "entry.score_above": [0.3, 0.5]}
+}

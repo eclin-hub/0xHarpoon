@@ -1,0 +1,6 @@
+{
+  "blueprint": {"name": "KalmanRegimeFilter", "thesis": "Grille de recherche du gène kalman_regime (Kalman niveau / vitesse, bascule tendance ↔ retour à la moyenne).", "universe": ["BTC", "ETH", "SOL", "HYPE", "NVDA", "BRENTOIL"], "side": "both", "horizon_hours": 24,
+    "blocks": [{"type": "kalman_regime", "weight": 0.8, "params": {"ratio_log10": -3, "noise_lookback": 168, "trend_z": 1.25, "mr_weight": 0.5}}, {"type": "volatility_regime", "weight": 0.1, "params": {"lookback": 50, "max_atr_pct": 0.05}}],
+    "entry": {"score_above": 0.4}, "exit": {"stop_atr": 2, "take_profit_atr": 3, "max_hold_hours": 24}},
+  "grid": {"blocks.0.params.ratio_log10": [-5, -4, -3, -2], "blocks.0.params.noise_lookback": [72, 168, 336], "blocks.0.params.trend_z": [0.75, 1.25, 2], "blocks.0.params.mr_weight": [0, 0.5, 1], "entry.score_above": [0.3, 0.5]}
+}
