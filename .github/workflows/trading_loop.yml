@@ -7,7 +7,7 @@ on:
   workflow_dispatch:
     inputs:
       force_x:
-        description: "Forcer la collecte X même si la dernière a moins de 45 min"
+        description: "Forcer la collecte X même si la dernière a moins de 45 min (seulement si la variable X_ENABLED = true)"
         type: boolean
         default: false
 
@@ -59,16 +59,21 @@ jobs:
       - name: Tests
         run: node --test
 
+      # Collecte X : COUPÉE PAR DÉFAUT depuis le 04/12/2026 (compte suspendu, aucun signal X retenu en D2 ; CONFIG.x.enabled).
+      # Les trois étapes Python ci-dessous et le drapeau --with-x ne s'activent qu'avec la variable de dépôt X_ENABLED = true
+      # (Settings → Variables), le jour où une infra X dédiée existe. Sans elle : RSS, arXiv et chasse Builders seuls.
       # Collecte X : twitter-cli lit X avec les cookies d'une session (secrets X_AUTH_TOKEN et X_CT0).
       # agent-reach ne prend pas ces cookies (sa recherche X passe par un navigateur connecté à la main) : il n'est pas
       # installé ici. Une installation ratée ne bloque pas le cycle : le flux X reste neutre.
       - uses: actions/setup-python@v5
+        if: vars.X_ENABLED == 'true'
         with:
           python-version: "3.12"
           cache: pip
           cache-dependency-path: .github/x-requirements.txt
 
       - name: Installer twitter-cli (collecte X)
+        if: vars.X_ENABLED == 'true'
         continue-on-error: true
         run: pip install --disable-pip-version-check --quiet -r .github/x-requirements.txt && twitter --help >/dev/null && echo "twitter-cli installé."
 
@@ -77,6 +82,7 @@ jobs:
       # prépare l'en-tête depuis le frontend connecté (avec les cookies) et récupère des queryId à jour. Ce diagnostic
       # n'affiche que l'état et les queryId, jamais les cookies ; un échec ne bloque pas le cycle (secours RSS / arXiv).
       - name: Diagnostic de la collecte X
+        if: vars.X_ENABLED == 'true'
         continue-on-error: true
         run: python scripts/x_twitter.py --diagnose
         env:
@@ -84,7 +90,7 @@ jobs:
           TWITTER_CT0: ${{ secrets.X_CT0 }}
 
       - name: Cycle horaire
-        run: node scripts/paper.mjs
+        run: node scripts/paper.mjs ${{ vars.X_ENABLED == 'true' && '--with-x' || '--no-x' }}
         env:
           # Socle LLM (router.mjs) : DeepSeek (vote, arbitrage, régime, Blueprints), Groq (vote), OpenRouter (vote).
           # Un secret absent donne une variable vide : le fournisseur est alors ignoré, sans faire échouer le cycle.
@@ -102,6 +108,7 @@ jobs:
           TWITTER_CT0: ${{ secrets.X_CT0 }}
           X_TWITTER_CMD: '["python","scripts/x_twitter.py","search","{q}","-t","Latest","--max","{n}","--json"]'
           X_FORCE: ${{ inputs.force_x }}
+          X_ENABLED: ${{ vars.X_ENABLED }}
           X_BEARER_TOKEN: ${{ secrets.X_BEARER_TOKEN }}
           TWITTERAPI_IO_KEY: ${{ secrets.TWITTERAPI_IO_KEY }}
           X_REACH_CMD: ${{ vars.X_REACH_CMD }}

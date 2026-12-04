@@ -3,8 +3,9 @@
 //   node scripts/paper.mjs --dry-run   -> même cycle, n'écrit rien
 //   node scripts/paper.mjs --no-net    -> n'appelle aucune API (relevé local seulement)
 //   node scripts/paper.mjs --no-llm    -> n'appelle aucun LLM (agent de secours)
-//   node scripts/paper.mjs --no-x      -> sans collecte X (flux ε / ∞)
-//   node scripts/paper.mjs --x-force   -> collecte X même si la dernière a moins de 45 min (aussi : X_FORCE=true)
+//   node scripts/paper.mjs --with-x    -> réactive la collecte X (coupée par défaut : CONFIG.x.enabled = false ; aussi X_ENABLED=true)
+//   node scripts/paper.mjs --no-x      -> force la coupure de X (défaut) ; RSS, arXiv et chasse Builders restent actifs
+//   node scripts/paper.mjs --x-force   -> avec --with-x : collecte X même si la dernière a moins de 45 min (aussi : X_FORCE=true)
 //   node scripts/paper.mjs --fast-tick -> tick rapide sans LLM (5 à 10 min) : stops du livre, stops et barre horaire D2/D3,
 //                                         détection de choc (fast_tick.mjs)
 //   --data=<dossier>                   -> autre dossier de données que ./data
@@ -23,7 +24,7 @@ import { LLMRouter, metaWeights, mixDecisions, META, DEFAULT_PROVIDERS, discover
 import { evaluateMacroRegime, emptyRegimeCache, regimeContext, withRegime, STRESS, REGIME_CFG } from "../lib/paper/regime_agent.mjs";
 import { fetchCalendar } from "../lib/alt.mjs";
 import { emptyLeagues, admitBlueprints, maybeMutate, defaultMutator, updateLiveMarket, stepLeagues, championSignals, libraryStatus, TICKER_OF, updateLedger,
-  migrateUniverses, leagueAssets, leagueView, rescueRelegated, rollPmUniverses, applyEarlyRelegations } from "../lib/paper/league_engine.mjs";
+  migrateUniverses, leagueAssets, leagueView, rescueRelegated, rollPmUniverses, applyEarlyRelegations, setLiveImbalance } from "../lib/paper/league_engine.mjs";
 import { buildCatalog, isPmKey } from "../lib/paper/universe.mjs";
 import { wakeReasons, decide, underlyingMoves } from "../lib/paper/decision.mjs";
 import { executeDecisions } from "../lib/paper/execute.mjs";
@@ -44,7 +45,7 @@ import { quantVaultLibrary } from "../lib/paper/quant_vault.mjs";
 import { refreshPmCatalog } from "../lib/paper/pm_catalog.mjs";
 import { runFastTick } from "../lib/paper/fast_tick.mjs";
 import { withMarketContext } from "../lib/paper/market_context.mjs";
-import { crossVenueScan, crossVenueCandidates, thresholdMarkets } from "../lib/paper/cross_venue.mjs";
+import { crossVenueScan, crossVenueCandidates, thresholdMarkets, levyBookFlows } from "../lib/paper/cross_venue.mjs";
 import { spectralRegime, spectralContext, spectralVeto, withSpectral } from "../lib/paper/spectral_regime.mjs";
 import { bayesTable, labelTrades, multipliersFor } from "../lib/paper/bayesian_weights.mjs";
 import { thermoMap, thermoVeto, pmJumpSeries } from "../lib/paper/thermodynamics.mjs";
@@ -58,7 +59,9 @@ import { runZephyrCycle } from "../lib/paper/weather_strategies.mjs";
 import { appendFile } from "node:fs/promises";
 
 const args = process.argv.slice(2);
-const dry = args.includes("--dry-run"), noNet = args.includes("--no-net"), noLlm = args.includes("--no-llm"), noX = args.includes("--no-x");
+const dry = args.includes("--dry-run"), noNet = args.includes("--no-net"), noLlm = args.includes("--no-llm");
+// X coupé par défaut ; --no-x l'emporte toujours sur --with-x / X_ENABLED
+const withX = !args.includes("--no-x") && (args.includes("--with-x") || /^(1|true)$/i.test(process.env.X_ENABLED || "") || CONFIG.x.enabled);
 const dataDir = args.find((a) => a.startsWith("--data="))?.slice(7) || DEFAULT_DATA_DIR;
 const PRIORS_EVERY = 24 * 3600e3;
 
@@ -151,7 +154,7 @@ const prevX = await store.readJson(FILES.xAlpha).catch(() => null);
 const xForce = args.includes("--x-force") || /^(1|true)$/i.test(process.env.X_FORCE || "");
 // Blueprints compilés APRÈS le vote (compileLibrary, plus bas) : le quota par minute de Groq reste aux votants
 // carnet permanent : empreintes des idées déjà compilées, jamais renvoyées au LLM (chasse « Alpha & Builders »)
-const xr = noX ? { alpha: prevX, cache: null } : await runXAlpha({ prev: prevX, cache: (await store.readJson(FILES.xCache).catch(() => null)) ?? {}, now, net: !noNet, force: xForce,
+const xr = await runXAlpha({ prev: prevX, cache: (await store.readJson(FILES.xCache).catch(() => null)) ?? {}, now, net: !noNet, force: xForce, x: withX,
   extract: noNet || noLlm ? null : undefined, scorer: noNet || noLlm ? null : undefined, deferCompile: !noNet && !noLlm, ledger: await store.readJson(FILES.ledger).catch(() => null) }).catch((e) => { problems.push(`X : ${e.message || e}`); return { alpha: prevX, cache: null }; });
 const xContext = xr.alpha ? promptContext(xr.alpha.epsilon?.tickers, now) : null;
 
@@ -225,6 +228,8 @@ try {
     ecoBooks = lb.books;
     if (lb.errors.length) problems.push(`dionysos · carnets L2 : ${lb.errors.slice(0, 4).join(" ; ")}`);
     ecoState = updateEcology(ecoState, { markets: extra.markets, books: ecoBooks, coins: ecoCoins, now });
+    // gène LevyPathLeadLag : déséquilibre L2 du cycle posé sur la dernière barre des séries des ligues (s.imb)
+    setLiveImbalance(live, ecoBooks, { now });
   }
   eco = ecologyMap(ecoState, { markets: extra.markets, books: ecoBooks, liqWallOf });
 } catch (e) { problems.push(`dionysos · écologie : ${e.message || e}`); }
@@ -282,6 +287,8 @@ try {
   const xvCands = crossVenueCandidates(cvScan, { portfolio: t.portfolio, taken: dossier.candidates });
   if (xvCands.length) { dossier.candidates = [...dossier.candidates, ...xvCands]; dossier.wakeLLM = true; }
   chimera = { ...cvScan, spectral, bayes: { regime: spectral?.regime ?? null, active: bayesMult, table }, injected: xvCands.map((c) => c.id) };
+  // aire de Lévy : flux du carnet L2 (ecology_state.json) → prix, en plus de PM ↔ HL et de la matrice des majeurs (cvScan.levy)
+  try { chimera.levy = { ...(cvScan.levy || {}), books: levyBookFlows(ecoState, live.series, { keyOf: keyOfCoin }) }; } catch (e) { problems.push(`chimera · Lévy : ${e.message || e}`); }
   // Project Orpheus : bugs de convexité / monotonie inter-strikes Polymarket et hypnose lexicale de la foule X (posts déjà
   // collectés) ; la résonance acoustique des carnets est ajoutée plus bas, une fois les carnets des candidats chargés
   orpheus = { at: new Date(now).toISOString(), convexity: findPolymarketConvexityBugs(cvScan), hypnosis: measureCrowdHypnosis(Object.values(xr.cache?.posts || {}).filter((x) => x.src === "x"), { now }), acoustic: {} };
@@ -371,7 +378,7 @@ if (!ai.mode) {
 }
 // Flux ∞ : compilation des Blueprints en attente, après le vote (deepseek-flash d'abord, puis Groq, puis openrouter/free).
 // Les nouveaux Blueprints entrent en Division 1 au cycle suivant. Jamais bloquant.
-if (!noX && !noNet && !noLlm && xr.alpha && xr.cache) {
+if (!noNet && !noLlm && xr.alpha && xr.cache) {
   try { const cr = await compileLibrary(xr.alpha, xr.cache, blueprintExtractor({ catalog }), { now, scorer: builderScorer({ catalog }) }); xr.alpha = cr.alpha; xr.cache = cr.cache; }
   catch (e) { problems.push(`X : compilation des Blueprints : ${e.message || e}`); }
 }
@@ -414,12 +421,13 @@ const summary = {
     redTeam: dionysosPub.redTeam.total ? `${dionysosPub.redTeam.vetoes} veto(s), ${dionysosPub.redTeam.halved} taille(s) ÷ 2 sur ${dionysosPub.redTeam.total}` : "aucun ordre examiné" },
   zephyr: zephyrSummary,
   chimera: chimera ? { spectral: spectral?.regime ?? null, absorption: spectral?.absorption ?? null, blockTechShorts: !!spectral?.blockTechShorts, ...chimera.stats,
-    top: chimera.top.map((a) => `${a.side} ${a.q.slice(0, 50)} ΔP=${a.dP} z=${a.z}`), injected: chimera.injected, bayes: bayesMult } : null,
+    top: chimera.top.map((a) => `${a.side} ${a.q.slice(0, 50)} ΔP=${a.dP} z=${a.z}`), injected: chimera.injected, bayes: bayesMult,
+    levy: { pairs: (chimera.levy?.assets?.pairs || []).slice(0, 3).map((x) => `${x.leader} → ${x.follower} ${x.score}`), books: Object.entries(chimera.levy?.books || {}).filter(([, x]) => x.leader).map(([c, x]) => `${c} ${x.leader} ${x.score}`) } } : null,
   ranking: { active: ranking.active.length, target: ranking.target, cycle: ranking.applied ?? null, silent: ranking.models.filter((m) => m.cycleError).map((m) => `${m.model} : ${m.cycleError.code}`) },
   metrics: { sharpe: metrics.performance.sharpe, maxDrawdown: metrics.performance.maxDrawdown, closedTrades: metrics.trades.closed, shadowOpen: shadow.open.length, shadowClosed: sh.closed.length },
   leagues: { d1q: leagues.entries.filter((e) => e.division === "D1Q").length, d2: leagues.entries.filter((e) => e.division === "D2").length,
     d3: leagues.entries.filter((e) => e.division === "D3").length, out: leagues.entries.filter((e) => e.division === "OUT").length, ledger: ledger?.strategies?.length ?? null, llmWeight: leagues.meta?.llm, log: leagues.log.slice(0, 5).map((l) => l.msg) },
-  x: xr.alpha ? { status: xr.alpha.status, notes: xr.alpha.notes, collectedAt: xr.alpha.collectedAt, epsilon: Object.keys(xContext || {}), blueprints: xr.alpha.infinity?.blueprints?.length ?? 0, stats: xr.alpha.stats } : "désactivé",
+  x: xr.alpha ? { enabled: withX, status: xr.alpha.status, notes: xr.alpha.notes, collectedAt: xr.alpha.collectedAt, epsilon: Object.keys(xContext || {}), blueprints: xr.alpha.infinity?.blueprints?.length ?? 0, stats: xr.alpha.stats } : "désactivé",
   whales: { tracked: Object.keys(scores.whales).length, newOutcomes: sc.applied.length, skipped: sc.skipped.length, warmupEndsAt: scores.warmupEndsAt },
   enrich: noNet ? "désactivé" : { markets: Object.keys(extra.markets).length, hlBooks: Object.keys(extra.hlBooks).length, pmBooks: Object.keys(extra.pmBooks).length, resolutions: Object.keys(extra.resolutions).length, pmTitles: Object.keys(pmi.cache).length, gammaCalls: pmi.calls },
   problems,
@@ -448,7 +456,7 @@ if (!dry) {
   if (ecoState) await store.writeJson(FILES.ecology, ecoState);
   if (zephyr) await store.writeJson(FILES.zephyrState, zephyr);
   if (zephyrPub) await store.writeJson(FILES.zephyr, zephyrPub);
-  if (xr.alpha && !noX) {
+  if (xr.alpha) {
     if (xr.alpha.epsilon && !xr.alpha.epsilon.router.at && prevX?.epsilon?.router?.at) xr.alpha.epsilon.router = prevX.epsilon.router;   // dernier réveil connu
     await store.writeJson(FILES.xAlpha, xr.alpha);
   }
