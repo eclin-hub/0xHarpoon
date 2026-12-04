@@ -40,7 +40,7 @@ import { borderCandidates, borderNeeds, markSeen, pmMoverCandidates } from "../l
 import { runXAlpha, promptContext, compileLibrary, blueprintExtractor, builderScorer } from "../lib/paper/x_scraper.mjs";
 import { withExplain } from "../lib/paper/explain.mjs";
 import { emptyRanking, rankModels, updateHealth, recordCycle } from "../lib/paper/llm_ranking.mjs";
-import { updatePmHistory, backfillPmHistory, asHistory, ingestCatalog } from "../lib/paper/pm_history.mjs";
+import { updatePmHistory, backfillPmHistory, asHistory, ingestCatalog, ingestBooks } from "../lib/paper/pm_history.mjs";
 import { fetchPriceHistory } from "../lib/pm.mjs";
 import { quantVaultLibrary } from "../lib/paper/quant_vault.mjs";
 import { refreshPmCatalog } from "../lib/paper/pm_catalog.mjs";
@@ -137,6 +137,8 @@ if (!noNet) { const pc = await refreshPmCatalog(pmCatalog, { now, pmHistory: pmH
 // cotes du catalogue versées dans pm_history.json pour les marchés déjà suivis (les deux issues) : une issue quittée par
 // les baleines garde une cote fraîche au lieu de se figer
 pmHist = ingestCatalog(pmHist, pmCatalog, { now }).ph;
+// écarts bid-ask des carnets CLOB lus ce cycle (coût d'exécution Polymarket des ligues, prime sur celui du catalogue)
+pmHist = ingestBooks(pmHist, extra.pmBooks, { now }).ph;
 // livre principal : les 3 plus forts mouvements de cote Polymarket (2 h / 24 h) soumis au vote à chaque cycle, en plus des
 // autres candidats (LONG de l'issue qui monte ou de l'issue opposée, jamais de SHORT, un pari par marché)
 const pmMoves = pmMoverCandidates(pmHist, { pmCatalog, portfolio: t.portfolio, taken: [...sel.candidates, ...border.candidates], now });

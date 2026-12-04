@@ -28,7 +28,7 @@ test("2. pas de SHORT sur Polymarket : signal baissier sur « No » → LONG « 
   const mk = { [N]: pm(ramp(0.8, 0.65)), [Y]: pm(ramp(0.2, 0.35)) }, b = newBook(10_000);
   stepBook(b, BP([N]), mk, () => 60, NOW, SIM);
   assert.deepEqual(Object.keys(b.positions), [Y]); const p = b.positions[Y];
-  assert.equal(p.dir, 1); assert.equal(p.from, N); assert.ok(Math.abs(p.entry - 0.35) < 0.001);
+  assert.equal(p.dir, 1); assert.equal(p.from, N); assert.ok(Math.abs(p.entry - 0.355) < 1e-9);   // mid 0,35 + demi-tick (cote lisse : Roll nul)
   // « Yes » sans série : construite comme 1 − cote de « No » (mirrorSeries)
   const mk2 = { [N]: pm(ramp(0.8, 0.65)) }, b2 = newBook(10_000);
   stepBook(b2, BP([N]), mk2, () => 60, NOW, SIM);
@@ -54,7 +54,8 @@ test("3. plafond de 25 % du capital par sous-jacent : « BTC dip $55k / $50k / $
   const CFG = { ...SIM, riskPerTrade: 0.05, maxSameDirPerClass: 9, maxPositions: 9 };
   const mk = Object.fromEntries(legs), b = newBook(10_000);
   stepBook(b, { ...BP(legs.map(([k]) => k)), side: "long" }, mk, () => 60, NOW, CFG);
-  const val = (pred) => Object.entries(b.positions).filter(([k]) => pred(k)).reduce((a, [, q]) => a + q.qty * q.entry, 0);
+  // exposition au prix de marché (mid), comme le calcul du plafond et enforceCaps ; l'entrée paie en plus un demi-spread
+  const val = (pred) => Object.entries(b.positions).filter(([k]) => pred(k)).reduce((a, [k, q]) => a + q.qty * mk[k].c[60], 0);
   const btc = val((k) => themeOf(k, mk[k].title) === "BTC");
   assert.ok(btc <= 0.25 * 10_000 + 1, `BTC ${btc}`); assert.ok(btc > 2_400, `BTC ${btc}`);   // 1 000 + 1 000 + 500 (10 % par pari)
   assert.equal(Object.keys(b.positions).filter((k) => themeOf(k, mk[k].title) === "BTC").length, 3);

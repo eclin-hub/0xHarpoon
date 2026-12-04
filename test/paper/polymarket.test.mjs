@@ -33,7 +33,8 @@ test("D2 : position Polymarket entrée vers 0,69 ; un repli à 0,60 ne la coupe 
   const market = { [KEY]: pmSeries([...up, 0.6, 0.6, 0.58]) }, b = newBook(10_000);
   stepBook(b, BP, market, () => 60, market[KEY].t[60], SIM);
   const pos = b.positions[KEY];
-  assert.ok(pos, "position ouverte"); assert.equal(pos.dir, 1); assert.ok(Math.abs(pos.entry - 0.69) < 0.001);
+  assert.ok(pos, "position ouverte"); assert.equal(pos.dir, 1); assert.ok(Math.abs(pos.entry - 0.695) < 1e-9);   // 0,69 + demi-tick
+  assert.equal(pos.spr, 0.01);
   assert.ok(Math.abs(pos.stop - (pos.entry - 0.16)) < 1e-9); assert.ok(pos.tp > 0.9 && pos.tp <= 0.95);
   assert.ok(pos.qty * pos.entry <= 0.10 * 10_000 + 1e-6, `notionnel ${pos.qty * pos.entry}`);   // plafond 10 % (15 % pour un perp)
   // repli à 0,60 puis 0,58 : toujours ouverte (l'ancien stop ATR, 2 × 0,005, aurait coupé à 0,68)
@@ -43,7 +44,7 @@ test("D2 : position Polymarket entrée vers 0,69 ; un repli à 0,60 ne la coupe 
   const b2 = newBook(10_000); b2.positions[KEY] = { ...pos, bars: 0 };
   assert.deepEqual(checkStops(b2, { [KEY]: 0.6 }, NOW), []);
   const out = checkStops(b2, { [KEY]: 0.52 }, NOW);
-  assert.equal(out[0].reason, "stop"); assert.ok(Math.abs(out[0].exit - (pos.stop * (1 - SIM.slippage))) < 1e-9);
+  assert.equal(out[0].reason, "stop"); assert.ok(Math.abs(out[0].exit - (pos.stop - pos.spr / 2)) < 1e-9);   // au stop, moins un demi-spread
   // carnet ouvert sous l'ancienne règle (15 %) : ramené à 10 % pour Polymarket, 15 % pour un perp
   const b3 = newBook(10_000);
   b3.positions[KEY] = { dir: 1, qty: 1500 / 0.69, entry: 0.69, fee: 0, stop: 0.68, tp: null, bars: 1, t0: NOW, equity0: 10_000 };

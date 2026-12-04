@@ -149,7 +149,7 @@ test("odds_band : porte sur la cote Polymarket (zone 0,15 – 0,85), sans effet 
 import { quantVaultLibrary } from "../../lib/paper/quant_vault.mjs";
 import { admitBlueprints, emptyLeagues } from "../../lib/paper/league_engine.mjs";
 
-test("hybrides Gen-3 : 3 Blueprints valides, lignée gardée, qualifiés au Labo D1 (graines du Labo)", () => {
+test("hybrides Gen-3 : 3 Blueprints valides, lignée gardée ; au Labo D1, les deux hybrides Hyperliquid qualifiés, celui des cotes éliminé par le spread", () => {
   const lib = quantVaultLibrary(NOW).filter((b) => b.id.startsWith("vault-h3-"));
   assert.deepEqual(lib.map((b) => b.id), ["vault-h3-crowding-calibre", "vault-h3-pm-mean-reversion", "vault-h3-funding-compression"]);
   assert.ok(lib.every((b) => b.gen === "Gen-3" && b.parents.length === 2));
@@ -157,5 +157,10 @@ test("hybrides Gen-3 : 3 Blueprints valides, lignée gardée, qualifiés au Labo
   const st = admitBlueprints(emptyLeagues(), lib, { now: NOW });
   const got = st.entries.filter((e) => e.id.startsWith("vault-h3-"));
   assert.equal(got.length, 3);
-  for (const e of got) { assert.equal(e.gen, "Gen-3"); assert.equal(e.division, "D1Q", `${e.name} : ${e.outReason}`); assert.ok(e.d1.maxDrawdown < 0.1 && e.d1.stressSurvivalRate === 1); }
+  for (const e of got) assert.equal(e.gen, "Gen-3");
+  for (const e of got.filter((x) => x.id !== "vault-h3-pm-mean-reversion")) { assert.equal(e.division, "D1Q", `${e.name} : ${e.outReason}`); assert.ok(e.d1.maxDrawdown < 0.1 && e.d1.stressSurvivalRate === 1); }
+  // coût Polymarket v3 (demi-spread de 1 à 4 points à l'entrée et à la sortie) : le retour à la moyenne des cotes, qualifié
+  // sous l'ancien coût relatif de 3 points de base, ne couvre plus le spread
+  const pmE = got.find((x) => x.id === "vault-h3-pm-mean-reversion");
+  assert.equal(pmE.division, "OUT"); assert.match(pmE.outReason, /PF 0\.\d+ < 1\.15/);
 });

@@ -98,7 +98,8 @@ test("éliminées de D1 sous l'ancienne barre : rejugées une fois sur leurs sta
   const st = admitBlueprints(old, [], { now: NOW });
   assert.equal(st.entries.find((e) => e.id === "good").division, "D1Q"); assert.equal(st.entries.find((e) => e.id === "good").outReason, null);
   assert.equal(st.entries.find((e) => e.id === "bad").division, "OUT"); assert.match(st.entries.find((e) => e.id === "bad").outReason, /PF 0\.95 < 1\.15/);
-  assert.match(st.log[0].msg, /barre D1 recalibrée \(v2.*1 éliminée\(s\) requalifiée\(s\)/);
+  assert.match(st.log[0].msg, /barre D1 recalibrée \(v3.*1 éliminée\(s\) requalifiée\(s\)/);
+  assert.match(st.log[1].msg, /^modèle de coût Polymarket v3 : un demi-spread/);   // note de version, une fois
   assert.equal(admitBlueprints(st, [], { now: NOW + H }).log.length, st.log.length);   // une seule fois
   const L = updateLedger(ledger0, st, NOW), g = L.strategies.find((s) => s.id === "good");
   assert.equal(g.status, "D1_QUALIFIED"); assert.equal(g.dates.closedAt, undefined); assert.equal(g.exitReason, null);
