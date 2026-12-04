@@ -1,6 +1,7 @@
 // Point d'entrée horaire de l'agent de paper trading (SPEC.md).
 //   node scripts/paper.mjs             -> un cycle complet, écrit dans data/paper/
 //   node scripts/paper.mjs --dry-run   -> même cycle, n'écrit rien
+//   --no-shadow-grid : pas de grille Shadow-Opt ce cycle (les paires existantes avancent quand même)
 //   node scripts/paper.mjs --no-net    -> n'appelle aucune API (relevé local seulement)
 //   node scripts/paper.mjs --no-llm    -> n'appelle aucun LLM (agent de secours)
 //   node scripts/paper.mjs --with-x    -> réactive la collecte X (coupée par défaut : CONFIG.x.enabled = false ; aussi X_ENABLED=true)
@@ -43,6 +44,8 @@ import { updatePmHistory, backfillPmHistory, asHistory, ingestCatalog } from "..
 import { fetchPriceHistory } from "../lib/pm.mjs";
 import { quantVaultLibrary } from "../lib/paper/quant_vault.mjs";
 import { refreshPmCatalog } from "../lib/paper/pm_catalog.mjs";
+import { emptyShadow as emptyShadowOpt, seedPilot, spawnNext, refreshQueue, stepShadow } from "../lib/paper/shadow_opt.mjs";
+import { availableParallelism } from "node:os";
 import { runFastTick } from "../lib/paper/fast_tick.mjs";
 import { withMarketContext } from "../lib/paper/market_context.mjs";
 import { crossVenueScan, crossVenueCandidates, thresholdMarkets, levyBookFlows, microPanel } from "../lib/paper/cross_venue.mjs";
@@ -59,7 +62,7 @@ import { runZephyrCycle } from "../lib/paper/weather_strategies.mjs";
 import { appendFile } from "node:fs/promises";
 
 const args = process.argv.slice(2);
-const dry = args.includes("--dry-run"), noNet = args.includes("--no-net"), noLlm = args.includes("--no-llm");
+const dry = args.includes("--dry-run"), noNet = args.includes("--no-net"), noLlm = args.includes("--no-llm"), noShadowGrid = args.includes("--no-shadow-grid");
 // X coupé par défaut ; --no-x l'emporte toujours sur --with-x / X_ENABLED
 const withX = !args.includes("--no-x") && (args.includes("--with-x") || /^(1|true)$/i.test(process.env.X_ENABLED || "") || CONFIG.x.enabled);
 const dataDir = args.find((a) => a.startsWith("--data="))?.slice(7) || DEFAULT_DATA_DIR;
@@ -251,6 +254,21 @@ try {
   if (im.items.length) leagues = admitBlueprints(leagues, im.items, { now });
   problems.push(...im.notes.map((n) => `immunité : ${n}`));
 } catch (e) { problems.push(`ligues : ${e.message || e}`); }
+// Shadow-Opt (lib/paper/shadow_opt.mjs) : paires Champion (jumeau) vs Challenger optimisé des stratégies D2 / D3, dans
+// shadow_opt.json, sans jamais toucher leagues.json. Une seule grille par cycle (le premier parent de la file, budget
+// SHADOW_CFG.budgetMs) ; les suivants aux cycles horaires suivants. Paire pilote semée sans grille.
+let shadowOpt = null;
+try {
+  shadowOpt = (await store.readJson(FILES.shadowOpt).catch(() => null)) ?? emptyShadowOpt();
+  shadowOpt = seedPilot(shadowOpt, leagues, { now });
+  if (!noShadowGrid) {
+    const { evaluateGrid } = await import("./research_grid.mjs");
+    const workers = Math.max(1, Math.min(3, availableParallelism() - 1));
+    const sp = await spawnNext(shadowOpt, leagues, (bps, o) => evaluateGrid(bps, { ...o, workers }), { now, max: 1 });
+    shadowOpt = sp.state;
+  } else shadowOpt = refreshQueue(shadowOpt, leagues);
+  shadowOpt = stepShadow(shadowOpt, leagues, live, { now, regime });
+} catch (e) { problems.push(`shadow-opt : ${e.message || e}`); }
 const champions = championSignals(leagues, live, regime);
 // en stress, le meta-ensemble relève aussi sa conviction minimale (60 → 70)
 const metaCfg = stress ? { ...META, minConviction: REGIME_CFG.stressRisk.minConviction } : META;
@@ -448,6 +466,7 @@ if (!dry) {
   await store.writeJson(FILES.metrics, metrics);
   await store.writeJson(FILES.pmMarkets, pmi.cache);
   await store.writeJson(FILES.leagues, leagues);
+  if (shadowOpt) await store.writeJson(FILES.shadowOpt, shadowOpt);
   await store.writeJson(FILES.leagueMarket, live);
   if (ledger) await store.writeJson(FILES.ledger, ledger);
   await store.writeJson(FILES.llmRanking, ranking);
