@@ -579,11 +579,47 @@ img, svg, canvas { max-width: 100%; }
 .ck-legend span::before { content: "· "; color: var(--dim); } .ck-legend span:first-child::before { content: none; }
 .ck-chart svg { display: block; width: 100%; }
 .ck-chart text { fill: var(--muted); font: 400 10px var(--font-mono); }
-.ck-chart g[class=""], .ck-chart circle, .ck-chart .ck-ev { cursor: default; }
+.ck-chart .ck-mk { cursor: pointer; outline: none; }
+.ck-chart .ck-mk:hover path, .ck-chart .ck-mk:hover circle, .ck-chart .ck-mk:focus-visible path, .ck-chart .ck-mk:focus-visible circle { stroke: #fff; stroke-width: 1.6; }
+.ck-sel { width: auto; min-width: 150px; padding: 6px 10px; font-size: .8rem; }
+.ck-sw { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 6px; vertical-align: 1px; }
+.ck-layers button { display: inline-flex; align-items: center; }
+.ck-layers button[aria-pressed=false] .ck-sw { opacity: .3; }
+.ck-detail { margin-top: 12px; padding: 10px 14px; border: 1px solid var(--line); border-left: 3px solid var(--line); border-radius: var(--r); background: rgba(5, 8, 22, .45); }
+.ck-dh { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; font-size: .74rem; }
+.ck-dt { margin: 8px 0 4px; font-weight: 600; font-size: .92rem; line-height: 1.35; }
+.ck-dimp { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 10px; margin-top: 6px; font-size: .78rem; }
+.ck-imp { font: 500 .78rem var(--font-mono); }
+.ck-feed { max-height: 420px; overflow-y: auto; }
+.ck-feed td { vertical-align: top; }
+.ck-row { cursor: pointer; } .ck-row:hover td, .ck-row.on td { background: rgba(76, 201, 240, .06); }
+.ck-ft { display: block; line-height: 1.3; }
+/* fiches grecques en trois parties */
+.greek-pop { max-height: min(72vh, 560px); overflow-y: auto; }
+.greek-pop .gsec { margin-top: 10px; } .greek-pop .gsec p { margin: 2px 0 0; }
+.greek-pop .gl { font: 600 .62rem var(--font-mono); letter-spacing: .08em; text-transform: uppercase; color: var(--dim); }
+.greek-pop .gsec.read .gl { color: var(--cyan, #4cc9f0); } .greek-pop .gsec.trap .gl { color: #f2b84b; }
+.greek-pop .lead { font-weight: 500; } .greek-pop .gnote { margin-top: 10px; font-size: .76rem; color: var(--muted); }
+/* Liquidité & Macro : lecture croisée */
+.mx-band { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+.mx-band .chart { display: block; width: 100%; margin-top: 6px; }
+.mx-sig { list-style: none; margin: 14px 0 0; padding: 0; display: grid; gap: 6px; font-size: .84rem; line-height: 1.45; }
+.mx-sig li { padding: 6px 10px 6px 14px; border-left: 3px solid var(--line); background: rgba(5, 8, 22, .35); border-radius: 0 8px 8px 0; }
+.mx-sig li.up { border-left-color: var(--mint, #3ecf8e); } .mx-sig li.down { border-left-color: var(--rose, #f2616d); } .mx-sig li.warn { border-left-color: #f2b84b; } .mx-sig li.muted { color: var(--muted); }
+table.compact td, table.compact th { padding: 5px 8px; font-size: .8rem; }
+.mx-net { position: relative; width: 90px; height: 8px; border-radius: 4px; background: rgba(255,255,255,.06); } .mx-net i { position: absolute; top: 0; bottom: 0; border-radius: 4px; }
+.mx-pc { position: relative; width: 90px; height: 8px; border-radius: 4px; background: linear-gradient(90deg, rgba(255,61,134,.45), rgba(255,255,255,.06) 25%, rgba(255,255,255,.06) 75%, rgba(43,255,176,.45)); }
+.mx-pc i { position: absolute; top: -3px; width: 4px; height: 14px; border-radius: 2px; background: #fff; }
+details.mx-all > summary { cursor: pointer; padding: 14px 18px; font-weight: 600; font-size: .9rem; } details.mx-all[open] > summary { border-bottom: 1px solid var(--line); } details.mx-all > .scroll { padding: 8px 18px 16px; }
+/* Baleines : classement et fil côte à côte */
+.bal-main { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: var(--gap); align-items: start; }
+.bal-feed { display: flex; flex-direction: column; gap: 4px; max-height: 620px; overflow-y: auto; }
+@media (max-width: 1100px) { .bal-main { grid-template-columns: minmax(0, 1fr); } .mx-band { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (max-width: 700px) { .mx-band { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (max-width: 1100px) { .ck-band { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (max-width: 560px) { .ck-band { grid-template-columns: minmax(0, 1fr); } }
 /* Ligues : rappel des fiches Ω d'un tableau */
-.greek-row { display: inline-flex; align-items: center; flex-wrap: wrap; gap: 2px 4px; font-size: .72rem; }
+.greek-row { display: inline-flex; align-items: center; flex-wrap: wrap; gap: 2px 4px; font-size: .72rem; margin-left: 10px; font-weight: 400; }
 .greek-row .muted + .greek { margin-left: 2px; margin-right: 8px; }
 td .greek { margin-left: 4px; }
 /* horodatage du journal : heure de collecte, âge (ou date) en dessous */

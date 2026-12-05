@@ -152,20 +152,21 @@ const X = () => App.S?.x || {};
    Chaque route reste une section #v-<id> ; sp = espace, arch = sous-onglet rangé dans « Archives & Expérimentations ».
    Les anciennes adresses (#xasset, #news, #calc…) sont redirigées par ALIAS : aucun lien existant ne casse. */
 const SPACES = [
-  { id: "cockpit", t: "Cockpit", k: "1" }, { id: "ligues", t: "Ligues & Labo", k: "2" }, { id: "baleines", t: "Baleines & Flux", k: "3" },
+  { id: "cockpit", t: "Cockpit", k: "1" }, { id: "ligues", t: "Ligues & Labo", k: "2" }, { id: "baleines", t: "Baleines & Flux", k: "3", archT: "Détails" },
   { id: "macro", t: "Macro & Marchés", k: "4" }, { id: "portefeuille", t: "Portefeuille & Allocation", k: "5" },
 ];
 const ROUTES = [
   { id: "cockpit", t: "Vue d'ensemble", sp: "cockpit" }, { id: "dirs", t: "Signaux", sp: "cockpit" }, { id: "sent", t: "Boussole", sp: "cockpit" },
   { id: "ligues", t: "Ligues D1 → D3", sp: "ligues" }, { id: "shadowopt", t: "Shadow-Opt", sp: "ligues" }, { id: "zephyr", t: "Zéphyr", sp: "ligues" },
   { id: "paper", t: "Paper LLM", sp: "ligues", arch: true }, { id: "chimera", t: "Chimera", sp: "ligues", arch: true }, { id: "labo", t: "Labo Alpha", sp: "ligues", arch: true }, { id: "xalpha", t: "X Alpha", sp: "ligues", arch: true },
-  { id: "hl", t: "HL Smart Money", sp: "baleines" }, { id: "pm", t: "PM Smart Money", sp: "baleines" }, { id: "flux", t: "Journal des flux", sp: "baleines" },
-  { id: "macro", t: "Liquidité & Institutionnels", sp: "macro" }, { id: "xasset", t: "Marchés, Funding & Liquidations", sp: "macro" }, { id: "cal", t: "Calendrier & Probabilités", sp: "macro" }, { id: "globe", t: "Géopolitique", sp: "macro" },
+  { id: "baleines", t: "Baleines & mouvements", sp: "baleines" }, { id: "flux", t: "Journal des flux", sp: "baleines" },
+  { id: "hl", t: "Hyperliquid en détail", sp: "baleines", arch: true }, { id: "pm", t: "Polymarket en détail", sp: "baleines", arch: true },
+  { id: "macro", t: "Liquidité & Macro", sp: "macro" }, { id: "xasset", t: "Marchés, Funding & Liquidations", sp: "macro" }, { id: "cal", t: "Calendrier & Probabilités", sp: "macro" }, { id: "globe", t: "Géopolitique", sp: "macro" },
   { id: "alloc", t: "Allocation D3", sp: "portefeuille" }, { id: "manuel", t: "Mon Portefeuille", sp: "portefeuille" },
 ];
 // anciennes pages : intégrées à une autre (fold) ou retirées
 const ALIAS = { dash: "cockpit", funding: "xasset", histo: "sent", social: "flux", news: "flux", calc: "xasset", edge: "dirs", cot: "macro", opts: "xasset", liq: "xasset", odds: "cal", tape: "flux",
-  baleines: "hl", portefeuille: "alloc" };
+  portefeuille: "alloc" };
 const spaceOf = (id) => ROUTES.find((r) => r.id === id)?.sp || "cockpit";
 const lastIn = {};   // dernier sous-onglet visité par espace (mémoire de la session, rien n'est persisté)
 // intègre une vue dans une autre, sous un intertitre
@@ -198,8 +199,8 @@ function buildChrome() {
     const rs = ROUTES.filter((r) => r.sp === s.id), main = rs.filter((r) => !r.arch), arch = rs.filter((r) => r.arch);
     const btn = (r) => h("button", { class: "nav", type: "button", id: "nav-" + r.id, "data-sp": s.id, onclick: () => (location.hash = r.id) }, r.t);
     tabs.append(...main.map(btn));
-    if (arch.length) tabs.append(h("span", { class: "arch-cap", "data-sp": s.id }, "Archives & Expérimentations"), ...arch.map(btn),
-      h("button", { class: "nav vault-tab", type: "button", "data-sp": s.id, onclick: () => typeof Vault !== "undefined" && Vault.toggle() }, "Quant Vault ↗"));
+    if (arch.length) tabs.append(h("span", { class: "arch-cap", "data-sp": s.id }, s.archT || "Archives & Expérimentations"), ...arch.map(btn),
+      ...(s.id === "ligues" ? [h("button", { class: "nav vault-tab", type: "button", "data-sp": s.id, onclick: () => typeof Vault !== "undefined" && Vault.toggle() }, "Quant Vault ↗")] : []));
   }
   top.append(tabs);
   document.body.append(h("div", { class: "toast", id: "toast", role: "status", "aria-live": "polite" }), h("div", { class: "modal", id: "modal", hidden: "", role: "dialog", "aria-modal": "true", "aria-labelledby": "modalT" }));

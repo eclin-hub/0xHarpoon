@@ -14,6 +14,7 @@ import { CONFLICTS, WATCH, COUNTRIES } from "./lib/world.mjs";
 import { directions, edgeSignals } from "./lib/synth.mjs";
 import { pool } from "./lib/util.mjs";
 import { PUBLIC_PAPER_FILES } from "./lib/paper/store.mjs";
+import * as catalysts from "./lib/catalysts.mjs";
 
 const PORT = Number(process.env.PORT || 8787);
 const COHORT_SIZE = Number(process.env.HL_COHORT || 100);
@@ -25,7 +26,7 @@ const state = {
   updatedAt: null, startedAt: Date.now(),
   hl: { lbAt: null, posAt: null, mkAt: null, eligible: 0, total: 0, top: {}, cohort: [], accounts: [], markets: {} },
   pm: { boardsAt: null, posAt: null, boards: {}, whales: [], crowded: [] },
-  sentiment: [], events: [], history: [], errors: {}, x: {}, appsHist: [], dirs: [], edge: [],
+  sentiment: [], events: [], history: [], errors: {}, x: {}, appsHist: [], dirs: [], edge: [], catalysts: [],
 };
 const clients = new Set();
 let lastBroadcast = 0, bTimer = null;
@@ -36,14 +37,14 @@ async function loadDisk() {
     const last = JSON.parse(await readFile(path.join(DATA, "last.json"), "utf8"));
     if (Date.now() - last.at < 6 * 3600e3) { state.hl.accounts = last.hl || []; state.pm.whales = last.pm || []; }
   } catch {}
-  for (const k of ["history", "events", "appsHist"]) {
+  for (const k of ["history", "events", "appsHist", "catalysts"]) {
     try { state[k] = JSON.parse(await readFile(path.join(DATA, k + ".json"), "utf8")); } catch {}
   }
 }
 let saving = false;
 async function saveDisk() {
   if (saving) return; saving = true;
-  try { await mkdir(DATA, { recursive: true }); for (const k of ["history", "events", "appsHist"]) await writeFile(path.join(DATA, k + ".json"), JSON.stringify(state[k]));
+  try { await mkdir(DATA, { recursive: true }); for (const k of ["history", "events", "appsHist", "catalysts"]) await writeFile(path.join(DATA, k + ".json"), JSON.stringify(state[k]));
     const slimPm = state.pm.whales.map((w) => ({ addr: w.addr, name: w.name, nAll: w.positions.length, at: w.at || null, positions: w.positions.filter((p) => p.value >= 1).slice(0, 60) }));
     await writeFile(path.join(DATA, "last.json"), JSON.stringify({ at: Date.now(), hl: state.hl.accounts.filter((a) => !a.error), pm: slimPm.filter((w) => w.positions.length) })); }
   catch (e) { console.error("sauvegarde", e.message); } finally { saving = false; }
@@ -76,6 +77,8 @@ function recompute() {
     state.history.push({ t: Date.now(), g: state.gIndex, s: Object.fromEntries(state.sentiment.map((s) => [s.topic, +s.score.toFixed(3)])) });
     if (state.history.length > 2880) state.history.shift();
   }
+  // frise du Cockpit : historique glissant de 30 jours des catalyseurs (fusion idempotente, quelques millisecondes)
+  state.catalysts = catalysts.merge(state.catalysts, catalysts.collect(state));
 }
 
 function publicState() {
@@ -84,8 +87,8 @@ function publicState() {
   const markets = Object.values(state.hl.markets).filter((m) => held.has(m.coin) || topicCoins.has(m.coin) || m.oi >= 3e6);
   return {
     updatedAt: state.updatedAt, startedAt: state.startedAt, errors: state.errors, sentiment: state.sentiment, gIndex: state.gIndex ?? 0,
-    events: state.events.slice(0, 500), history: state.history, liq: state.liq || [], dirs: state.dirs, edge: state.edge,
-    x: { ...state.x, appsHist: state.appsHist.slice(-60), conflicts: CONFLICTS.map((c) => ({ ...c, news: state.x.conflictNews?.[c.id] || [] })), conflictNews: undefined, xAccounts: news.X_ACCOUNTS, watch: WATCH },
+    events: state.events.slice(0, 500), history: state.history, catalysts: state.catalysts, liq: state.liq || [], dirs: state.dirs, edge: state.edge,
+    x: { ...state.x, appsHist: state.appsHist.slice(-60), conflicts: CONFLICTS.map((c) => ({ ...c, news: state.x.conflictNews?.[c.id] || [] })), conflictNews: undefined, catalystNews: undefined, xAccounts: news.X_ACCOUNTS, watch: WATCH },
     hl: { lbAt: state.hl.lbAt, posAt: state.hl.posAt, mkAt: state.hl.mkAt, eligible: state.hl.eligible, total: state.hl.total, top: state.hl.top,
       markets, coins: coinBoard(state.hl.accounts),
       accounts: state.hl.accounts.map((a) => {
@@ -170,10 +173,13 @@ const MIN = 60;
 const EXTRA = {
   odds: [fetchOdds, 2 * MIN, true], wire: [news.fetchWire, 3 * MIN, true], social: [news.fetchSocial, 2 * MIN, true], options: [alt.fetchOptions, 5 * MIN, true], quakes: [alt.fetchQuakes, 15 * MIN, true],
   calendar: [alt.fetchCalendar, 60 * MIN], fng: [alt.fetchFng, 60 * MIN], candles: [hl.fetchCandles, 60 * MIN], macro: [fetchMacro, 360 * MIN], cot: [alt.fetchCot, 720 * MIN], stable: [alt.fetchStable, 360 * MIN],
+  catalystNews: [() => news.fetchCatalystNews(newsSpanDays() < 7 ? 30 : 2), 30 * MIN],
   wiki: [alt.fetchWiki, 360 * MIN], wb: [alt.fetchWorldBank, 1440 * MIN], countryNews: [() => news.fetchCountries(WATCH), 30 * MIN],
   conflictNews: [async () => { const r = await pool(CONFLICTS, 3, (c) => news.fetchQuery(c.q)); return Object.fromEntries(CONFLICTS.map((c, i) => [c.id, Array.isArray(r[i]) ? r[i] : []])); }, 30 * MIN],
   apps: [async () => { const a = await alt.fetchApps(); const last = state.appsHist.at(-1); if (!last || Date.now() - last.at >= 20 * 3600e3) { state.appsHist.push(a); if (state.appsHist.length > 120) state.appsHist.shift(); } return a; }, 360 * MIN],
 };
+// profondeur (en jours) des news déjà gardées pour la frise : en dessous d'une semaine, la requête suivante rattrape 30 jours
+const newsSpanDays = () => { const n = state.catalysts.filter((c) => c.layer === "news"); return n.length ? (Date.now() - Math.min(...n.map((c) => c.t))) / 86400e3 : 0; };
 const extra = (k) => guarded("x." + k, async () => { state.x[k] = await EXTRA[k][0](); });
 const loadExtras = (fastOnly) => Promise.all(Object.keys(EXTRA).filter((k) => !fastOnly || EXTRA[k][2]).map(extra));
 

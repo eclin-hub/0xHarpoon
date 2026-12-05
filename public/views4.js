@@ -3,25 +3,88 @@
 const fmtUnit = (s, v) => s.unit === "%" ? v.toFixed(2) + " %" : s.unit === "pt" ? v.toFixed(2) + " pt" : s.unit === "k Md$" ? v.toFixed(2) + " k Md$" : s.unit === "M$" ? usd(v * 1e6) : s.unit === "Md$" ? usd(v * 1e9) : s.unit === "n" ? Math.round(v).toLocaleString("fr-FR") : s.unit === "$" ? "$" + v.toFixed(1) : v.toLocaleString("fr-FR", { maximumFractionDigits: 2 });
 const fmtChg = (s, v) => (v > 0 ? "+" : v < 0 ? "−" : "") + (s.unit === "%" || s.unit === "pt" ? Math.abs(v).toFixed(2) + " pt" : s.unit === "k Md$" ? Math.round(Math.abs(v) * 1000) + " Md$" : s.unit === "M$" ? usd(Math.abs(v) * 1e6).replace("$", "") + " $" : s.unit === "Md$" ? Math.round(Math.abs(v)) + " Md$" : Math.abs(v).toLocaleString("fr-FR", { maximumFractionDigits: 2 }));
 
-/* ---------- MACRO ---------- */
+/* ---------- LIQUIDITÉ & MACRO : une seule vue synthétique ----------
+   Lecture croisée chiffrée (liquidité nette, taux réels, pente, crédit, volatilité, dollar, CFTC), puis sur le même écran :
+   courbe et taux clés · positionnement CFTC compact · régime décomposé · moteurs de la liquidité nette ; la table FRED complète
+   reste repliée. Seuils : ceux des fiches Ω correspondantes (greek_text.js). */
 App.views.macro = (() => {
   const z = {};
+  const S_ = (m, k) => m?.series?.[k] || null;
+  const pt = (v, d = 2) => (v > 0 ? "+" : v < 0 ? "−" : "") + Math.abs(v).toFixed(d).replace(".", ",") + " pt";
+  const md = (kmd) => (kmd > 0 ? "+" : kmd < 0 ? "−" : "") + Math.round(Math.abs(kmd) * 1000) + " Md$";
+  // signaux croisés : [ton, texte] ; ton up = porteur pour les actifs risqués, down = frein, warn = à surveiller
+  function signals(m, cot) {
+    const out = [], nl = S_(m, "NETLIQ"), rr = S_(m, "DFII10"), sl = S_(m, "T10Y2Y"), hy = S_(m, "BAMLH0A0HYM2"), vix = S_(m, "VIXCLS"), dx = S_(m, "DTWEXBGS");
+    if (nl) out.push(nl.m1 >= 0.1 ? ["up", `Liquidité nette ${md(nl.m1)} sur 1 mois (seuil +100 Md$) : vent porteur pour le BTC et le Nasdaq.`]
+      : nl.m1 <= -0.1 ? ["down", `Liquidité nette ${md(nl.m1)} sur 1 mois (seuil −100 Md$) : la Fed et le Trésor retirent des dollars, frein pour les actifs risqués.`]
+      : ["muted", `Liquidité nette ${md(nl.m1)} sur 1 mois : stable (entre −100 et +100 Md$), pas de signal.`]);
+    if (rr) out.push(rr.m1 >= 0.25 ? ["down", `Taux réel 10 ans ${rr.last.toFixed(2).replace(".", ",")} % (${pt(rr.m1)} sur 1 mois, seuil +0,25) : pression sur l'or, la tech et le BTC.`]
+      : rr.m1 <= -0.25 ? ["up", `Taux réel 10 ans ${pt(rr.m1)} sur 1 mois : détente favorable à l'or et aux actifs longs.`] : ["muted", `Taux réel 10 ans ${rr.last.toFixed(2).replace(".", ",")} % (${pt(rr.m1)} sur 1 mois) : sous le seuil de ±0,25 pt.`]);
+    if (sl) { const prev = sl.last - sl.m1; out.push(sl.last < 0 ? ["warn", `Courbe 10 − 2 ans inversée (${pt(sl.last)}) : le marché anticipe des baisses de taux, signal de fin de cycle.`]
+      : prev <= 0 ? ["warn", `Désinversion de la courbe sur le mois (${pt(prev)} → ${pt(sl.last)}) : historiquement, la récession suit la désinversion plus que l'inversion.`]
+      : ["muted", `Pente 10 − 2 ans ${pt(sl.last)} : positive, pas de signal de cycle.`]); }
+    if (hy) out.push(hy.last >= 5 || hy.m1 >= 0.5 ? ["down", `Spread haut rendement ${hy.last.toFixed(2).replace(".", ",")} % (${pt(hy.m1)} sur 1 mois) : stress de crédit (seuils 5 % ou +0,5 pt).`] : ["muted", `Spread haut rendement ${hy.last.toFixed(2).replace(".", ",")} % : pas de stress de crédit (< 5 %, ${pt(hy.m1)} sur 1 mois).`]);
+    if (vix) out.push(vix.last >= 25 ? ["down", `VIX ${vix.last.toFixed(1).replace(".", ",")} : régime de peur (≥ 25), corrélations entre actifs qui montent.`] : vix.last <= 13 ? ["warn", `VIX ${vix.last.toFixed(1).replace(".", ",")} : complaisance (≤ 13), protection bon marché.`] : ["muted", `VIX ${vix.last.toFixed(1).replace(".", ",")} : zone normale (13 – 25).`]);
+    if (dx) { const r = dx.m1 / (dx.last - dx.m1); out.push(r >= 0.02 ? ["down", `Dollar ${spct(r, 1)} sur 1 mois (seuil +2 %) : resserre la liquidité mondiale, frein pour l'or et le BTC.`] : r <= -0.02 ? ["up", `Dollar ${spct(r, 1)} sur 1 mois : desserre les conditions mondiales.`] : ["muted", `Dollar ${spct(r, 1)} sur 1 mois : sans tendance marquée.`]); }
+    const ext = (cot?.markets || []).filter((c) => c.pctl >= 0.9 || c.pctl <= 0.1);
+    if (ext.length) out.push(["warn", "CFTC extrême : " + ext.map((c) => `${c.name} ${c.pctl >= 0.9 ? "acheteur" : "vendeur"} (centile ${Math.round(c.pctl * 100)})`).join(", ") + ". Un positionnement extrême précède souvent un retournement."]);
+    return out;
+  }
+  function tile(label, k, s, val, sub, tone) {
+    return h("div", { class: "ck-tile" }, h("div", { class: "l" }, label, Greek.omega(k)), h("div", { class: "v " + (tone || "") }, val),
+      h("div", { class: "s" }, sub), s?.spark ? Ch.spark(s.spark, { w: 200, h: 28, color: tone === "down" ? Ch.C.down : tone === "up" ? Ch.C.up : Ch.C.cyan }) : null);
+  }
+  const RATES = ["DFF", "DGS2", "DGS10", "DFII10", "T10YIE", "CPIYOY", "T10Y2Y", "MORTGAGE30US"];
+  const DRIVERS = ["NETLIQ", "WALCL", "WTREGEN", "RRPONTSYD", "M2SL"];
   return {
-    title: () => ["Liquidité & ", h("em", {}, "institutionnels")],
-    sub: "Le décor dans lequel tous les actifs évoluent : taux, inflation, crédit, dollar et liquidité. Le score de régime résume si l'environnement pousse à prendre du risque ou à s'en protéger.",
-    init(box) { z.g = h("div", { class: "gauge-box" }); z.parts = h("div", {}); z.curve = h("div", {}); z.groups = h("div", { class: "scroll" });
-      box.append(h("div", { class: "grid g2" }, panel("Régime de marché", { sub: "aversion ← → appétit pour le risque" }, h("div", { class: "hero", style: "grid-template-columns:minmax(200px,280px) minmax(0,1fr)" }, z.g, z.parts)), panel("Courbe des taux américains", { sub: "aujourd'hui, il y a 1 mois, il y a 1 an" }, z.curve, h("div", { class: "legend", style: "margin-top:8px" }, h("span", {}, h("i", { style: "background:var(--cyan)" }), "Aujourd'hui"), h("span", {}, h("i", { style: "background:var(--violet)" }), "Il y a 1 mois"), h("span", {}, h("i", { style: "background:var(--dim)" }), "Il y a 1 an")))),
-        panel("Indicateurs", { sub: "dernière valeur et variation, par famille", tools: Greek.row(["Liquidité nette", "netliq"], ["Bilan Fed", "walcl"], ["TGA", "tga"], ["RRP", "rrp"], ["10 ans", "dgs10"], ["Fed funds", "dff"]), noteText: "Source : Réserve fédérale de Saint-Louis (FRED), mise à jour toutes les 6 heures. Liquidité nette = bilan de la Fed − compte du Trésor − reverse repo, suivie par les desks macro pour anticiper les actifs risqués." }, z.groups)); },
+    title: () => ["Liquidité ", h("em", {}, "& macro")],
+    sub: "Une seule lecture : la liquidité en dollars, le prix de l'argent (taux), le positionnement des fonds (CFTC) et le régime qui en résulte. Les seuils chiffrés sont ceux des fiches Ω.",
+    init(box) {
+      z.tiles = h("div", { class: "ck-band mx-band" }); z.sig = h("ul", { class: "mx-sig" });
+      z.g = h("div", { class: "gauge-box" }); z.parts = h("div", {}); z.curve = h("div", {}); z.rates = h("div", { class: "scroll" }); z.cot = h("div", { class: "scroll" }); z.drv = h("div", { class: "scroll" }); z.groups = h("div", { class: "scroll" });
+      box.append(
+        panel(["Lecture croisée", Greek.omega("macroread")], { sub: "ce que disent ensemble la liquidité, les taux, le crédit et le positionnement" }, z.tiles, z.sig),
+        h("div", { class: "grid g2" },
+          panel(["Courbe et taux clés", Greek.row(["10 ans", "dgs10"], ["Taux réel", "realrate"], ["Pente", "slope"])], { sub: "aujourd'hui (trait plein), il y a 1 mois, il y a 1 an" }, z.curve, z.rates),
+          panel(["Positionnement des fonds (CFTC)", Greek.omega("cot")], { sub: "net en % de l'open interest · centile sur 3 ans · trié par extrémité", noteText: "Positions arrêtées le mardi, publiées le vendredi : donnée hebdomadaire, pas un flux. Bitcoin et Trésor : les fonds y sont structurellement vendeurs (arbitrage comptant contre futur), ce n'est pas un pari baissier." }, z.cot)),
+        h("div", { class: "grid g2" },
+          panel(["Régime de marché", Greek.omega("regime_macro")], { sub: "aversion ← → appétit pour le risque" }, h("div", { class: "hero", style: "grid-template-columns:minmax(180px,240px) minmax(0,1fr)" }, z.g, z.parts)),
+          panel(["Moteurs de la liquidité nette", Greek.row(["Liquidité nette", "netliq"], ["Bilan Fed", "walcl"], ["TGA", "tga"], ["RRP", "rrp"])], { sub: "liquidité nette = bilan de la Fed − compte du Trésor − reverse repo" }, z.drv)),
+        h("details", { class: "panel mx-all" }, h("summary", {}, "Tous les indicateurs FRED (taux, inflation, emploi, crédit, devises, matières, actions)"), z.groups));
+    },
     update(S) {
-      const m = X().macro; if (!m) return z.groups.replaceChildren(empty("Chargement des séries macro…"));
-      z.g.replaceChildren(Ch.gauge(m.regime.score, { w: 260 }), h("div", { class: "val " + toneOf(m.regime.score), style: "font-size:1.1rem" }, m.regime.label));
+      const m = X().macro, cot = X().cot;
+      if (!m) { z.tiles.replaceChildren(empty("Chargement des séries macro…")); return; }
+      const nl = S_(m, "NETLIQ"), rr = S_(m, "DFII10"), sl = S_(m, "T10Y2Y"), ext = (cot?.markets || []).filter((c) => c.pctl >= 0.9 || c.pctl <= 0.1);
+      z.tiles.replaceChildren(
+        tile("Régime", "regime_macro", null, m.regime.label, `score ${spct(m.regime.score)}`, toneOf(m.regime.score)),
+        tile("Liquidité nette", "netliq", nl, nl ? nl.last.toFixed(2).replace(".", ",") + " k Md$" : "—", nl ? `${md(nl.m1)} sur 1 mois · ${md(nl.m3)} sur 3 mois` : "", nl ? (nl.m1 >= 0.1 ? "up" : nl.m1 <= -0.1 ? "down" : "") : ""),
+        tile("Taux réel 10 ans", "realrate", rr, rr ? rr.last.toFixed(2).replace(".", ",") + " %" : "—", rr ? `${pt(rr.m1)} sur 1 mois · ${pt(rr.y1)} sur 1 an` : "", rr ? (rr.m1 >= 0.25 ? "down" : rr.m1 <= -0.25 ? "up" : "") : ""),
+        tile("Pente 10 − 2 ans", "slope", sl, sl ? pt(sl.last) : "—", sl ? `${pt(sl.m1)} sur 1 mois` : "", sl && sl.last < 0 ? "warn" : ""),
+        tile("CFTC extrêmes", "cot", null, String(ext.length), ext.length ? ext.map((c) => c.name).join(", ") : "aucun marché au-delà des centiles 10 / 90", ext.length ? "warn" : ""));
+      z.sig.replaceChildren(...signals(m, cot).map(([t, s]) => h("li", { class: t }, s)));
+      z.g.replaceChildren(Ch.gauge(m.regime.score, { w: 220 }), h("div", { class: "val " + toneOf(m.regime.score), style: "font-size:1rem" }, m.regime.label));
       z.parts.replaceChildren(...m.regime.parts.map((p) => dbar(p.name, p.text, p.score, spct(p.score), null)));
-      Ch.curve(z.curve, m.curve.tenors, [{ name: "Il y a 1 an", color: Ch.C.dim, vals: m.curve.y1, dash: "4 4" }, { name: "Il y a 1 mois", color: Ch.C.violet, vals: m.curve.m1, dash: "6 3" }, { name: "Aujourd'hui", color: Ch.C.cyan, vals: m.curve.now, w: 2.6 }]);
+      Ch.curve(z.curve, m.curve.tenors, [{ name: "Il y a 1 an", color: Ch.C.dim, vals: m.curve.y1, dash: "4 4" }, { name: "Il y a 1 mois", color: Ch.C.violet, vals: m.curve.m1, dash: "6 3" }, { name: "Aujourd'hui", color: Ch.C.cyan, vals: m.curve.now, w: 2.6 }], { height: 200 });
+      const row = (s) => h("tr", {}, h("td", { title: s.label }, s.label), h("td", { class: "num" }, fmtUnit(s, s.last)), h("td", { class: "num " + cls(s.m1) }, fmtChg(s, s.m1)), h("td", { class: "num " + cls(s.y1) }, s.y1 ? fmtChg(s, s.y1) : "—"), h("td", {}, Ch.spark(s.spark, { w: 80, h: 20, color: s.m1 >= 0 ? Ch.C.cyan : Ch.C.violet })));
+      const head = (a) => h("thead", {}, h("tr", {}, a.map((t, i) => h("th", { scope: "col", class: i && i < 4 ? "num" : "" }, t))));
+      z.rates.replaceChildren(h("table", { class: "compact" }, head(["Taux", "Dernier", "1 mois", "1 an", ""]), h("tbody", {}, RATES.map((k) => S_(m, k)).filter(Boolean).map(row))));
+      z.drv.replaceChildren(h("table", { class: "compact" }, head(["Série", "Dernier", "1 mois", "1 an", "Tendance"]), h("tbody", {}, DRIVERS.map((k) => S_(m, k)).filter(Boolean).map(row))),
+        h("p", { class: "muted", style: "margin:8px 0 0;font-size:.76rem" }, "Une hausse du compte du Trésor (TGA) ou du reverse repo retire des dollars du système ; une hausse du bilan de la Fed en ajoute."));
+      if (!cot?.markets?.length) z.cot.replaceChildren(empty("Chargement du rapport CFTC…"));
+      else {
+        const mk = [...cot.markets].sort((a, b) => Math.abs(b.pctl - 0.5) - Math.abs(a.pctl - 0.5));
+        const bar = (v) => h("div", { class: "mx-net" }, h("i", { style: `left:${v >= 0 ? 50 : 50 - Math.min(50, Math.abs(v) * 125)}%;width:${Math.min(50, Math.abs(v) * 125)}%;background:${v >= 0 ? "var(--mint)" : "var(--rose)"}` }));
+        const pc = (p) => h("div", { class: "mx-pc" }, h("i", { style: `left:calc(${p * 100}% - 2px)` }));
+        z.cot.replaceChildren(h("table", { class: "compact" }, head(["Marché", "Net", "", "4 sem.", "Centile 3 ans"]),
+          h("tbody", {}, mk.map((c) => h("tr", {}, h("td", {}, h("b", {}, c.name)), h("td", { class: "num mono " + cls(c.net) }, spct(c.net, 1)), h("td", {}, bar(c.net)), h("td", { class: "num mono " + cls(c.w4) }, spct(c.w4, 1)),
+            h("td", {}, h("div", { style: "display:flex;align-items:center;gap:6px" }, pc(c.pctl), h("span", { class: "mono " + (c.pctl >= 0.9 || c.pctl <= 0.1 ? "warn" : "muted") }, Math.round(c.pctl * 100)))))))),
+          h("p", { class: "muted", style: "margin:8px 0 0;font-size:.76rem" }, "Rapport du " + new Date(cot.markets[0].date).toLocaleDateString("fr-FR", { day: "numeric", month: "long" }) + " (arrêté au mardi)."));
+      }
       const groups = {}; for (const s of Object.values(m.series)) (groups[s.group] ??= []).push(s);
       const fams = ["Liquidité", "Taux", "Courbe", "Inflation", "Emploi", "Crédit", "Risque", "Devises", "Matières", "Actions"].filter((g) => groups[g]);
-      z.groups.replaceChildren(h("table", {}, h("thead", {}, h("tr", {}, ["Indicateur", "Dernier", "1 mois", "1 an", "Tendance"].map((t, i) => h("th", { scope: "col", class: i && i < 4 ? "num" : "" }, t)))),
-        h("tbody", {}, fams.flatMap((g) => [h("tr", { class: "grouprow" }, h("td", { colspan: 5 }, g)), ...groups[g].map((s) => h("tr", {}, h("td", { title: s.label }, s.label), h("td", { class: "num" }, fmtUnit(s, s.last)),
-          h("td", { class: "num " + cls(s.m1) }, fmtChg(s, s.m1)), h("td", { class: "num " + cls(s.y1) }, fmtChg(s, s.y1)), h("td", {}, Ch.spark(s.spark, { w: 96, h: 22, color: s.m1 >= 0 ? Ch.C.cyan : Ch.C.violet }))))]))));
+      z.groups.replaceChildren(h("table", {}, head(["Indicateur", "Dernier", "1 mois", "1 an", "Tendance"]),
+        h("tbody", {}, fams.flatMap((g) => [h("tr", { class: "grouprow" }, h("td", { colspan: 5 }, g)), ...groups[g].map(row)]))));
     },
   };
 })();
@@ -45,24 +108,6 @@ App.views.xasset = (() => {
       z.mom.replaceChildren(sortableTable("mom", [{ t: "Actif", cell: (s) => h("b", {}, coinName(s.coin)) }, { t: "Prix", cls: "r", cell: (s) => h("span", { class: "mono" }, px(s.last)) }, { t: "7 j", cls: "r", sort: (s) => s.r7 ?? 0, cell: (s) => pcell(s.r7) }, { t: "30 j", cls: "r", sort: (s) => s.r30 ?? 0, cell: (s) => pcell(s.r30) }, { t: "Volatilité 30 j", cls: "r", sort: (s) => s.vol30, cell: (s) => h("span", { class: "mono" }, pct(s.vol30)) }, { t: "60 jours", cell: (s) => Ch.spark(s.spark, { w: 110, h: 28, color: s.r30 >= 0 ? Ch.C.up : Ch.C.down }) }], Object.values(c.stats), { defaultSort: { k: "30 j", dir: "desc" } }));
       const n = c.coins.length;
       z.corr.replaceChildren(h("div", { class: "matrix", style: `grid-template-columns:70px repeat(${n},minmax(38px,1fr))` }, h("div", {}), c.coins.map((k) => h("div", { class: "mh" }, coinName(k))), c.coins.flatMap((a, i) => [h("div", { class: "mh", style: "text-align:left" }, coinName(a)), ...c.corr[i].map((v, j) => h("div", { class: "mc", style: `background:${v == null ? "transparent" : i === j ? "rgba(255,255,255,.06)" : heatCol(v, 1)}`, title: `${coinName(a)} / ${coinName(c.coins[j])} : ${v ?? "–"}` }, v == null ? "" : i === j ? "" : v.toFixed(2)))])));
-    },
-  };
-})();
-
-/* ---------- HEDGE FUNDS (CFTC) ---------- */
-App.views.cot = (() => {
-  const z = {};
-  const pbar = (p) => h("div", { style: "display:flex;align-items:center;gap:8px" }, h("div", { style: "position:relative;width:110px;height:8px;border-radius:4px;background:linear-gradient(90deg,rgba(255,61,134,.45),rgba(255,255,255,.06) 25%,rgba(255,255,255,.06) 75%,rgba(43,255,176,.45))" }, h("i", { style: `position:absolute;top:-3px;width:4px;height:14px;border-radius:2px;left:calc(${p * 100}% - 2px);background:#fff;box-shadow:0 0 8px #fff` })), h("span", { class: "mono " + (p >= 0.9 || p <= 0.1 ? "warn" : "muted") }, Math.round(p * 100) + "e"));
-  return {
-    title: () => ["Positions des ", h("em", {}, "hedge funds")],
-    sub: "Ce que détiennent réellement les fonds spéculatifs sur les marchés à terme américains, publié chaque vendredi par le régulateur (CFTC). Un positionnement extrême est un signal classique de retournement.",
-    init(box) { z.tbl = h("div", { class: "scroll" }); box.append(panel("Position nette des fonds à effet de levier", { sub: "en % de l'open interest", noteText: "Centile : position actuelle par rapport aux 3 dernières années (0 = plus vendeur que jamais, 100 = plus acheteur que jamais). Matières premières : catégorie « managed money ». Bitcoin et bons du Trésor : les fonds y sont structurellement vendeurs (arbitrage comptant contre futur), ce qui n'est pas un pari baissier." }, z.tbl)); },
-    update(S) {
-      const c = X().cot; if (!c?.markets?.length) return z.tbl.replaceChildren(empty("Chargement du rapport CFTC…"));
-      z.tbl.replaceChildren(sortableTable("cot", [{ t: "Marché", cell: (m) => h("b", {}, m.name) }, { t: "Net hedge funds", sort: (m) => m.net, cell: (m) => h("div", { style: "display:flex;align-items:center;gap:8px" }, h("div", { style: "position:relative;width:100px;height:8px;background:rgba(255,255,255,.06);border-radius:4px" }, h("i", { style: `position:absolute;top:0;bottom:0;border-radius:4px;left:${m.net >= 0 ? 50 : 50 - Math.min(50, Math.abs(m.net) * 125)}%;width:${Math.min(50, Math.abs(m.net) * 125)}%;background:${m.net >= 0 ? "var(--mint)" : "var(--rose)"}` })), h("span", { class: "mono " + cls(m.net) }, spct(m.net, 1))) },
-        { t: "4 sem.", cls: "r", sort: (m) => m.w4, cell: (m) => h("span", { class: "mono " + cls(m.w4) }, spct(m.w4, 1)) }, { t: "Centile 3 ans", sort: (m) => m.pctl, cell: (m) => pbar(m.pctl) },
-        { t: "Gérants d'actifs", cls: "r", sort: (m) => m.am?.net ?? -9, cell: (m) => m.am ? h("span", { class: "mono " + cls(m.am.net) }, spct(m.am.net, 1)) : h("span", { class: "dim" }, "–") }, { t: "Lecture", cell: (m) => m.pctl >= 0.9 ? h("span", { class: "chip warn" }, "extrême acheteur") : m.pctl <= 0.1 ? h("span", { class: "chip warn" }, "extrême vendeur") : null }], c.markets, {}));
-      z.tbl.append(h("p", { class: "muted", style: "margin:10px 0 0;font-size:.8rem" }, "Rapport du " + new Date(c.markets[0].date).toLocaleDateString("fr-FR", { day: "numeric", month: "long", year: "numeric" }) + " (positions arrêtées le mardi, publiées le vendredi)."));
     },
   };
 })();

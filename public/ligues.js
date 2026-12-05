@@ -8,41 +8,54 @@ const LeagueText = (() => {
   const pc = (x, d = 1) => n2(x * 100, d) + " %";
   const pts = (x) => n2(x * 100, 1) + " point" + (Math.abs(x * 100) >= 2 ? "s" : "");
 
-  /* ---------- α : fiches dédiées aux stratégies passées par la D2 ---------- */
+  /* ---------- α : fiches dédiées aux stratégies passées par la D2 (logique, quand elle gagne, faux signal ; note facultative) ---------- */
   const ALPHA = {
-    "bp-gh:Deegan4/alphapolybot": ["Les cotes Polymarket des marchés de seuil BTC / ETH (« le bitcoin dépassera-t-il X ? ») surréagissent aux à-coups du spot, puis reviennent vers leur probabilité de fond.",
-      "La stratégie achète l'issue dont la cote vient de bouger trop vite et va contre l'élan récent de la probabilité, seulement quand la cote n'est pas trop agitée.",
-      "C'est un pari de retour à la moyenne sur des contrats bornés entre 0 et 1 : de petits gains fréquents, avec un risque de cote qui ne revient pas avant l'échéance.",
-      "Relégation anticipée décidée après l'audit du coût Polymarket v3 : une fois le spread payé à l'entrée et à la sortie, l'avantage net disparaît."],
-    "bp-ghi:6715307407": ["L'idée d'origine est l'arbitrage pur : acheter OUI et NON d'un même marché quand la somme des deux meilleurs prix passe sous 1 $, ce qui garantit 1 $ à la résolution.",
-      "Le moteur de ligue ne sait pas acheter les deux issues d'un coup : la stratégie y suit les mouvements de cote d'au moins 2 points en 2 h, dans tout le catalogue Polymarket.",
-      "Son résultat mesure donc la vitesse de réaction aux nouvelles plus que l'arbitrage annoncé. Le coût de spread décide de sa rentabilité."],
-    "bp-ghi:6775465902": ["Même intuition que l'arbitrage binaire : la somme des probabilités OUI + NON descend parfois sous 1, brièvement.",
-      "La stratégie ne prend que les écarts suffisants (mouvement d'au moins 4 points), sur des cotes entre 5 % et 95 %, et sort vite (12 h au plus, objectif court).",
-      "Elle s'abstient quand le carnet de l'actif lié est dans une configuration de piège prédateur-proie, où les cotes deviennent erratiques."],
-    "vault-h3-crowding-calibre": ["Vendre les cryptos où la foule est trop acheteuse : un funding élevé, un élan haussier fatigué et une volatilité qui monte signalent un positionnement encombré.",
-      "Un score linéaire combine ces trois variables ; la stratégie ne prend que des positions vendeuses, et seulement quand la volatilité reste contenue.",
-      "Elle joue le rôle de couverture du portefeuille : elle gagne quand les longs à levier se font liquider. Stops larges et objectif lointain : peu de trades, mais de grande taille relative."],
-    "vault-h3-pm-mean-reversion": ["Spécialiste Polymarket : effacer les surréactions de cote sur 2 à 24 h.",
-      "Elle achète quand la cote est tombée loin sous sa moyenne (Bollinger, RSI) et va contre les sauts de plus de 10 points, uniquement entre 15 % et 85 % de probabilité et hors volatilité extrême.",
-      "Sortie rapide au retour à la moyenne (6 h au plus). Relégation anticipée décidée après l'audit du coût Polymarket v3 : le spread payé à chaque aller-retour efface l'avantage mesuré avant."],
-    "vault-h3-funding-compression": ["Sur les cryptos Hyperliquid, lire les extrêmes de funding avec la structure de volatilité : une compression suivie d'une expansion de l'ATR annonce souvent le dénouement d'un positionnement tendu.",
-      "Le score linéaire va contre le funding et l'élan, et la cassure de volatilité donne le sens.",
-      "Stops serrés relativement à l'objectif, durée courte (36 h au plus) : la stratégie cherche à borner son drawdown plutôt qu'à capter de longues tendances."],
-    "vault-chimera-crossvenue-spectral": ["Quand la cote Polymarket liée à un actif bouge avant le perp Hyperliquid, la stratégie suit la cote et prend position sur le perp avant qu'il ne rattrape.",
-      "Elle se méfie d'un élan déjà engagé (coefficient négatif sur le momentum) et ne trade pas quand l'absorption systémique est extrême, c'est-à-dire quand tous les actifs bougent ensemble et que le décalage n'a plus de sens.",
-      "Sa taille baisse quand cette absorption monte. C'est la stratégie la plus « cross-venue » du système : son avantage dépend de la qualité du lien entre une cote et son actif."],
-    "vault-dionysos-phase-fade": ["Retour à la moyenne réservé aux moments où le marché « oublie » : exposant de Hurst bas (mouvements anti-persistants) et poussée d'information (température élevée).",
-      "Dans ces conditions, une transition de phase brutale a tendance à s'inverser : la stratégie vend les excès de hausse et achète les excès de baisse (Bollinger, RSI) et va contre l'élan court.",
-      "Hors de ce régime, elle ne fait rien : ses portes de Hurst et d'entropie la tiennent à l'écart la plupart du temps."],
-    "gen2-ession-4209v1-tpgbm0": ["Hybride génétique : le z-score de Bollinger exploite les désalignements qui reviennent à la moyenne sur les cryptos liquides.",
-      "Le funding et la compression de volatilité filtrent les entrées ; un momentum court évite d'entrer contre un départ franc.",
-      "La stratégie trade dans les deux sens, avec un objectif plus lointain que son stop : elle cherche peu de trades mais un ratio gain / perte favorable."],
+    "bp-gh:Deegan4/alphapolybot": {
+      mech: "Les cotes Polymarket des marchés de seuil BTC / ETH (« le bitcoin dépassera-t-il X ? ») surréagissent aux à-coups du spot, puis reviennent vers leur probabilité de fond. La stratégie achète l'issue dont la cote vient de bouger trop vite, contre l'élan récent de la probabilité.",
+      read: "Elle gagne quand la cote s'écarte de plus de 5 à 10 points de sa moyenne récente sans mouvement durable du spot, et seulement si la cote reste calme par ailleurs (volatilité de la cote contenue). Gains petits et fréquents, entre 15 % et 85 % de probabilité.",
+      trap: "La surréaction qui n'en était pas une : si le spot continue dans le même sens, la cote ne revient pas avant l'échéance et la perte est bornée seulement par le prix payé. Et le spread payé deux fois peut dépasser l'écart exploité.",
+      note: "Reléguée de façon anticipée après l'audit du coût Polymarket v3 : une fois le spread payé à l'entrée et à la sortie, l'avantage net disparaît." },
+    "bp-ghi:6715307407": {
+      mech: "L'idée d'origine est l'arbitrage pur : acheter OUI et NON d'un même marché quand la somme des deux meilleurs prix passe sous 1 $, ce qui garantit 1 $ à la résolution. Le moteur de ligue ne sait pas acheter les deux issues à la fois : la stratégie y suit les mouvements de cote d'au moins 2 points en 2 h, dans tout le catalogue Polymarket.",
+      read: "Elle gagne quand une information nouvelle déplace une cote et que le mouvement continue après les 2 premiers points : son résultat mesure la vitesse de réaction aux nouvelles plus que l'arbitrage annoncé. Elle a besoin de spreads sous 2 points pour rester rentable.",
+      trap: "Le mouvement de 2 points qui n'est que du bruit sur un marché peu liquide : une seule mise de quelques milliers de dollars suffit à le provoquer, puis la cote revient." },
+    "bp-ghi:6775465902": {
+      mech: "Même intuition que l'arbitrage binaire : la somme des probabilités OUI + NON descend parfois sous 1, brièvement. La stratégie ne prend que les écarts suffisants (mouvement d'au moins 4 points), sur des cotes entre 5 % et 95 %, et sort vite (12 h au plus, objectif court).",
+      read: "Elle gagne sur les marchés liquides où une cote décroche de 4 points ou plus puis se recolle en quelques heures. Elle s'abstient quand le carnet de l'actif lié est en piège prédateur-proie (intensité élevée), où les cotes deviennent erratiques.",
+      trap: "Un décrochage de 4 points peut être le début d'un vrai changement de probabilité (une nouvelle tombe) : la sortie à 12 h limite la perte, mais l'encaisse." },
+    "vault-h3-crowding-calibre": {
+      mech: "Vendre les cryptos où la foule est trop acheteuse : un funding élevé, un élan haussier fatigué et une volatilité qui monte signalent un positionnement encombré. Un score linéaire combine ces trois variables ; la stratégie ne prend que des positions vendeuses, et seulement quand la volatilité reste contenue.",
+      read: "Elle gagne quand le funding dépasse nettement sa valeur neutre (au-delà de 30 % annualisé) et que le prix cesse de monter : les longs à levier se font liquider. Peu de trades, de grande taille relative, avec des stops larges et un objectif lointain. Elle joue le rôle de couverture du portefeuille.",
+      trap: "La foule encombrée qui a raison : dans une tendance forte, le funding peut rester au-dessus de 30 % des semaines. Vendre trop tôt coûte cher ; la porte de volatilité évite seulement les marchés déjà en panique." },
+    "vault-h3-pm-mean-reversion": {
+      mech: "Spécialiste Polymarket : effacer les surréactions de cote sur 2 à 24 h. Elle achète quand la cote est tombée loin sous sa moyenne (Bollinger, RSI) et va contre les sauts de plus de 10 points.",
+      read: "Elle ne trade qu'entre 15 % et 85 % de probabilité et hors volatilité extrême, et sort au retour à la moyenne (6 h au plus). Elle gagne quand le saut de 10 points vient d'une rumeur ou d'une grosse mise isolée, pas d'une information.",
+      trap: "Le saut qui était une vraie nouvelle : la cote ne revient pas. Et sur Polymarket, le spread payé à chaque aller-retour (souvent 2 à 4 points) mange l'essentiel d'un retour de 10 points.",
+      note: "Reléguée de façon anticipée après l'audit du coût Polymarket v3 : le spread payé à chaque aller-retour efface l'avantage mesuré avant." },
+    "vault-h3-funding-compression": {
+      mech: "Sur les cryptos Hyperliquid, lire les extrêmes de funding avec la structure de volatilité : une compression suivie d'une expansion de l'ATR annonce souvent le dénouement d'un positionnement tendu. Le score va contre le funding et l'élan ; la cassure de volatilité donne le sens.",
+      read: "Elle gagne quand un funding extrême (au-delà de ±30 % annualisé) coïncide avec une ATR qui repart après une compression : le positionnement tendu se dénoue. Stops serrés relativement à l'objectif, durée courte (36 h au plus).",
+      trap: "L'expansion de volatilité dans le sens de la foule : au lieu de se dénouer, le positionnement s'emballe (squeeze dans le sens du funding). Le stop serré borne la perte mais les faux signaux s'enchaînent en tendance." },
+    "vault-chimera-crossvenue-spectral": {
+      mech: "Quand la cote Polymarket liée à un actif bouge avant le perp Hyperliquid, la stratégie suit la cote et prend position sur le perp avant qu'il ne rattrape. Elle se méfie d'un élan déjà engagé (coefficient négatif sur le momentum).",
+      read: "Elle gagne quand le lien entre la cote et l'actif est fort et que la cote bouge de plusieurs points sans que le perp ait encore réagi. Sa taille baisse quand l'absorption systémique monte, et elle ne trade pas quand elle est extrême (tous les actifs bougent ensemble).",
+      trap: "Le lien fragile : une cote Polymarket peut bouger pour une raison propre au pari (règles de résolution, échéance) sans rien dire du prix de l'actif. Son avantage dépend entièrement de la qualité du lien entre cote et actif." },
+    "vault-dionysos-phase-fade": {
+      mech: "Retour à la moyenne réservé aux moments où le marché « oublie » : exposant de Hurst bas (mouvements anti-persistants) et poussée d'information (température élevée). Dans ces conditions, une transition de phase brutale tend à s'inverser : la stratégie vend les excès de hausse, achète les excès de baisse (Bollinger, RSI) et va contre l'élan court.",
+      read: "Elle ne trade que si l'exposant de Hurst est sous 0,5 (anti-persistance) et l'entropie élevée ; hors de ce régime, ses portes la tiennent à l'écart la plupart du temps. Peu de trades, chacun sur un excès net (au-delà des bandes de Bollinger).",
+      trap: "Un Hurst estimé sur une fenêtre courte est bruité : il peut paraître bas juste avant une tendance. La stratégie se retrouve alors à vendre le début d'un vrai mouvement." },
+    "gen2-ession-4209v1-tpgbm0": {
+      mech: "Hybride génétique : le z-score de Bollinger exploite les désalignements qui reviennent à la moyenne sur les cryptos liquides. Le funding et la compression de volatilité filtrent les entrées ; un momentum court évite d'entrer contre un départ franc.",
+      read: "Elle trade dans les deux sens, avec un objectif plus lointain que son stop : elle cherche peu de trades mais un ratio gain / perte favorable (au-dessus de 1,5). Elle gagne en range avec des excès de z-score au-delà de ±2.",
+      trap: "Issue d'une recherche génétique, elle peut avoir appris un hasard de l'historique : son comportement en D2 sur les vrais prix compte plus que son score de labo." },
   };
   function alphaFor(e) {
     if (!e) return null;
-    const body = ALPHA[e.id] || [e.blueprint?.thesis, typeof GreekText !== "undefined" && GreekText.alpha[e.family] ? GreekText.alpha[e.family].body[0] : null].filter(Boolean);
-    return body.length ? { title: e.name, body } : null;
+    // fiche dédiée, sinon thèse du Blueprint en chapeau + les trois parties de la famille
+    if (ALPHA[e.id]) return { title: e.name, ...ALPHA[e.id] };
+    const fam = typeof GreekText !== "undefined" ? GreekText.alpha[e.family] : null, thesis = e.blueprint?.thesis || null;
+    if (!fam && !thesis) return null;
+    return fam ? { title: e.name, lead: thesis, mech: fam.mech, read: fam.read, trap: fam.trap } : { title: e.name, body: [thesis] };
   }
 
   /* ---------- β : traduction des blocs ---------- */

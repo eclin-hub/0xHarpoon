@@ -1,5 +1,6 @@
 "use strict";
-/* Tiroirs grecs : Ω (indicateur : définition puis lecture), α (intention d'une stratégie), β (paramètres en langage courant).
+/* Tiroirs grecs : Ω (indicateur : mécanisme, lecture chiffrée, piège), α (intention d'une stratégie : logique, quand elle gagne,
+   faux signal), β (paramètres en langage courant).
    Un badge cliquable ouvre une bulle sous lui ; une seule bulle à la fois. Elle se referme au second clic sur le badge, au clic
    ailleurs, à Échap et à chaque changement d'onglet (route() appelle Greek.close()). Rien n'est mémorisé : toutes les bulles sont
    fermées à l'ouverture de la page. Textes Ω et α : greek_text.js (GreekText) ; β est construit par la vue à partir du Blueprint. */
@@ -8,11 +9,16 @@ const Greek = (() => {
   let pop = null, owner = null;
   function close() { if (!pop) return; pop.remove(); pop = null; if (owner) { owner.setAttribute("aria-expanded", "false"); owner.classList.remove("on"); } owner = null; }
   function place(btn) {
-    const r = btn.getBoundingClientRect(), W = Math.min(380, document.documentElement.clientWidth - 16);
+    const r = btn.getBoundingClientRect(), W = Math.min(420, document.documentElement.clientWidth - 16);
     pop.style.width = W + "px";
     const left = Math.max(8, Math.min(r.left + window.scrollX, window.scrollX + document.documentElement.clientWidth - W - 8));
     pop.style.left = left + "px"; pop.style.top = r.bottom + window.scrollY + 6 + "px";
   }
+  // fiche en trois parties (mech / read / trap), précédée d'un chapeau (lead) et suivie d'une note (note) facultatifs
+  const LBL = { omega: ["Mécanisme", "Lecture et seuils", "Piège classique"], alpha: ["Logique", "Quand elle gagne", "Faux signal"] };
+  const sections = (kind, d) => [d.lead ? h("p", { class: "lead" }, d.lead) : null,
+    ...["mech", "read", "trap"].map((k, i) => d[k] ? h("div", { class: "gsec " + k }, h("div", { class: "gl" }, (LBL[kind] || LBL.omega)[i]), h("p", {}, d[k])) : null),
+    d.note ? h("p", { class: "gnote" }, d.note) : null].filter(Boolean);
   // body : liste de nœuds ou de chaînes (une chaîne = un paragraphe)
   function open(btn, kind, title, body) {
     close();
@@ -31,7 +37,7 @@ const Greek = (() => {
     b.addEventListener("click", (e) => {
       e.stopPropagation();
       if (owner === b) return close();
-      const d = get(); open(b, kind, d.title, typeof d.body === "function" ? d.body() : d.body);
+      const d = get(); open(b, kind, d.title, d.mech ? sections(kind, d) : typeof d.body === "function" ? d.body() : d.body);
     });
     return b;
   }

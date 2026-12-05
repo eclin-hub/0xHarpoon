@@ -21,7 +21,7 @@ test("navigation : 5 espaces, chaque sous-onglet rattaché à un espace, ancienn
   assert.ok(!ROUTES.some((r) => r.id === "news" || r.id === "calc"));
 });
 
-test("tiroirs grecs : chargés avant les vues, Ω en deux paragraphes, aucune persistance", () => {
+test("tiroirs grecs : chargés avant les vues, Ω et α en trois parties (mécanisme, seuils chiffrés, piège), aucune persistance", () => {
   const idx = rd("public/index.html"), snap = rd("scripts/snapshot.mjs"), greek = rd("public/greek.js");
   assert.match(idx, /core\.js[\s\S]*greek_text\.js[\s\S]*greek\.js[\s\S]*views1\.js/);
   assert.match(snap, /"core\.js", "greek_text\.js", "greek\.js"/);
@@ -30,15 +30,19 @@ test("tiroirs grecs : chargés avant les vues, Ω en deux paragraphes, aucune pe
   vm.runInContext(rd("public/greek_text.js") + "\nglobalThis.T = GreekText;", ctx);
   const om = Object.entries(ctx.T.omega);
   assert.ok(om.length >= 25, `${om.length} fiches Ω`);
-  for (const [k, v] of om) { assert.ok(v.title, k); assert.equal(v.body.length, 2, k); }
-  for (const [k, v] of Object.entries(ctx.T.alpha)) assert.ok(v.title && v.body.length >= 1, k);
+  // fiche en trois parties : mécanisme, lecture avec au moins un seuil chiffré, piège classique
+  for (const [k, v] of [...om, ...Object.entries(ctx.T.alpha)]) { assert.ok(v.title && v.mech && v.read && v.trap, k); assert.match(v.read, /\d/, k); assert.ok(v.mech.length + v.read.length + v.trap.length > 300, k); }
 });
 
-test("Cockpit : première route, chargé entre les vues et main.js, bougies horaires lues dans le navigateur", () => {
+test("Cockpit : frise narrative à 6 actifs et 4 fenêtres, trois calques de catalyseurs, plus de calque de trades D3", () => {
   const core = rd("public/core.js"), idx = rd("public/index.html"), snap = rd("scripts/snapshot.mjs"), ck = rd("public/cockpit.js"), main = rd("public/main.js");
   assert.match(core, /const ROUTES = \[\s*\{ id: "cockpit"/); assert.match(core, /ALIAS = \{ dash: "cockpit"/);
   assert.match(idx, /views6\.js[\s\S]*cockpit\.js[\s\S]*main\.js/); assert.match(snap, /"views6\.js", "ligues\.js", "cockpit\.js"/);
-  assert.match(ck, /candleSnapshot/); assert.match(ck, /impact === "High"/);
+  assert.match(ck, /candleSnapshot/);
+  for (const c of ["xyz:GOLD", "xyz:CL", "xyz:SP500", "xyz:NVDA"]) assert.ok(ck.includes(`"${c}"`), c);
+  assert.match(ck, /\[30, "30 j"\]/); assert.match(ck, /h\("select"/);
+  for (const l of ["News & Rumeurs", "Baleines & Flux", "Macro & CFTC"]) assert.ok(ck.includes(l), l);
+  assert.doesNotMatch(ck, /d3Trades|Trades D3/); assert.match(ck, /S\.catalysts/);
   assert.match(main, /fold\("cockpit", "dash"/);
 });
 
@@ -49,8 +53,9 @@ test("fiches α / β : intention dédiée ou thèse, paramètres traduits du Blu
   const e = { id: "x", name: "Test", family: "mean_reversion", blueprint: { thesis: "Thèse.", universe: ["ALL_PM"], side: "both", entry: { score_above: 0.39 },
     exit: { stop_atr: 1.3, take_profit_atr: 1.9, max_hold_hours: 6 }, blocks: [{ type: "polymarket_edge", weight: -0.55, params: { min_move: 0.099 } },
       { type: "rsi", weight: 0.45, params: { period: 14, low: 35, high: 70 } }, { type: "odds_band", weight: 0.1, params: { min: 0.15, max: 0.85 } }] } };
-  assert.deepEqual([...L.alphaFor(e).body], ["Thèse.", ctx.GreekText?.alpha?.mean_reversion?.body[0] ?? L.alphaFor(e).body[1]]);
-  assert.equal(L.alphaFor({ ...e, id: "vault-h3-pm-mean-reversion" }).body.length, 3);
+  const a = L.alphaFor(e); assert.equal(a.lead, "Thèse."); assert.match(a.mech, /écart excessif/); assert.ok(a.read && a.trap);
+  const d = L.alphaFor({ ...e, id: "vault-h3-pm-mean-reversion" }); assert.ok(d.mech && d.read && d.trap && d.note);
+  for (const [id, v] of Object.entries(L.ALPHA)) assert.ok(v.mech && v.read && v.trap, id);
   const b = L.beta(e).body(), txt = JSON.stringify(b);
   assert.match(b[0], /tous les marchés Polymarket du catalogue/); assert.match(b[0], /0,39/);
   assert.match(txt, /efface ce mouvement · pèse 55 %/); assert.match(txt, /RSI 14 : signal d'achat sous 35, de vente au-dessus de 70 \(retour à la moyenne\) · pèse 45 %/);
@@ -66,7 +71,16 @@ test("lot 4 : Calculateur, Fil d'info et Réseaux retirés, alertes urgentes dan
   assert.match(v2, /Alertes urgentes/); assert.match(v2, /l\.list\.length >= 8/);
   assert.doesNotMatch(v2, /"Flux ", h\("em", \{\}, "en direct"\)/);
   assert.match(core, /vu par la collecte le/); assert.match(core, /stamp\(n\.t, "publié le"\)/);
-  assert.match(main, /Données hebdomadaires/); assert.match(main, /\["GEX", "gex"\]/);
+  assert.match(main, /\["GEX", "gex"\]/);
+});
+
+test("pages fusionnées : Liquidité & Macro (courbe, CFTC et taux sur un écran), Baleines (classement + fil des mouvements)", () => {
+  const core = rd("public/core.js"), main = rd("public/main.js"), v4 = rd("public/views4.js"), bal = rd("public/baleines.js"), idx = rd("public/index.html"), snap = rd("scripts/snapshot.mjs");
+  assert.doesNotMatch(main, /fold\("macro", "cot"/); assert.doesNotMatch(v4, /App\.views\.cot\b/);
+  for (const k of ["Lecture croisée", "Courbe et taux clés", "Positionnement des fonds (CFTC)", "Moteurs de la liquidité nette"]) assert.ok(v4.includes(k), k);
+  assert.match(core, /\{ id: "baleines", t: "Baleines & mouvements", sp: "baleines" \}/); assert.match(core, /\{ id: "hl", [^}]*arch: true \}/);
+  assert.match(bal, /Classement smart money/); assert.match(bal, /Fil des mouvements/); assert.match(bal, /onchain/);
+  assert.match(idx, /cockpit\.js[\s\S]*baleines\.js[\s\S]*main\.js/); assert.match(snap, /"cockpit\.js", "baleines\.js"/);
 });
 
 test("allocation D3 : inverse-volatilité / inverse-drawdown, réserve 10 %, plafond 40 % redistribué, dérive ±10 %", () => {
