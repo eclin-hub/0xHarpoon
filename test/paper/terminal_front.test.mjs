@@ -37,7 +37,24 @@ test("tiroirs grecs : chargés avant les vues, Ω en deux paragraphes, aucune pe
 test("Cockpit : première route, chargé entre les vues et main.js, bougies horaires lues dans le navigateur", () => {
   const core = rd("public/core.js"), idx = rd("public/index.html"), snap = rd("scripts/snapshot.mjs"), ck = rd("public/cockpit.js"), main = rd("public/main.js");
   assert.match(core, /const ROUTES = \[\s*\{ id: "cockpit"/); assert.match(core, /ALIAS = \{ dash: "cockpit"/);
-  assert.match(idx, /views6\.js[\s\S]*cockpit\.js[\s\S]*main\.js/); assert.match(snap, /"views6\.js", "cockpit\.js"/);
+  assert.match(idx, /views6\.js[\s\S]*cockpit\.js[\s\S]*main\.js/); assert.match(snap, /"views6\.js", "ligues\.js", "cockpit\.js"/);
   assert.match(ck, /candleSnapshot/); assert.match(ck, /impact === "High"/);
   assert.match(main, /fold\("cockpit", "dash"/);
+});
+
+test("fiches α / β : intention dédiée ou thèse, paramètres traduits du Blueprint (poids relatifs, portes, sortie, règles Polymarket)", () => {
+  const ctx = vm.createContext({ h: (t, a, ...k) => ({ t, k: k.flat(Infinity) }), Greek: { omega: () => null, alpha: () => null, beta: () => null }, kpi: () => null });
+  vm.runInContext(rd("public/greek_text.js") + rd("public/ligues.js") + "\nglobalThis.L = LeagueText;", ctx);
+  const L = ctx.L;
+  const e = { id: "x", name: "Test", family: "mean_reversion", blueprint: { thesis: "Thèse.", universe: ["ALL_PM"], side: "both", entry: { score_above: 0.39 },
+    exit: { stop_atr: 1.3, take_profit_atr: 1.9, max_hold_hours: 6 }, blocks: [{ type: "polymarket_edge", weight: -0.55, params: { min_move: 0.099 } },
+      { type: "rsi", weight: 0.45, params: { period: 14, low: 35, high: 70 } }, { type: "odds_band", weight: 0.1, params: { min: 0.15, max: 0.85 } }] } };
+  assert.deepEqual([...L.alphaFor(e).body], ["Thèse.", ctx.GreekText?.alpha?.mean_reversion?.body[0] ?? L.alphaFor(e).body[1]]);
+  assert.equal(L.alphaFor({ ...e, id: "vault-h3-pm-mean-reversion" }).body.length, 3);
+  const b = L.beta(e).body(), txt = JSON.stringify(b);
+  assert.match(b[0], /tous les marchés Polymarket du catalogue/); assert.match(b[0], /0,39/);
+  assert.match(txt, /efface ce mouvement · pèse 55 %/); assert.match(txt, /RSI 14 : signal d'achat sous 35, de vente au-dessus de 70 \(retour à la moyenne\) · pèse 45 %/);
+  assert.match(txt, /Porte de cote : Polymarket seulement entre 15 % et 85 %/);
+  assert.match(b[2], /stop à 1,3 × l'ATR, objectif à 1,9 × l'ATR, au plus 6 h/); assert.match(b[2], /4 points de spread/);
+  assert.match(L.block({ type: "linear_ml_score", weight: 0.48, params: { features: ["funding", "momentum"], coefs: [-1.3, 0.66] } }), /le funding pousse à la vente \(1,3\), l'élan sur 20 h pousse à l'achat \(0,66\)/);
 });

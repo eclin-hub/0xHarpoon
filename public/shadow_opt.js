@@ -49,6 +49,7 @@ App.views.shadowopt = (() => {
     const when = m.at ? new Date(m.at).toLocaleString("fr-FR", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" }) : null;
     z.state.replaceChildren(D.err && !D.data ? empty(`shadow_opt.json indisponible (${D.err}) : la ligue démarre au prochain cycle horaire.`)
       : h("span", { class: "muted" }, `${when ? `Mis à jour le ${when} · ` : ""}${m.stats.pairs} paire(s) en cours · ${m.stats.challengers} challenger(s) · ${m.stats.ahead} devant · ${m.stats.behind} derrière${m.queue.length ? ` · ${m.queue.length} parent(s) en file (une grille par cycle)` : ""}`));
+    if (typeof LeagueView !== "undefined") z.state.append(" ", LeagueView.omegas("shadow", "corr"));
     z.pairs.replaceChildren(...(m.rows.length ? m.rows.map(card) : [empty("Aucune paire pour l'instant.")]));
     z.log.replaceChildren(m.log.length ? h("div", { class: "feed" }, m.log.map((x) => h("div", { class: "orow" }, h("div", {}, h("b", {}, x.text), small(x.at))))) : empty("Journal vide."));
   }

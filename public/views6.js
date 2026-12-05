@@ -114,7 +114,7 @@ function makeXAlpha(mode) { return (() => {
   const d1Line = (e) => { const x = d1s(e); return x ? `Labo D1 : PF ${f2(x.profitFactor)} · DD ${pctv(x.maxDrawdown)} · Stress ${pctv(x.stressSurvivalRate, 0)}` : null; };
   // withD1 : sous-ligne discrète rappelant le score de montée (tableaux D2 et D3)
   const nameCell = (e, withD1 = false, withExcerpt = false) => h("td", { title: e.outReason || null }, e.url ? h("a", { href: e.url, target: "_blank", rel: "noopener noreferrer", style: "color:inherit;font-weight:600" }, e.name) : h("b", {}, e.name),
-    " ", e.src && e.src !== "mutation" ? srcBadge(e.src, e.badge) : null,
+    " ", e.src && e.src !== "mutation" ? srcBadge(e.src, e.badge) : null, typeof LeagueView !== "undefined" ? LeagueView.badges(e) : null,
     h("span", { class: "sub2" }, `${e.gen} · ${srcOf(e)}${e.testability != null ? ` · testabilité ${e.testability}/10` : ""}`), withD1 && d1Line(e) ? h("span", { class: "sub2", title: "score obtenu au labo synthétique pour monter en D2" }, d1Line(e)) : null,
     withExcerpt ? excerptLine(e) : null,
     e.recalib?.length ? h("span", { class: "sub2 warn", title: e.recalib.map((r) => `${when(r.at)} : ${r.changes.join(", ")}`).join(" · ") }, `recalibrée ×${e.recalib.length} (${e.recalib.at(-1).changes.join(", ")})`)
@@ -210,22 +210,22 @@ function makeXAlpha(mode) { return (() => {
     const m2 = (e) => e.d2?.metrics || {};
     const prog = (x, ok) => h("div", { style: "display:flex;align-items:center;gap:8px;justify-content:flex-end" }, gauge(x, `progression ${pctv(x, 0)}`), ok);
     return h("div", { style: "display:flex;flex-direction:column;gap:var(--gap)" },
-      panel("3-League Strategy Arena", { sub: "les Blueprints du Flux ∞ gravissent les divisions ; seuls les champions de D3 pèsent sur l'agent",
+      panel(["Arène des 3 ligues", Greek.omega("divisions")], { sub: "les Blueprints du Flux ∞ gravissent les divisions ; seuls les champions de D3 pèsent sur l'agent",
         tools: h("a", { href: "ledger.html", target: "_blank", rel: "noopener", class: "muted", style: "font-size:.78rem;white-space:nowrap", title: "Toutes les stratégies testées depuis le début, éliminées comprises (nouvel onglet)" }, "Carnet complet des stratégies ↗"),
         noteText: "D1 → D2 : PF ≥ 1,15, DD ≤ 18 %, survie au stress ≥ 66 % (4 scénarios sur 5), ≥ 12 trades simulés ; D2 : 6 places, 3 au plus par famille. D2 → D3 : ≥ 15 trades réels, PSR ≥ 0,75, PF ≥ 1,30, corrélation < 0,60 avec D3. Relégation D2 : DD > 16 % à tout moment (20 % pour une stratégie purement Polymarket) ; PF < 1,0 seulement après 45 trades clos ou 7 jours (observation). Stratégie muette (0 trade en 24 h) : diagnostic et seuil d'entrée recalibré (2 fois au plus). Polymarket : un pari par marché, jamais de SHORT sur une issue (LONG sur l'issue opposée), stop à 16 points, pari ≤ 10 %. Exposition cumulée ≤ 25 % du capital par sous-jacent (BTC, ETH, Fed…), perps et paris confondus. D3 → D2 : DD > 8 % ou PSR glissant < 0,50 (pas de retour avant 72 h)." },
         pipeline(E), curves(E),
         (L.log || []).length ? h("div", { style: "margin-top:12px" }, drawer(`Journal de la compétition (${L.log.length})`, h("ul", { class: "muted log", style: "font-size:.76rem;margin:0 0 0 18px" }, L.log.map((l) => h("li", {}, `${when(l.at)} — ${l.msg}`))))) : null),
-      panel(["D3 · Ensemble actif"], { sub: "champions mêlés au vote des LLM" },
+      panel(["D3 · Ensemble actif"], { sub: "champions mêlés au vote des LLM", tools: typeof LeagueView !== "undefined" ? LeagueView.omegas("psr", "maxdd") : null },
         d3.length ? tbl(["Champion", "Trades", "PF", "PSR glissant", "DD depuis D3", "Poids"], d3.flatMap((e) => withBook(h("tr", {}, nameCell(e, true),
           h("td", { class: "num" }, m2(e).trades), h("td", { class: "num" }, f2(m2(e).profitFactor)), h("td", { class: "num" }, f2(e.d3?.rollingPsr)),
           h("td", { class: "num" }, pctv(e.d3?.drawdown)), h("td", { class: "num", title: W[e.id] ? `PSR ${f2(W[e.id].psr)} × orthogonalité ${f2(W[e.id].orth)}` : "" }, pctv(W[e.id]?.weight, 1))), e)))
           : empty("Aucun champion en D3 : le panel LLM garde 100 % du poids.")),
-      panel("D2 · Ligue live", { sub: "paramètres gelés, 10 000 $ virtuels, vrais prix horaires" },
+      panel("D2 · Ligue live", { sub: "paramètres gelés, 10 000 $ virtuels, vrais prix horaires", tools: typeof LeagueView !== "undefined" ? LeagueView.omegas("pf", "psr", "maxdd", "pmcost") : null },
         d2.length ? tbl(["Stratégie", "Trades", "PF", "PSR", "Max DD", "Vers D3"], d2.flatMap((e) => withBook(h("tr", { title: `depuis ${when(e.d2.since)} · réussite ${pctv(m2(e).winRate, 0)} · rendement ${pctv(m2(e).totalReturn, 2)}${e.diagnostic ? ` · diagnostic : ${e.diagnostic.cause}` : ""} · clic : positions et trades` }, nameCell(e, true),
           h("td", { class: "num" }, m2(e).trades ?? 0), h("td", { class: "num" }, f2(m2(e).profitFactor)), h("td", { class: "num" }, f2(m2(e).psr)),
           h("td", { class: "num" }, pctv(m2(e).maxDrawdown)), h("td", { class: "num" }, prog(m2(e).progress))), e)))
           : empty("Aucune stratégie en D2.")),
-      panel("D1 · Labo synthétique", { sub: `5 scénarios de 500 h : GJR-GARCH, sauts, régimes, crise imposée · ${L.d1Queue?.cap ?? 8} nouveaux candidats / 24 h au plus${L.d1Queue ? ` (${L.d1Queue.admitted24h} admis, ${L.d1Queue.waiting} en attente)` : ""}` },
+      panel("D1 · Labo synthétique", { sub: `5 scénarios de 500 h : GJR-GARCH, sauts, régimes, crise imposée · ${L.d1Queue?.cap ?? 8} nouveaux candidats / 24 h au plus${L.d1Queue ? ` (${L.d1Queue.admitted24h} admis, ${L.d1Queue.waiting} en attente)` : ""}`, tools: typeof LeagueView !== "undefined" ? LeagueView.omegas("pf", "maxdd", "stress") : null },
         d1.length ? tbl(["Blueprint", "Trades", "PF", "Max DD", "Survie stress", "Verdict"], d1.map((e) => { const x = d1s(e), ok = passed(e);
           return h("tr", { title: ok ? `réussite ${pctv(x.winRate, 0)} · PSR ${f2(x.psr)}` : e.outReason || "" }, nameCell(e, false, true),
             h("td", { class: "num" }, x.trades), h("td", { class: "num" + (ok ? " up" : "") }, f2(x.profitFactor)), h("td", { class: "num" }, pctv(x.maxDrawdown)), h("td", { class: "num" }, pctv(x.stressSurvivalRate, 0)),
