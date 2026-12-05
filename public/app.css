@@ -591,3 +591,8 @@ td .greek { margin-left: 4px; }
 .ev .tm small, .nrow .tm small { display: block; color: var(--dim); font-size: .66rem; }
 .view.sub > .sechead h2 { display: flex; align-items: center; flex-wrap: wrap; gap: 4px 8px; }
 .pagehead h1 .greek { margin-left: 10px; vertical-align: middle; }
+/* iPad portrait (768 px) : les outils d'un en-tête de panneau passent à la ligne au lieu de déborder ; puces bornées */
+.panel > .head .sp { flex: 0 1 auto; min-width: 0; max-width: 100%; }
+.chips { min-width: 0; max-width: 100%; } .chips > .chip { max-width: 100%; overflow: hidden; text-overflow: ellipsis; }
+@media (max-width: 900px) { .panel > .head .sp { flex-basis: 100%; margin-left: 0; } .ck-tools { justify-content: flex-start; } }
+@media (max-width: 900px) { #v-sent .dbar[style] { grid-template-columns: 22px minmax(0, 1.1fr) minmax(0, 1.3fr) minmax(0, 1fr) minmax(0, 1fr) auto !important; gap: 8px; padding: 10px !important; } }
