@@ -38,5 +38,7 @@ const Greek = (() => {
   document.addEventListener("click", (e) => { if (pop && !pop.contains(e.target)) close(); });
   document.addEventListener("keydown", (e) => { if (e.key === "Escape" && pop) { const o = owner; close(); o?.focus(); } });
   window.addEventListener("resize", () => { if (pop && owner?.isConnected) place(owner); else close(); });
-  return { badge, close, omega: (k) => badge("omega", k), alpha: (k, o) => badge("alpha", k, o), beta: (d, o) => badge("beta", d, o) };
+  // rangée « libellé Ω » : rappelle les fiches des colonnes ou des séries d'un panneau. pairs = [[libellé, clé Ω], …]
+  const row = (...pairs) => h("span", { class: "greek-row" }, ...pairs.flatMap(([l, k]) => [h("span", { class: "muted" }, l), badge("omega", k)]));
+  return { badge, close, row, omega: (k) => badge("omega", k), alpha: (k, o) => badge("alpha", k, o), beta: (d, o) => badge("beta", d, o) };
 })();

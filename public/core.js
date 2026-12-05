@@ -3,7 +3,7 @@
 const h = Ch.el, $ = (id) => document.getElementById(id);
 const App = { S: null, SNAP: window.__SNAPSHOT__ || null, views: {}, inited: {}, cur: null, seenEv: 0, firstState: true };
 const ui = { sort: {}, open: new Set(), hlWin: "month", pmCat: "OVERALL", pmPer: "MONTH", pmMktCat: "all", sentGroup: "all", flux: { src: "all", min: 250000, sound: false, notif: false },
-  liqCoin: "BTC", liqRange: 0.2, histRange: 6, histTopics: ["BTC", "ETH", "OIL", "GOLD"], calc: { coin: "BTC", side: "long", equity: 100000, risk: 1, stop: 2, tp: 4, lev: 0 } };
+  liqCoin: "BTC", liqRange: 0.2, histRange: 6, histTopics: ["BTC", "ETH", "OIL", "GOLD"] };
 try { const s = JSON.parse(localStorage.getItem("wc-ui2") || "{}"); for (const k of Object.keys(s)) if (k !== "open") ui[k] = typeof ui[k] === "object" && !Array.isArray(ui[k]) ? { ...ui[k], ...s[k] } : s[k]; } catch {}
 const save = () => { try { localStorage.setItem("wc-ui2", JSON.stringify({ ...ui, open: [] })); } catch {} };
 
@@ -131,15 +131,18 @@ function evIcon(e) {
   const tone = !grow ? "neutral" : dirUp == null ? "neutral" : dirUp ? "up" : "down";
   return h("div", { class: "ic " + tone, title: e.kind }, sym);
 }
+// horodatage honnête : l'heure à laquelle la collecte a vu l'événement (pas celle de l'exécution), et l'âge en infobulle
+const stamp = (t, verb = "vu par la collecte le") => h("div", { class: "tm", title: `${verb} ${new Date(t).toLocaleString("fr-FR")} (il y a ${ago(t)})` },
+  new Date(t).toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" }), h("small", {}, Date.now() - t > 86400e3 ? new Date(t).toLocaleDateString("fr-FR", { day: "2-digit", month: "2-digit" }) : ago(t)));
 function evRow(e, fresh, compact) {
   const tags = [h("span", { class: "chip neutral" }, e.src === "hl" ? "HL" : "PM"), e.since ? h("span", { class: "chip cyan", title: "Détecté à l'ouverture de la page, en comparant avec la dernière collecte" }, "depuis la dernière collecte") : null];
-  return h("div", { class: "ev" + (fresh ? " fresh" : "") + (compact ? " compact" : "") }, evIcon(e), h("div", { class: "tx" }, evText(e), " ", ...tags), h("div", { class: "tm", title: new Date(e.t).toLocaleString("fr-FR") }, ago(e.t)));
+  return h("div", { class: "ev" + (fresh ? " fresh" : "") + (compact ? " compact" : "") }, evIcon(e), h("div", { class: "tx" }, evText(e), " ", ...tags), stamp(e.t));
 }
 
 /* ---------- actualités : ligne commune ---------- */
 const ASSET_LBL = { US_EQ: "Actions US", NDX: "Nasdaq", OIL: "Pétrole", GOLD: "Or", NATGAS: "Gaz", USD: "Dollar", BTC: "BTC", ETH: "ETH", NVDA: "Nvidia", SILVER: "Argent" };
 function newsRow(n, { net } = {}) {
-  return h("div", { class: "nrow" + (n.hot ? " hot" : "") }, h("div", { class: "tm" }, ago(n.t)), h("div", { class: "tx" }, n.url ? mkLink(n.url, n.title) : n.title,
+  return h("div", { class: "nrow" + (n.hot ? " hot" : "") }, stamp(n.t, "publié le"), h("div", { class: "tx" }, n.url ? mkLink(n.url, n.title) : n.title,
     h("div", { class: "meta" }, net && n.net ? h("span", { class: "chip cyan" }, n.net) : null, h("span", { class: "dim" }, n.src || ""), n.hot ? h("span", { class: "chip down" }, "urgent") : null, (n.assets || []).map((a) => h("span", { class: "chip neutral" }, ASSET_LBL[a] || a)))));
 }
 const X = () => App.S?.x || {};
@@ -161,7 +164,7 @@ const ROUTES = [
   { id: "alloc", t: "Allocation D3", sp: "portefeuille" }, { id: "manuel", t: "Mon Portefeuille", sp: "portefeuille" },
 ];
 // anciennes pages : intégrées à une autre (fold) ou retirées
-const ALIAS = { dash: "cockpit", funding: "xasset", histo: "sent", social: "cal", news: "cal", calc: "xasset", edge: "dirs", cot: "macro", opts: "xasset", liq: "xasset", odds: "cal", tape: "flux",
+const ALIAS = { dash: "cockpit", funding: "xasset", histo: "sent", social: "flux", news: "flux", calc: "xasset", edge: "dirs", cot: "macro", opts: "xasset", liq: "xasset", odds: "cal", tape: "flux",
   baleines: "hl", portefeuille: "alloc" };
 const spaceOf = (id) => ROUTES.find((r) => r.id === id)?.sp || "cockpit";
 const lastIn = {};   // dernier sous-onglet visité par espace (mémoire de la session, rien n'est persisté)

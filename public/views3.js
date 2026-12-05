@@ -63,7 +63,7 @@ App.views.globe = (() => {
       h("p", { class: "muted" }, b.desc), h("h3", { style: "margin:12px 0 8px" }, "Membres"), h("div", { class: "chips" }, b.members.map((iso) => cchip(iso))));
   }
   return {
-    title: () => ["Globe ", h("em", {}, "géopolitique")],
+    title: () => ["Géopolitique", Greek.omega("globe")],
     sub: "Foyers de tension, camps et soutiens, blocs et alliances, rôle économique de chaque pays. Cliquez un pays pour voir ses alliés et rivaux (liens verts et roses), son poids économique, son actualité et ce que parient les marchés.",
     init(box) {
       z.globe = h("div", { class: "globe-host" }); z.side = h("div", { class: "globe-side" }); z.blocs = h("div", { class: "seg blocseg" }); z.cards = h("div", { class: "bloccards" });
@@ -87,56 +87,12 @@ App.views.globe = (() => {
   };
 })();
 
-/* ---------- FIL D'INFO ---------- */
-App.views.news = (() => {
-  const z = {}; let theme = "all", hotOnly = false;
-  return {
-    title: () => ["Fil ", h("em", {}, "d'info")],
-    sub: "Les dépêches économiques, politiques et géopolitiques du moment, étiquetées par thème et par actif potentiellement touché. Actualisé toutes les 3 minutes.",
-    init(box) { z.seg = h("div", { class: "seg" }); z.themes = h("div", {}); z.list = h("div", { class: "nlist" }); z.hot = h("button", { class: "btn hot", type: "button", onclick: () => { hotOnly = !hotOnly; App.refresh(); } }, "Urgent seulement");
-      box.append(h("div", { class: "toolbar" }, z.seg, z.hot), h("div", { class: "grid", style: "grid-template-columns:minmax(0,2.2fr) minmax(0,1fr)" }, panel("Dépêches", {}, z.list), panel("Thèmes dominants", { sub: "part des dépêches" }, z.themes))); },
-    update(S) {
-      const wire = X().wire || [], counts = {}; for (const n of wire) for (const t of n.themes) counts[t] = (counts[t] || 0) + 1;
-      const ths = Object.entries(counts).sort((a, b) => b[1] - a[1]);
-      z.seg.replaceChildren(...[["all", "Tout"], ...ths.slice(0, 9).map(([t]) => [t, t])].map(([k, l]) => h("button", { type: "button", "aria-pressed": String(k === theme), onclick: () => { theme = k; App.refresh(); } }, l)));
-      z.hot.classList.toggle("on", hotOnly);
-      const list = wire.filter((n) => (theme === "all" || n.themes.includes(theme)) && (!hotOnly || n.hot));
-      z.list.replaceChildren(...(list.length ? list.slice(0, 80).map((n) => newsRow(n)) : [empty(wire.length ? "Aucune dépêche avec ce filtre." : "Chargement du fil…")]));
-      const mx = Math.max(1, ...ths.map((t) => t[1]));
-      z.themes.replaceChildren(...ths.map(([t, n]) => h("button", { class: "coinrow", type: "button", style: "width:100%;background:none;border:0;text-align:left;grid-template-columns:120px minmax(0,1fr) 34px", onclick: () => { theme = t; App.refresh(); } }, h("div", {}, t), h("div", { class: "bias", style: "height:10px" }, h("i", { class: "l", style: `width:${(n / mx) * 100}%;background:var(--cyan);box-shadow:0 0 10px var(--cyan)` })), h("div", { class: "mono", style: "text-align:right" }, n))));
-    },
-  };
-})();
-
-/* ---------- RÉSEAUX ---------- */
-App.views.social = (() => {
-  const z = {}; let net = "all";
-  return {
-    title: () => ["Réseaux en ", h("em", {}, "direct")],
-    sub: "Les comptes qui font bouger les marchés avant les médias : canaux Telegram d'alertes, publications de Donald Trump sur Truth Social, et X une fois branché.",
-    init(box) { z.status = h("div", { class: "chips" }); z.seg = h("div", { class: "seg" }); z.list = h("div", { class: "nlist" }); z.setup = h("div", {});
-      // publications en pleine largeur ; état des sources et aide au branchement de X dans un tiroir fermé
-      box.append(panel("Publications", { tools: z.seg }, z.list, h("div", { style: "margin-top:12px" }, drawer("Sources et branchement de X", z.status, h("div", { style: "margin-top:12px" }, z.setup))))); },
-    update(S) {
-      const so = X().social || { status: {}, items: [] };
-      z.status.replaceChildren(...Object.entries(so.status).map(([k, v]) => h("span", { class: "chip " + (v === "ok" ? "up" : v === "à configurer" ? "warn" : "neutral") }, `${k} : ${v}`)));
-      const nets = ["all", ...new Set(so.items.map((i) => i.net))]; seg(z.seg, nets.map((n) => [n, n === "all" ? "Tout" : n]), net, (k) => (net = k));
-      const list = so.items.filter((i) => net === "all" || i.net === net);
-      z.list.replaceChildren(...(list.length ? list.slice(0, 80).map((n) => newsRow(n, { net: true })) : [empty("Aucune publication pour l'instant.")]));
-      z.setup.replaceChildren(h("p", { class: "muted", style: "margin:0 0 10px" }, so.xMode ? `X est branché (mode ${so.xMode}).` : "X ne fournit plus d'accès public gratuit : il faut une clé. Trois branchements sont prévus, à activer par une variable d'environnement au lancement du serveur :"),
-        h("div", { class: "feed" }, [["X_BEARER_TOKEN", "API officielle de X (payante). La voie la plus fiable."], ["TWITTERAPI_IO_KEY", "Service tiers twitterapi.io, celui qu'utilise le dépôt polymarket-whale-watcher. Bien moins cher."], ["X_RSS_BASE", "Adresse d'une instance RSSHub ou Nitter que vous hébergez vous-même."]].map(([k, d]) => h("div", { class: "check" }, h("span", { class: "mono", style: "color:var(--cyan)" }, k), h("span", { class: "muted" }, d)))),
-        h("p", { class: "muted", style: "margin:12px 0 6px" }, "Comptes suivis (variable X_ACCOUNTS) :"), h("div", { class: "chips" }, (X().xAccounts || []).map((a) => h("span", { class: "chip neutral" }, "@" + a))),
-        h("p", { class: "disclaimer", style: "margin:12px 0 0" }, "Canaux Telegram modifiables avec TELEGRAM_CHANNELS. Truth Social passe par l'archive publique trumpstruth.org."));
-    },
-  };
-})();
-
 /* ---------- CALENDRIER ---------- */
 App.views.cal = (() => {
   const z = {}; let imp = "med", cur = "all";
   const IMP = { High: ["Fort", "down"], Medium: ["Moyen", "warn"], Low: ["Faible", "neutral"], Holiday: ["Férié", "neutral"] };
   return {
-    title: () => ["Calendrier ", h("em", {}, "économique")],
+    title: () => ["Calendrier & ", h("em", {}, "probabilités"), Greek.omega("calendar")],
     sub: "Les publications de la semaine qui font bouger les taux, les devises et les actions : inflation, emploi, décisions de banques centrales. Heures affichées dans votre fuseau.",
     init(box) { z.kpis = h("div", { class: "kpis" }); z.imp = h("div", { class: "seg" }); z.cur = h("div", { class: "seg" }); z.list = h("div", {}); box.append(z.kpis, h("div", { class: "toolbar" }, z.imp, z.cur), panel("Semaine en cours", {}, z.list)); },
     update(S) {

@@ -7,11 +7,11 @@ const fmtChg = (s, v) => (v > 0 ? "+" : v < 0 ? "−" : "") + (s.unit === "%" ||
 App.views.macro = (() => {
   const z = {};
   return {
-    title: () => ["Macro & ", h("em", {}, "liquidité")],
+    title: () => ["Liquidité & ", h("em", {}, "institutionnels")],
     sub: "Le décor dans lequel tous les actifs évoluent : taux, inflation, crédit, dollar et liquidité. Le score de régime résume si l'environnement pousse à prendre du risque ou à s'en protéger.",
     init(box) { z.g = h("div", { class: "gauge-box" }); z.parts = h("div", {}); z.curve = h("div", {}); z.groups = h("div", { class: "scroll" });
       box.append(h("div", { class: "grid g2" }, panel("Régime de marché", { sub: "aversion ← → appétit pour le risque" }, h("div", { class: "hero", style: "grid-template-columns:minmax(200px,280px) minmax(0,1fr)" }, z.g, z.parts)), panel("Courbe des taux américains", { sub: "aujourd'hui, il y a 1 mois, il y a 1 an" }, z.curve, h("div", { class: "legend", style: "margin-top:8px" }, h("span", {}, h("i", { style: "background:var(--cyan)" }), "Aujourd'hui"), h("span", {}, h("i", { style: "background:var(--violet)" }), "Il y a 1 mois"), h("span", {}, h("i", { style: "background:var(--dim)" }), "Il y a 1 an")))),
-        panel("Indicateurs", { sub: "dernière valeur et variation, par famille", noteText: "Source : Réserve fédérale de Saint-Louis (FRED), mise à jour toutes les 6 heures. Liquidité nette = bilan de la Fed − compte du Trésor − reverse repo, suivie par les desks macro pour anticiper les actifs risqués." }, z.groups)); },
+        panel("Indicateurs", { sub: "dernière valeur et variation, par famille", tools: Greek.row(["Liquidité nette", "netliq"], ["Bilan Fed", "walcl"], ["TGA", "tga"], ["RRP", "rrp"], ["10 ans", "dgs10"], ["Fed funds", "dff"]), noteText: "Source : Réserve fédérale de Saint-Louis (FRED), mise à jour toutes les 6 heures. Liquidité nette = bilan de la Fed − compte du Trésor − reverse repo, suivie par les desks macro pour anticiper les actifs risqués." }, z.groups)); },
     update(S) {
       const m = X().macro; if (!m) return z.groups.replaceChildren(empty("Chargement des séries macro…"));
       z.g.replaceChildren(Ch.gauge(m.regime.score, { w: 260 }), h("div", { class: "val " + toneOf(m.regime.score), style: "font-size:1.1rem" }, m.regime.label));
@@ -33,8 +33,8 @@ App.views.xasset = (() => {
   const group = (c) => !c.startsWith("xyz:") ? "Crypto" : IDX.has(c.slice(4)) ? "Indices" : COM.has(c.slice(4)) ? "Matières premières" : FX.has(c.slice(4)) ? "Devises" : "Actions";
   const heatCol = (v, k = 0.04) => { const a = Math.min(1, Math.abs(v) / k); return v >= 0 ? `rgba(43,255,176,${0.08 + a * 0.5})` : `rgba(255,61,134,${0.08 + a * 0.5})`; };
   return {
-    title: () => ["Marchés ", h("em", {}, "multi-actifs")],
-    sub: "Crypto, indices, actions, matières premières et devises sur un seul écran, cotés en continu sur Hyperliquid. Avec le momentum, la volatilité et les corrélations pour voir ce qui bouge ensemble.",
+    title: () => ["Marchés, funding ", h("em", {}, "& liquidations")],
+    sub: "Crypto, indices, actions, matières premières et devises cotés sur Hyperliquid, avec le momentum, la volatilité et les corrélations ; puis le funding, les options BTC / ETH et les murs de liquidation. Seuls les actifs qui ont des données suffisantes sont montrés.",
     init(box) { z.tiles = h("div", { style: "display:flex;flex-direction:column;gap:18px" }); z.mom = h("div", { class: "scroll" }); z.corr = h("div", { class: "scroll" });
       box.append(panel("Carte de chaleur sur 24 h", { sub: "vert = hausse, rose = baisse" }, z.tiles), panel("Momentum et risque", { sub: "bougies quotidiennes" }, z.mom), panel("Corrélations sur 30 jours", { sub: "+1 = bougent ensemble, −1 = en sens inverse", noteText: "Une corrélation élevée entre crypto et actions signifie qu'un même facteur (liquidité, risque) pilote les deux : diversifier entre elles protège peu." }, z.corr)); },
     update(S) {
@@ -101,7 +101,7 @@ function dirCard(d, compact) {
 App.views.dirs = (() => {
   const z = {};
   return {
-    title: () => ["Directions de ", h("em", {}, "marché")],
+    title: () => ["Signaux", Greek.omega("dirs")],
     sub: "Une conclusion par actif, construite en pesant tous les signaux disponibles : tendance, baleines, hedge funds, options, régime macro, funding. Chaque ligne montre ce qui pousse dans un sens et ce qui s'y oppose.",
     init(box) { z.list = h("div", { class: "grid g2", style: "align-items:start" }); box.append(z.list, h("p", { class: "disclaimer" }, "Méthode : chaque signal est ramené entre −100 % et +100 %, puis pondéré (tendance et baleines pèsent le plus, funding le moins). Les points lumineux comptent les signaux qui vont dans le sens de la conclusion. C'est une lecture systématique de données publiques, pas un conseil d'investissement : elle peut se tromper, surtout quand les signaux se contredisent.")); },
     update(S) { z.list.replaceChildren(...(S.dirs?.length ? [...S.dirs].sort((a, b) => Math.abs(b.score) - Math.abs(a.score)).map((d) => dirCard(d)) : [empty("Calcul en cours…")])); },

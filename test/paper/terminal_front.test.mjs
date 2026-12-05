@@ -58,3 +58,13 @@ test("fiches α / β : intention dédiée ou thèse, paramètres traduits du Blu
   assert.match(b[2], /stop à 1,3 × l'ATR, objectif à 1,9 × l'ATR, au plus 6 h/); assert.match(b[2], /4 points de spread/);
   assert.match(L.block({ type: "linear_ml_score", weight: 0.48, params: { features: ["funding", "momentum"], coefs: [-1.3, 0.66] } }), /le funding pousse à la vente \(1,3\), l'élan sur 20 h pousse à l'achat \(0,66\)/);
 });
+
+test("lot 4 : Calculateur, Fil d'info et Réseaux retirés, alertes urgentes dans le Journal, liquidations filtrées, horodatage honnête", () => {
+  const v2 = rd("public/views2.js"), v3 = rd("public/views3.js"), core = rd("public/core.js"), dr = rd("public/drawer.js"), main = rd("public/main.js");
+  assert.doesNotMatch(v2, /App\.views\.calc\b/); assert.doesNotMatch(v3, /App\.views\.(news|social)\b/);
+  assert.doesNotMatch(v2 + dr, /location\.hash = "calc"/);
+  assert.match(v2, /Alertes urgentes/); assert.match(v2, /l\.list\.length >= 8/);
+  assert.doesNotMatch(v2, /"Flux ", h\("em", \{\}, "en direct"\)/);
+  assert.match(core, /vu par la collecte le/); assert.match(core, /stamp\(n\.t, "publié le"\)/);
+  assert.match(main, /Données hebdomadaires/); assert.match(main, /\["GEX", "gex"\]/);
+});

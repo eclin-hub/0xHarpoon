@@ -1,5 +1,5 @@
 "use strict";
-/* Outils : flux en direct, liquidations, funding & OI, historique, calculateur de position. */
+/* Outils : journal des flux, liquidations, funding & OI, historique. */
 
 /* ---------- FLUX EN DIRECT ---------- */
 App.views.flux = (() => {
@@ -8,15 +8,16 @@ App.views.flux = (() => {
   const pass = (e) => (ui.flux.src === "all" || e.src === ui.flux.src) && (ui.flux.min === 0 || (e.src === "pm" ? e.notional >= ui.flux.min / 10 : e.notional >= ui.flux.min))
     && (!q || [e.name, e.addr, e.coin && coinName(e.coin), e.title, e.outcome].some((x) => x && String(x).toLowerCase().includes(q)));
   return {
-    title: () => ["Flux ", h("em", {}, "en direct")],
-    sub: "Chaque ouverture, renforcement, réduction ou fermeture de position des baleines suivies. Cliquez un nom pour voir son portefeuille, un actif ou un marché pour voir qui y est positionné.",
+    title: () => ["Journal ", h("em", {}, "des flux"), Greek.omega("journal")],
+    sub: "Chaque ouverture, renforcement, réduction ou fermeture de position des baleines suivies, les grosses transactions et les alertes urgentes. L'heure est celle où la collecte a vu le changement, pas celle de l'exécution.",
     init(box) {
       z.src = h("div", { class: "seg" }); z.min = h("div", { class: "seg" }); z.win = h("div", { class: "seg" }); z.stats = h("div", { class: "fstats" });
       z.assets = h("div", { class: "astrip" }); z.mkts = h("div", { class: "astrip" }); z.list = h("div", { class: "feed flist" }); z.pager = h("div", { class: "pager" }); z.count = h("span", { class: "muted", style: "font-size:.8rem" });
       z.search = h("input", { type: "search", class: "search", placeholder: "Filtrer : nom, actif, marché…", "aria-label": "Filtrer le flux", oninput: (e) => { q = e.target.value.trim().toLowerCase(); page = 0; this.update(App.S); } });
       z.sound = h("button", { class: "btn", type: "button", onclick: () => { ui.flux.sound = !ui.flux.sound; if (ui.flux.sound) beep(); save(); this.btns(); } }, "Son");
       z.notif = h("button", { class: "btn", type: "button", onclick: async () => { if (!("Notification" in window)) return; if (!ui.flux.notif) { const p = await Notification.requestPermission(); ui.flux.notif = p === "granted"; } else ui.flux.notif = false; save(); this.btns(); } }, "Notifications");
-      box.append(z.stats,
+      z.alerts = h("div", { class: "nlist" });
+      box.append(z.stats, panel("Alertes urgentes", { sub: "dépêches et publications marquées urgentes sur 12 h · heure de publication" }, z.alerts),
         panel("Actifs les plus agités", { sub: "flux net des baleines Hyperliquid · clic pour voir qui est positionné", tools: z.win }, z.assets),
         panel("Marchés Polymarket les plus agités", { sub: "clic pour voir qui est positionné" }, z.mkts),
         h("section", { class: "panel" }, h("div", { class: "head" }, h("h2", {}, "Tous les mouvements"), z.count, h("div", { class: "sp toolbar" }, z.sound, z.notif)), h("div", { class: "body" }, h("div", { class: "toolbar", style: "margin-bottom:12px" }, z.search, z.src, z.min), z.list, z.pager)));
@@ -24,6 +25,9 @@ App.views.flux = (() => {
     btns() { z.sound.classList.toggle("on", ui.flux.sound); z.notif.classList.toggle("on", ui.flux.notif); z.sound.textContent = ui.flux.sound ? "Son activé" : "Son"; z.notif.textContent = ui.flux.notif ? "Notifications activées" : "Notifications"; },
     update(S) {
       this.btns();
+      // alertes urgentes : fil d'info et réseaux (les deux pages ont été retirées), 12 h, les plus récentes d'abord
+      const hot = [...(X().wire || []), ...(X().social?.items || [])].filter((n) => n.hot && Date.now() - n.t < 12 * 3600e3).sort((a, b) => b.t - a.t).slice(0, 12);
+      z.alerts.replaceChildren(...(hot.length ? hot.map((n) => newsRow(n, { net: true })) : [empty("Aucune alerte urgente sur les 12 dernières heures.")]));
       seg(z.src, [["all", "Tout"], ["hl", "Hyperliquid"], ["pm", "Polymarket"]], ui.flux.src, (k) => { ui.flux.src = k; page = 0; });
       seg(z.min, [[0, "Tous"], [50000, "≥ 50 k$"], [250000, "≥ 250 k$"], [1000000, "≥ 1 M$"]], ui.flux.min, (k) => { ui.flux.min = k; page = 0; });
       seg(z.win, [[1, "1 h"], [6, "6 h"], [24, "24 h"]], win, (k) => (win = k));
@@ -42,7 +46,7 @@ App.views.flux = (() => {
       // liste paginée
       const list = S.events.filter(pass), pages = Math.max(1, Math.ceil(list.length / PER)); if (page >= pages) page = pages - 1;
       z.count.textContent = `${list.length} mouvement${list.length > 1 ? "s" : ""}`;
-      z.list.replaceChildren(...(list.length ? list.slice(page * PER, page * PER + PER).map((e) => evRow(e, !first && e.t > lastT, true)) : [empty("Rien à afficher avec ces filtres. Les positions Hyperliquid sont relevées toutes les 45 s, Polymarket toutes les 10 à 20 min.")]));
+      z.list.replaceChildren(...(list.length ? list.slice(page * PER, page * PER + PER).map((e) => evRow(e, !first && e.t > lastT, true)) : [empty("Rien à afficher avec ces filtres. Les positions Hyperliquid et Polymarket sont relevées à chaque collecte ; un mouvement est daté de la collecte qui l'a vu.")]));
       const go = (p) => { page = p; this.update(App.S); z.list.scrollIntoView({ behavior: "smooth", block: "start" }); };
       const nums = [...new Set([0, page - 2, page - 1, page, page + 1, page + 2, pages - 1])].filter((p) => p >= 0 && p < pages).sort((a, b) => a - b);
       z.pager.replaceChildren(...(pages > 1 ? [h("button", { class: "btn", type: "button", disabled: page === 0 ? "" : null, onclick: () => go(page - 1) }, "← Précédent"), ...nums.map((p) => h("button", { class: "btn" + (p === page ? " on" : ""), type: "button", "aria-current": p === page ? "page" : null, onclick: () => go(p) }, String(p + 1))), h("button", { class: "btn", type: "button", disabled: page >= pages - 1 ? "" : null, onclick: () => go(page + 1) }, "Suivant →")] : []));
@@ -62,10 +66,13 @@ App.views.liq = (() => {
       box.append(h("div", { class: "toolbar" }, z.coin, z.range), z.kpis, panel("Répartition des liquidations", { sub: "rose : longs liquidés sous le prix · cyan : shorts liquidés au-dessus" }, z.chart, h("div", { class: "legend", style: "margin-top:10px" }, h("span", {}, h("i", { style: "background:var(--rose)" }), "Longs liquidés"), h("span", {}, h("i", { style: "background:var(--cyan)" }), "Shorts liquidés"), h("span", {}, h("i", { style: "background:var(--amber)" }), "Prix actuel")), h("p", { class: "disclaimer", style: "margin:10px 0 0" }, "Estimation à partir du prix de liquidation que renvoie Hyperliquid pour chaque position de l'échantillon. En marge croisée, il dépend du reste du compte et bouge avec lui. Les liquidations à plus de 2× ou moins de 0,3× le prix sont ignorées.")), panel("Niveaux les plus denses", {}, z.lev));
     },
     update(S) {
-      if (!S.liq.length) { z.chart.replaceChildren(empty("Pas encore de données de liquidation.")); return; }
-      if (!S.liq.some((l) => l.coin === ui.liqCoin)) ui.liqCoin = S.liq[0].coin;
-      seg(z.coin, S.liq.map((l) => [l.coin, coinName(l.coin)]), ui.liqCoin, (k) => (ui.liqCoin = k)); seg(z.range, [[0.1, "±10 %"], [0.2, "±20 %"], [0.3, "±30 %"]], ui.liqRange, (k) => (ui.liqRange = k));
-      const d = S.liq.find((l) => l.coin === ui.liqCoin), r = ui.liqRange;
+      // seuls les actifs avec au moins 8 positions liquidables suivies : sous ce seuil (NVDA, AAPL, SP500…), la « carte » n'a qu'un ou deux points
+      const LQ = S.liq.filter((l) => l.list.length >= 8), hidden = S.liq.filter((l) => l.list.length < 8).map((l) => coinName(l.coin));
+      if (!LQ.length) { z.chart.replaceChildren(empty("Pas encore assez de positions suivies pour une carte de liquidations.")); return; }
+      if (!LQ.some((l) => l.coin === ui.liqCoin)) ui.liqCoin = LQ[0].coin;
+      seg(z.coin, LQ.map((l) => [l.coin, coinName(l.coin)]), ui.liqCoin, (k) => (ui.liqCoin = k));
+      z.coin.title = hidden.length ? `masqués faute de positions suivies (moins de 8) : ${hidden.join(", ")}` : ""; seg(z.range, [[0.1, "±10 %"], [0.2, "±20 %"], [0.3, "±30 %"]], ui.liqRange, (k) => (ui.liqRange = k));
+      const d = LQ.find((l) => l.coin === ui.liqCoin), r = ui.liqRange;
       const lo = d.mark * (1 - r), hi = d.mark * (1 + r), inR = d.list.filter((x) => x.px >= lo && x.px < hi), LL = inR.filter((x) => x.side === "long").reduce((s, x) => s + x.n, 0), SS = inR.filter((x) => x.side === "short").reduce((s, x) => s + x.n, 0);
       z.kpis.replaceChildren(kpi("Prix actuel", px(d.mark), coinName(d.coin)), kpi(`Longs liquidables (−${r * 100} %)`, usd(LL), `${inR.filter((x) => x.side === "long").length} positions`, "down"), kpi(`Shorts liquidables (+${r * 100} %)`, usd(SS), `${inR.filter((x) => x.side === "short").length} positions`, ""), kpi("Déséquilibre", LL + SS ? spct((SS - LL) / (LL + SS)) : "–", SS > LL ? "plus de shorts exposés à un squeeze haussier" : "plus de longs exposés à une chute"));
       Ch.liqHist(z.chart, d, { range: r, fmtPx: px, fmtN: (v) => usd(v), height: 300 });
@@ -83,12 +90,12 @@ App.views.funding = (() => {
   return {
     title: () => ["Funding & ", h("em", {}, "open interest")],
     sub: "Qui paie pour garder sa position, combien d'argent est engagé, et où les baleines sont du même côté que la foule. Un funding extrême avec des baleines du même côté signale un trade encombré.",
-    init(box) { z.sc = h("div", {}); z.tbl = h("div", { class: "scroll limited" }); box.append(panel("Funding contre biais des baleines", { sub: "taille de bulle = open interest · clic pour ouvrir le calculateur", noteText: "Horizontal : funding annualisé (positif = les longs paient les shorts). Vertical : biais net des comptes de l'échantillon sur l'actif (+100 % = tous long)." }, z.sc), panel("Marchés", { sub: "triés par open interest" }, z.tbl)); },
+    init(box) { z.sc = h("div", {}); z.tbl = h("div", { class: "scroll limited" }); box.append(panel("Funding contre biais des baleines", { sub: "taille de bulle = open interest · clic pour ouvrir la fiche de l'actif", noteText: "Horizontal : funding annualisé (positif = les longs paient les shorts). Vertical : biais net des comptes de l'échantillon sur l'actif (+100 % = tous long)." }, z.sc), panel("Marchés", { sub: "triés par open interest" }, z.tbl)); },
     update(S) {
       const cb = Object.fromEntries(S.hl.coins.map((c) => [c.coin, c])), mk = S.hl.markets.filter((m) => m.oi >= 5e6);
       const pts = S.hl.coins.filter((c) => S.hl.markets.find((m) => m.coin === c.coin) && c.gross >= 1e6).map((c) => { const m = S.hl.markets.find((x) => x.coin === c.coin), sk = (c.longN - c.shortN) / (c.gross || 1), f = fundingAnn(m);
         return { x: f, y: sk, r: m.oi, label: coinName(c.coin).slice(0, 4), coin: c.coin, tip: [h("b", {}, coinName(c.coin)), `Funding : ${spct(f, 1)}/an`, `Baleines : ${spct(sk)} (${c.nLong} L / ${c.nShort} S)`, `OI : ${usd(m.oi)}`] }; });
-      Ch.scatter(z.sc, pts, { xLabel: "funding annualisé", yLabel: "biais des baleines", xFmt: (v) => spct(v), yFmt: (v) => spct(v), xMax: 0.4, onClick: (p) => { ui.calc.coin = p.coin; save(); location.hash = "calc"; } });
+      Ch.scatter(z.sc, pts, { xLabel: "funding annualisé", yLabel: "biais des baleines", xFmt: (v) => spct(v), yFmt: (v) => spct(v), xMax: 0.4, onClick: (p) => Drawer.asset(p.coin) });
       const flag = (m, c) => { const f = fundingAnn(m), sk = c ? (c.longN - c.shortN) / (c.gross || 1) : 0; if (f > 0.25 && sk > 0.3) return ["warn", "longs encombrés"]; if (f < -0.25 && sk < -0.3) return ["warn", "shorts encombrés"]; if (f > 0.25) return ["neutral", "longs paient"]; if (f < -0.25) return ["neutral", "shorts paient"]; return null; };
       z.tbl.replaceChildren(sortableTable("fund", [{ t: "Actif", cell: (m) => h("span", {}, h("b", {}, coinName(m.coin)), h("span", { class: "sub2" }, px(m.mark))) }, { t: "24 h", cls: "r", sort: (m) => m.chg, cell: (m) => h("span", { class: "mono " + cls(m.chg) }, spct(m.chg, 1)) },
         { t: "Funding / an", cls: "r", sort: fundingAnn, cell: (m) => h("span", { class: "mono " + (Math.abs(fundingAnn(m)) > 0.25 ? "warn" : "") }, spct(fundingAnn(m), 1)) }, { t: "Open interest", cls: "r", sort: (m) => m.oi, cell: (m) => h("span", { class: "mono" }, usd(m.oi)) },
@@ -123,58 +130,6 @@ App.views.histo = (() => {
       z.vs.replaceChildren(rows.length ? sortableTable("elite", [{ t: "Actif", cell: (s) => h("b", {}, s.name) }, { t: "Top 20", sort: (s) => s.elite.score, cell: (s) => mini(s.elite.score) }, { t: "Foule", sort: (s) => s.crowd.score, cell: (s) => mini(s.crowd.score) },
         { t: "Écart", cls: "r", sort: (s) => Math.abs(s.gap), cell: (s) => h("span", { class: "mono " + (Math.abs(s.gap) >= 0.5 ? "warn" : "muted") }, (s.gap > 0 ? "+" : "") + (s.gap * 100).toFixed(0) + " pts") },
         { t: "Lecture", cell: (s) => Math.abs(s.gap) < 0.3 ? h("span", { class: "muted" }, "même avis") : h("span", { class: "chip warn" }, s.gap > 0 ? "les meilleurs sont plus haussiers" : "les meilleurs sont plus baissiers") }], rows, { defaultSort: { k: "Écart", dir: "desc" } }) : empty("Pas assez de comptes pour comparer."));
-    },
-  };
-})();
-
-/* ---------- CALCULATEUR ---------- */
-App.views.calc = (() => {
-  const z = {}; let S0 = null;
-  const med = (a) => { const s = [...a].sort((x, y) => x - y); return s.length ? s[Math.floor(s.length / 2)] : 0; };
-  function field(id, lab, input) { return h("div", { class: "field" }, h("label", { for: id }, lab), input); }
-  function num(id, key, step) { const i = h("input", { type: "number", id, step: step || "any", value: ui.calc[key], inputmode: "decimal" }); i.addEventListener("input", () => { ui.calc[key] = i.value === "" ? 0 : Number(i.value); save(); compute(); }); return i; }
-  function compute() {
-    if (!S0) return; const c = ui.calc, mk = marketMap(), m = mk[c.coin]; if (!m) return;
-    const entry = Number(z.entry.value) > 0 ? Number(z.entry.value) : m.mark, dir = c.side === "long" ? 1 : -1, E = c.equity, riskUsd = E * c.risk / 100;
-    const dist = c.stop / 100, stopPx = entry * (1 - dir * dist), tpPx = entry * (1 + dir * (c.tp / 100)), notional = dist > 0 ? riskUsd / dist : 0, units = notional / entry;
-    const lev = c.lev > 0 ? c.lev : Math.max(1, notional / E), mmr = 0.5 / m.maxLev, margin = 1 / lev - mmr;
-    const liq = dir > 0 ? entry * (1 - margin) / (1 - mmr) : entry * (1 + margin) / (1 + mmr), liqDist = Math.abs(liq - entry) / entry;
-    const fees = notional * 0.00045 * 2, fund = notional * m.funding * 24 * dir, rr = dist > 0 ? c.tp / c.stop : 0, gain = notional * (c.tp / 100);
-    z.out.replaceChildren(kpi("Risque", usd(riskUsd, 0), `${c.risk} % du capital`, "down"), kpi("Taille de position", usd(notional), `${units.toFixed(units < 1 ? 4 : 2)} ${coinName(c.coin)}`), kpi("Levier requis", lev.toFixed(1) + "×", `max ${m.maxLev}× sur ${coinName(c.coin)}`), kpi("Prix d'entrée", px(entry), c.side === "long" ? "achat" : "vente"),
-      kpi("Stop", px(stopPx), spct(-dir * dist, 1), "down"), kpi("Objectif", px(tpPx), spct(dir * c.tp / 100, 1), "up"), kpi("Gain / risque", rr.toFixed(2) + " R", `gain visé ${usd(gain, 0)}`, rr >= 2 ? "up" : rr < 1 ? "down" : ""), kpi("Liquidation estimée", px(liq), spct(-dir * liqDist, 1) + " du prix"),
-      kpi("Frais aller-retour", usd(fees, 0), "0,045 % × 2 (taux taker de base)"), kpi("Funding sur 24 h", (fund > 0 ? "−" : "+") + usd(Math.abs(fund), 0), `${spct(fundingAnn(m), 1)}/an · ${fund > 0 ? "vous payez" : "vous recevez"}`));
-    const chk = [];
-    chk.push(lev <= m.maxLev ? ["ok", `Levier ${lev.toFixed(1)}× dans la limite de ${m.maxLev}×.`] : ["ko", `Levier ${lev.toFixed(1)}× au-dessus du maximum ${m.maxLev}×. Réduisez le risque ou élargissez le stop.`]);
-    chk.push(dist < liqDist * 0.7 ? ["ok", `Le stop (${spct(dist, 1).replace("+", "")}) tombe bien avant la liquidation (${spct(liqDist, 1).replace("+", "")}).`] : ["ko", "Le stop est trop proche de la liquidation : vous seriez liquidé avant d'être stoppé."]);
-    chk.push(rr >= 2 ? ["ok", `Ratio gain / risque de ${rr.toFixed(1)} R.`] : rr >= 1 ? ["w", `Ratio gain / risque de ${rr.toFixed(1)} R : correct mais mince.`] : ["ko", `Ratio gain / risque de ${rr.toFixed(1)} R : inférieur à 1.`]);
-    const cost = (fees + Math.max(0, fund)) / Math.max(1, riskUsd); chk.push(cost < 0.1 ? ["ok", "Frais et funding négligeables face au risque."] : ["w", `Frais et funding pèsent ${(cost * 100).toFixed(0)} % du risque.`]);
-    const pos = S0.hl.accounts.flatMap((a) => a.positions.filter((p) => p.coin === c.coin && p.notional >= 10000)), nL = pos.filter((p) => p.side === "long").length, nS = pos.length - nL, mine = c.side === "long" ? nL : nS;
-    if (pos.length >= 4) chk.push(mine / pos.length >= 0.5 ? ["ok", `${mine} baleines sur ${pos.length} sont du même côté que vous.`] : mine / pos.length >= 0.3 ? ["w", `Seulement ${mine} baleines sur ${pos.length} sont de votre côté.`] : ["ko", `Vous allez à contre-courant : ${mine} baleines sur ${pos.length} seulement dans votre sens.`]);
-    z.checks.replaceChildren(...chk.map(([k, t]) => h("div", { class: "check " + k }, h("span", {}, k === "ok" ? "✓" : k === "ko" ? "✕" : "!"), t)));
-    const wavg = (arr) => { const t = arr.reduce((s, p) => s + p.notional, 0); return t ? arr.reduce((s, p) => s + p.entry * p.notional, 0) / t : 0; }, L = pos.filter((p) => p.side === "long"), Sx = pos.filter((p) => p.side === "short");
-    z.bench.replaceChildren(pos.length ? h("div", { class: "out" }, kpi("Baleines positionnées", String(pos.length), `${nL} long · ${nS} short`), kpi("Levier médian", med(pos.map((p) => +p.lev || 0)).toFixed(1) + "×", "sur cet actif"), kpi("Entrée moyenne des longs", L.length ? px(wavg(L)) : "–", L.length ? spct(m.mark / wavg(L) - 1, 1) + " vs prix actuel" : ""), kpi("Entrée moyenne des shorts", Sx.length ? px(wavg(Sx)) : "–", Sx.length ? spct(m.mark / wavg(Sx) - 1, 1) + " vs prix actuel" : "")) : empty("Aucune baleine de l'échantillon sur cet actif."));
-    z.live.textContent = `Prix live ${px(m.mark)} · ${spct(m.chg, 1)} sur 24 h · funding ${spct(fundingAnn(m), 1)}/an · OI ${usd(m.oi)}`;
-  }
-  return {
-    title: () => ["Calculateur de ", h("em", {}, "position")],
-    sub: "Dimensionne une position à partir du risque que vous acceptez, avec le prix en direct, la liquidation estimée, les frais, le funding et le comportement des baleines sur le même actif.",
-    init(box) {
-      const c = ui.calc;
-      z.coin = h("select", { id: "c-coin", onchange: (e) => { c.coin = e.target.value; z.entry.value = ""; save(); compute(); } });
-      z.side = h("div", { class: "seg" }, ["long", "short"].map((s) => h("button", { type: "button", "data-s": s, "aria-pressed": String(c.side === s), onclick: () => { c.side = s; save(); for (const b of z.side.children) b.setAttribute("aria-pressed", String(b.dataset.s === s)); compute(); } }, s === "long" ? "Long" : "Short")));
-      z.entry = h("input", { type: "number", id: "c-entry", step: "any", placeholder: "prix live", inputmode: "decimal" }); z.entry.addEventListener("input", compute);
-      z.out = h("div", { class: "out" }); z.checks = h("div", { style: "display:flex;flex-direction:column;gap:8px" }); z.bench = h("div", {}); z.live = h("span", { class: "mono muted" });
-      const quick = h("div", { class: "seg" }, [0.5, 1, 2, 5].map((v) => h("button", { type: "button", onclick: () => { c.stop = v; z.stop.value = v; save(); compute(); } }, "stop " + v + " %")));
-      z.stop = num("c-stop", "stop", "0.1");
-      box.append(panel("Paramètres", { tools: z.live }, h("div", { class: "form" }, field("c-coin", "Actif", z.coin), field("", "Sens", z.side), field("c-eq", "Capital ($)", num("c-eq", "equity", "1000")), field("c-risk", "Risque (% du capital)", num("c-risk", "risk", "0.1")), field("c-stop", "Stop (% du prix)", z.stop), field("c-tp", "Objectif (% du prix)", num("c-tp", "tp", "0.1")), field("c-lev", "Levier imposé (0 = automatique)", num("c-lev", "lev", "1")), field("c-entry", "Prix d'entrée (vide = prix live)", z.entry)), h("div", { style: "margin-top:14px" }, quick)),
-        panel("Résultat", {}, z.out), h("div", { class: "grid g2" }, panel("Vérifications", {}, z.checks), panel("Ce que font les baleines sur cet actif", {}, z.bench)),
-        h("p", { class: "disclaimer" }, "Outil de calcul, pas un conseil d'investissement. Les frais utilisent le taux taker de base, la liquidation est estimée en marge isolée avec la formule de Hyperliquid (taux de maintenance = 1 / (2 × levier max)). Vérifiez toujours sur la plateforme."));
-    },
-    update(S) {
-      S0 = S; const mk = [...S.hl.markets].sort((a, b) => b.oi - a.oi).slice(0, 80), cur = ui.calc.coin;
-      if (!mk.some((m) => m.coin === cur) && mk.length) ui.calc.coin = mk[0].coin;
-      if (z.coin.options.length !== mk.length) z.coin.replaceChildren(...mk.map((m) => h("option", { value: m.coin }, coinName(m.coin))));
-      z.coin.value = ui.calc.coin; compute();
     },
   };
 })();

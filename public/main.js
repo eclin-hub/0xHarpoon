@@ -93,13 +93,13 @@ App.requestRefresh = async () => {
 
 // pages intégrées sous un intertitre (les anciennes adresses restent valides : ALIAS dans core.js)
 fold("cockpit", "dash", "Lecture des baleines", "Ce que font les comptes suivis en ce moment : jauge, lecture du moment et indice sur 24 h.");
-fold("dirs", "edge", "Signaux d'edge", "Les écarts de prix, de funding et de positionnement qui ont, par le passé, précédé un mouvement.");
+fold("dirs", "edge", ["Signaux d'edge", Greek.omega("edge")], "Les écarts de prix, de funding et de positionnement qui ont, par le passé, précédé un mouvement.");
 fold("sent", "histo", "Évolution et meilleurs comptes", "Le score dans le temps, et l'avis des 20 meilleurs comptes face aux autres.");
-fold("macro", "cot", "Positionnement des institutionnels (CFTC)", "Rapport Commitments of Traders : données hebdomadaires, arrêtées au mardi et publiées le vendredi.");
-fold("xasset", "funding", "Funding et open interest", "Qui paie pour garder sa position, et où les baleines sont du même côté que la foule.");
-fold("xasset", "opts", "Options (BTC et ETH)", "Max pain, ratio put/call et volatilité implicite Deribit.");
-fold("xasset", "liq", "Murs de liquidation", "Où se trouvent les positions à effet de levier qui seraient liquidées si le prix y allait.");
-fold("cal", "odds", "Probabilités des marchés prédictifs", "Ce que Polymarket et Kalshi donnent comme probabilité aux événements qui comptent.");
+fold("macro", "cot", ["Positionnement des institutionnels (CFTC)", Greek.omega("cot")], "Données hebdomadaires : positions arrêtées au mardi, publiées le vendredi par la CFTC. Ce n'est pas un flux temps réel.");
+fold("xasset", "funding", ["Funding et open interest", Greek.row(["Funding", "funding"], ["Open interest", "oi"])], "Qui paie pour garder sa position, et où les baleines sont du même côté que la foule.");
+fold("xasset", "opts", ["Options (BTC et ETH)", Greek.row(["Max pain", "maxpain"], ["Put / call", "pcr"], ["DVOL", "dvol"], ["GEX", "gex"])], "Max pain, ratio put / call et volatilité implicite de Deribit, pour les deux seuls actifs dont le carnet d'options est relevé.");
+fold("xasset", "liq", ["Murs de liquidation", Greek.omega("liqwall")], "Où se trouvent les positions à effet de levier qui seraient liquidées si le prix y allait.");
+fold("cal", "odds", ["Probabilités des marchés prédictifs", Greek.omega("odds")], "La probabilité implicite que l'argent réel donne aux événements politiques, économiques et géopolitiques.");
 fold("flux", "tape", "Grosses transactions (Whale Tape)", "Les plus gros ordres exécutés sur Hyperliquid, dans l'ordre d'arrivée.");
 buildChrome();
 Tidy.start();   // mise en ordre automatique des tableaux et listes de la vue affichée

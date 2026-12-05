@@ -113,5 +113,5 @@ const LeagueView = {
   badges(e) { return [Greek.alpha(LeagueText.alphaFor(e) || "", {}), Greek.beta(LeagueText.beta(e) || "")].filter(Boolean); },
   // rappel des fiches Ω des colonnes d'un tableau de division
   omegas(...keys) { const L = { pf: "PF", psr: "PSR", maxdd: "Drawdown", stress: "Survie", pmcost: "Coût PM", winrate: "Réussite", shadow: "Shadow-Opt", corr: "Corrélation", zephyr: "Edge météo" };
-    return h("span", { class: "greek-row" }, ...keys.flatMap((k) => [h("span", { class: "muted" }, L[k] || k), Greek.omega(k)])); },
+    return Greek.row(...keys.map((k) => [L[k] || k, k])); },
 };

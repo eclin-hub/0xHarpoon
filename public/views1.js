@@ -56,13 +56,13 @@ function lazyAccount(addr) {
 App.views.hl = (() => {
   const z = {}; let q = "";
   return {
-    title: () => ["Baleines ", h("em", {}, "Hyperliquid")],
-    sub: "Les plus gros comptes de la plateforme de contrats perpétuels : classement de PnL en direct, échantillon de référence et positions ouvertes.",
+    title: () => ["HL ", h("em", {}, "Smart Money"), Greek.omega("hlsmart")],
+    sub: "Les plus gros comptes de la plateforme de contrats perpétuels Hyperliquid : classement de PnL, échantillon de référence et positions ouvertes.",
     init(box) {
       z.kpis = h("div", { class: "kpis" }); z.expo = h("div", {}); z.winSeg = h("div", { class: "seg" }); z.top = h("div", { class: "scroll limited" });
       z.search = h("input", { type: "search", class: "search", placeholder: "Filtrer par nom ou adresse", "aria-label": "Filtrer les comptes", oninput: (e) => { q = e.target.value.trim().toLowerCase(); this.fill(App.S); } });
       z.cohort = h("div", { class: "scroll limited" }); z.note = h("span", { class: "muted" });
-      box.append(z.kpis, panel("Exposition de l'échantillon par actif", { sub: "notionnel long (vert) contre short (rose)" }, z.expo),
+      box.append(z.kpis, panel(["Exposition de l'échantillon par actif", Greek.omega("bias")], { sub: "notionnel long (vert) contre short (rose)" }, z.expo),
         panel("Plus gros PnL en $", { sub: "tous les comptes de la plateforme", tools: z.winSeg }, z.top),
         panel("Échantillon de référence", { sub: "", tools: z.search }, z.note, z.cohort, h("p", { class: "disclaimer", style: "margin:10px 0 0" }, "Comptes d'au moins 500 k$, actifs cette semaine, rentables sur le mois et sur toute la période, hors market makers (volume mensuel supérieur à 300 fois le capital). Classés par un score mêlant PnL du mois, PnL total, rendement du mois et taille. Cliquez un en-tête pour trier.")));
     },
@@ -108,7 +108,7 @@ function pmPositions(list) {
 App.views.pm = (() => {
   const z = {};
   return {
-    title: () => ["Baleines ", h("em", {}, "Polymarket")],
+    title: () => ["PM ", h("em", {}, "Smart Money"), Greek.omega("pmsmart")],
     sub: "Les plus gros gagnants du marché de prédiction, par catégorie et par période, avec leurs positions ouvertes et les marchés où ils se concentrent.",
     init(box) {
       z.cat = h("div", { class: "seg" }); z.per = h("div", { class: "seg" }); z.top = h("div", { class: "scroll limited" }); z.mkt = h("div", { class: "seg" }); z.crowd = h("div", { class: "scroll limited" });
@@ -146,7 +146,7 @@ App.views.pm = (() => {
 App.views.sent = (() => {
   const z = {};
   return {
-    title: () => ["Sentiment ", h("em", {}, "croisé")],
+    title: () => ["Boussole ", h("em", {}, "des baleines"), Greek.omega("gindex")],
     sub: "Pour chaque actif présent sur les deux plateformes : qui est long, qui est short, qui parie à la hausse ou à la baisse, et si les deux sources racontent la même histoire.",
     init(box) {
       z.grp = h("div", { class: "seg" }); z.cards = h("div", { style: "display:flex;flex-direction:column;gap:12px" });
