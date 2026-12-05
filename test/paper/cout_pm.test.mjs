@@ -88,8 +88,11 @@ test("moteur : entrée au mid + s/2, sortie au mid − s/2, sans frais ; spread 
   assert.deepEqual(mirrorSeries(pmSeries([0.2, 0.3], [0.02, 0.03])).spread, [0.02, 0.03]);
 });
 
-test("contrat mince : ouverture refusée au-delà de 6 points (book.thin), mais une position ouverte sort toujours, même spread élargi", () => {
-  assert.equal(SIM.pmMaxSpread, 0.06);
+test("contrat mince : ouverture refusée au-delà de 4 points (book.thin), mais une position ouverte sort toujours, même spread élargi", () => {
+  assert.equal(SIM.pmMaxSpread, 0.04);
+  // 4 points pile : ouverture admise ; 5 points : refusée
+  const edge = (sp) => { const bk = newBook(10_000); stepBook(bk, BP, { [KEY]: pmSeries(up, up.map(() => sp)) }, () => 60, NOW, SIM); return [!!bk.positions[KEY], bk.thin ?? 0]; };
+  assert.deepEqual(edge(0.04), [true, 0]); assert.deepEqual(edge(0.05), [false, 1]);
   const wide = { [KEY]: pmSeries(up, up.map(() => 0.08)) }, b = newBook(10_000);
   stepBook(b, BP, wide, () => 60, NOW, SIM);
   assert.equal(b.positions[KEY], undefined); assert.equal(b.thin, 1); assert.equal(b.trades.length, 0);
@@ -169,7 +172,7 @@ test("live : spread du catalogue gamma et des carnets CLOB versé dans pm_histor
 
 test("ligue : calibrationV 3, note du nouveau coût, livres D2/D3 conservés ; pas de requalification sur des statistiques périmées", () => {
   assert.equal(LEAGUE.d1.calibrationV, 3); assert.equal(LEAGUE.d1.pmCostV, 3);
-  assert.match(LEAGUE.d1.calibrationNotes[3], /Livres D2\/D3 conservés/); assert.match(LEAGUE.d1.calibrationNotes[3], /Roll/);
+  assert.match(LEAGUE.d1.calibrationNotes[3], /Livres D2\/D3 conservés/); assert.match(LEAGUE.d1.calibrationNotes[3], /Roll/); assert.match(LEAGUE.d1.calibrationNotes[3], /au-delà de 4 points/);
   const ok = { trades: 71, profitFactor: 1.155, maxDrawdown: 0.009, stressSurvivalRate: 1 }, at = new Date(NOW - 72 * H).toISOString();
   const out = (id, universe, extra = {}) => ({ id, name: id, gen: "Gen-1", family: "mean_reversion", blueprint: { ...BP, universe }, division: "OUT", outAt: at, outReason: "D1 : PF 1.155 < 1.25",
     d1: { ...ok, at }, d1Stats: { ...ok, evaluatedAt: at }, ...extra });
