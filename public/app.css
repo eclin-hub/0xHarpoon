@@ -565,3 +565,20 @@ textarea { background: rgba(5, 8, 22, 0.7); border: 1px solid var(--line); borde
 .scroll { max-width: 100%; overflow-x: auto; }
 .kpis { min-width: 0; }
 img, svg, canvas { max-width: 100%; }
+
+/* Cockpit */
+.ck-band { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+.ck-tile { background: var(--panel); border: 1px solid var(--line); border-radius: var(--r); padding: 12px 14px; min-width: 0; }
+.ck-tile .l { display: flex; align-items: center; font: 500 .64rem var(--font-mono); letter-spacing: .08em; text-transform: uppercase; color: var(--dim); }
+.ck-tile .l .greek { margin-left: auto; }
+.ck-tile .v { margin-top: 8px; font: 600 1.25rem/1.2 var(--font-body); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ck-tile .v .chip { font-size: .78rem; }
+.ck-tile .s { margin-top: 4px; font-size: .74rem; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ck-tools { display: flex; flex-wrap: wrap; gap: 8px; justify-content: flex-end; }
+.ck-legend { display: flex; flex-wrap: wrap; gap: 4px 16px; margin-top: 8px; font-size: .74rem; color: var(--muted); }
+.ck-legend span::before { content: "· "; color: var(--dim); } .ck-legend span:first-child::before { content: none; }
+.ck-chart svg { display: block; width: 100%; }
+.ck-chart text { fill: var(--muted); font: 400 10px var(--font-mono); }
+.ck-chart g[class=""], .ck-chart circle, .ck-chart .ck-ev { cursor: default; }
+@media (max-width: 1100px) { .ck-band { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 560px) { .ck-band { grid-template-columns: minmax(0, 1fr); } }

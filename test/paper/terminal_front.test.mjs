@@ -33,3 +33,11 @@ test("tiroirs grecs : chargés avant les vues, Ω en deux paragraphes, aucune pe
   for (const [k, v] of om) { assert.ok(v.title, k); assert.equal(v.body.length, 2, k); }
   for (const [k, v] of Object.entries(ctx.T.alpha)) assert.ok(v.title && v.body.length >= 1, k);
 });
+
+test("Cockpit : première route, chargé entre les vues et main.js, bougies horaires lues dans le navigateur", () => {
+  const core = rd("public/core.js"), idx = rd("public/index.html"), snap = rd("scripts/snapshot.mjs"), ck = rd("public/cockpit.js"), main = rd("public/main.js");
+  assert.match(core, /const ROUTES = \[\s*\{ id: "cockpit"/); assert.match(core, /ALIAS = \{ dash: "cockpit"/);
+  assert.match(idx, /views6\.js[\s\S]*cockpit\.js[\s\S]*main\.js/); assert.match(snap, /"views6\.js", "cockpit\.js"/);
+  assert.match(ck, /candleSnapshot/); assert.match(ck, /impact === "High"/);
+  assert.match(main, /fold\("cockpit", "dash"/);
+});

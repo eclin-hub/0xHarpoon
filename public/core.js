@@ -153,7 +153,7 @@ const SPACES = [
   { id: "macro", t: "Macro & Marchés", k: "4" }, { id: "portefeuille", t: "Portefeuille & Allocation", k: "5" },
 ];
 const ROUTES = [
-  { id: "dash", t: "Vue d'ensemble", sp: "cockpit" }, { id: "dirs", t: "Signaux", sp: "cockpit" }, { id: "sent", t: "Boussole", sp: "cockpit" },
+  { id: "cockpit", t: "Vue d'ensemble", sp: "cockpit" }, { id: "dirs", t: "Signaux", sp: "cockpit" }, { id: "sent", t: "Boussole", sp: "cockpit" },
   { id: "ligues", t: "Ligues D1 → D3", sp: "ligues" }, { id: "shadowopt", t: "Shadow-Opt", sp: "ligues" }, { id: "zephyr", t: "Zéphyr", sp: "ligues" },
   { id: "paper", t: "Paper LLM", sp: "ligues", arch: true }, { id: "chimera", t: "Chimera", sp: "ligues", arch: true }, { id: "labo", t: "Labo Alpha", sp: "ligues", arch: true }, { id: "xalpha", t: "X Alpha", sp: "ligues", arch: true },
   { id: "hl", t: "HL Smart Money", sp: "baleines" }, { id: "pm", t: "PM Smart Money", sp: "baleines" }, { id: "flux", t: "Journal des flux", sp: "baleines" },
@@ -161,8 +161,8 @@ const ROUTES = [
   { id: "alloc", t: "Allocation D3", sp: "portefeuille" }, { id: "manuel", t: "Mon Portefeuille", sp: "portefeuille" },
 ];
 // anciennes pages : intégrées à une autre (fold) ou retirées
-const ALIAS = { funding: "xasset", histo: "sent", social: "cal", news: "cal", calc: "xasset", edge: "dirs", cot: "macro", opts: "xasset", liq: "xasset", odds: "cal", tape: "flux",
-  cockpit: "dash", baleines: "hl", portefeuille: "alloc" };
+const ALIAS = { dash: "cockpit", funding: "xasset", histo: "sent", social: "cal", news: "cal", calc: "xasset", edge: "dirs", cot: "macro", opts: "xasset", liq: "xasset", odds: "cal", tape: "flux",
+  baleines: "hl", portefeuille: "alloc" };
 const spaceOf = (id) => ROUTES.find((r) => r.id === id)?.sp || "cockpit";
 const lastIn = {};   // dernier sous-onglet visité par espace (mémoire de la session, rien n'est persisté)
 // intègre une vue dans une autre, sous un intertitre
@@ -178,7 +178,7 @@ function fold(parent, child, title, sub) {
 function buildChrome() {
   for (let i = ROUTES.length - 1; i >= 0; i--) if (!App.views[ROUTES[i].id]) ROUTES.splice(i, 1);   // sous-onglet sans vue chargée : masqué
   const top = $("rail"); document.body.prepend(h("a", { class: "skip", href: "#stage" }, "Aller au contenu"));
-  const logo = h("a", { class: "logo", href: "#dash", title: "Cockpit" }, h("svg", { width: 26, height: 26, viewBox: "0 0 32 32", "aria-hidden": "true" },
+  const logo = h("a", { class: "logo", href: "#cockpit", title: "Cockpit" }, h("svg", { width: 26, height: 26, viewBox: "0 0 32 32", "aria-hidden": "true" },
     h("circle", { cx: 16, cy: 16, r: 13, fill: "none", stroke: "#4cc9f0", "stroke-width": 1.6 }), h("path", { d: "M16 5l3.2 9.2L16 16l-3.2-1.8z", fill: "#f2616d" }), h("path", { d: "M16 27l-3.2-9.2L16 16l3.2 1.8z", fill: "#3ecf8e" }), h("circle", { cx: 16, cy: 16, r: 1.8, fill: "#0a0d12" })),
     h("div", {}, h("b", {}, "0xHarpoon"), h("small", {}, "terminal quant")));
   const spin = h("svg", { viewBox: "0 0 24 24", "aria-hidden": "true", class: "spin" }, h("path", { d: "M20 12a8 8 0 11-2.6-5.9M20 4v5h-5" }));
@@ -211,7 +211,7 @@ function buildChrome() {
 App.refresh = () => { if (!App.S) return; const v = App.views[App.cur]; if (v) { App.keep(() => v.update(App.S)); } };
 App.keep = (fn) => { const y = window.scrollY; fn(); window.scrollTo(0, y); };
 function route() {
-  const raw = location.hash.slice(1), want = ALIAS[raw] || raw, id = ROUTES.some((r) => r.id === want && App.views[r.id]) ? want : "dash";
+  const raw = location.hash.slice(1), want = ALIAS[raw] || raw, id = ROUTES.some((r) => r.id === want && App.views[r.id]) ? want : "cockpit";
   const prev = App.cur; if (prev && prev !== id && App.views[prev]?.leave) App.views[prev].leave();
   if (typeof Greek !== "undefined") Greek.close();
   App.cur = id; const sp = spaceOf(id); lastIn[sp] = id;

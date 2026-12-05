@@ -92,6 +92,7 @@ App.requestRefresh = async () => {
 };
 
 // pages intégrées sous un intertitre (les anciennes adresses restent valides : ALIAS dans core.js)
+fold("cockpit", "dash", "Lecture des baleines", "Ce que font les comptes suivis en ce moment : jauge, lecture du moment et indice sur 24 h.");
 fold("dirs", "edge", "Signaux d'edge", "Les écarts de prix, de funding et de positionnement qui ont, par le passé, précédé un mouvement.");
 fold("sent", "histo", "Évolution et meilleurs comptes", "Le score dans le temps, et l'avis des 20 meilleurs comptes face aux autres.");
 fold("macro", "cot", "Positionnement des institutionnels (CFTC)", "Rapport Commitments of Traders : données hebdomadaires, arrêtées au mardi et publiées le vendredi.");
