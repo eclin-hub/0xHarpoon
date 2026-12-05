@@ -270,7 +270,7 @@ test("relégation anticipée (bilan du 03/12/2026) : autopsie des 5 pires trades
   assert.equal(stepLeagues(st, { series: {} }, { now: NOW }).entries.find((e) => e.id === "fm").division, "D2");
   const s1 = applyEarlyRelegations(st, ord, { now: NOW });
   const fm = s1.entries.find((e) => e.id === "fm");
-  assert.equal(fm.division, "OUT"); assert.match(fm.outReason, /^D2 : relégation anticipée \(test\) : 17 trades/);
+  assert.equal(fm.division, "OUT"); assert.match(fm.outReason, /^D2 : relégation anticipée \(test\) ; livre live : 17 trades/);
   assert.equal(fm.autopsy.trades.length, 5); assert.ok(fm.autopsy.trades.every((t, k, a) => t.pnl < 0 && (!k || a[k - 1].pnl <= t.pnl)));
   assert.deepEqual(s1.earlyRelegations, ["o-1"]);
   // idempotent : un ordre exécuté ne rejoue jamais, même si la stratégie revient en D2 (repêchage)
@@ -286,6 +286,33 @@ test("relégation anticipée (bilan du 03/12/2026) : autopsie des 5 pires trades
   assert.equal(s2.entries.find((e) => e.id === "fm").autopsy.trades.length, 5);
   // ordre de production : Fama-MacBeth · Dérive des cotes
   assert.ok(EARLY_RELEGATIONS.some((o) => o.id === "vault-fm-odds"));
+});
+
+test("relégation anticipée depuis D3 (option divisions) : motif « D3 : … », état D3 gardé ; audit du coût Polymarket v3", async () => {
+  const { stepShadow, refreshQueue, emptyShadow, newPair } = await import("../../lib/paper/shadow_opt.mjs");
+  const book = fakeBook(26, 0.001);
+  book.trades.forEach((t, k) => Object.assign(t, { T: `PM:0x${k}|No`, side: "long", tOpen: NOW - (40 - k) * H, pnl: k % 3 ? 5 : -8 }));
+  const champ = d2Entry("champ", book, { division: "D3", d3: { since: new Date(NOW - 24 * H).toISOString(), peak: 10_100, drawdown: 0.01, rollingPsr: 0.9, maxCorr: null } });
+  const st = { ...emptyLeagues(), entries: [champ, d2Entry("pm2", fakeBook(18, -0.001)), d2Entry("hl", fakeBook(11, 0.002))] };
+  // sans option : un champion D3 n'est pas touché (comportement d'avant)
+  assert.equal(applyEarlyRelegations(st, [{ order: "a", id: "champ", why: "x" }], { now: NOW }).entries[0].division, "D3");
+  const s1 = applyEarlyRelegations(st, [{ order: "b", id: "champ", divisions: ["D2", "D3"], why: "relégation anticipée (audit)" }, { order: "c", id: "pm2", why: "relégation anticipée (audit)" }], { now: NOW });
+  const c = s1.entries.find((e) => e.id === "champ");
+  assert.equal(c.division, "OUT"); assert.match(c.outReason, /^D3 : relégation anticipée \(audit\) ; livre live : 26 trades/);
+  assert.equal(c.d3, null); assert.equal(c.lastD3.peak, 10_100); assert.ok(c.lastD3.until); assert.equal(c.autopsy.trades.length, 5);
+  assert.match(s1.entries.find((e) => e.id === "pm2").outReason, /^D2 : /);
+  assert.equal(s1.entries.find((e) => e.id === "hl").division, "D2");                     // stratégie non visée intacte
+  assert.ok(s1.log.some((l) => /champ éliminé de D3/.test(l.msg)));
+  // Shadow-Opt : la paire du champion est gelée au cycle, la file d'attente perd la stratégie sortie
+  let sh = { ...emptyShadow(), pairs: [newPair(champ, structuredClone(champ.blueprint), { status: "manuel", sets: {} }, { now: NOW - H, source: "manuel" })], queue: ["pm2", "hl"] };
+  sh = stepShadow(refreshQueue(sh, s1), s1, { series: {} }, { now: NOW });
+  assert.equal(sh.pairs[0].status, "gelée"); assert.match(sh.pairs[0].frozenReason, /^parent en OUT \(D3 : relégation anticipée/);
+  assert.deepEqual(sh.queue, ["hl"]);
+  // ordres de production de l'audit v3 : alphapolybot (D2 ou D3) et Hybride 2 (D2) ; jamais Binary Arbitrage ni Hyperliquid
+  const v3 = EARLY_RELEGATIONS.filter((o) => /coût Polymarket v3/.test(o.why));
+  assert.deepEqual(v3.map((o) => o.id), ["bp-gh:Deegan4/alphapolybot", "vault-h3-pm-mean-reversion"]);
+  assert.deepEqual(v3[0].divisions, ["D2", "D3"]); assert.equal(v3[1].divisions, undefined);
+  assert.equal(new Set(EARLY_RELEGATIONS.map((o) => o.order)).size, EARLY_RELEGATIONS.length);   // identifiants d'ordre uniques
 });
 
 test("purge des éliminées : par date d'élimination, jamais une autopsie pas encore vaccinée", () => {
