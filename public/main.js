@@ -91,9 +91,15 @@ App.requestRefresh = async () => {
   try { await (App.SNAP ? refreshSnapshot() : refreshLive()); } catch (e) { toast("Actualisation impossible : " + (e.message || e), "err"); } finally { refreshState(false); }
 };
 
-fold("xasset", "funding", "Funding et open interest", "Qui paie pour garder sa position, et où les baleines sont du même côté que la foule.");
+// pages intégrées sous un intertitre (les anciennes adresses restent valides : ALIAS dans core.js)
+fold("dirs", "edge", "Signaux d'edge", "Les écarts de prix, de funding et de positionnement qui ont, par le passé, précédé un mouvement.");
 fold("sent", "histo", "Évolution et meilleurs comptes", "Le score dans le temps, et l'avis des 20 meilleurs comptes face aux autres.");
-fold("news", "social", "Réseaux en direct", "Canaux Telegram d'alertes, Truth Social, et X une fois branché.");
+fold("macro", "cot", "Positionnement des institutionnels (CFTC)", "Rapport Commitments of Traders : données hebdomadaires, arrêtées au mardi et publiées le vendredi.");
+fold("xasset", "funding", "Funding et open interest", "Qui paie pour garder sa position, et où les baleines sont du même côté que la foule.");
+fold("xasset", "opts", "Options (BTC et ETH)", "Max pain, ratio put/call et volatilité implicite Deribit.");
+fold("xasset", "liq", "Murs de liquidation", "Où se trouvent les positions à effet de levier qui seraient liquidées si le prix y allait.");
+fold("cal", "odds", "Probabilités des marchés prédictifs", "Ce que Polymarket et Kalshi donnent comme probabilité aux événements qui comptent.");
+fold("flux", "tape", "Grosses transactions (Whale Tape)", "Les plus gros ordres exécutés sur Hyperliquid, dans l'ordre d'arrivée.");
 buildChrome();
 Tidy.start();   // mise en ordre automatique des tableaux et listes de la vue affichée
 window.addEventListener("hashchange", route);

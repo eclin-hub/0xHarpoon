@@ -64,7 +64,7 @@ test("labo : pipeline, expérience LevyPathLeadLag et statut X", () => {
 
 test("onglet enregistré, chargé par la page et inclus dans le site publié", () => {
   const core = readFileSync(new URL("../../public/core.js", import.meta.url), "utf8"), idx = readFileSync(new URL("../../public/index.html", import.meta.url), "utf8"), snap = readFileSync(new URL("../../scripts/snapshot.mjs", import.meta.url), "utf8");
-  assert.match(core, /id: "labo"/); assert.match(core, /labo: "M/);
+  assert.match(core, /id: "labo", t: "Labo Alpha", sp: "ligues", arch: true/);
   assert.match(idx, /labo_core\.js[\s\S]*labo\.js/); assert.match(snap, /"labo_core\.js", "labo\.js"/);
   const v = readFileSync(new URL("../../public/labo.js", import.meta.url), "utf8");
   assert.match(v, /App\.views\.labo/); assert.match(v, /cross_venue_signals\.json/); assert.match(v, /leagues\.json/);

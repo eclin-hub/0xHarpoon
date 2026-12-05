@@ -147,7 +147,7 @@ test("onglet Shadow-Opt vs Classique : diff lisible, deltas, verdict, courbes, e
   assert.match(ctx.ShadowCore.verdict({}, { trades: 2 }, { trades: 9 }).text, /trop tôt/);
   assert.equal(pairsModel(null).empty, true);
   const core = readFileSync(new URL("../../public/core.js", import.meta.url), "utf8"), html = readFileSync(new URL("../../public/index.html", import.meta.url), "utf8"), snap = readFileSync(new URL("../../scripts/snapshot.mjs", import.meta.url), "utf8");
-  assert.match(core, /id: "shadowopt", t: "Shadow-Opt vs Classique"/); assert.match(html, /shadow_core\.js[\s\S]*shadow_opt\.js/); assert.match(snap, /"shadow_core\.js", "shadow_opt\.js"/);
+  assert.match(core, /id: "shadowopt", t: "Shadow-Opt", sp: "ligues"/); assert.match(html, /shadow_core\.js[\s\S]*shadow_opt\.js/); assert.match(snap, /"shadow_core\.js", "shadow_opt\.js"/);
   assert.match(readFileSync(new URL("../../lib/paper/store.mjs", import.meta.url), "utf8"), /"shadow_opt\.json"/);
   assert.deepEqual(diffOf(BP, BP), []);
   assert.equal(SHADOW_CFG.minTrades, 30); assert.equal(SHADOW_CFG.gain, 1.1);

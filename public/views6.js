@@ -3,7 +3,8 @@
    Flux ε : signaux courts par ticker (vélocité des mentions, biais du récit, alerte de squeeze), durée de vie 4 h, injectés
    dans le dossier des LLM votants. Flux ∞ : stratégies et modèles partagés sur X, traduits en Blueprints JSON déclaratifs.
    Fichier lu : data/paper/x_alpha.json (serveur local : /api/paper/x_alpha.json, GitHub Pages : paper/x_alpha.json). */
-App.views.xalpha = (() => {
+// Deux vues sur les mêmes fichiers : mode "x" (X Alpha, archives) et mode "ligues" (Ligues D1 → D3, espace Ligues & Labo).
+function makeXAlpha(mode) { return (() => {
   const z = {}, D = { at: 0, x: null, err: null };
   const base = () => (App.PAGES ? "paper/" : App.SNAP ? null : "/api/paper/");
   const STATUS = { "En attente D1": "neutral", "En test": "cyan", "Promu": "up", "Éliminé D1": "down", "Éliminé D2": "down" };
@@ -314,17 +315,25 @@ App.views.xalpha = (() => {
 
   function render() {
     if (!z.box) return;
-    if (!base()) return z.box.replaceChildren(empty("Instantané : la page X Alpha n'est visible que sur le site en ligne ou dans la version locale (node server.mjs)."));
-    if (D.err) return z.box.replaceChildren(empty(D.err), leagues());
+    if (!base()) return z.box.replaceChildren(empty(`Instantané : la page ${mode === "ligues" ? "des ligues" : "X Alpha"} n'est visible que sur le site en ligne ou dans la version locale (node server.mjs).`));
+    if (mode === "ligues") return z.box.replaceChildren(...(typeof LeagueView !== "undefined" ? LeagueView.top(D) : []), regimeBand(D.x?.regime) || "", leagues());
+    if (D.err) return z.box.replaceChildren(empty(D.err));
     if (!D.x) return z.box.replaceChildren(empty("Chargement…"));
-    z.box.replaceChildren(head(), regimeBand(D.x?.regime) || "", infinity(), leagues(), flashTape(), explorer(),
+    z.box.replaceChildren(head(), regimeBand(D.x?.regime) || "", infinity(), flashTape(), explorer(),
       h("p", { class: "disclaimer" }, "Posts filtrés (spams, airdrops, parrainage, doublons) et pondérés par crédibilité et engagement ; le flux ε par actif sert toujours de contexte aux votants (dossier des LLM), jamais de déclencheur."));
   }
 
-  return {
+  return mode === "ligues" ? {
+    title: () => ["Ligues ", h("em", {}, "D1 → D3")],
+    sub: "Les stratégies gravissent trois divisions : labo synthétique, ligue live aux paramètres gelés, puis ensemble actif. Seuls les champions de D3 pèsent sur l'agent.",
+    init(box) { z.box = h("div", { style: "display:flex;flex-direction:column;gap:22px" }); box.append(z.box); render(); load(); },
+    update() { if (Date.now() - D.at > 60_000) load(); },
+  } : {
     title: () => ["X Alpha ", h("em", {}, "(ε / ∞)")],
-    sub: "Signaux courts par ticker (ε), bibliothèque de stratégies (∞) et compétition à 3 divisions.",
+    sub: "Signaux courts par ticker (ε) et bibliothèque de stratégies (∞) tirées de X, arXiv, GitHub et des blogs quant. La compétition est dans l'onglet Ligues.",
     init(box) { z.box = h("div", { style: "display:flex;flex-direction:column;gap:22px" }); box.append(z.box); render(); load(); },
     update() { if (Date.now() - D.at > 60_000) load(); },   // recharge (et recompte les durées de vie) chaque minute
   };
-})();
+})(); }
+App.views.xalpha = makeXAlpha("x");
+App.views.ligues = makeXAlpha("ligues");

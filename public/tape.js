@@ -68,7 +68,7 @@ App.views.tape = (() => {
       box.append(z.status, h("div", { class: "toolbar" }, h("span", { class: "vlab" }, "MONTANT MINIMUM"), z.min, z.src, z.fol), z.kpis,
         panel("Convergences", { sub: "même issue achetée par plusieurs baleines distinctes", tools: z.win }, z.cl),
         h("section", { class: "panel" }, h("div", { class: "head" }, h("h2", {}, "Transactions"), z.count, h("div", { class: "sp" }, z.search)), h("div", { class: "body" }, z.tbl, z.pager)));
-      Tape.onUpdate(() => { if (App.cur === "tape" && App.S) App.refresh(); }); setInterval(() => { if (App.cur === "tape") status(); }, 1000);
+      Tape.onUpdate(() => { if (App.cur === "flux" && App.S) App.refresh(); }); setInterval(() => { if (App.cur === "flux") status(); }, 1000);
     },
     update() {
       status(); const set = (k) => (v) => { f[k] = v; f.page = 0; keep(); };

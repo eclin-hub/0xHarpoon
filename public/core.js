@@ -145,66 +145,90 @@ function newsRow(n, { net } = {}) {
 const X = () => App.S?.x || {};
 
 /* ---------- routeur ---------- */
-const ICONS = {
-  dash: "M3 3h8v8H3zM13 3h8v5h-8zM13 10h8v11h-8zM3 13h8v8H3z", hl: "M3 17l5-6 4 4 8-10", pm: "M12 3a9 9 0 100 18 9 9 0 000-18zM12 7v5l3 2", sent: "M12 3a9 9 0 100 18 9 9 0 000-18zM15.5 8.5l-2 5-5 2 2-5z",
-  flux: "M3 12h4l3-8 4 16 3-8h4", liq: "M12 3c3 4 6 6 6 10a6 6 0 01-12 0c0-4 3-6 6-10z", funding: "M5 20V11M11 20V4M17 20v-6M2 20h20", histo: "M3 3v18h18M7 15l4-4 3 3 5-6", calc: "M6 3h12v18H6zM9 7h6M9 12h1M12.5 12h1M9 16h1M12.5 16h1",
-  dirs: "M12 3v18M12 3l-5 5M12 3l5 5M5 21h14", edge: "M13 2L4 14h7l-1 8 9-12h-7z", globe: "M12 3a9 9 0 100 18 9 9 0 000-18zM3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18", news: "M4 5h13v14H6a2 2 0 01-2-2zM17 9h3v8a2 2 0 01-2 2M7 9h7M7 13h7M7 16h4",
-  social: "M4 5h16v11H9l-5 4z", cal: "M4 6h16v14H4zM4 10h16M8 3v4M16 3v4", odds: "M4 20V4M4 20h16M8 16l3-5 3 3 5-8", macro: "M3 20h18M6 20V10M10 20V6M14 20v-7M18 20V4", xasset: "M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z",
-  cot: "M12 3l8 4v5c0 5-3.5 8-8 9-4.5-1-8-4-8-9V7z", tape: "M4 5h16M4 10h10M4 15h16M4 20h7M18 9l3 3-3 3", opts: "M3 18c4 0 5-12 9-12s5 12 9 12", paper: "M3 17l5-5 4 3 7-8M15 7h4v4M3 21h18", chimera: "M4 12a8 8 0 0116 0M4 12a8 8 0 0016 0M12 4v16M7 7l10 10M17 7L7 17", xalpha: "M4 4l16 16M20 4L4 20", labo: "M9 3h6M10 3v6l-5 9a2 2 0 002 3h10a2 2 0 002-3l-5-9V3M7.5 15h9", shadowopt: "M4 18l5-6 4 3 7-9M4 21l5-4 4 2 7-6", zephyr: "M3 8h11a3 3 0 10-3-3M3 12h15a3 3 0 11-3 3M3 16h8", manuel: "M3 7h18v13H3zM8 7V4h8v3M3 12h18M10 12v2h4v-2",
-};
-const ROUTES = [
-  { id: "dash", t: "Tableau de bord", g: "Synthèse" }, { id: "dirs", t: "Directions", g: "Synthèse" }, { id: "edge", t: "Signaux d'edge", g: "Synthèse" }, { id: "paper", t: "Paper trading", g: "Synthèse" }, { id: "xalpha", t: "X Alpha (ε / ∞)", g: "Synthèse" }, { id: "chimera", t: "Chimera", g: "Synthèse" }, { id: "labo", t: "Labo & Infra Alpha", g: "Synthèse" }, { id: "shadowopt", t: "Shadow-Opt vs Classique", g: "Synthèse" }, { id: "zephyr", t: "Zephyr (météo)", g: "Synthèse" }, { id: "manuel", t: "Mon Portefeuille", g: "Synthèse" },
-  { id: "globe", t: "Globe", g: "Monde" }, { id: "news", t: "Infos et réseaux", g: "Monde" }, { id: "cal", t: "Calendrier", g: "Monde" }, { id: "odds", t: "Probabilités", g: "Monde" },
-  { id: "macro", t: "Macro", g: "Marchés" }, { id: "xasset", t: "Prix et funding", g: "Marchés" }, { id: "cot", t: "Hedge funds", g: "Marchés" }, { id: "opts", t: "Options", g: "Marchés" }, { id: "liq", t: "Liquidations", g: "Marchés" },
-  { id: "sent", t: "Sentiment", g: "Baleines" }, { id: "hl", t: "Hyperliquid", g: "Baleines" }, { id: "pm", t: "Polymarket", g: "Baleines" }, { id: "flux", t: "Flux en direct", g: "Baleines" }, { id: "tape", t: "Whale Tape", g: "Baleines" },
-  { id: "calc", t: "Calculateur", g: "Outil" },
+/* ---------- navigation : 5 espaces (barre du haut) → sous-onglets (en haut de chaque espace) ----------
+   Chaque route reste une section #v-<id> ; sp = espace, arch = sous-onglet rangé dans « Archives & Expérimentations ».
+   Les anciennes adresses (#xasset, #news, #calc…) sont redirigées par ALIAS : aucun lien existant ne casse. */
+const SPACES = [
+  { id: "cockpit", t: "Cockpit", k: "1" }, { id: "ligues", t: "Ligues & Labo", k: "2" }, { id: "baleines", t: "Baleines & Flux", k: "3" },
+  { id: "macro", t: "Macro & Marchés", k: "4" }, { id: "portefeuille", t: "Portefeuille & Allocation", k: "5" },
 ];
-const ALIAS = { funding: "xasset", histo: "sent", social: "news" };   // anciennes pages, désormais intégrées
+const ROUTES = [
+  { id: "dash", t: "Vue d'ensemble", sp: "cockpit" }, { id: "dirs", t: "Signaux", sp: "cockpit" }, { id: "sent", t: "Boussole", sp: "cockpit" },
+  { id: "ligues", t: "Ligues D1 → D3", sp: "ligues" }, { id: "shadowopt", t: "Shadow-Opt", sp: "ligues" }, { id: "zephyr", t: "Zéphyr", sp: "ligues" },
+  { id: "paper", t: "Paper LLM", sp: "ligues", arch: true }, { id: "chimera", t: "Chimera", sp: "ligues", arch: true }, { id: "labo", t: "Labo Alpha", sp: "ligues", arch: true }, { id: "xalpha", t: "X Alpha", sp: "ligues", arch: true },
+  { id: "hl", t: "HL Smart Money", sp: "baleines" }, { id: "pm", t: "PM Smart Money", sp: "baleines" }, { id: "flux", t: "Journal des flux", sp: "baleines" },
+  { id: "macro", t: "Liquidité & Institutionnels", sp: "macro" }, { id: "xasset", t: "Marchés, Funding & Liquidations", sp: "macro" }, { id: "cal", t: "Calendrier & Probabilités", sp: "macro" }, { id: "globe", t: "Géopolitique", sp: "macro" },
+  { id: "alloc", t: "Allocation D3", sp: "portefeuille" }, { id: "manuel", t: "Mon Portefeuille", sp: "portefeuille" },
+];
+// anciennes pages : intégrées à une autre (fold) ou retirées
+const ALIAS = { funding: "xasset", histo: "sent", social: "cal", news: "cal", calc: "xasset", edge: "dirs", cot: "macro", opts: "xasset", liq: "xasset", odds: "cal", tape: "flux",
+  cockpit: "dash", baleines: "hl", portefeuille: "alloc" };
+const spaceOf = (id) => ROUTES.find((r) => r.id === id)?.sp || "cockpit";
+const lastIn = {};   // dernier sous-onglet visité par espace (mémoire de la session, rien n'est persisté)
 // intègre une vue dans une autre, sous un intertitre
 function fold(parent, child, title, sub) {
-  const P = App.views[parent], C = App.views[child], init = P.init.bind(P), upd = P.update.bind(P);
-  P.init = (box) => { init(box); const sec = h("div", { class: "view sub" }, h("div", { class: "sechead" }, h("h2", {}, title), sub ? h("p", {}, sub) : null)); box.append(sec); C.init(sec); };
+  const P = App.views[parent], C = App.views[child]; if (!P || !C) return;
+  const init = P.init.bind(P), upd = P.update.bind(P), lv = P.leave?.bind(P);
+  P.init = (box) => { init(box); const sec = h("div", { class: "view sub", id: "sub-" + child }, h("div", { class: "sechead" }, h("h2", {}, title), sub ? h("p", {}, sub) : null)); box.append(sec); C.init(sec); };
   P.update = (S) => { upd(S); C.update(S); };
+  if (C.leave) P.leave = () => { lv?.(); C.leave(); };
   delete App.views[child];
 }
 
 function buildChrome() {
-  const rail = $("rail"); document.body.prepend(h("a", { class: "skip", href: "#stage" }, "Aller au contenu"));
-  const logo = h("div", { class: "logo" }, h("svg", { width: 30, height: 30, viewBox: "0 0 32 32", "aria-hidden": "true" },
+  for (let i = ROUTES.length - 1; i >= 0; i--) if (!App.views[ROUTES[i].id]) ROUTES.splice(i, 1);   // sous-onglet sans vue chargée : masqué
+  const top = $("rail"); document.body.prepend(h("a", { class: "skip", href: "#stage" }, "Aller au contenu"));
+  const logo = h("a", { class: "logo", href: "#dash", title: "Cockpit" }, h("svg", { width: 26, height: 26, viewBox: "0 0 32 32", "aria-hidden": "true" },
     h("circle", { cx: 16, cy: 16, r: 13, fill: "none", stroke: "#4cc9f0", "stroke-width": 1.6 }), h("path", { d: "M16 5l3.2 9.2L16 16l-3.2-1.8z", fill: "#f2616d" }), h("path", { d: "M16 27l-3.2-9.2L16 16l3.2 1.8z", fill: "#3ecf8e" }), h("circle", { cx: 16, cy: 16, r: 1.8, fill: "#0a0d12" })),
-    h("div", {}, h("b", {}, "Boussole"), h("small", {}, "des baleines")));
+    h("div", {}, h("b", {}, "0xHarpoon"), h("small", {}, "terminal quant")));
   const spin = h("svg", { viewBox: "0 0 24 24", "aria-hidden": "true", class: "spin" }, h("path", { d: "M20 12a8 8 0 11-2.6-5.9M20 4v5h-5" }));
-  rail.append(logo, h("div", { class: "refresh-box" }, h("button", { class: "refresh", id: "refreshBtn", type: "button", onclick: () => App.requestRefresh && App.requestRefresh() }, spin, h("span", { id: "refreshLbl" }, "Actualiser")), h("div", { class: "refresh-age", id: "refreshAge" })));
-  document.body.append(h("div", { class: "toast", id: "toast", role: "status", "aria-live": "polite" }), h("div", { class: "modal", id: "modal", hidden: "", role: "dialog", "aria-modal": "true", "aria-labelledby": "modalT" }));
-  for (const g of [...new Set(ROUTES.map((r) => r.g))]) {
-    const grp = h("div", { class: "grp" }, h("div", { class: "cap" }, g));
-    for (const r of ROUTES.filter((x) => x.g === g)) grp.append(h("button", { class: "nav", type: "button", id: "nav-" + r.id, onclick: () => (location.hash = r.id) },
-      h("svg", { viewBox: "0 0 24 24", "aria-hidden": "true" }, h("path", { d: ICONS[r.id] })), r.t, r.id === "flux" ? h("span", { class: "badge", id: "fluxBadge", hidden: "" }) : null));
-    rail.append(grp);
+  const spaces = h("nav", { class: "spaces", "aria-label": "Espaces" }, ...SPACES.map((s) => h("button", { class: "space", type: "button", id: "sp-" + s.id, title: `${s.t} (touche ${s.k})`,
+    onclick: () => (location.hash = lastIn[s.id] || ROUTES.find((r) => r.sp === s.id).id) }, h("span", { class: "k" }, s.k), h("span", { class: "t" }, s.t),
+    s.id === "baleines" ? h("span", { class: "badge", id: "fluxBadge", hidden: "" }) : null)));
+  const status = h("div", { class: "status" },
+    h("div", { class: "refresh-box" }, h("button", { class: "refresh", id: "refreshBtn", type: "button", onclick: () => App.requestRefresh && App.requestRefresh() }, spin, h("span", { id: "refreshLbl" }, "Actualiser")), h("div", { class: "refresh-age", id: "refreshAge" })),
+    h("details", { class: "foot" }, h("summary", {}, h("span", { class: "dot", id: "dot" }), h("span", { id: "liveTxt" }, "connexion…")),
+      h("div", { class: "ages-pop" }, h("b", {}, "Fraîcheur des sources"), h("div", { id: "ages", style: "margin-top:6px;line-height:1.6" }))));
+  top.append(h("div", { class: "top-in" }, logo, spaces, status));
+  const tabs = h("nav", { class: "subtabs", id: "subtabs", "aria-label": "Sous-onglets" });
+  for (const s of SPACES) {
+    const rs = ROUTES.filter((r) => r.sp === s.id), main = rs.filter((r) => !r.arch), arch = rs.filter((r) => r.arch);
+    const btn = (r) => h("button", { class: "nav", type: "button", id: "nav-" + r.id, "data-sp": s.id, onclick: () => (location.hash = r.id) }, r.t);
+    tabs.append(...main.map(btn));
+    if (arch.length) tabs.append(h("span", { class: "arch-cap", "data-sp": s.id }, "Archives & Expérimentations"), ...arch.map(btn),
+      h("button", { class: "nav vault-tab", type: "button", "data-sp": s.id, onclick: () => typeof Vault !== "undefined" && Vault.toggle() }, "Quant Vault ↗"));
   }
-  // pied du rail : état de la connexion ; l'âge de chaque source est dans un tiroir (l'âge global est sous « Actualiser »)
-  rail.append(h("div", { class: "foot" }, h("div", { class: "live" }, h("span", { class: "dot", id: "dot" }), h("span", { id: "liveTxt" }, "connexion…")),
-    h("details", {}, h("summary", {}, "Fraîcheur des sources"), h("div", { id: "ages", style: "margin-top:6px;line-height:1.6" }))));
+  top.append(tabs);
+  document.body.append(h("div", { class: "toast", id: "toast", role: "status", "aria-live": "polite" }), h("div", { class: "modal", id: "modal", hidden: "", role: "dialog", "aria-modal": "true", "aria-labelledby": "modalT" }));
   const stage = $("stage");
   for (const r of ROUTES) stage.append(h("section", { class: "view", id: "v-" + r.id, hidden: "", "aria-labelledby": "h-" + r.id }));
+  // raccourcis 1 → 5 : changer d'espace (hors champs de saisie et hors Quant Vault)
+  document.addEventListener("keydown", (e) => {
+    if (e.ctrlKey || e.metaKey || e.altKey || /^(INPUT|TEXTAREA|SELECT)$/.test(e.target?.tagName || "") || e.target?.isContentEditable || document.documentElement.classList.contains("vault-open")) return;
+    const s = SPACES.find((x) => x.k === e.key); if (s) $("sp-" + s.id)?.click();
+  });
 }
 App.refresh = () => { if (!App.S) return; const v = App.views[App.cur]; if (v) { App.keep(() => v.update(App.S)); } };
 App.keep = (fn) => { const y = window.scrollY; fn(); window.scrollTo(0, y); };
 function route() {
-  const want = ALIAS[location.hash.slice(1)] || location.hash.slice(1), id = ROUTES.some((r) => r.id === want) ? want : "dash";
+  const raw = location.hash.slice(1), want = ALIAS[raw] || raw, id = ROUTES.some((r) => r.id === want && App.views[r.id]) ? want : "dash";
   const prev = App.cur; if (prev && prev !== id && App.views[prev]?.leave) App.views[prev].leave();
-  App.cur = id;
+  if (typeof Greek !== "undefined") Greek.close();
+  App.cur = id; const sp = spaceOf(id); lastIn[sp] = id;
+  for (const s of SPACES) { const b = $("sp-" + s.id); s.id === sp ? b.setAttribute("aria-current", "page") : b.removeAttribute("aria-current"); }
+  for (const el of $("subtabs").children) el.hidden = el.dataset.sp !== sp;
   for (const r of ROUTES) { $("v-" + r.id).hidden = r.id !== id; const n = $("nav-" + r.id); id === r.id ? n.setAttribute("aria-current", "page") : n.removeAttribute("aria-current"); }
-  // téléphone : la bande de navigation défile pour garder la page active visible, centrée
-  if (window.matchMedia?.("(max-width: 920px)").matches) { const rail = $("rail"), n = $("nav-" + id); if (rail && n) { const go = (behavior) => rail.scrollTo({ left: Math.max(0, n.offsetLeft - rail.offsetLeft - (rail.clientWidth - n.offsetWidth) / 2), behavior });
-    go(prev ? "smooth" : "auto"); if (!prev) document.fonts?.ready?.then(() => go("auto")); } }
+  // écran étroit : les barres défilent pour garder l'espace et le sous-onglet actifs visibles
+  const center = (bar, n, behavior) => { if (bar && n && bar.scrollWidth > bar.clientWidth) bar.scrollTo({ left: Math.max(0, n.offsetLeft - bar.offsetLeft - (bar.clientWidth - n.offsetWidth) / 2), behavior }); };
+  center(document.querySelector(".spaces"), $("sp-" + sp), prev ? "smooth" : "auto"); center($("subtabs"), $("nav-" + id), prev ? "smooth" : "auto");
   const v = App.views[id], box = $("v-" + id);
   if (v && !App.inited[id]) {
-    const r = ROUTES.find((x) => x.id === id); box.append(h("div", { class: "pagehead" }, h("h1", { id: "h-" + id, tabindex: "-1" }, ...v.title(), ), v.sub ? h("p", {}, v.sub) : null));
+    box.append(h("div", { class: "pagehead" }, h("h1", { id: "h-" + id, tabindex: "-1" }, ...v.title()), v.sub ? h("p", {}, v.sub) : null));
     v.init(box); App.inited[id] = true;
   }
   if (id === "flux") { App.seenEv = App.S?.events.length ? App.S.events[0].t : Date.now(); badge(0); }
-  if (App.S && v) v.update(App.S); window.scrollTo(0, 0); if (App.routed) $("h-" + id)?.focus({ preventScroll: true }); App.routed = true; document.title = "Boussole des baleines · " + ROUTES.find((x) => x.id === id).t;
+  if (App.S && v) v.update(App.S); window.scrollTo(0, 0); if (App.routed) $("h-" + id)?.focus({ preventScroll: true }); App.routed = true;
+  document.title = "0xHarpoon · " + SPACES.find((s) => s.id === sp).t + " · " + ROUTES.find((x) => x.id === id).t;
 }
 function badge(n) { const b = $("fluxBadge"); if (!b) return; b.hidden = !n; b.textContent = n > 99 ? "99+" : n; }
 

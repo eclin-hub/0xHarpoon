@@ -502,3 +502,66 @@ textarea { background: rgba(5, 8, 22, 0.7); border: 1px solid var(--line); borde
 .shadow-head { display: flex; justify-content: space-between; gap: 10px; align-items: flex-start; flex-wrap: wrap; }
 .shadow-tbl th[scope="row"] { font-weight: 500; color: var(--muted); text-align: left; }
 .chip.violet { color: #c4a5ff; background: rgba(160, 120, 255, .1); border-color: rgba(160, 120, 255, .3); }
+
+/* ======================================================================================================
+   Terminal 0xHarpoon (05/12/2026) : barre du haut à 5 espaces, sous-onglets, tiroirs grecs Ω / α / β.
+   La coque passe d'un rail latéral à une colonne unique ; ce bloc a le dernier mot.
+   ====================================================================================================== */
+.shell { display: block; min-height: 100vh; }
+.topbar { position: sticky; top: 0; z-index: 30; background: var(--bg-2); border-bottom: 1px solid var(--line); padding-top: env(safe-area-inset-top, 0px); }
+.top-in { display: flex; align-items: center; gap: 14px; max-width: 1440px; margin: 0 auto; padding: 8px max(16px, env(safe-area-inset-right, 0px)) 8px max(16px, env(safe-area-inset-left, 0px)); min-width: 0; }
+.topbar .logo { flex: none; padding: 0; color: var(--fg); text-decoration: none; }
+.topbar .logo:hover { text-decoration: none; }
+.topbar .logo b { font-size: .88rem; } .topbar .logo small { font-size: .58rem; }
+.spaces { display: flex; gap: 2px; flex: 1 1 auto; min-width: 0; overflow-x: auto; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
+.spaces::-webkit-scrollbar { display: none; }
+.space { flex: none; display: inline-flex; align-items: center; gap: 7px; padding: 7px 12px; border: 1px solid transparent; border-radius: 8px; background: none; color: var(--muted); font: 500 .84rem var(--font-body); white-space: nowrap; cursor: pointer; }
+.space .k { font: 500 .62rem var(--font-mono); color: var(--dim); border: 1px solid var(--line-hi); border-radius: 4px; padding: 0 4px; line-height: 1.5; }
+.space:hover { color: var(--fg); background: var(--panel-2); }
+.space[aria-current="page"] { color: var(--fg); background: var(--panel-2); border-color: var(--line-hi); box-shadow: inset 0 -2px 0 var(--accent); }
+.space[aria-current="page"] .k { color: var(--accent); border-color: var(--accent); }
+.space .badge { font: 500 .62rem var(--font-mono); background: var(--rose); color: #fff; border-radius: 99px; padding: 0 6px; }
+.topbar .status { flex: none; display: flex; align-items: center; gap: 10px; }
+.topbar .refresh-box { flex-direction: row; align-items: center; gap: 8px; padding: 0; }
+.topbar .refresh { width: auto; padding: 6px 10px; font-size: .8rem; }
+.topbar .refresh-age { font-size: .64rem; text-align: right; max-width: 110px; line-height: 1.25; }
+.topbar .vault-box { display: none; }   /* le Quant Vault s'ouvre depuis les sous-onglets Archives */
+.topbar details.foot { position: relative; margin: 0; padding: 0; border: 0; font-size: .72rem; color: var(--dim); }
+.topbar details.foot > summary { display: flex; align-items: center; gap: 6px; cursor: pointer; list-style: none; font: 400 .68rem var(--font-mono); color: var(--muted); white-space: nowrap; }
+.topbar details.foot > summary::-webkit-details-marker { display: none; }
+.topbar .ages-pop { position: absolute; right: 0; top: calc(100% + 8px); z-index: 40; min-width: 230px; padding: 10px 12px; background: var(--panel); border: 1px solid var(--line-hi); border-radius: 8px; }
+.subtabs { display: flex; align-items: center; gap: 4px; max-width: 1440px; margin: 0 auto; padding: 0 max(16px, env(safe-area-inset-right, 0px)) 8px max(16px, env(safe-area-inset-left, 0px)); overflow-x: auto; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
+.subtabs::-webkit-scrollbar { display: none; }
+.subtabs .nav { flex: none; width: auto; padding: 5px 11px; font-size: .8rem; white-space: nowrap; border-radius: 6px; }
+.subtabs .nav[aria-current="page"] { box-shadow: inset 0 -2px 0 var(--accent); }
+.subtabs .arch-cap { flex: none; margin-left: 10px; padding-left: 12px; border-left: 1px solid var(--line-hi); font: 500 .6rem var(--font-mono); letter-spacing: .08em; text-transform: uppercase; color: var(--dim); white-space: nowrap; }
+.subtabs .vault-tab { color: var(--amber); }
+.subtabs [hidden] { display: none !important; }
+.stage { padding-top: 22px; }
+.stage-in { max-width: 1440px; }
+@media (max-width: 1180px) { .topbar .refresh-age { display: none; } .space .k { display: none; } }
+@media (max-width: 920px) {
+  .top-in { flex-wrap: wrap; gap: 8px 10px; }
+  .spaces { order: 3; flex-basis: 100%; }
+  .topbar .status { margin-left: auto; }
+  .topbar .logo small { display: none; }
+}
+
+/* tiroirs grecs */
+.greek { display: inline-flex; align-items: center; justify-content: center; min-width: 20px; height: 20px; padding: 0 5px; margin-left: 6px; vertical-align: middle; border-radius: 5px; border: 1px solid var(--line-hi); background: transparent; color: var(--muted); font: 600 .74rem/1 var(--font-body); cursor: pointer; flex: none; }
+.greek:hover, .greek.on { color: var(--fg); border-color: var(--accent); background: var(--panel-2); }
+.greek.alpha { color: var(--violet); } .greek.beta { color: var(--amber); }
+.greek-pop { position: absolute; z-index: 60; padding: 12px 14px; background: var(--panel); border: 1px solid var(--line-hi); border-radius: 8px; box-shadow: 0 10px 30px rgba(0, 0, 0, .45); color: var(--fg); font-size: .82rem; line-height: 1.5; }
+.greek-pop .gh { display: flex; align-items: baseline; gap: 8px; margin-bottom: 6px; }
+.greek-pop .gs { font: 600 1rem var(--font-body); color: var(--accent); } .greek-pop.alpha .gs { color: var(--violet); } .greek-pop.beta .gs { color: var(--amber); }
+.greek-pop .gk { margin-left: auto; font: 500 .6rem var(--font-mono); letter-spacing: .08em; text-transform: uppercase; color: var(--dim); }
+.greek-pop p { margin: 0 0 8px; color: var(--muted); } .greek-pop p:first-of-type { color: var(--fg); } .greek-pop p:last-child { margin-bottom: 0; }
+.greek-pop ul { margin: 0; padding-left: 18px; color: var(--muted); } .greek-pop li { margin: 2px 0; }
+
+/* anti-débordement : aucun bloc ne pousse la page au-delà de la fenêtre (1280–1920 px, iPad) */
+.stage-in > *, .view, .panel, .panel > .body { min-width: 0; max-width: 100%; }
+.panel > .head { flex-wrap: wrap; } .panel > .head h2 { display: inline-flex; align-items: center; flex-wrap: wrap; }
+.panel > .head > .muted { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; flex: 1 1 200px; }
+.scroll { max-width: 100%; overflow-x: auto; }
+.kpis { min-width: 0; }
+img, svg, canvas { max-width: 100%; }
