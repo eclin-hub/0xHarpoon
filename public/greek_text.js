@@ -131,8 +131,8 @@ const GreekText = {
       "Chaque poche D3 reçoit un poids proportionnel à la moyenne de deux scores : l'inverse de sa volatilité et l'inverse de son drawdown maximal, chacun normalisé pour sommer à un. 10 % du capital restent en réserve et aucune poche ne dépasse 40 %.",
       "L'idée est d'égaliser la contribution au risque : une stratégie calme et peu creusée reçoit plus d'euros qu'une stratégie nerveuse, pour que chacune pèse à peu près autant dans les pertes possibles. Ce n'est pas un classement par rendement." ] },
     drift: { title: "Dérive et rééquilibrage", body: [
-      "Écart, en points de pourcentage, entre le poids réel d'une poche (montant détenu sur capital total) et son poids cible.",
-      "Au-delà de ±10 points, la poche est signalée à rééquilibrer : vendre ce qui a trop monté, renforcer ce qui a baissé. Sous ce seuil, les frais d'un ajustement coûtent plus que la dérive." ] },
+      "Écart relatif entre le montant détenu sur une poche et son montant cible, la cible étant recalculée sur la valeur totale saisie (poches + réserve).",
+      "Au-delà de ±10 % (par exemple moins de 1 350 € ou plus de 1 650 € pour une cible de 1 500 €), la poche est signalée à rééquilibrer : alléger ce qui a trop monté, renforcer ce qui a baissé. Dans la bande, les frais d'un ajustement coûtent plus que la dérive." ] },
     reserve: { title: "Réserve", body: [
       "Part du capital laissée hors stratégies (10 % par défaut).",
       "Elle permet de rééquilibrer sans vendre, d'absorber un appel de marge et de renforcer une poche après un drawdown. Elle n'est pas investie, donc ne rapporte rien : c'est le prix de la souplesse." ] },

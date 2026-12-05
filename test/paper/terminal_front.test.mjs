@@ -68,3 +68,33 @@ test("lot 4 : Calculateur, Fil d'info et Réseaux retirés, alertes urgentes dan
   assert.match(core, /vu par la collecte le/); assert.match(core, /stamp\(n\.t, "publié le"\)/);
   assert.match(main, /Données hebdomadaires/); assert.match(main, /\["GEX", "gex"\]/);
 });
+
+test("allocation D3 : inverse-volatilité / inverse-drawdown, réserve 10 %, plafond 40 % redistribué, dérive ±10 %", () => {
+  const ctx = vm.createContext({});
+  vm.runInContext(rd("public/alloc_core.js") + "\nglobalThis.A = AllocCore;", ctx);
+  const A = ctx.A, P = [{ id: "a", sigma: 0.01, maxDD: 0.02 }, { id: "b", sigma: 0.02, maxDD: 0.04 }, { id: "c", sigma: 0.04, maxDD: 0.08 }];
+  const T = A.target(P, { capital: 5000 });
+  // 1/σ et 1/DD dans le même rapport 4:2:1 → poids bruts 4/7, 2/7, 1/7 du capital investi (90 %)
+  // a : 0,9 × 4/7 = 51,4 % > 40 % → plafonné, l'excédent va à b et c au prorata (2:1)
+  const w = T.rows.map((r) => r.w);
+  assert.ok(Math.abs(w[0] - 0.4) < 1e-9);
+  assert.ok(Math.abs(w[1] - (0.9 * 2 / 7 + (0.9 * 4 / 7 - 0.4) * 2 / 3)) < 1e-9);
+  assert.ok(Math.abs(w.reduce((x, y) => x + y, 0) - 0.9) < 1e-9); assert.ok(Math.abs(T.reserve - 0.1) < 1e-9);
+  assert.equal(T.rows[0].eur, 2000); assert.equal(T.reserveEur, 500); assert.ok(T.rows[0].capped);
+  // deux poches seulement : 2 × 40 % = 80 % < 90 % → le surplus rejoint la réserve
+  const T2 = A.target(P.slice(0, 2), { capital: 5000 });
+  assert.ok(Math.abs(T2.reserve - 0.2) < 1e-9);
+  // plancher : un drawdown nul ne prend pas tout
+  const T3 = A.target([{ id: "x", sigma: 0.01, maxDD: 0 }, { id: "y", sigma: 0.01, maxDD: 0.01 }], { capital: 1000, cap: 1 });
+  assert.ok(Math.abs(T3.rows[0].w - T3.rows[1].w) < 1e-9);
+  // saisie manuelle : prise telle quelle, réserve = le reste
+  const T4 = A.target(P, { capital: 5000, overrides: { a: 0.3, b: 0.3, c: 0.2 } });
+  assert.ok(T4.manual); assert.ok(Math.abs(T4.reserve - 0.2) < 1e-9);
+  // dérive relative à la cible recalculée sur le total détenu ; poche hors D3 signalée
+  const Dr = A.drift(T4, { a: 1800, b: 1500, c: 1000, reserve: 800, z: 200 });   // total 5 300 : cibles 1 590 / 1 590 / 1 060
+  const by = Object.fromEntries(Dr.rows.map((r) => [r.id, r]));
+  assert.equal(Dr.total, 5300); assert.ok(by.a.out && by.a.action < 0); assert.ok(!by.b.out); assert.equal(Dr.orphans.length, 1); assert.equal(Dr.nOut, 2);
+  // poches tirées de leagues.json : seulement la D3, σ des rendements par cycle
+  const lg = { entries: [{ id: "d3", name: "N", division: "D3", d2: { metrics: { maxDrawdown: 0.05 }, book: { returns: [[1, 0.01], [2, -0.01], [3, 0.01]] } } }, { id: "d2", division: "D2" }] };
+  const pk = A.pockets(lg); assert.equal(pk.length, 1); assert.ok(Math.abs(pk[0].sigma - A.sd([0.01, -0.01, 0.01])) < 1e-12);
+});
