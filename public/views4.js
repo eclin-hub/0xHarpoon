@@ -48,7 +48,7 @@ App.views.macro = (() => {
           panel(["Courbe et taux clés", Greek.row(["10 ans", "dgs10"], ["Taux réel", "realrate"], ["Pente", "slope"])], { sub: "aujourd'hui (trait plein), il y a 1 mois, il y a 1 an" }, z.curve, z.rates),
           panel(["Positionnement des fonds (CFTC)", Greek.omega("cot")], { sub: "net en % de l'open interest · centile sur 3 ans · trié par extrémité", noteText: "Positions arrêtées le mardi, publiées le vendredi : donnée hebdomadaire, pas un flux. Bitcoin et Trésor : les fonds y sont structurellement vendeurs (arbitrage comptant contre futur), ce n'est pas un pari baissier." }, z.cot)),
         h("div", { class: "grid g2" },
-          panel(["Régime de marché", Greek.omega("regime_macro")], { sub: "aversion ← → appétit pour le risque" }, h("div", { class: "hero", style: "grid-template-columns:minmax(180px,240px) minmax(0,1fr)" }, z.g, z.parts)),
+          panel(["Régime de marché", Greek.omega("regime_macro")], { sub: "aversion ← → appétit pour le risque" }, h("div", { class: "hero wrap" }, z.g, z.parts)),
           panel(["Moteurs de la liquidité nette", Greek.row(["Liquidité nette", "netliq"], ["Bilan Fed", "walcl"], ["TGA", "tga"], ["RRP", "rrp"])], { sub: "liquidité nette = bilan de la Fed − compte du Trésor − reverse repo" }, z.drv)),
         h("details", { class: "panel mx-all" }, h("summary", {}, "Tous les indicateurs FRED (taux, inflation, emploi, crédit, devises, matières, actions)"), z.groups));
     },

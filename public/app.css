@@ -159,6 +159,9 @@ tr.detail > td { padding: 0; background: rgba(5, 8, 22, 0.55); }
 
 /* ---------- tableau de bord ---------- */
 .hero { display: grid; grid-template-columns: minmax(230px, 340px) minmax(0, 1fr); gap: 10px 22px; align-items: center; }
+.hero.wrap { display: flex; flex-wrap: wrap; }   /* jauge + barres : les barres passent sous la jauge quand le panneau est étroit */
+.hero.wrap > :first-child { flex: 0 1 240px; min-width: 180px; margin: 0 auto; }
+.hero.wrap > :last-child { flex: 1 1 260px; min-width: 0; }
 .hero .read { display: flex; flex-direction: column; gap: 10px; }
 .hero .read h2 { font: 500 clamp(1.15rem, 2.4vw, 1.6rem)/1.15 var(--font-display); }
 .hero .read p { margin: 0; color: var(--muted); }
@@ -560,7 +563,7 @@ textarea { background: rgba(5, 8, 22, 0.7); border: 1px solid var(--line); borde
 
 /* anti-débordement : aucun bloc ne pousse la page au-delà de la fenêtre (1280–1920 px, iPad) */
 .stage-in > *, .view, .panel, .panel > .body { min-width: 0; max-width: 100%; }
-.panel > .head { flex-wrap: wrap; } .panel > .head h2 { display: inline-flex; align-items: center; flex-wrap: wrap; }
+.panel > .head { flex-wrap: wrap; } .panel > .head h2 { display: inline-flex; align-items: center; flex-wrap: wrap; flex: 0 1 auto; min-width: 0; }   /* titre + rangée de grecs : se replie au lieu d’être rogné */
 .panel > .head > .muted { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; flex: 1 1 200px; }
 .scroll { max-width: 100%; overflow-x: auto; }
 .kpis { min-width: 0; }

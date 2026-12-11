@@ -198,3 +198,14 @@ test("Lot 3.4 · allocation : corrélation glissante des rendements journaliers 
   const v = rd("public/alloc.js");
   assert.match(v, /riskCostPanel\(P\)/); assert.match(v, /échantillon insuffisant/); assert.match(v, /AllocCore\.costs\(P\)/);
 });
+
+test("mise en page : jauge + barres repliables (Régime de marché) et titres de panneau rétrécissables (rangée de grecs)", () => {
+  const css = rd("public/app.css"), v4 = rd("public/views4.js");
+  assert.match(v4, /h\("div", \{ class: "hero wrap" \}, z\.g, z\.parts\)/);
+  assert.doesNotMatch(v4, /minmax\(180px,240px\) minmax\(0,1fr\)/);                                // ancienne grille : barres rognées à 1024 px
+  assert.match(css, /\.hero\.wrap \{ display: flex; flex-wrap: wrap; \}/);
+  assert.match(css, /\.hero\.wrap > :last-child \{ flex: 1 1 260px; min-width: 0; \}/);
+  // la dernière règle sur le titre l'emporte sur « flex: none » (thème terminal) : le titre peut rétrécir et se replier
+  const last = [...css.matchAll(/\.panel > \.head h2 \{([^}]*)\}/g)].at(-1)[1];
+  assert.match(last, /flex: 0 1 auto/); assert.match(last, /min-width: 0/);
+});
