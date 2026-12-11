@@ -195,3 +195,33 @@ test("ligue : calibrationV 3, note du nouveau coût, livres D2/D3 conservés ; p
   const fresh = admitBlueprints(emptyLeagues(), [{ id: "n1", name: "n1", src: "arxiv", family: "mean_reversion", blueprint: { ...BP, universe: ["BTC"] } }], { now: NOW });
   assert.equal(fresh.entries[0].d1.costV, 3);
 });
+
+test("coûts journalisés par trade : frais (entrée + sortie) et exécution (demi-spread PM / glissement perp) ; position héritée sans exec", async () => {
+  const { closeAll, enforceCaps } = await import("../../lib/paper/blueprint_eval.mjs");
+  // Polymarket, ouverture réelle par stepBook (même marché que le test « moteur ») : demi-spread de 1,5 point à l'entrée,
+  // stop exécuté au stop moins le demi-spread de 2,5 points de la barre de sortie, sans frais
+  const market = { [KEY]: pmSeries([...up, 0.56, 0.3], [...up.map(() => 0.03), 0.04, 0.05]) }, b = newBook(10_000);
+  stepBook(b, BP, market, () => 60, market[KEY].t[60], SIM);
+  const pos = b.positions[KEY], q = pos.qty;
+  close(pos.exec0, q * 0.015, 1e-9);
+  stepBook(b, BP, market, () => 61, market[KEY].t[61], SIM); stepBook(b, BP, market, () => 62, market[KEY].t[62], SIM);
+  const tr = b.trades.at(-1);
+  assert.equal(tr.reason, "stop"); close(tr.exec, q * 0.015 + q * 0.025, 1e-9); assert.equal(tr.fees, 0);
+  close(tr.pnl, q * ((pos.stop - pos.entry) + 0.015) - tr.exec, 1e-9);                         // net = brut au mid − exécution
+  // perp : glissement relatif des deux côtés, frais taker des deux côtés ; réduction partielle au prorata
+  const px = 100, perp = { t: [NOW], c: [110], h: [110], l: [110] }, c = newBook(10_000), qty = 10, entry = px * (1 + SIM.slippage);
+  c.positions.X = { dir: 1, qty, entry, fee: qty * entry * SIM.fee, exec0: qty * (entry - px), stop: 50, tp: null, bars: 1, t0: NOW - H, equity0: 10_000 };
+  c.positions.OLD = { dir: 1, qty: 1, entry: 100, fee: 0.035, stop: 50, tp: null, bars: 1, t0: NOW - H, equity0: 10_000 };   // ouverte avant le journal
+  enforceCaps(c, { family: "trend" }, { X: perp, OLD: perp }, 0, NOW, { ...SIM, maxNotional: 0.055 });   // X ramenée à 5 parts
+  const red = c.trades.find((x) => x.T === "X" && x.partial);
+  const exit = 110 * (1 - SIM.slippage), qr = red.qty;
+  close(red.fees, qr * exit * SIM.fee + qty * entry * SIM.fee * (qr / qty), 1e-9);
+  close(red.exec, qty * (entry - px) * (qr / qty) + qr * (110 - exit), 1e-9);
+  closeAll(c, { X: perp, OLD: perp }, 0, NOW);
+  const x = c.trades.filter((t) => t.T === "X"), old = c.trades.find((t) => t.T === "OLD");
+  close(x.reduce((a, t) => a + t.exec, 0), qty * (entry - px) + qty * (110 - exit), 1e-9);     // le total ne dépend pas du découpage
+  close(x.reduce((a, t) => a + t.fees, 0), qty * entry * SIM.fee + qty * exit * SIM.fee, 1e-9);
+  // net = brut − frais − exécution, brut mesuré au mid
+  close(x.reduce((a, t) => a + t.pnl, 0), qty * (110 - px) - qty * entry * SIM.fee - qty * exit * SIM.fee - (qty * (entry - px) + qty * (110 - exit)), 1e-9);
+  assert.ok(Number.isFinite(old.fees) && !("exec" in old));
+});

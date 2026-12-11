@@ -60,6 +60,28 @@ App.views.alloc = (() => {
       h("div", { class: "scroll" }, h("table", {}, h("thead", {}, h("tr", {}, ["Poche", "Détenu", "Cible", "Dérive", "Action"].map((t, i) => h("th", { scope: "col", class: i && i < 4 ? "num" : null }, t)))), h("tbody", {}, rows))));
   }
 
+  // Bloc compact : corrélation glissante des rendements journaliers entre poches D3, et part des coûts dans le PnL
+  function riskCostPanel(P) {
+    const C = AllocCore.correlation(P), K = AllocCore.costs(P), usd = (x) => (Number.isFinite(x) ? (x < 0 ? "−" : "") + Math.abs(x).toLocaleString("fr-FR", { maximumFractionDigits: 0 }) + " $" : "—");
+    const rho = (r) => (r == null ? "—" : (r < 0 ? "−" : "") + Math.abs(r).toFixed(2).replace(".", ","));
+    const corr = P.length < 2 ? h("p", { class: "muted", style: "margin:0;font-size:.8rem" }, "Une seule poche D3 : pas de corrélation à mesurer.")
+      : h("div", { class: "scroll" }, h("table", {}, h("thead", {}, h("tr", {}, ["Paire de poches", "Jours communs", "Corrélation"].map((t, i) => h("th", { scope: "col", class: i ? "num" : null }, t)))),
+        h("tbody", {}, C.pairs.map((p) => h("tr", {}, h("td", {}, h("b", {}, p.an), " × ", h("b", {}, p.bn), p.enough ? h("span", { class: "sub2" }, `${p.n} derniers jours communs, du ${p.from} au ${p.to}`) : null),
+          h("td", { class: "num" }, String(p.common)),
+          h("td", { class: "num" + (p.rho != null && p.rho > 0.6 ? " warn" : "") }, p.enough ? rho(p.rho) : h("span", { class: "muted", title: `il faut au moins ${C.min} jours communs` }, `échantillon insuffisant (${p.n} j < ${C.min})`)))))));
+    const T = K.total;
+    const costRows = K.rows.map((r) => h("tr", {}, h("td", {}, h("b", {}, r.name), h("span", { class: "sub2" }, r.covered ? `${r.covered}/${r.trades} trades couverts${r.estimated ? ` · ${r.estimated} estimé(s)` : ""}` : `${r.trades} trades, coûts non journalisés avant le 11/12/2026`)),
+      h("td", { class: "num" }, usd(r.net)), h("td", { class: "num" }, r.covered ? usd(r.fees) : "—"), h("td", { class: "num" }, r.covered ? usd(r.exec) : "—"),
+      h("td", { class: "num" + (r.ofGross != null && r.ofGross > 0.5 ? " warn" : "") }, pc(r.ofGross, 0)), h("td", { class: "num" }, pc(r.ofNet, 0))));
+    return panel("Corrélation et coûts des poches", { sub: `fenêtre glissante de ${C.window} jours communs · coûts couverts sur ${T.covered}/${T.trades} trades`,
+      noteText: `Corrélation : rendements journaliers (jour UTC) du livre D2 de chaque champion, coefficient de Pearson sur les ${C.window} derniers jours que les deux livres ont en commun ; aucun chiffre en dessous de ${C.min} jours communs. Au-delà de 0,6, deux poches portent en grande partie le même risque. Coûts : frais de la plateforme et coût d'exécution (demi-spread payé sur Polymarket, glissement sur les perps), à l'entrée et à la sortie. Ils sont journalisés sur chaque trade depuis le 11/12/2026 ; avant, ceux des perps sont estimés avec les paramètres du simulateur et ceux de Polymarket, dont le spread n'était pas conservé, restent hors couverture. « Part du brut » : coûts / (PnL net + coûts) ; « rapport au net » : coûts / |PnL net|, sur les trades couverts.` },
+      h("h3", { class: "muted", style: "margin:0 0 6px;font-size:.8rem;font-weight:600" }, "Corrélation des rendements journaliers"), corr,
+      h("h3", { class: "muted", style: "margin:12px 0 6px;font-size:.8rem;font-weight:600" }, "Frais et spreads dans le PnL"),
+      h("div", { class: "scroll" }, h("table", {}, h("thead", {}, h("tr", {}, ["Poche", "PnL net", "Frais", "Spread / glissement", "Part du brut", "Rapport au net"].map((t, i) => h("th", { scope: "col", class: i ? "num" : null }, t)))),
+        h("tbody", {}, costRows, K.rows.length > 1 ? h("tr", { class: "muted" }, h("td", {}, h("b", {}, "Ensemble"), h("span", { class: "sub2" }, `trades couverts : net ${usd(T.cNet)}, brut ${usd(T.gross)}`)),
+          h("td", { class: "num" }, usd(T.net)), h("td", { class: "num" }, usd(T.fees)), h("td", { class: "num" }, usd(T.exec)), h("td", { class: "num" }, pc(T.ofGross, 0)), h("td", { class: "num" }, pc(T.ofNet, 0))) : null))));
+  }
+
   function render() {
     if (!z.box) return;
     if (!base()) return z.box.replaceChildren(empty("Instantané : l'allocation lit les ligues publiées, visibles sur le site en ligne ou dans la version locale."));
@@ -67,7 +89,7 @@ App.views.alloc = (() => {
     const P = AllocCore.pockets(D.lg);
     if (!P.length) return z.box.replaceChildren(empty("Aucun champion en D3 : rien à allouer pour l'instant, tout reste en réserve."));
     const T = AllocCore.target(P, { capital: st.capital, overrides: st.overrides });
-    z.box.replaceChildren(targetPanel(T), driftPanel(T),
+    z.box.replaceChildren(targetPanel(T), driftPanel(T), riskCostPanel(P),
       h("p", { class: "disclaimer" }, "Outil d'aide au dimensionnement à partir de livres virtuels : ce n'est pas un conseil en investissement. Les performances passées des stratégies ne préjugent pas de leurs performances futures."));
   }
   return {

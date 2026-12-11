@@ -6,9 +6,15 @@
      w_i = ½·a_i + ½·b_i, appliqué au capital investi (capital × (1 − réserve)).
    Plafond par poche (part du capital total) avec redistribution itérative aux poches non plafonnées ; si toutes le sont,
    le surplus rejoint la réserve. Planchers sur σ et DD : un livre presque sans perte ne doit pas tout absorber.
-   Dérive : montant détenu / montant cible − 1 ; hors de la bande ±band, la poche est à rééquilibrer. */
+   Dérive : montant détenu / montant cible − 1 ; hors de la bande ±band, la poche est à rééquilibrer.
+   Corrélation : rendements journaliers (jour UTC, cycles composés) de chaque poche, Pearson sur les corrWindow derniers
+   jours communs à la paire ; en dessous de corrMin jours communs, pas de chiffre (échantillon insuffisant).
+   Coûts : chaque trade porte fees (frais) et exec (demi-spread Polymarket ou glissement perp) depuis le 11/12/2026.
+   Trade perp antérieur : estimé à partir de SIM (frais et glissement par côté, quantité retrouvée depuis le PnL) ;
+   trade Polymarket antérieur : spread inconnu, hors couverture. Brut = net + coûts. */
 const AllocCore = (() => {
-  const DEF = Object.freeze({ capital: 5000, reserve: 0.1, cap: 0.4, band: 0.1, volFloor: 0.001, ddFloor: 0.01 });
+  const DEF = Object.freeze({ capital: 5000, reserve: 0.1, cap: 0.4, band: 0.1, volFloor: 0.001, ddFloor: 0.01, corrWindow: 14, corrMin: 7,
+    sim: Object.freeze({ fee: 0.00035, slippage: 0.0003 }) });   // = SIM de lib/paper/blueprint_eval.mjs
   const sd = (a) => { if (a.length < 2) return null; const m = a.reduce((x, y) => x + y, 0) / a.length; return Math.sqrt(a.reduce((x, y) => x + (y - m) ** 2, 0) / (a.length - 1)); };
   // poches D3 tirées de leagues.json
   function pockets(lg) {
@@ -57,6 +63,60 @@ const AllocCore = (() => {
     const orphans = Object.entries(held).filter(([k, v]) => k !== "reserve" && !ids.has(k) && v > 0).map(([id, v]) => ({ id, held: v }));
     return { total, rows, orphans, band, nOut: rows.filter((x) => x.out).length + orphans.length };
   }
-  return { DEF, pockets, target, drift, capWeights, sd };
+  // rendements journaliers : { "AAAA-MM-JJ" → Π(1 + r) − 1 } sur les cycles du jour UTC
+  function dailyReturns(entry) {
+    const out = {};
+    for (const x of entry?.d2?.book?.returns || []) {
+      if (!Array.isArray(x) || !Number.isFinite(x[0]) || !Number.isFinite(x[1])) continue;
+      const d = new Date(x[0]).toISOString().slice(0, 10); out[d] = (1 + (out[d] ?? 0)) * (1 + x[1]) - 1;
+    }
+    return out;
+  }
+  const pearson = (a, b) => {
+    const n = a.length, ma = a.reduce((x, y) => x + y, 0) / n, mb = b.reduce((x, y) => x + y, 0) / n;
+    let sab = 0, saa = 0, sbb = 0;
+    for (let i = 0; i < n; i++) { sab += (a[i] - ma) * (b[i] - mb); saa += (a[i] - ma) ** 2; sbb += (b[i] - mb) ** 2; }
+    return saa > 0 && sbb > 0 ? sab / Math.sqrt(saa * sbb) : null;
+  };
+  // corrélation glissante par paire de poches : les `window` derniers jours communs, chiffre seulement à partir de `min` jours
+  function correlation(P, { window = DEF.corrWindow, min = DEF.corrMin } = {}) {
+    const D = P.map((p) => dailyReturns(p.entry)), pairs = [];
+    for (let i = 0; i < P.length; i++) for (let j = i + 1; j < P.length; j++) {
+      const days = Object.keys(D[i]).filter((d) => d in D[j]).sort(), last = days.slice(-window);
+      const rho = last.length >= min ? pearson(last.map((d) => D[i][d]), last.map((d) => D[j][d])) : null;
+      pairs.push({ a: P[i].id, b: P[j].id, an: P[i].name, bn: P[j].name, common: days.length, n: last.length, from: last[0] ?? null, to: last.at(-1) ?? null, rho, enough: last.length >= min });
+    }
+    return { pairs, window, min, enough: pairs.some((p) => p.enough) };
+  }
+  // coûts d'un trade : journalisés, sinon estimés (perp), sinon inconnus (Polymarket antérieur au journal)
+  function tradeCost(t, sim = DEF.sim) {
+    if (Number.isFinite(t.fees) && Number.isFinite(t.exec)) return { fees: t.fees, exec: t.exec, src: "journal" };
+    if (/^PM/.test(String(t.T)) || !Number.isFinite(t.pnl) || !(t.entry > 0) || !(t.exit > 0)) return null;
+    const dir = t.side === "short" ? -1 : 1, f = sim.fee, s = sim.slippage;
+    const qty = Number.isFinite(t.qty) ? t.qty : t.pnl / (dir * (t.exit - t.entry) - f * (t.entry + t.exit));
+    if (!(qty > 0) || !Number.isFinite(qty)) return null;
+    const fees = Number.isFinite(t.fees) ? t.fees : f * qty * (t.entry + t.exit);
+    const exec = qty * (Math.abs(t.entry - t.entry / (1 + dir * s)) + Math.abs(t.exit / (1 - dir * s) - t.exit));
+    return { fees, exec, src: "estimé" };
+  }
+  // décomposition par poche : net (tous les trades), et sur les trades couverts : brut, frais, exécution, part des coûts
+  function costs(P, sim = DEF.sim) {
+    const rows = P.map((p) => {
+      const tr = p.entry?.d2?.book?.trades || [];
+      let net = 0, cNet = 0, fees = 0, exec = 0, n = 0, est = 0;
+      for (const t of tr) {
+        if (Number.isFinite(t.pnl)) net += t.pnl;
+        const c = tradeCost(t, sim); if (!c) continue;
+        n++; if (c.src === "estimé") est++; cNet += t.pnl; fees += c.fees; exec += c.exec;
+      }
+      const cost = fees + exec, gross = cNet + cost;
+      return { id: p.id, name: p.name, trades: tr.length, covered: n, estimated: est, net, cNet, gross, fees, exec, cost,
+        ofGross: gross > 0 ? cost / gross : null, ofNet: Math.abs(cNet) > 1e-9 ? cost / Math.abs(cNet) : null };
+    });
+    const sum = (k) => rows.reduce((a, r) => a + r[k], 0), cost = sum("cost"), gross = sum("gross"), cNet = sum("cNet");
+    return { rows, total: { trades: sum("trades"), covered: sum("covered"), estimated: sum("estimated"), net: sum("net"), cNet, gross, fees: sum("fees"), exec: sum("exec"), cost,
+      ofGross: gross > 0 ? cost / gross : null, ofNet: Math.abs(cNet) > 1e-9 ? cost / Math.abs(cNet) : null } };
+  }
+  return { DEF, pockets, target, drift, capWeights, sd, dailyReturns, correlation, tradeCost, costs };
 })();
 if (typeof module !== "undefined") module.exports = AllocCore;
