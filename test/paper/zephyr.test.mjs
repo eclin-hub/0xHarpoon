@@ -6,7 +6,8 @@ import vm from "node:vm";
 import { parseBin, binLabelFromQuestion, weatherDate, cityKey, detectWeatherMarkets, parseEnsemble, parseForecast, ensembleDistribution, binProbability, bookDepth,
   weatherLiquidityOk, maxOrderUsd, fetchWeatherEvents, climatologyFromArchive, normalFor, forecastGroup, calibrate, calibrated, biasShift, spreadInflation, tradableDate, loOf, hiOf, WEATHER_CFG, STATIONS } from "../../lib/paper/weather_oracle.mjs";
 import { kellyFraction, sizeOrder, fillPrice, zephyr1Signals, zephyr2Signals, newZephyrBook, openSignals, payoutOf, settlePosition, markBook, brakeState, simulateZephyr,
-  runZephyrBench, runZephyrProtocol35, admitZephyr, stepZephyrLeague, runZephyrCycle, emptyZephyr, ZEPHYR_CFG, ZEPHYR_STRATEGIES, ZEPHYR_LAB } from "../../lib/paper/weather_strategies.mjs";
+  runZephyrBench, runZephyrProtocol35, admitZephyr, stepZephyrLeague, runZephyrCycle, emptyZephyr, ZEPHYR_CFG, ZEPHYR_STRATEGIES, ZEPHYR_LAB,
+  rejectReason, emptyRejects, ZEPHYR_REJECTS, TELEMETRY_TARGET } from "../../lib/paper/weather_strategies.mjs";
 import { d1Verdict } from "../../lib/paper/league_engine.mjs";
 import { PUBLIC_PAPER_FILES, FILES } from "../../lib/paper/store.mjs";
 
@@ -182,6 +183,26 @@ test("Zephyr-1 : edge net ≥ 12 points sur le meilleur ask, cote dans [0,08 ; 0
   // 11,9 points : pas de signal
   assert.equal(zephyr1Signals([g], { ...books, y2: book(0.331, 500), n1: book(0.751, 500) }).length, 0);
   assert.equal(zephyr1Signals([{ ...g, tradable: false }], books).length, 0);
+  // télémétrie : un refus par tranche × côté évaluée (10 carnets : 2 signaux, 8 sous le seuil — le premier filtre qui échoue
+  // compte), cote hors bande malgré l'edge → hors univers, marché hors fenêtre compté une fois
+  const t = emptyRejects(), tally = (k) => t[k]++;
+  assert.equal(zephyr1Signals([g], books, ZEPHYR_CFG, WEATHER_CFG, tally).length, 2);
+  assert.deepEqual([t.edge_insuffisant, t.hors_univers], [8, 0]);
+  zephyr1Signals([g], { ...books, y3: book(0.02, 500) }, ZEPHYR_CFG, WEATHER_CFG, tally); assert.equal(t.hors_univers, 1);   // 12°C Oui à 0,02 : edge 13 pts, cote sous 0,08
+  zephyr1Signals([{ ...g, tradable: false }], books, ZEPHYR_CFG, WEATHER_CFG, tally); assert.equal(t.hors_univers, 2);
+});
+
+test("télémétrie D2 : motif de chaque refus de dimensionnement (edge, spread, profondeur L2, autres)", () => {
+  assert.deepEqual([...ZEPHYR_REJECTS], ["edge_insuffisant", "spread_trop_large", "profondeur_L2", "hors_univers", "autre"]); assert.equal(TELEMETRY_TARGET, 30);
+  assert.equal(rejectReason({ why: "pas d'edge" }), "edge_insuffisant");
+  assert.equal(rejectReason({ why: "glissement 0.012 > 0.005" }), "spread_trop_large");
+  for (const why of ["carnet vide", "profondeur 120 $ < 150 $", "3.2 parts < minimum 5"]) assert.equal(rejectReason({ why }), "profondeur_L2", why);
+  assert.equal(rejectReason({ why: "ticket 1.34 $ < 5 $ (plafond : impact)", capBy: "impact" }), "profondeur_L2");
+  assert.equal(rejectReason({ why: "ticket 3 $ < 5 $ (plafond : kelly)", capBy: "kelly" }), "autre");
+  for (const why of ["déjà joué", "rodage de la calibration (1 observation(s) < 3)", "disjoncteur : drawdown 6.1 %"]) assert.equal(rejectReason({ why }), "autre", why);
+  // de vrais refus de sizeOrder
+  assert.equal(rejectReason(sizeOrder({ p: 0.3, book: book(0.4, 900), bankroll: 10_000 })), "edge_insuffisant");
+  assert.equal(rejectReason(sizeOrder({ p: 0.8, book: book(0.4, 100), bankroll: 10_000 })), "profondeur_L2");
 });
 
 test("Zephyr-2 : cotes à |z| > 2,2 de la normale, ensemble revenu d'au moins 0,5 σ, queue sur-cotée → tranche centrale sous-cotée", () => {
@@ -301,12 +322,25 @@ test("cycle complet : prévisions → signaux → ouvertures aux deux échelles 
   assert.ok(e1.books.paper.positions.every((p) => p.cost <= 90 + 1e-9));                 // ≤ 10 % du meilleur niveau (900 $)
   assert.ok(z.pub.signals.every((s) => s.micro.usd == null || s.micro.usd <= 15));
   assert.equal(z.pub.markets[0].dist.n, 122); assert.equal(z.pub.league.length, 2);
+  // télémétrie cumulée des filtres d'entrée, pour les stratégies live seulement, publiée avec l'échantillon vers 30 trades
+  const T1 = e1.telemetry;
+  assert.equal(T1.cycles, 1); assert.deepEqual(Object.keys(T1.rejects), [...ZEPHYR_REJECTS]);
+  assert.ok(T1.rejects.edge_insuffisant > 0); assert.deepEqual(T1.last, T1.rejects);
+  const p1 = z.pub.league.find((l) => l.id === "zephyr-1").telemetry;
+  assert.deepEqual(p1.sample, { trades: 0, target: 30 }); assert.equal(p1.rejects.edge_insuffisant, T1.rejects.edge_insuffisant);
   // calibration : la prévision J−1 est gardée pour être comparée à l'observation du lendemain
   assert.ok(z.state.cache.fc["london|2026-12-04"]);
   // lendemain + 6 h : règlement par la résolution CLOB
   const z2 = await runZephyrCycle(z.state, { groups: [], forecasts: null, deps, now: Date.UTC(2026, 11, 5, 19) });
   const e2 = z2.state.entries.find((e) => e.id === "zephyr-1");
   assert.equal(e2.books.paper.positions.length, 0); assert.ok(e2.books.paper.trades.length >= 1);
+  assert.equal(e2.telemetry.cycles, 2); assert.equal(e2.telemetry.since, T1.since);                        // cumul, pas de remise à zéro
+  assert.ok(e2.telemetry.rejects.edge_insuffisant >= T1.rejects.edge_insuffisant);
+  assert.equal(z2.pub.league.find((l) => l.id === "zephyr-1").telemetry.sample.trades, e2.books.paper.trades.length);
+  // stratégie éliminée : compteurs figés (aucun cycle ajouté)
+  const out = structuredClone(z2.state); out.entries.forEach((e) => { e.division = "OUT"; });
+  const z4 = await runZephyrCycle(out, { groups, forecasts, deps, now: Date.UTC(2026, 11, 5, 20) });
+  assert.equal(z4.state.entries.find((e) => e.id === "zephyr-1").telemetry.cycles, 2);
   assert.ok(e2.books.paper.trades.every((t) => t.by === "clob" && (t.payout === 0 || t.payout === 1)));
   // sans réseau : jamais d'exception
   const z3 = await runZephyrCycle(prev, { groups, forecasts: null, noNet: true, now: NOW });   // prev : ligue déjà admise (le labo complet prend ~20 s)
@@ -336,6 +370,16 @@ test("onglet Zephyr : repli gracieux, sélecteur 1 000 $ Réel / 10 000 $ Paper,
   assert.equal(real.signals[0].bet, "NON « 10°C »"); assert.equal(real.signals[0].edge, "+13,9 pts"); assert.equal(real.signals[0].where, "London · ven. 04/12");
   assert.equal(real.markets[0].ensemble, "10,9 °C"); assert.equal(real.markets[0].consensus, "11,8 °C"); assert.equal(real.markets[0].bins[0].edgeTone, "down");
   assert.equal(real.league[0].division, "D2 · live"); assert.equal(real.scaleLabel, "1 000 $ Réel"); assert.equal(paper.scaleLabel, "10 000 $ Paper");
+  assert.equal(real.league[0].telemetry, null);                                                                // pas encore de télémétrie : rien d'affiché
+  const tl = C.model({ ...data, league: [{ ...data.league[0], telemetry: { since: "2026-12-11T20:00:00Z", cycles: 3, rejects: { edge_insuffisant: 1200, spread_trop_large: 0, profondeur_L2: 45, hors_univers: 12, autre: 0 },
+    last: { edge_insuffisant: 20 }, sample: { trades: 12, target: 30 } } }, { ...data.league[0], id: "z-out", division: "OUT", telemetry: { rejects: {} } }] }, "paper").league;
+  const T = tl[0].telemetry;
+  assert.equal(T.total, "1 257".replace(" ", "\u202f")); assert.equal(T.cycles, 3); assert.equal(T.since, "ven. 11/12");
+  assert.deepEqual([...T.rows.map((r) => r.key)], ["edge_insuffisant", "spread_trop_large", "profondeur_L2", "hors_univers"]);   // « autres » masqué à 0
+  assert.equal(T.rows[0].share, "95 %"); assert.equal(T.rows[0].last, 20);
+  assert.deepEqual([T.progress.n, T.progress.target, T.progress.label, T.progress.done], [12, 30, "12 / 30 trades live", false]); close(T.progress.pct, 0.4);
+  assert.equal(tl[1].telemetry, null);                                                                         // hors D2 / D3 : rien
+  assert.equal(C.telemetry(null), null); assert.equal(C.telemetry({}).progress.label, "0 / 30 trades live");
   const core = readFileSync(new URL("../../public/core.js", import.meta.url), "utf8"), idx = readFileSync(new URL("../../public/index.html", import.meta.url), "utf8"), snap = readFileSync(new URL("../../scripts/snapshot.mjs", import.meta.url), "utf8");
   assert.match(core, /id: "zephyr"/); assert.match(idx, /zephyr_core\.js[\s\S]*zephyr\.js/); assert.match(snap, /"zephyr_core\.js", "zephyr\.js"/);
   assert.match(readFileSync(new URL("../../public/zephyr.js", import.meta.url), "utf8"), /App\.views\.zephyr/);

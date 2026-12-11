@@ -14,6 +14,17 @@ const ZephyrCore = (() => {
   const DAYS = ["dim.", "lun.", "mar.", "mer.", "jeu.", "ven.", "sam."];
   const dayLabel = (iso) => { const [y, m, d] = String(iso || "").split("-").map(Number); if (!y) return "—"; const t = new Date(Date.UTC(y, m - 1, d)); return `${DAYS[t.getUTCDay()]} ${String(d).padStart(2, "0")}/${String(m).padStart(2, "0")}`; };
   const CITY = (x) => String(x || "").replace(/\b\w/g, (c) => c.toUpperCase());
+  // télémétrie des filtres d'entrée D2 (weather_strategies.mjs : e.telemetry) : refus cumulés par motif, échantillon vers 30 trades
+  const REJ = [["edge_insuffisant", "Edge insuffisant"], ["spread_trop_large", "Spread trop large"], ["profondeur_L2", "Profondeur L2"], ["hors_univers", "Hors univers"], ["autre", "Autres"]];
+  const int = (n) => Math.round(n).toLocaleString("fr-FR");
+  function telemetry(t) {
+    if (!t || typeof t !== "object") return null;
+    const R = t.rejects || {}, total = REJ.reduce((a, [k]) => a + (num(R[k]) ?? 0), 0);
+    const n = num(t.sample?.trades) ?? 0, target = num(t.sample?.target) ?? 30;
+    return { total: int(total), cycles: num(t.cycles) ?? 0, since: t.since ? dayLabel(String(t.since).slice(0, 10)) : "—",
+      rows: REJ.map(([k, l]) => ({ key: k, label: l, n: int(num(R[k]) ?? 0), last: num(t.last?.[k]) ?? 0, share: total ? pct((num(R[k]) ?? 0) / total, 0) : "—" })).filter((r) => r.key !== "autre" || r.n !== "0"),
+      progress: { n, target, pct: Math.min(1, n / target), label: `${n} / ${target} trades live`, done: n >= target } };
+  }
 
   function model(data, scale = "real") {
     const d = data && typeof data === "object" ? data : {};
@@ -39,12 +50,13 @@ const ZephyrCore = (() => {
       return { id: e.id, name: e.name || e.id, division: dv[0], tone: dv[1], outReason: e.outReason || null, equity: usd(b.equity), ret: pct(b.totalReturn), trades: b.trades ?? 0,
         pf: num(b.profitFactor) == null ? "—" : fr(b.profitFactor, 2), dd: pct(b.maxDrawdown), open: b.open ?? 0, exposure: usd(b.exposure),
         lab: e.d1 ? `Labo : ${e.d1.trades} trades, PF ${num(e.d1.profitFactor) == null ? "—" : fr(e.d1.profitFactor, 2)}, survie ${pct(e.d1.stressSurvivalRate, 0)}` + (e.d1.protocol35 ? ` · protocole 35 : ${e.d1.protocol35.pass ? "réussi" : "échoué"} (PF hors Labo ${num(e.d1.protocol35.oosPF) == null ? "—" : fr(e.d1.protocol35.oosPF, 2)}, DD max ${pct(e.d1.protocol35.maxDrawdown)})` : "") : "",
+        telemetry: ["D2", "D3"].includes(e.division) ? telemetry(e.telemetry) : null,
         positions: sc === "real" ? (e.positions || []).map((p) => `${p.cityName || CITY(p.city)} ${dayLabel(p.date)} · ${p.side === "No" ? "NON" : "OUI"} « ${p.label} » · ${usd(p.cost)}`) : [] };
     });
     const tickets = signals.map((s) => s.ticket).filter((t) => t !== "—");
     return { at: d.at || null, empty: !markets.length && !league.length, scale: sc, scaleLabel: SCALES[sc].label, capital: SCALES[sc].capital, markets, signals, league,
       stats: { markets: markets.length, tradable: markets.filter((m) => m.tradable).length, signals: signals.length, hot: markets.reduce((a, m) => a + m.hot, 0) }, tickets };
   }
-  return { model, SCALES };
+  return { model, telemetry, SCALES };
 })();
 if (typeof globalThis !== "undefined") globalThis.ZephyrCore = ZephyrCore;

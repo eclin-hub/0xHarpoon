@@ -13,6 +13,15 @@ App.views.zephyr = (() => {
     catch (e) { D.data = null; D.err = String(e.message || e); }
   }
   const small = (t) => h("div", { class: "muted", style: "font-size:.76rem;margin-top:2px" }, t);
+  // télémétrie D2 : refus d'entrée cumulés par motif (dernier cycle en infobulle) et barre d'échantillon vers 30 trades live
+  function telem(t) {
+    const bar = h("div", { style: "height:4px;border-radius:2px;background:var(--line, #26303d);margin:4px 0 2px;max-width:220px", role: "progressbar", "aria-valuemin": "0", "aria-valuemax": String(t.progress.target), "aria-valuenow": String(t.progress.n), "aria-label": "Échantillon live" },
+      h("div", { style: `height:100%;width:${(t.progress.pct * 100).toFixed(1)}%;border-radius:2px;background:${t.progress.done ? "var(--up, #3ecf8e)" : "var(--cyan, #4cc9f0)"}` }));
+    return h("div", { style: "margin-top:6px" },
+      small(`Filtres d'entrée D2 · ${t.total} refus sur ${t.cycles} cycle(s) depuis le ${t.since}`),
+      h("div", { style: "display:flex;flex-wrap:wrap;gap:4px 10px;font-size:.74rem;margin-top:2px" }, ...t.rows.map((r) => h("span", { class: "mono", title: `dernier cycle : ${r.last}` }, h("span", { class: "muted" }, r.label + " "), r.n, h("span", { class: "muted" }, ` (${r.share})`)))),
+      bar, small(`Échantillon : ${t.progress.label}${t.progress.done ? " · atteint" : ""}`));
+  }
   function render() {
     const m = ZephyrCore.model(D.data, ui.scale);
     const when = m.at ? new Date(m.at).toLocaleString("fr-FR", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" }) : null;
@@ -37,7 +46,7 @@ App.views.zephyr = (() => {
     // ligue Zephyr
     z.league.replaceChildren(m.league.length ? h("div", { class: "feed" }, m.league.map((e) => h("div", { class: "orow", style: "align-items:flex-start" },
       h("div", {}, h("b", {}, e.name), small(`${m.scaleLabel} : équité ${e.equity} (${e.ret}) · ${e.trades} trades · PF ${e.pf} · DD max ${e.dd} · ${e.open} ouverte(s), exposition ${e.exposure}`), small(e.lab),
-        e.outReason ? small(e.outReason) : null, ...e.positions.map((p) => small("• " + p))), h("span", { class: "chip " + e.tone }, e.division)))) : empty("Ligue Zephyr pas encore évaluée."));
+        e.outReason ? small(e.outReason) : null, ...e.positions.map((p) => small("• " + p)), e.telemetry ? telem(e.telemetry) : null), h("span", { class: "chip " + e.tone }, e.division)))) : empty("Ligue Zephyr pas encore évaluée."));
   }
   return {
     title: () => ["Zephyr · ", h("em", {}, "Arbitrage météo d'ensemble")],
@@ -47,7 +56,7 @@ App.views.zephyr = (() => {
       box.append(z.state, z.stats,
         panel(["Signaux et tailles d'ordre", Greek.omega("zephyr")], { sub: "échelle de capital", tools: z.scale, noteText: "Zephyr-1 : edge net = P météo − meilleur ask − frais ≥ 12 points, cote dans [0,08 ; 0,88]. Zephyr-2 : cotes à plus de 2,2 écarts-types de la normale alors que l'ensemble y revient déjà, tranche centrale sous-cotée d'au moins 6 points. Ticket = ¼ Kelly, plafonné par 10 % du notionnel au meilleur prix (zéro impact), par ticket (4 % à 10 000 $, 1,5 % à 1 000 $), par l'exposition totale et par événement ; rodage de la calibration de chaque station (3 observations) ; disjoncteur de drawdown." }, z.signals),
         h("div", { class: "grid g2" },
-          panel("Ligue Zephyr", { sub: "D1 labo Monte Carlo + protocole 35 · D2 carnets live", noteText: "Labo : erreurs de prévision ECMWF / GFS / ICON simulées (corrélées, sous-dispersées), foule trop sûre d'elle avec un biais de persistance, 5 scénarios de stress (biais chaud des modèles, sous-dispersion, foule efficiente, carnets minces). Verdict D1 officiel puis protocole 35 graines (PF hors Labo > 1,2, DD < 10 %, survie 100 %). En D2, promotion et relégation aux seuils officiels des ligues." }, z.league),
+          panel("Ligue Zephyr", { sub: "D1 labo Monte Carlo + protocole 35 · D2 carnets live", noteText: "Télémétrie D2 : chaque refus d'entrée est compté par motif (edge insuffisant, spread trop large, profondeur L2, hors univers ; autres : déjà joué, rodage, disjoncteur, plafonds) sur le carnet 10 000 $, une fois par tranche évaluée et par cycle ; la barre suit l'échantillon vers 30 trades live clos. Labo : erreurs de prévision ECMWF / GFS / ICON simulées (corrélées, sous-dispersées), foule trop sûre d'elle avec un biais de persistance, 5 scénarios de stress (biais chaud des modèles, sous-dispersion, foule efficiente, carnets minces). Verdict D1 officiel puis protocole 35 graines (PF hors Labo > 1,2, DD < 10 %, survie 100 %). En D2, promotion et relégation aux seuils officiels des ligues." }, z.league),
           panel("Marchés météo détectés", { sub: "tranches, probabilité d'ensemble, edge" }, z.markets)));
       render(); load(true).then(render);
     },
