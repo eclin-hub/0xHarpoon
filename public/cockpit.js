@@ -136,7 +136,7 @@ App.views.cockpit = (() => {
     hit.addEventListener("pointerleave", () => { cross.setAttribute("opacity", 0); dot.setAttribute("opacity", 0); Ch.hideTip(); });
     svg.append(hit);
     const tipOn = (node, e) => { const rows = () => tipRows(e, c, lbl); node.addEventListener("pointerenter", (ev) => Ch.showTip(ev, rows())); node.addEventListener("pointermove", (ev) => Ch.showTip(ev, rows())); node.addEventListener("pointerleave", Ch.hideTip);
-      node.addEventListener("click", (ev) => { ev.stopPropagation(); select(e); }); node.setAttribute("tabindex", "0"); node.setAttribute("role", "button"); node.setAttribute("aria-label", `${LBL[e.layer]} : ${e.title}${others(e) ? ` (+ ${others(e)} sources)` : ""}`);
+      node.addEventListener("click", (ev) => { ev.stopPropagation(); select(e); }); node.setAttribute("tabindex", "0"); node.setAttribute("role", "button"); node.setAttribute("aria-label", `${LBL[e.layer]} : ${e.title}${others(e) ? ` (+ ${others(e)} source${others(e) > 1 ? "s" : ""})` : ""}`);
       node.addEventListener("keydown", (ev) => { if (ev.key === "Enter" || ev.key === " ") { ev.preventDefault(); select(e); } }); return node; };
     // Macro & CFTC : repères verticaux et carré dans la bande du bas
     for (const e of list.filter((x) => x.layer === "macro")) {

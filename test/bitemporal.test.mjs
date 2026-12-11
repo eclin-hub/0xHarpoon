@@ -3,6 +3,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { cftcAvailable, fredAvailable, nyToUtc, usHolidays, isBusinessDay, bitemporal } from "../lib/bitemporal.mjs";
 import { fromMacro, merge } from "../lib/catalysts.mjs";
+import { readFileSync } from "node:fs";
 
 const D = (s) => Date.parse(s + "T00:00:00Z"), iso = (t) => new Date(t).toISOString().slice(0, 16);
 
@@ -55,4 +56,25 @@ test("frise : relevés CFTC posés à la publication (event_ts gardé), calendri
   assert.equal(m.length, 1); assert.equal(m[0].t, cot[0].t); assert.equal(m[0].event_ts, tue);
   assert.deepEqual(bitemporal(m[0]), m[0]);                                                         // idempotent
   assert.equal(bitemporal({ layer: "news", t: 1 }).event_ts, undefined);
+});
+
+test("publication : l'historique stocké avant le correctif est servi bi-temporel même sans nouvelle collecte", async () => {
+  const srv = await import("../server.mjs");                                                       // importé : aucun port ouvert
+  const tue = D("2026-12-08"), keep = srv.state.catalysts;
+  srv.state.catalysts = [{ id: `cot:088691:${tue}`, t: tue, layer: "macro", kind: "cftc", title: "CFTC · Or", assets: ["GOLD"] }];
+  try {
+    const c = srv.publicState().catalysts.find((x) => x.kind === "cftc");
+    assert.equal(c.event_ts, tue); assert.equal(iso(c.t), "2026-12-11T20:30");
+    assert.equal(srv.state.catalysts[0].t, tue);                                                    // l'état stocké n'est pas modifié
+  } finally { srv.state.catalysts = keep; }
+});
+
+test("CFTC : arrêté lu dans un fuseau local (mardi 00:00 Paris = lundi 23:00 UTC) → même publication du vendredi", () => {
+  const fri = cftcAvailable(D("2026-12-08")).t;
+  assert.equal(iso(fri), "2026-12-11T20:30");
+  assert.equal(cftcAvailable(D("2026-12-08") - 3600e3).t, fri);                                    // UTC+1
+  assert.equal(cftcAvailable(D("2026-12-08") + 5 * 3600e3).t, fri);                                // UTC−5
+  // lecture de l'API Socrata : horodatage sans fuseau, interprété en UTC
+  const src = readFileSync(new URL("../lib/alt.mjs", import.meta.url), "utf8");
+  assert.match(src, /report_date_as_yyyy_mm_dd\)\.slice\(0, 10\) \+ "T00:00:00Z"/);
 });

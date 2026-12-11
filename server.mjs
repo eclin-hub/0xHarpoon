@@ -15,6 +15,7 @@ import { directions, edgeSignals } from "./lib/synth.mjs";
 import { pool } from "./lib/util.mjs";
 import { PUBLIC_PAPER_FILES } from "./lib/paper/store.mjs";
 import * as catalysts from "./lib/catalysts.mjs";
+import { bitemporal } from "./lib/bitemporal.mjs";
 
 const PORT = Number(process.env.PORT || 8787);
 const COHORT_SIZE = Number(process.env.HL_COHORT || 100);
@@ -87,7 +88,7 @@ function publicState() {
   const markets = Object.values(state.hl.markets).filter((m) => held.has(m.coin) || topicCoins.has(m.coin) || m.oi >= 3e6);
   return {
     updatedAt: state.updatedAt, startedAt: state.startedAt, errors: state.errors, sentiment: state.sentiment, gIndex: state.gIndex ?? 0,
-    events: state.events.slice(0, 500), history: state.history, catalysts: catalysts.clusterNews(state.catalysts), liq: state.liq || [], dirs: state.dirs, edge: state.edge,
+    events: state.events.slice(0, 500), history: state.history, catalysts: catalysts.clusterNews((state.catalysts || []).map(bitemporal)),   // bi-temporel aussi sur l’historique pas encore relu par merge liq: state.liq || [], dirs: state.dirs, edge: state.edge,
     x: { ...state.x, appsHist: state.appsHist.slice(-60), conflicts: CONFLICTS.map((c) => ({ ...c, news: state.x.conflictNews?.[c.id] || [] })), conflictNews: undefined, catalystNews: undefined, xAccounts: news.X_ACCOUNTS, watch: WATCH },
     hl: { lbAt: state.hl.lbAt, posAt: state.hl.posAt, mkAt: state.hl.mkAt, eligible: state.hl.eligible, total: state.hl.total, top: state.hl.top,
       markets, coins: coinBoard(state.hl.accounts),

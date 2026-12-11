@@ -141,7 +141,7 @@ test("lot 1 : config du livre retiré et fichiers historiques encore lisibles (M
 
 test("lot 3.1 : la frise publie les catalyseurs regroupés et liste les sources agrégées au clic", () => {
   const srv = rd("server.mjs"), ck = rd("public/cockpit.js");
-  assert.match(srv, /catalysts: catalysts\.clusterNews\(state\.catalysts\)/);
+  assert.match(srv, /catalysts: catalysts\.clusterNews\(\(state\.catalysts \|\| \[\]\)\.map\(bitemporal\)\)/);
   assert.match(srv, /state\.catalysts = catalysts\.merge\(state\.catalysts, catalysts\.collect\(state\)\)/);   // historique brut gardé tel quel
   assert.match(ck, /sources agrégées/); assert.match(ck, /e\.sources\.map/);
 });
