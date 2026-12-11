@@ -21,6 +21,23 @@ test("navigation : 5 espaces, chaque sous-onglet rattaché à un espace, ancienn
   assert.ok(!ROUTES.some((r) => r.id === "news" || r.id === "calc"));
 });
 
+test("lot 1 : Paper trading LLM retiré — plus de sous-onglet ni de vue, ancienne ancre #paper → Ligues & Labo, workflows sans vote IA", () => {
+  const core = rd("public/core.js"), idx = rd("public/index.html"), snap = rd("scripts/snapshot.mjs"), paper = rd("scripts/paper.mjs");
+  const ctx = vm.createContext({});
+  vm.runInContext(core.match(/const ROUTES = \[[\s\S]*?\];/)[0] + core.match(/const ALIAS = \{[\s\S]*?\};/)[0] + "\nglobalThis.out = { ROUTES, ALIAS };", ctx);
+  assert.ok(!ctx.out.ROUTES.some((r) => r.id === "paper")); assert.equal(ctx.out.ALIAS.paper, "ligues");
+  assert.ok(["chimera", "labo", "xalpha"].every((id) => ctx.out.ROUTES.some((r) => r.id === id && r.arch)));   // les autres archives restent
+  assert.doesNotMatch(idx + snap, /views5\.js/);
+  // vote, exécution et fichiers du livre : derrière le drapeau mainBook (CONFIG.mainBook.enabled = false)
+  assert.match(paper, /const mainBook = CONFIG\.mainBook\.enabled \|\| args\.includes\("--main-book"\)/);
+  assert.match(paper, /mode: !mainBook \? "retiré"/); assert.match(paper, /if \(mainBook\) await store\.savePortfolio\(next\)/);
+  assert.match(paper, /if \(mainBook\) \{\s*await store\.appendJsonl\(FILES\.trades/); assert.match(paper, /useLlm: mainBook/);
+  assert.match(paper, /if \(mainBook && process\.env\.OPENROUTER_API_KEY/);
+  const fast = rd(".github/workflows/fast_tick.yml"), loop = rd(".github/workflows/trading_loop.yml"), upd = rd(".github/workflows/update.yml");
+  assert.doesNotMatch(fast, /steps\.tick\.outputs\.shock|API_KEY|PAPER_LLM_PROVIDERS/);
+  assert.doesNotMatch(loop + upd, /PAPER_LLM_PROVIDERS/); assert.doesNotMatch(upd, /DEEPSEEK_API_KEY/);
+});
+
 test("tiroirs grecs : chargés avant les vues, Ω et α en trois parties (mécanisme, seuils chiffrés, piège), aucune persistance", () => {
   const idx = rd("public/index.html"), snap = rd("scripts/snapshot.mjs"), greek = rd("public/greek.js");
   assert.match(idx, /core\.js[\s\S]*greek_text\.js[\s\S]*greek\.js[\s\S]*views1\.js/);
@@ -111,4 +128,13 @@ test("allocation D3 : inverse-volatilité / inverse-drawdown, réserve 10 %, pla
   // poches tirées de leagues.json : seulement la D3, σ des rendements par cycle
   const lg = { entries: [{ id: "d3", name: "N", division: "D3", d2: { metrics: { maxDrawdown: 0.05 }, book: { returns: [[1, 0.01], [2, -0.01], [3, 0.01]] } } }, { id: "d2", division: "D2" }] };
   const pk = A.pockets(lg); assert.equal(pk.length, 1); assert.ok(Math.abs(pk[0].sigma - A.sd([0.01, -0.01, 0.01])) < 1e-12);
+});
+
+test("lot 1 : config du livre retiré et fichiers historiques encore lisibles (Mon Portefeuille, X Alpha)", async () => {
+  const { CONFIG } = await import("../../lib/paper/config.mjs");
+  const { PUBLIC_PAPER_FILES } = await import("../../lib/paper/store.mjs");
+  assert.equal(CONFIG.mainBook.enabled, false); assert.equal(CONFIG.mainBook.retiredAt, "2026-12-11");
+  for (const f of ["portfolio_state.json", "equity_curve.jsonl", "trades_history.jsonl", "model_votes.jsonl", "metrics.json"]) assert.ok(PUBLIC_PAPER_FILES.includes(f), f);
+  // libellés sans partage LLM / D3 (leagues.meta sans llm ni d3)
+  assert.match(rd("public/views6.js"), /champions seuls \(livre LLM retiré\)/);
 });

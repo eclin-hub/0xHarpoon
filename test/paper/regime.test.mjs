@@ -84,6 +84,18 @@ test("synthèse LLM : deepseek-v4-pro d'abord, puis le meilleur votant actif ; c
   assert.equal(c.regime.regime, "MACRO_EVENT_STRESS"); assert.match(c.regime.notes[0], /calendrier indisponible/);
 });
 
+test("livre LLM retiré (useLlm false) : régime aux seules règles, aucun appel, synthèse en cache (fraîche ou périmée) ignorée", async () => {
+  let calls = 0;
+  const router = { collect: async (n, messages, validate) => { calls++; return { results: [{ model: "m", value: validate({ regime: "TREND_RISK_ON", confidence: 90, rationale: "x" }).value }], errors: [] }; } };
+  const first = await evaluateMacroRegime({ calendarEvents: [], live: calm(), router, now: NOW });
+  assert.match(first.regime.source, /^LLM/); assert.equal(calls, 1);
+  for (const dt of [H, 48 * H]) {   // cache valide, puis périmé
+    const r = await evaluateMacroRegime({ calendarEvents: [], live: calm(), router, cache: first.cache, now: NOW + dt, useLlm: false });
+    assert.equal(r.regime.source, "règles"); assert.equal(r.regime.llm, null); assert.equal(r.regime.regime, r.regime.quant);
+  }
+  assert.equal(calls, 1);
+});
+
 /* ---------- familles et pilotage des ligues ---------- */
 
 const MR = { name: "Retour à la moyenne", thesis: "z-score et RSI.", universe: ["BTC"], side: "both", horizon_hours: 24,

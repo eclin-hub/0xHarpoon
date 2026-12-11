@@ -117,7 +117,7 @@ const LeagueView = {
     if (!E.length) return [];
     const q = D.lg.d1Queue;
     return [h("div", { class: "kpis" },
-      kpi(["D3 · ensemble actif", Greek.omega("divisions")], `${n("D3")} / 3`, `${D.lg.meta?.d3 != null ? Math.round(D.lg.meta.d3 * 100) + " % du poids des décisions" : "champions"}`, n("D3") ? "up" : ""),
+      kpi(["D3 · ensemble actif", Greek.omega("divisions")], `${n("D3")} / 3`, `champions${D.lg.meta?.champions?.length ? " · poids relatifs PSR × régime" : ""}`, n("D3") ? "up" : ""),
       kpi("D2 · ligue live", `${n("D2")} / 6`, "paramètres gelés, vrais prix"),
       kpi("D1 · labo", String(n("D1Q")), `qualifiée(s) en attente${q ? ` · ${q.admitted24h ?? 0} admise(s) sur 24 h` : ""}`),
       kpi("Éliminées", String(n("OUT")), "depuis le début (registre complet : ledger)"))];

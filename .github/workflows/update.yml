@@ -24,7 +24,7 @@ jobs:
       - uses: actions/checkout@v4
 
       - name: Récupérer l'historique (branche state)
-        # Garde-fou : la sauvegarde réécrit toute la branche state (dont paper/, l'état de l'agent de paper trading).
+        # Garde-fou : la sauvegarde réécrit toute la branche state (dont paper/ : ligues, Zephyr, historiques du livre LLM retiré).
         # Si la branche existe mais n'a pas pu être récupérée, on s'arrête au lieu de la remplacer par un état vide.
         run: |
           set -euo pipefail
@@ -44,12 +44,11 @@ jobs:
       - name: Collecter les données et construire le site
         run: node scripts/snapshot.mjs --site
         env:
-          # même clé que l'agent de paper trading (trading_loop.yml) ; la collecte du site n'appelle aucun LLM aujourd'hui
-          DEEPSEEK_API_KEY: ${{ secrets.DEEPSEEK_API_KEY }}
+          # aucune clé LLM : la collecte du site n'appelle aucun LLM (livre « Paper trading LLM » retiré le 11/12/2026)
           X_BEARER_TOKEN: ${{ secrets.X_BEARER_TOKEN }}
           TWITTERAPI_IO_KEY: ${{ secrets.TWITTERAPI_IO_KEY }}
 
-      # Carnet permanent des stratégies (data/paper/strategy_ledger.json, écrit par l'agent de paper trading) : publié avec
+      # Carnet permanent des stratégies (data/paper/strategy_ledger.json, écrit par le cycle horaire des ligues) : publié avec
       # sa page autonome site/ledger.html. Vérification non bloquante : avant le premier cycle de l'agent, le carnet n'existe pas.
       - name: Vérifier le carnet des stratégies publié
         continue-on-error: true

@@ -1,10 +1,10 @@
-name: Tick rapide (stops, D2/D3, sans LLM)
+name: Tick rapide (stops D2/D3, sans LLM)
 
-# Moteur rapide de l'agent de paper trading (lib/paper/fast_tick.mjs) : 0 appel LLM, 0 $.
-#   - livre principal : stop-loss au prix mark, échéances, funding des heures franchies, freins de drawdown ;
+# Moteur rapide des ligues (lib/paper/fast_tick.mjs) : 0 appel LLM, 0 $.
 #   - ligues D2 / D3 : stops et objectifs au prix courant ; barre horaire et signaux déterministes si elle est due ;
-#   - choc de marché (> 2,5 % depuis la dernière barre sur BTC, ETH ou un actif du livre) : cycle complet avec vote IA
-#     lancé dans la foulée, sans attendre l'heure suivante.
+#   - choc de marché (> 2,5 % depuis la dernière barre sur BTC ou ETH) : signalé dans le résumé, sans suite.
+# Livre principal « Paper trading LLM » retiré le 11/12/2026 (CONFIG.mainBook) : plus de stops du livre, plus de cycle complet
+# avec vote IA relancé sur choc. Le portefeuille historique (paper/portfolio_state.json) reste dans la branche state, intact.
 # Déclenchement : cron-job.org (workflow_dispatch) toutes les 5 à 10 min, en évitant les minutes :00 à :25 où tournent
 # « Mise à jour des données » (:00) et le cycle horaire (:10). Raison : les trois workflows partagent le groupe de
 # concurrence « boussole » (ils réécrivent la même branche state) et GitHub annule un run EN ATTENTE quand un autre run
@@ -50,17 +50,6 @@ jobs:
       - name: Tick rapide (0 appel LLM)
         id: tick
         run: node scripts/paper.mjs --fast-tick
-
-      # Choc de marché : cycle complet (vote IA) dans le même job, avant la sauvegarde
-      - name: Cycle complet sur choc de marché
-        if: steps.tick.outputs.shock == 'true'
-        run: node scripts/paper.mjs
-        env:
-          DEEPSEEK_API_KEY: ${{ secrets.DEEPSEEK_API_KEY }}
-          GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
-          OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
-          PAPER_LLM_PROVIDERS: ${{ vars.PAPER_LLM_PROVIDERS }}
-          GITHUB_TOKEN: ${{ github.token }}
 
       - name: Sauvegarder l'état (branche state)
         run: |

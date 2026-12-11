@@ -49,7 +49,7 @@ function makeXAlpha(mode) { return (() => {
         kpi("Source", src, `collecte ${when(x.at)}`, x.source ? "" : "warn"),
         kpi("Signaux ε actifs", String(active.length), `${active.filter((e) => e.squeezeWarning).length} alerte(s) de squeeze`, active.some((e) => e.squeezeWarning) ? "down" : ""),
         kpi("Blueprints ∞", String(x.infinity?.blueprints?.length ?? 0), `${x.infinity?.pending ?? 0} en attente de traduction`),
-        kpi("Champions D3", String((D.lg?.entries || []).filter((e) => e.division === "D3").length) + " / 3", `${pctv(D.lg?.meta?.d3 ?? 0, 0)} du poids des décisions`)),
+        kpi("Champions D3", String((D.lg?.entries || []).filter((e) => e.division === "D3").length) + " / 3", D.lg?.meta?.d3 != null ? `${pctv(D.lg.meta.d3, 0)} du poids des décisions` : "livre LLM retiré : champions seuls")),
       drawer("État de la collecte", h("p", { class: "muted", style: "margin:0 0 6px;font-size:.8rem" }, x.status),
         h("div", { class: "muted", style: "font-size:.78rem" }, `${s.raw ?? 0} éléments lus · ${s.spam ?? 0} spams · ${s.dup ?? 0} doublons · ${s.epsilon ?? 0} ε · ${s.infinity ?? 0} ∞`,
           x.free ? ` · sources gratuites : ${x.free.rss} articles RSS, ${x.free.arxiv} arXiv` : "", ` · traducteur ${x.infinity?.translator || "—"}`),
@@ -162,7 +162,7 @@ function makeXAlpha(mode) { return (() => {
     return h("div", { style: "display:flex;gap:10px;flex-wrap:wrap;align-items:stretch" },
       box("D1", "Labo synthétique", String(count((e) => e.d1)), `${count((e) => e.division === "D1Q")} qualifié(s) · ${count((e) => e.division === "OUT" && !e.d2)} éliminé(s)`, srcs((e) => e.d1)), arrow(),
       box("D2", "Ligue live", `${count((e) => e.division === "D2")} / 6`, `${count((e) => e.division === "OUT" && e.d2)} relégué(s)`, srcs((e) => e.division === "D2")), arrow(),
-      box("D3", "Ensemble actif", `${count((e) => e.division === "D3")} / 3`, `LLM ${pctv(D.lg.meta?.llm ?? 1, 0)} · champions ${pctv(D.lg.meta?.d3 ?? 0, 0)}`, srcs((e) => e.division === "D3")));
+      box("D3", "Ensemble actif", `${count((e) => e.division === "D3")} / 3`, D.lg.meta?.llm != null ? `LLM ${pctv(D.lg.meta.llm, 0)} · champions ${pctv(D.lg.meta.d3 ?? 0, 0)}` : "champions seuls (livre LLM retiré)", srcs((e) => e.division === "D3")));
   }
 
   // Paper (livre principal) contre chaque stratégie active de D2 / D3, toutes sur la même base 0 % à leur départ.

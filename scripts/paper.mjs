@@ -4,16 +4,21 @@
 //   --no-shadow-grid : pas de grille Shadow-Opt ce cycle (les paires existantes avancent quand même)
 //   node scripts/paper.mjs --no-net    -> n'appelle aucune API (relevé local seulement)
 //   node scripts/paper.mjs --no-llm    -> n'appelle aucun LLM (agent de secours)
+//   node scripts/paper.mjs --main-book -> réactive pour un essai le livre principal « Paper trading LLM », retiré le 11/12/2026
+//                                         (CONFIG.mainBook) : vote des LLM, exécution, livre fantôme, classement des votants
 //   node scripts/paper.mjs --with-x    -> réactive la collecte X (coupée par défaut : CONFIG.x.enabled = false ; aussi X_ENABLED=true)
 //   node scripts/paper.mjs --no-x      -> force la coupure de X (défaut) ; RSS, arXiv et chasse Builders restent actifs
 //   node scripts/paper.mjs --x-force   -> avec --with-x : collecte X même si la dernière a moins de 45 min (aussi : X_FORCE=true)
-//   node scripts/paper.mjs --fast-tick -> tick rapide sans LLM (5 à 10 min) : stops du livre, stops et barre horaire D2/D3,
-//                                         détection de choc (fast_tick.mjs)
+//   node scripts/paper.mjs --fast-tick -> tick rapide sans LLM (5 à 10 min) : stops et barre horaire D2/D3, détection de choc
+//                                         (informative) ; stops du livre principal seulement s'il est réactivé (fast_tick.mjs)
 //   --data=<dossier>                   -> autre dossier de données que ./data
 // Étapes branchées : socle, données, simulateur (funding, résolutions, stops, échéances, valorisation),
 // freins de drawdown, notes des baleines, candidats et signaux (data/paper/candidates.json), vote des LLM et exécution,
 // PnL contrefactuel par modèle (shadow_book.json) et métriques (metrics.json), collecte X (x_alpha.json) et compétition
-// à 3 divisions (leagues.json) dont les champions sont mêlés au vote des LLM (meta-ensemble, router.mjs).
+// à 3 divisions (leagues.json) dont les champions étaient mêlés au vote des LLM (meta-ensemble, router.mjs).
+// Depuis le 11/12/2026, le livre principal (vote, exécution, fichiers du livre) est retiré : le cycle garde la collecte, les
+// ligues, Shadow-Opt, Chimera, Dionysos et Zephyr, et n'écrit plus portfolio_state / equity_curve / trades_history /
+// model_votes / shadow_book / metrics / llm_ranking / openrouter_models (fichiers historiques gardés, lisibles).
 import { Store, DEFAULT_DATA_DIR, FILES, utcNow } from "../lib/paper/store.mjs";
 import { loadSnapshot, enrich, fetchPriorSources } from "../lib/paper/loader.mjs";
 import { tick } from "../lib/paper/simulator.mjs";
@@ -64,6 +69,8 @@ import { appendFile } from "node:fs/promises";
 const args = process.argv.slice(2);
 const dry = args.includes("--dry-run"), noNet = args.includes("--no-net"), noLlm = args.includes("--no-llm"), noShadowGrid = args.includes("--no-shadow-grid");
 // X coupé par défaut ; --no-x l'emporte toujours sur --with-x / X_ENABLED
+// livre principal « Paper trading LLM » : retiré (CONFIG.mainBook.enabled = false) ; --main-book le réactive pour un essai
+const mainBook = CONFIG.mainBook.enabled || args.includes("--main-book");
 const withX = !args.includes("--no-x") && (args.includes("--with-x") || /^(1|true)$/i.test(process.env.X_ENABLED || "") || CONFIG.x.enabled);
 const dataDir = args.find((a) => a.startsWith("--data="))?.slice(7) || DEFAULT_DATA_DIR;
 const PRIORS_EVERY = 24 * 3600e3;
@@ -74,7 +81,7 @@ const portfolio = await store.loadPortfolio();
 // tick rapide : aucun LLM, aucune collecte ; le reste du cycle n'est pas exécuté
 if (args.includes("--fast-tick")) {
   const { fetchJson } = await import("../lib/util.mjs");
-  await runFastTick({ store, FILES, portfolio, now, dry, noNet, enrich, appendOutput: appendFile, getPmJson: (u) => fetchJson(u, {}, 2) });
+  await runFastTick({ store, FILES, portfolio, now, dry, noNet, enrich, mainBook, appendOutput: appendFile, getPmJson: (u) => fetchJson(u, {}, 2) });
   process.exit(0);
 }
 let scores = (await store.readJson(FILES.whaleScores)) ?? emptyScores(now);
@@ -168,14 +175,15 @@ const xContext = xr.alpha ? promptContext(xr.alpha.epsilon?.tickers, now) : null
 // sert aussi à la synthèse du régime macro.
 // votants gratuits d'OpenRouter : découverts dans le catalogue public (gardé 6 h), les identifiants « :free » changeant souvent
 let orModels = [], orRouting = [], orCache = (await store.readJson(FILES.openrouterModels).catch(() => null)) ?? null;
-if (process.env.OPENROUTER_API_KEY && !process.env.PAPER_LLM_PROVIDERS) {
+if (mainBook && process.env.OPENROUTER_API_KEY && !process.env.PAPER_LLM_PROVIDERS) {
   const od = await discoverOpenRouter({ cache: orCache, now, net: !noNet && !noLlm });
   orModels = od.models; orRouting = od.routing ?? []; orCache = od.cache;
   if (od.error) problems.push(od.models.length ? `${od.error} (liste en cache gardée)` : od.error);
 }
 const llmRouter = new LLMRouter(process.env.PAPER_LLM_PROVIDERS ? {} : { providers: withDiscovered(DEFAULT_PROVIDERS, orModels, orRouting) });
 const rankPrev = (await store.readJson(FILES.llmRanking).catch(() => null)) ?? emptyRanking();
-let ranking = rankModels({ models: llmRouter.rankable(), book: shadow, state: rankPrev, now });
+// livre retiré : classement figé (non réécrit) ; il ne sert plus à rien en aval
+let ranking = mainBook ? rankModels({ models: llmRouter.rankable(), book: shadow, state: rankPrev, now }) : rankPrev;
 
 // Compétition à 3 divisions : D1 (labo synthétique) pour les nouveaux Blueprints du Flux ∞, mutation Gen-2 périodique,
 // D2 et D3 sur les vrais prix horaires. Jamais bloquant : une erreur laisse les ligues en l'état.
@@ -213,7 +221,9 @@ try {
 let regimeCache = (await store.readJson(FILES.regimeCache).catch(() => null)) ?? emptyRegimeCache(), regime = null;
 try {
   const rr = await evaluateMacroRegime({ fetchCalendar: noNet ? null : fetchCalendar, live, markets: extra.markets, epsilon: xr.alpha?.epsilon?.tickers,
-    router: noNet || noLlm || !llmRouter.available().length ? null : llmRouter, ranking, cache: regimeCache, now });
+    // synthèse LLM du régime : liée au livre principal (elle choisissait son modèle d'après le classement des votants) ;
+    // livre retiré → régime aux seules règles quantitatives, aucun appel LLM
+    router: noNet || noLlm || !mainBook || !llmRouter.available().length ? null : llmRouter, ranking, cache: regimeCache, now, useLlm: mainBook });
   regime = rr.regime; regimeCache = rr.cache;
   for (const n of regime.notes) problems.push(`régime : ${n}`);
 } catch (e) { problems.push(`régime : ${e.message || e}`); }
@@ -274,7 +284,10 @@ try {
 const champions = championSignals(leagues, live, regime);
 // en stress, le meta-ensemble relève aussi sa conviction minimale (60 → 70)
 const metaCfg = stress ? { ...META, minConviction: REGIME_CFG.stressRisk.minConviction } : META;
-leagues.meta = { at: new Date(now).toISOString(), regime: regime?.regime ?? null, ...metaWeights(champions, t.portfolio, metaCfg) };
+// livre retiré : plus de partage LLM / D3 du poids des décisions ; on garde la liste des champions et leur poids relatif
+// (PSR × régime), sans biais de portefeuille. Aucun calcul des ligues, du Cockpit ni de l'Allocation ne lit llm / d3.
+leagues.meta = mainBook ? { at: new Date(now).toISOString(), regime: regime?.regime ?? null, ...metaWeights(champions, t.portfolio, metaCfg) }
+  : { at: new Date(now).toISOString(), regime: regime?.regime ?? null, mainBook: "retiré", champions: metaWeights(champions, null, metaCfg).champions };
 // positions ouvertes et derniers trades des stratégies D2 / D3, publiés dans x_alpha.json (tiroir de l'arène)
 if (xr.alpha) try { xr.alpha.leagues = leagueView(leagues, live, { catalog, history, now }); } catch (e) { problems.push(`ligues : vue D2/D3 : ${e.message || e}`); }
 // carnet permanent : relu, fusionné avec l'état des ligues de ce cycle (jamais de suppression), réécrit
@@ -354,7 +367,7 @@ try {
     league: z.state.entries.map((e) => `${e.id} ${e.division}${e.outReason ? " (" + e.outReason + ")" : ""} · ${e.books.paper.trades.length} trade(s), ${e.books.paper.positions.length} ouverte(s)`) };
 } catch (e) { problems.push(`zephyr : ${e.message || e}`); }
 const wake = wakeReasons({ dossier, portfolio: p, markets: extra.markets, now });
-const ai = { wake, mode: noNet || noLlm ? "désactivé" : wake.length ? null : "en veille", decisions: [], refused: [], models: [] };
+const ai = { wake, mode: !mainBook ? "retiré" : noNet || noLlm ? "désactivé" : wake.length ? null : "en veille", decisions: [], refused: [], models: [] };
 if (!ai.mode) {
   const router = llmRouter;
   if (!router.available().length) { ai.mode = "secours"; problems.push("aucune clé LLM (DEEPSEEK_API_KEY, GROQ_API_KEY, OPENROUTER_API_KEY) : agent de secours, aucune ouverture"); }
@@ -413,12 +426,12 @@ const next = { ...p, lastTick: utcNow(), ticks: (portfolio.ticks || 0) + 1 };
 point = { ...point, bench: { BTC: extra.markets.BTC?.mark ?? null, GOLD: extra.markets["xyz:GOLD"]?.mark ?? null } };   // références passives (SPEC §7)
 
 // métriques sur tout l'historique (SPEC §7)
-const metrics = summarize({ points: [...(await store.readJsonl(FILES.equity)), point], trades: [...pastTrades, ...trades],
-  shadow: modelStats(shadow, extra.markets), startCapital: next.startCapital });
+const metrics = mainBook ? summarize({ points: [...(await store.readJsonl(FILES.equity)), point], trades: [...pastTrades, ...trades],
+  shadow: modelStats(shadow, extra.markets), startCapital: next.startCapital }) : null;
 // régime macro publié (metrics.json pour Paper trading, x_alpha.json pour X Alpha / 3-League Arena)
 const regimePub = regime ? { at: regime.at, regime: regime.regime, label: regime.label, source: regime.source, confidence: regime.confidence, hard: regime.hard, reasons: regime.reasons,
   llm: regime.llm, calendar: regime.calendar, policy: regime.policy, risk: regime.risk, metrics: regime.metrics, eps: regime.eps } : null;
-metrics.regime = regimePub;
+if (metrics) metrics.regime = regimePub;
 if (xr.alpha) xr.alpha.regime = regimePub;
 
 // Dionysos publié dans cross_venue_signals.json (onglet Chimera) : horloge thermodynamique, pièges, journal Red-Team
@@ -445,9 +458,10 @@ const summary = {
     top: chimera.top.map((a) => `${a.side} ${a.q.slice(0, 50)} ΔP=${a.dP} z=${a.z}`), injected: chimera.injected, bayes: bayesMult,
     levy: { pairs: (chimera.levy?.assets?.pairs || []).slice(0, 3).map((x) => `${x.leader} → ${x.follower} ${x.score}`), books: Object.entries(chimera.levy?.books || {}).filter(([, x]) => x.leader).map(([c, x]) => `${c} ${x.leader} ${x.score}`) } } : null,
   ranking: { active: ranking.active.length, target: ranking.target, cycle: ranking.applied ?? null, silent: ranking.models.filter((m) => m.cycleError).map((m) => `${m.model} : ${m.cycleError.code}`) },
-  metrics: { sharpe: metrics.performance.sharpe, maxDrawdown: metrics.performance.maxDrawdown, closedTrades: metrics.trades.closed, shadowOpen: shadow.open.length, shadowClosed: sh.closed.length },
+  mainBook: mainBook ? "actif (--main-book)" : `retiré le ${CONFIG.mainBook.retiredAt}`,
+  metrics: metrics ? { sharpe: metrics.performance.sharpe, maxDrawdown: metrics.performance.maxDrawdown, closedTrades: metrics.trades.closed, shadowOpen: shadow.open.length, shadowClosed: sh.closed.length } : null,
   leagues: { d1q: leagues.entries.filter((e) => e.division === "D1Q").length, d2: leagues.entries.filter((e) => e.division === "D2").length,
-    d3: leagues.entries.filter((e) => e.division === "D3").length, out: leagues.entries.filter((e) => e.division === "OUT").length, ledger: ledger?.strategies?.length ?? null, llmWeight: leagues.meta?.llm, log: leagues.log.slice(0, 5).map((l) => l.msg) },
+    d3: leagues.entries.filter((e) => e.division === "D3").length, out: leagues.entries.filter((e) => e.division === "OUT").length, ledger: ledger?.strategies?.length ?? null, llmWeight: leagues.meta?.llm ?? null, log: leagues.log.slice(0, 5).map((l) => l.msg) },
   x: xr.alpha ? { enabled: withX, status: xr.alpha.status, notes: xr.alpha.notes, collectedAt: xr.alpha.collectedAt, epsilon: Object.keys(xContext || {}), blueprints: xr.alpha.infinity?.blueprints?.length ?? 0, stats: xr.alpha.stats } : "désactivé",
   whales: { tracked: Object.keys(scores.whales).length, newOutcomes: sc.applied.length, skipped: sc.skipped.length, warmupEndsAt: scores.warmupEndsAt },
   enrich: noNet ? "désactivé" : { markets: Object.keys(extra.markets).length, hlBooks: Object.keys(extra.hlBooks).length, pmBooks: Object.keys(extra.pmBooks).length, resolutions: Object.keys(extra.resolutions).length, pmTitles: Object.keys(pmi.cache).length, gammaCalls: pmi.calls },
@@ -456,23 +470,26 @@ const summary = {
 console.log(JSON.stringify(summary, null, 1));
 
 if (!dry) {
-  await store.appendJsonl(FILES.trades, trades);
-  await store.appendJsonl(FILES.equity, point);
-  await store.appendJsonl(FILES.votes, votesLog);
+  // fichiers du livre principal : écrits seulement s'il est actif (retiré : historiques gardés, jamais réécrits)
+  if (mainBook) {
+    await store.appendJsonl(FILES.trades, trades);
+    await store.appendJsonl(FILES.equity, point);
+    await store.appendJsonl(FILES.votes, votesLog);
+    await store.writeJson(FILES.shadow, shadow);
+    await store.writeJson(FILES.metrics, metrics);
+    await store.writeJson(FILES.llmRanking, ranking);
+    if (orCache) await store.writeJson(FILES.openrouterModels, orCache);
+  }
   await store.writeJson(FILES.whaleScores, scores);
   await store.writeJson(FILES.history, history);
   await store.writeJson(FILES.pmHistory, pmHist);
   if (pmCatalog) await store.writeJson(FILES.pmCatalog, pmCatalog);
   await store.writeJson(FILES.candidates, dossier);
-  await store.writeJson(FILES.shadow, shadow);
-  await store.writeJson(FILES.metrics, metrics);
   await store.writeJson(FILES.pmMarkets, pmi.cache);
   await store.writeJson(FILES.leagues, leagues);
   if (shadowOpt) await store.writeJson(FILES.shadowOpt, shadowOpt);
   await store.writeJson(FILES.leagueMarket, live);
   if (ledger) await store.writeJson(FILES.ledger, ledger);
-  await store.writeJson(FILES.llmRanking, ranking);
-  if (orCache) await store.writeJson(FILES.openrouterModels, orCache);
   await store.writeJson(FILES.regimeCache, regimeCache);
   if (chimera) await store.writeJson(FILES.crossVenue, { ...chimera, dionysos: dionysosPub, ...(orpheus ? { orpheus } : {}) });
   if (ecoState) await store.writeJson(FILES.ecology, ecoState);
@@ -483,5 +500,5 @@ if (!dry) {
     await store.writeJson(FILES.xAlpha, xr.alpha);
   }
   if (xr.cache) await store.writeJson(FILES.xCache, xr.cache);
-  await store.savePortfolio(next);
+  if (mainBook) await store.savePortfolio(next);
 }

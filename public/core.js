@@ -158,15 +158,15 @@ const SPACES = [
 const ROUTES = [
   { id: "cockpit", t: "Vue d'ensemble", sp: "cockpit" }, { id: "dirs", t: "Signaux", sp: "cockpit" }, { id: "sent", t: "Boussole", sp: "cockpit" },
   { id: "ligues", t: "Ligues D1 → D3", sp: "ligues" }, { id: "shadowopt", t: "Shadow-Opt", sp: "ligues" }, { id: "zephyr", t: "Zéphyr", sp: "ligues" },
-  { id: "paper", t: "Paper LLM", sp: "ligues", arch: true }, { id: "chimera", t: "Chimera", sp: "ligues", arch: true }, { id: "labo", t: "Labo Alpha", sp: "ligues", arch: true }, { id: "xalpha", t: "X Alpha", sp: "ligues", arch: true },
+  { id: "chimera", t: "Chimera", sp: "ligues", arch: true }, { id: "labo", t: "Labo Alpha", sp: "ligues", arch: true }, { id: "xalpha", t: "X Alpha", sp: "ligues", arch: true },
   { id: "baleines", t: "Baleines & mouvements", sp: "baleines" }, { id: "flux", t: "Journal des flux", sp: "baleines" },
   { id: "hl", t: "Hyperliquid en détail", sp: "baleines", arch: true }, { id: "pm", t: "Polymarket en détail", sp: "baleines", arch: true },
   { id: "macro", t: "Liquidité & Macro", sp: "macro" }, { id: "xasset", t: "Marchés, Funding & Liquidations", sp: "macro" }, { id: "cal", t: "Calendrier & Probabilités", sp: "macro" }, { id: "globe", t: "Géopolitique", sp: "macro" },
   { id: "alloc", t: "Allocation D3", sp: "portefeuille" }, { id: "manuel", t: "Mon Portefeuille", sp: "portefeuille" },
 ];
-// anciennes pages : intégrées à une autre (fold) ou retirées
+// anciennes pages : intégrées à une autre (fold) ou retirées (paper : livre « Paper trading LLM » retiré le 11/12/2026 → Ligues & Labo)
 const ALIAS = { dash: "cockpit", funding: "xasset", histo: "sent", social: "flux", news: "flux", calc: "xasset", edge: "dirs", cot: "macro", opts: "xasset", liq: "xasset", odds: "cal", tape: "flux",
-  portefeuille: "alloc" };
+  portefeuille: "alloc", paper: "ligues" };
 const spaceOf = (id) => ROUTES.find((r) => r.id === id)?.sp || "cockpit";
 const lastIn = {};   // dernier sous-onglet visité par espace (mémoire de la session, rien n'est persisté)
 // intègre une vue dans une autre, sous un intertitre

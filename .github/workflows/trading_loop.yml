@@ -1,7 +1,10 @@
-name: Agent de paper trading
+name: Cycle horaire des ligues (D1 → D3, Shadow-Opt, Zephyr)
 
-# Un cycle par heure (SPEC.md) : valorisation, funding, résolutions, stops, notes des baleines, candidats,
-# vote des LLM sur événement, exécution simulée, métriques. L'état vit dans la branche `state` (dossier paper/).
+# Un cycle par heure : collecte, notes des baleines, cotes Polymarket, ligues D1 / D2 / D3, Shadow-Opt, Chimera, Dionysos,
+# Zephyr. L'état vit dans la branche `state` (dossier paper/).
+# Livre principal « Paper trading LLM » (vote des LLM, exécution, livre fantôme, classement des votants, synthèse LLM du
+# régime) RETIRÉ le 11/12/2026 (CONFIG.mainBook) : aucun de ces appels n'est plus fait ; ses fichiers historiques restent
+# dans la branche state sans être réécrits.
 # Déclenché de l'extérieur par cron-job.org (workflow_dispatch) à :10 chaque heure, après « Mise à jour des données » (:00).
 on:
   workflow_dispatch:
@@ -92,12 +95,12 @@ jobs:
       - name: Cycle horaire
         run: node scripts/paper.mjs ${{ vars.X_ENABLED == 'true' && '--with-x' || '--no-x' }}
         env:
-          # Socle LLM (router.mjs) : DeepSeek (vote, arbitrage, régime, Blueprints), Groq (vote), OpenRouter (vote).
+          # LLM restants, tous côté ligues : compilation des Blueprints du Flux ∞ et mutations Gen-2 (DeepSeek, Groq,
+          # OpenRouter). Le vote du livre principal, la découverte OpenRouter et la synthèse LLM du régime ne tournent plus.
           # Un secret absent donne une variable vide : le fournisseur est alors ignoré, sans faire échouer le cycle.
           DEEPSEEK_API_KEY: ${{ secrets.DEEPSEEK_API_KEY }}
           GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
           OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
-          PAPER_LLM_PROVIDERS: ${{ vars.PAPER_LLM_PROVIDERS }}
           # Recherche GitHub de la chasse « Builders » (dépôts + issues, 10 requêtes) : 30 / min avec le jeton du run
           GITHUB_TOKEN: ${{ github.token }}
           # Collecte X (page X Alpha). Cookies de session lus par twitter-cli ; GitHub masque les secrets dans les journaux

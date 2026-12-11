@@ -159,11 +159,19 @@ test("tick rapide : 0 appel LLM ; stops D2 au prix courant ; barre horaire et si
     const data = { "leagues.json": leagues, "league_market.json": live1 };
     const store = { readJson: async (f) => data[f] ?? null, writeJson: async (f) => writes.push(f), appendJsonl: async (f) => appends.push(f), savePortfolio: async () => writes.push("portfolio") };
     const res = await runFastTick({ store, FILES: files, portfolio: initialPortfolio(iso(NOW - 10 * H)), now: NOW, enrich: async () => ({ markets, hlBooks: {}, pmBooks: {}, resolutions: {}, errors: [] }),
-      env: { GITHUB_OUTPUT: "out.txt" }, appendOutput: async (f, line) => out.push([f, line]) });
+      env: { GITHUB_OUTPUT: "out.txt" }, appendOutput: async (f, line) => out.push([f, line]), mainBook: true });
     assert.equal(res.summary.llmCalls, 0); assert.deepEqual(seen, []);
     assert.ok(!writes.includes("equity_curve.jsonl") && !appends.includes("model_votes.jsonl"));
     assert.ok(writes.includes("leagues.json") && writes.includes("portfolio") && writes.includes("strategy_ledger.json"));
     assert.deepEqual(out, [["out.txt", "shock=true\n"]]);
+    // livre principal retiré (défaut, CONFIG.mainBook) : ligues avancées, portefeuille ni valorisé ni réécrit, aucun trade du livre
+    writes.length = 0; appends.length = 0;
+    const pf = { ...initialPortfolio(iso(NOW - 10 * H)), positions: [{ venue: "hl", coin: "BTC", side: "long", stop: 99_000 }] };
+    let asked = null;
+    const ret = await runFastTick({ store, FILES: files, portfolio: pf, now: NOW, enrich: async (q) => { asked = q; return { markets, hlBooks: {}, pmBooks: {}, resolutions: {}, errors: [] }; } });
+    assert.equal(ret.summary.mainBook, "retiré"); assert.deepEqual(asked.coins, []); assert.equal(ret.trades.length, 0);
+    assert.strictEqual(ret.portfolio, pf);
+    assert.ok(writes.includes("leagues.json") && !writes.includes("portfolio") && !appends.includes("trades_history.jsonl"));
   } finally { globalThis.fetch = orig; }
   assert.deepEqual(marksFor(["BTC", PMK], markets, { pm: { [KEY]: { pts: [[NOW, 0.41]] } } }), { BTC: 87_000, [PMK]: 0.41 });
 });
