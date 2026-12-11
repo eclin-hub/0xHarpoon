@@ -5,7 +5,9 @@
    journalières de state.x.candles) de BTC, ETH, Or, Pétrole (WTI), S&P 500 ou Nvidia sur 3 à 30 jours, avec les catalyseurs datés
    gardés 30 jours par la collecte (state.catalysts, lib/catalysts.mjs), posés sur leur bougie et filtrables par calque :
    News & Rumeurs (au-dessus du cours), Baleines & Flux (en dessous), Macro & CFTC (repères verticaux). Au survol ou au clic :
-   titre exact, heure, source et variation observée du cours 1 h, 4 h et 24 h après. Aucun point n'est inventé. */
+   titre exact, heure, source et variation observée du cours 1 h, 4 h et 24 h après. Aucun point n'est inventé.
+   Dépêches quasi identiques (±90 min, mêmes actifs : lib/catalysts.mjs clusterNews) : un seul repère, daté de la première
+   (référence des variations), avec la liste des sources agrégées au clic. */
 App.views.cockpit = (() => {
   const z = {}, D = { lg: null, cv: null, at: 0, candles: {} };
   const ASSETS = [["BTC", "BTC", "Bitcoin"], ["ETH", "ETH", "Ether"], ["GOLD", "xyz:GOLD", "Or (Gold)"], ["OIL", "xyz:CL", "Pétrole (WTI)"], ["SPX", "xyz:SP500", "S&P 500"], ["NVDA", "xyz:NVDA", "Nvidia (NVDA)"]];
@@ -94,9 +96,11 @@ App.views.cockpit = (() => {
     if (e.themes?.length) x.push("thèmes : " + e.themes.join(", "));
     return x;
   }
+  // sources agrégées d'un repère regroupé (clusterNews) : autres titres que le premier
+  const others = (e) => (Array.isArray(e.sources) ? e.sources.length - 1 : 0);
   function tipRows(e, c, lbl) {
-    const im = impact(c, e.t), el = Ch.el;
-    return [el("b", {}, e.title), el("div", { class: "muted" }, `${hhmm(e.t)} · ${LBL[e.layer]} · ${e.src || ""}`), ...detailRows(e).map((t) => el("div", {}, t)),
+    const im = impact(c, e.t), el = Ch.el, n = others(e);
+    return [el("b", {}, e.title), el("div", { class: "muted" }, `${hhmm(e.t)} · ${LBL[e.layer]} · ${e.src || ""}${n ? ` · + ${n} source(s) agrégée(s), cliquer pour la liste` : ""}`), ...detailRows(e).map((t) => el("div", {}, t)),
       el("div", {}, `${lbl} après : ` + [["1 h", im.r1], ["4 h", im.r4], ["24 h", im.r24]].filter(([, v]) => v !== undefined).map(([l, v]) => `+${l} ${v == null ? "à venir" : sp(v, 2)}`).join(" · "))];
   }
 
@@ -130,7 +134,7 @@ App.views.cockpit = (() => {
     hit.addEventListener("pointerleave", () => { cross.setAttribute("opacity", 0); dot.setAttribute("opacity", 0); Ch.hideTip(); });
     svg.append(hit);
     const tipOn = (node, e) => { const rows = () => tipRows(e, c, lbl); node.addEventListener("pointerenter", (ev) => Ch.showTip(ev, rows())); node.addEventListener("pointermove", (ev) => Ch.showTip(ev, rows())); node.addEventListener("pointerleave", Ch.hideTip);
-      node.addEventListener("click", (ev) => { ev.stopPropagation(); select(e); }); node.setAttribute("tabindex", "0"); node.setAttribute("role", "button"); node.setAttribute("aria-label", `${LBL[e.layer]} : ${e.title}`);
+      node.addEventListener("click", (ev) => { ev.stopPropagation(); select(e); }); node.setAttribute("tabindex", "0"); node.setAttribute("role", "button"); node.setAttribute("aria-label", `${LBL[e.layer]} : ${e.title}${others(e) ? ` (+ ${others(e)} sources)` : ""}`);
       node.addEventListener("keydown", (ev) => { if (ev.key === "Enter" || ev.key === " ") { ev.preventDefault(); select(e); } }); return node; };
     // Macro & CFTC : repères verticaux et carré dans la bande du bas
     for (const e of list.filter((x) => x.layer === "macro")) {
@@ -151,9 +155,9 @@ App.views.cockpit = (() => {
         const p = near(pile[0].t), x = X(pile[0].t), n = Math.min(4, pile.length), room = (d) => (d < 0 ? Y(p[1]) - m.t : HH - m.b - Y(p[1])) - 11 - (n - 1) * 10 - 7;
         const dir = room(side) >= 0 || room(-side) < room(side) ? side : -side, y0 = Y(p[1]) + dir * 11;   // pile retournée si elle sortirait du cadre
         pile.slice(0, 4).forEach((e, i) => {
-          const y = y0 + dir * i * 10, on = z.sel === e.id, r = layer === "whales" ? Math.min(6.5, 3.2 + Math.log10(Math.abs(e.delta || 1e6) / 1e6 + 1) * 2.5) : e.hot ? 4.6 : 3.6;
+          const y = y0 + dir * i * 10, on = z.sel === e.id, r = layer === "whales" ? Math.min(6.5, 3.2 + Math.log10(Math.abs(e.delta || 1e6) / 1e6 + 1) * 2.5) : Math.min(6, (e.hot ? 4.6 : 3.6) + 0.6 * others(e));
           const shape = layer === "whales" ? el("path", { d: `M${x},${y - r} L${x + r},${y} L${x},${y + r} L${x - r},${y} Z`, fill: COL.whales, stroke: on ? "#fff" : "#0a0d12", "stroke-width": on ? 1.6 : 1 })
-            : el("circle", { cx: x, cy: y, r, fill: COL.news, stroke: on ? "#fff" : "#0a0d12", "stroke-width": on ? 1.6 : 1 });
+            : el("circle", { cx: x, cy: y, r, fill: COL.news, stroke: on ? "#fff" : others(e) ? COL.news : "#0a0d12", "stroke-width": on ? 1.6 : others(e) ? 2.4 : 1, "stroke-opacity": others(e) && !on ? 0.45 : 1 });
           svg.append(tipOn(el("g", { class: "ck-mk" + (on ? " on" : "") }, i === 0 ? el("line", { x1: x, x2: x, y1: Y(p[1]), y2: y0, stroke: COL[layer], opacity: 0.5, "pointer-events": "none" }) : null, shape), e));
         });
         if (pile.length > 4) { const edge = x > W - m.r - 24; svg.append(el("text", { x: edge ? x - 8 : x + 6, y: y0 + dir * 3 * 10 + 3, fill: COL[layer], "font-size": 9, "text-anchor": edge ? "end" : "start" }, "+" + (pile.length - 4))); }
@@ -180,6 +184,9 @@ App.views.cockpit = (() => {
       h("div", { class: "ck-dh" }, h("span", { class: "chip neutral" }, LBL[e.layer]), h("span", { class: "muted mono" }, hhmm(e.t)), h("span", { class: "muted" }, e.src || ""),
         h("button", { type: "button", class: "btn", style: "margin-left:auto", onclick: () => { z.sel = null; render(); } }, "Fermer")),
       h("p", { class: "ck-dt" }, e.title), ...detailRows(e).map((t) => h("p", { class: "muted", style: "margin:2px 0" }, t)),
+      others(e) ? h("div", { class: "ck-srcs" }, h("div", { class: "muted", style: "margin:6px 0 2px" }, `${e.sources.length} sources agrégées (même nouvelle à ±90 min, mêmes actifs) · variations calculées depuis la première, ${hhmm(e.t)}`),
+        h("ul", { style: "margin:0;padding-left:18px" }, ...e.sources.map((x) => h("li", {}, h("span", { class: "mono muted" }, hhmm(x.t)), " · ", h("b", {}, x.src || "—"), " · ",
+          x.url ? h("a", { href: x.url, target: "_blank", rel: "noopener noreferrer" }, x.title) : x.title)))) : null,
       h("div", { class: "ck-dimp" }, h("span", { class: "muted" }, `${R.lbl} ${im.base ? "à " + px(im.base) + " avant l'événement" : ""} → `), ...impTxt(im)),
       h("div", { class: "ck-dimp" }, h("span", { class: "muted" }, "Actifs indexés : "), ...e.assets.map((a) => { const A = ASSETS.find((x) => x[0] === a); return A ? h("button", { type: "button", class: "btn" + (a === ui.cockpit.asset ? " on" : ""), onclick: () => setUi({ asset: a }) }, A[2]) : null; }),
         e.url ? h("a", { href: e.url, target: "_blank", rel: "noopener noreferrer", style: "margin-left:auto" }, "Ouvrir la source ↗") : null));
@@ -191,7 +198,7 @@ App.views.cockpit = (() => {
       const im = impact(R.c, e.t), cell = (v) => h("td", { class: "num " + (v == null ? "muted" : v > 0 ? "up" : v < 0 ? "down" : "") }, v === undefined ? "—" : v == null ? "à venir" : sp(v, 2));
       return h("tr", { class: "ck-row" + (z.sel === e.id ? " on" : ""), tabindex: "0", onclick: () => select(e), onkeydown: (ev) => { if (ev.key === "Enter") select(e); } },
         h("td", { class: "mono muted", style: "white-space:nowrap" }, hhmm(e.t)), h("td", {}, h("i", { class: "ck-sw", style: `background:${COL[e.layer]}` })),
-        h("td", {}, h("span", { class: "ck-ft" }, e.title), h("span", { class: "sub2" }, [e.src, e.layer === "whales" && e.delta ? usd(Math.abs(e.delta)) : null].filter(Boolean).join(" · "))),
+        h("td", {}, h("span", { class: "ck-ft" }, e.title), h("span", { class: "sub2" }, [e.src, others(e) ? `+ ${others(e)} source(s)` : null, e.layer === "whales" && e.delta ? usd(Math.abs(e.delta)) : null].filter(Boolean).join(" · "))),
         cell(im.r4), cell(im.r24));
     });
     return h("div", { class: "scroll ck-feed" }, h("table", {}, h("thead", {}, h("tr", {}, ["Heure", "", "Catalyseur", "+4 h", "+24 h"].map((t, i) => h("th", { scope: "col", class: i > 2 ? "num" : null }, t)))), h("tbody", {}, rows)));

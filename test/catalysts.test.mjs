@@ -1,7 +1,7 @@
 // Catalyseurs de la frise du Cockpit : indexation par mots-clés, filtres par calque, fusion sur 30 jours.
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { index, fromNews, fromWhales, fromMacro, whaleAlert, merge, collect, CAT_CFG } from "../lib/catalysts.mjs";
+import { index, fromNews, fromWhales, fromMacro, whaleAlert, merge, collect, CAT_CFG, clusterNews, sameStory, titleTokens, amounts } from "../lib/catalysts.mjs";
 
 const NOW = Date.UTC(2026, 11, 5, 12), H = 3600e3, D = 86400e3;
 const has = (a, ...x) => x.every((k) => a.includes(k));
@@ -82,4 +82,60 @@ test("collect : rassemble les trois calques depuis l'état du serveur", () => {
       calendar: { events: [] }, cot: { markets: [] } } };
   const layers = collect(S, NOW).map((c) => c.layer).sort();
   assert.deepEqual(layers, ["news", "whales", "whales"]);
+});
+
+/* ---------- regroupement des dépêches quasi identiques (lot 3.1) ---------- */
+const nw = (id, min, title, assets, extra = {}) => ({ id: "n:" + id, t: NOW + min * 60e3, layer: "news", kind: "catalyst", title, src: id, url: "https://ex/" + id, assets, ...extra });
+const BTCN = ["BTC", "ETH"];
+
+test("regroupement : même nouvelle reprise par 5 titres FR en 70 min → 1 repère daté de la première, sources listées", () => {
+  const list = [
+    nw("bfm", 68, "Le cours du bitcoin replonge de plus belle et dégringole de 11%: cette fois les marchés ont peur", BTCN),
+    nw("zone", 0, "Le bitcoin plonge de plus de 10%, peur sur la sécurité crypto", BTCN, { hot: true }),
+    nw("parisien", 17, "Alerte américaine sur le chiffrement : le bitcoin perd plus de 10 % de sa valeur", BTCN),
+    nw("figaro", 23, "Le bitcoin plonge de plus de 10 % après une alerte américaine sur le chiffrement", BTCN),
+    nw("bourso", 64, "MARCHÉS-Le bitcoin s'effondre après l'alerte lancée par les géants de l'IA sur le chiffrement", BTCN),
+    { id: "w:1", t: NOW + 5 * 60e3, layer: "whales", kind: "open", title: "baleine", assets: ["BTC"], delta: 2e6 },
+  ];
+  const out = clusterNews(list), news = out.filter((c) => c.layer === "news");
+  assert.equal(news.length, 1); assert.equal(out.length, 2);
+  const c = news[0];
+  assert.equal(c.t, NOW); assert.equal(c.id, "n:zone"); assert.equal(c.title, list[1].title); assert.equal(c.hot, true);
+  assert.deepEqual(c.sources.map((s) => s.src), ["zone", "parisien", "figaro", "bourso", "bfm"]);   // ordre chronologique
+  assert.ok(c.sources.every((s) => s.url && s.title && Number.isFinite(s.t)));
+  assert.ok(!("_tok" in c) && !("_amt" in c));
+  assert.equal(list[0].sources, undefined);   // l'historique brut n'est jamais modifié
+});
+
+test("regroupement : FR / EN et Telegram confondus, signatures de canal ignorées ; fenêtre ±90 min ancrée sur la première", () => {
+  const out = clusterNews([
+    nw("wg1", 0, "BREAKING: 🇺🇸 Federal Reserve raises interest rates by 25bps. @WatcherGuru", ["SPX", "GOLD", "BTC"], { kind: "social" }),
+    nw("wg2", 0, "BREAKING: 🇺🇸 Federal Reserve raises interest rates by 25bps. 🔴Detected Instantly on WG Terminal @WatcherGuru", ["SPX", "GOLD", "BTC"], { kind: "social" }),
+    nw("ct", 1, "🇺🇸 BREAKING: The Federal Reserve has decided to raise interest rates by 25 bps. News | Markets | YouTube", ["SPX", "GOLD", "BTC"], { kind: "social" }),
+    nw("fr", 30, "La Fed relève ses taux de 25 points de base", ["SPX", "GOLD", "BTC"]),
+    // même acteur, autre sujet (pas de rattachement en chaîne) ; puis la même dépêche 95 min après la première : nouveau repère
+    nw("warsh", 56, "JUST IN: Fed Chair Kevin Warsh did not receive an email from President Trump calling for an interest rate cut", ["SPX", "GOLD", "BTC"], { kind: "social" }),
+    nw("late", 95, "Federal Reserve raises interest rates by 25bps, statement shows", ["SPX", "GOLD", "BTC"]),
+  ]).filter((c) => c.layer === "news").sort((a, b) => a.t - b.t);
+  assert.deepEqual(out.map((c) => c.sources?.length ?? 1), [4, 1, 1]);
+  assert.deepEqual(out[0].sources.map((s) => s.src), ["wg1", "wg2", "ct", "fr"]);   // « relève ses taux » = « raises rates »
+  assert.ok(out.some((c) => c.id === "n:warsh" && !c.sources)); assert.ok(out.some((c) => c.id === "n:late" && !c.sources));
+});
+
+test("regroupement : actifs différents, montants différents ou sujets distincts restent séparés", () => {
+  // mêmes mots, actifs différents
+  assert.equal(sameStory(nw("a", 0, "Le pétrole bondit après les frappes", ["OIL"]), nw("b", 5, "Le pétrole bondit après les frappes", ["SPX", "NVDA"])), false);
+  // même tournure, montants différents
+  assert.deepEqual([...amounts("Bitcoin reclaims $50,000")], [50000]); assert.deepEqual([...amounts("KRACH : chute vers 50 000$")], [50000]);
+  assert.deepEqual([...amounts("Over $2 trillion wiped out")], [2e12]); assert.deepEqual([...amounts("3,5 milliards de dollars levés")], [3.5e9]);
+  assert.equal(sameStory(nw("a", 0, "JUST IN: Bitcoin reclaims $50,000.", BTCN), nw("b", 60, "JUST IN: Bitcoin reclaims $1 trillion market cap.", BTCN)), false);
+  assert.equal(sameStory(nw("a", 0, "JUST IN: Bitcoin reclaims $50,000.", BTCN), nw("b", 1, "Bitcoin reclaims $50,000 as shorts get squeezed", BTCN)), true);
+  // sujets distincts sur le même actif
+  assert.equal(sameStory(nw("a", 0, "Nvidia board sued for reinstating Jensen Huang as CEO", ["NVDA", "SPX"]), nw("b", 40, "JD Vance says Nvidia CEO Jensen Huang is not being investigated", ["NVDA", "SPX"])), false);
+  // concepts : synonymes ramenés au même jeton, chiffres ignorés, « Warsh » n'est pas « war »
+  assert.ok(titleTokens("Le bitcoin dégringole").has("↓") && titleTokens("Bitcoin tumbles").has("↓") && titleTokens("Bitcoin tumbles").has("btc"));
+  assert.ok(!titleTokens("Kevin Warsh speaks").has("war"));
+  // calques Baleines / Macro jamais regroupés
+  const m = [{ id: "cot:1", t: NOW, layer: "macro", kind: "cftc", title: "CFTC · Or", assets: ["GOLD"] }, { id: "cot:2", t: NOW, layer: "macro", kind: "cftc", title: "CFTC · Or", assets: ["GOLD"] }];
+  assert.equal(clusterNews(m).length, 2); assert.deepEqual(clusterNews([]), []); assert.deepEqual(clusterNews(null), []);
 });
