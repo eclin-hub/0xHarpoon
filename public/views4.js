@@ -66,7 +66,10 @@ App.views.macro = (() => {
       z.g.replaceChildren(Ch.gauge(m.regime.score, { w: 220 }), h("div", { class: "val " + toneOf(m.regime.score), style: "font-size:1rem" }, m.regime.label));
       z.parts.replaceChildren(...m.regime.parts.map((p) => dbar(p.name, p.text, p.score, spct(p.score), null)));
       Ch.curve(z.curve, m.curve.tenors, [{ name: "Il y a 1 an", color: Ch.C.dim, vals: m.curve.y1, dash: "4 4" }, { name: "Il y a 1 mois", color: Ch.C.violet, vals: m.curve.m1, dash: "6 3" }, { name: "Aujourd'hui", color: Ch.C.cyan, vals: m.curve.now, w: 2.6 }], { height: 200 });
-      const row = (s) => h("tr", {}, h("td", { title: s.label }, s.label), h("td", { class: "num" }, fmtUnit(s, s.last)), h("td", { class: "num " + cls(s.m1) }, fmtChg(s, s.m1)), h("td", { class: "num " + cls(s.y1) }, s.y1 ? fmtChg(s, s.y1) : "—"), h("td", {}, Ch.spark(s.spark, { w: 80, h: 20, color: s.m1 >= 0 ? Ch.C.cyan : Ch.C.violet })));
+      // bi-temporel : valeur arrêtée à s.date, connue seulement à s.available (lib/bitemporal.mjs) — affiché au survol
+      const dts = (t) => new Date(t).toLocaleString("fr-FR", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" });
+      const asOf = (s) => s.available ? `Arrêtée au ${new Date(s.date).toLocaleDateString("fr-FR", { day: "2-digit", month: "2-digit", year: "numeric", timeZone: "UTC" })} · publiée le ${dts(s.available)}${s.availEst ? " (estimée)" : ""} · ${s.availRule || ""}` : null;
+      const row = (s) => h("tr", {}, h("td", { title: s.label }, s.label), h("td", { class: "num", title: asOf(s) }, fmtUnit(s, s.last)), h("td", { class: "num " + cls(s.m1) }, fmtChg(s, s.m1)), h("td", { class: "num " + cls(s.y1) }, s.y1 ? fmtChg(s, s.y1) : "—"), h("td", {}, Ch.spark(s.spark, { w: 80, h: 20, color: s.m1 >= 0 ? Ch.C.cyan : Ch.C.violet })));
       const head = (a) => h("thead", {}, h("tr", {}, a.map((t, i) => h("th", { scope: "col", class: i && i < 4 ? "num" : "" }, t))));
       z.rates.replaceChildren(h("table", { class: "compact" }, head(["Taux", "Dernier", "1 mois", "1 an", ""]), h("tbody", {}, RATES.map((k) => S_(m, k)).filter(Boolean).map(row))));
       z.drv.replaceChildren(h("table", { class: "compact" }, head(["Série", "Dernier", "1 mois", "1 an", "Tendance"]), h("tbody", {}, DRIVERS.map((k) => S_(m, k)).filter(Boolean).map(row))),
@@ -79,7 +82,8 @@ App.views.macro = (() => {
         z.cot.replaceChildren(h("table", { class: "compact" }, head(["Marché", "Net", "", "4 sem.", "Centile 3 ans"]),
           h("tbody", {}, mk.map((c) => h("tr", {}, h("td", {}, h("b", {}, c.name)), h("td", { class: "num mono " + cls(c.net) }, spct(c.net, 1)), h("td", {}, bar(c.net)), h("td", { class: "num mono " + cls(c.w4) }, spct(c.w4, 1)),
             h("td", {}, h("div", { style: "display:flex;align-items:center;gap:6px" }, pc(c.pctl), h("span", { class: "mono " + (c.pctl >= 0.9 || c.pctl <= 0.1 ? "warn" : "muted") }, Math.round(c.pctl * 100)))))))),
-          h("p", { class: "muted", style: "margin:8px 0 0;font-size:.76rem" }, "Rapport du " + new Date(cot.markets[0].date).toLocaleDateString("fr-FR", { day: "numeric", month: "long" }) + " (arrêté au mardi)."));
+          h("p", { class: "muted", style: "margin:8px 0 0;font-size:.76rem" }, "Positions arrêtées au mardi " + new Date(cot.markets[0].date).toLocaleDateString("fr-FR", { day: "numeric", month: "long", timeZone: "UTC" })
+            + (cot.markets[0].available ? ", publiées le " + new Date(cot.markets[0].available).toLocaleString("fr-FR", { weekday: "long", day: "numeric", month: "long", hour: "2-digit", minute: "2-digit" }) + " : rien n'en était connu avant." : " (publication le vendredi suivant).")));
       }
       const groups = {}; for (const s of Object.values(m.series)) (groups[s.group] ??= []).push(s);
       const fams = ["Liquidité", "Taux", "Courbe", "Inflation", "Emploi", "Crédit", "Risque", "Devises", "Matières", "Actions"].filter((g) => groups[g]);

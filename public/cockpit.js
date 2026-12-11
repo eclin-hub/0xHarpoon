@@ -91,7 +91,9 @@ App.views.cockpit = (() => {
   function detailRows(e) {
     const x = [];
     if (e.layer === "whales") x.push(`${usd(Math.abs(e.delta || 0))}${e.flow ? " · " + e.flow : e.side ? " · " + (e.side === "long" ? "acheteur" : "vendeur") : ""}`);
-    if (e.kind === "cftc") x.push(`net spéculatif ${e.net == null ? "—" : sp(e.net)} de l'open interest${e.chg != null ? ` · ${sp(e.chg)} sur la semaine` : ""} · publié le vendredi suivant`);
+    if (e.kind === "cftc") x.push(`net spéculatif ${e.net == null ? "—" : sp(e.net)} de l'open interest${e.chg != null ? ` · ${sp(e.chg)} sur la semaine` : ""}`,
+      // bi-temporel : repère posé à la publication (available_ts = e.t), date d'arrêté des positions (event_ts) rappelée ici
+      Number.isFinite(e.event_ts) ? `positions arrêtées au ${dday(e.event_ts)} · publiées le ${hhmm(e.t)} : repère et variations comptés depuis la publication` : "publié le vendredi suivant l'arrêté du mardi");
     if (e.kind === "calendar") x.push(e.actual ? `publié ${e.actual} (prévu ${e.forecast || "—"}, précédent ${e.previous || "—"})` : `prévu ${e.forecast || "—"} · précédent ${e.previous || "—"}`);
     if (e.themes?.length) x.push("thèmes : " + e.themes.join(", "));
     return x;

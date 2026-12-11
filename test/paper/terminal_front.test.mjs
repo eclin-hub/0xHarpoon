@@ -145,3 +145,10 @@ test("lot 3.1 : la frise publie les catalyseurs regroupés et liste les sources 
   assert.match(srv, /state\.catalysts = catalysts\.merge\(state\.catalysts, catalysts\.collect\(state\)\)/);   // historique brut gardé tel quel
   assert.match(ck, /sources agrégées/); assert.match(ck, /e\.sources\.map/);
 });
+
+test("lot 3.3 : Liquidité & Macro et Cockpit affichent l'arrêté (event_ts) et la publication (available_ts)", () => {
+  const v4 = rd("public/views4.js"), ck = rd("public/cockpit.js"), macro = rd("lib/macro.mjs"), alt = rd("lib/alt.mjs");
+  assert.match(v4, /publiée le \$\{dts\(s\.available\)\}/); assert.match(v4, /cot\.markets\[0\]\.available/);
+  assert.match(ck, /positions arrêtées au \$\{dday\(e\.event_ts\)\}/);
+  assert.match(macro, /fredAvailable\(s\.id, s\.date\)/); assert.match(alt, /available: cftcAvailable\(date\)\.t/);
+});

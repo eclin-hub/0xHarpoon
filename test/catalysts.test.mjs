@@ -58,7 +58,8 @@ test("macro : calendrier à fort impact et 5 relevés CFTC hebdomadaires reconst
   });
   const cal = out.filter((c) => c.kind === "calendar"), cot = out.filter((c) => c.kind === "cftc");
   assert.equal(cal.length, 1); assert.ok(has(cal[0].assets, "SPX", "GOLD", "BTC"));
-  assert.equal(cot.length, 5); assert.equal(cot[1].t, NOW - 10 * D); assert.ok(Math.abs(cot[0].chg - 0.01) < 1e-9);
+  assert.equal(cot.length, 5); assert.equal(cot[1].event_ts, NOW - 10 * D); assert.ok(Math.abs(cot[0].chg - 0.01) < 1e-9);
+  assert.ok(cot.every((c) => c.t > c.event_ts && c.t === c.available_ts));   // posés à la publication (lib/bitemporal.mjs)
 });
 
 test("fusion : dédoublonnage, fenêtre de 30 jours, quota de news par jour, idempotence", () => {
