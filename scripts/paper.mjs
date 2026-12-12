@@ -62,6 +62,7 @@ import { redTeam, logRedTeam } from "../lib/paper/red_team.mjs";
 import { immuneLibrary } from "../lib/paper/immune_evolution.mjs";
 import { liquidationWall } from "../lib/paper/candidates.mjs";
 import { acousticMap, measureCrowdHypnosis, findPolymarketConvexityBugs } from "../lib/paper/orpheus.mjs";
+import { sonarScan } from "../lib/paper/sonar_scan.mjs";
 import { detectWeatherMarkets, fetchWeatherEvents, collectForecasts } from "../lib/paper/weather_oracle.mjs";
 import { runZephyrCycle } from "../lib/paper/weather_strategies.mjs";
 import { appendFile } from "node:fs/promises";
@@ -327,6 +328,11 @@ try {
   // collectés) ; la résonance acoustique des carnets est ajoutée plus bas, une fois les carnets des candidats chargés
   orpheus = { at: new Date(now).toISOString(), convexity: findPolymarketConvexityBugs(cvScan), hypnosis: measureCrowdHypnosis(Object.values(xr.cache?.posts || {}).filter((x) => x.src === "x"), { now }), acoustic: {} };
 } catch (e) { problems.push(`chimera : ${e.message || e}`); }
+// SONAR v2 : audit des échelles de barrières Polymarket (paires dominées nettes de spread, enveloppe de Kou-Wang) et pente β̂
+// des barrières basses BTC / ETH (OU-Kalman irrégulier, NIS à double confirmation). Publié dans sonar.json pour le Cockpit
+// (calque « Tension de queue ») et Ligues & Labo (audit d'échelles). Lecture seule : aucun candidat, aucun ordre. Jamais bloquant.
+let sonar = null;
+try { sonar = sonarScan({ pmHistory: pmHist, pmMarkets: pmi.cache, series: live.series, now }); } catch (e) { problems.push(`sonar : ${e.message || e}`); }
 // contexte de marché des candidats Hyperliquid (tendance 24 h / 7 j, position dans le range 7 j, déséquilibre du carnet) :
 // ajouté à leurs métriques avant le vote (market_context.mjs). Jamais bloquant.
 try {
@@ -454,6 +460,7 @@ const summary = {
     traps: Object.entries(eco).filter(([, x]) => Math.abs(x.trap_score) >= 0.2).map(([c, x]) => `${c} ${x.trap_score}${x.dynamic ? "" : " (statique)"}`),
     redTeam: dionysosPub.redTeam.total ? `${dionysosPub.redTeam.vetoes} veto(s), ${dionysosPub.redTeam.halved} taille(s) ÷ 2 sur ${dionysosPub.redTeam.total}` : "aucun ordre examiné" },
   zephyr: zephyrSummary,
+  sonar: sonar ? { ...sonar.stats, shifts: Object.fromEntries(Object.entries(sonar.beta).map(([k, b]) => [k, b.shifts.length])) } : null,
   chimera: chimera ? { spectral: spectral?.regime ?? null, absorption: spectral?.absorption ?? null, blockTechShorts: !!spectral?.blockTechShorts, ...chimera.stats,
     top: chimera.top.map((a) => `${a.side} ${a.q.slice(0, 50)} ΔP=${a.dP} z=${a.z}`), injected: chimera.injected, bayes: bayesMult,
     levy: { pairs: (chimera.levy?.assets?.pairs || []).slice(0, 3).map((x) => `${x.leader} → ${x.follower} ${x.score}`), books: Object.entries(chimera.levy?.books || {}).filter(([, x]) => x.leader).map(([c, x]) => `${c} ${x.leader} ${x.score}`) } } : null,
@@ -491,6 +498,7 @@ if (!dry) {
   await store.writeJson(FILES.leagueMarket, live);
   if (ledger) await store.writeJson(FILES.ledger, ledger);
   await store.writeJson(FILES.regimeCache, regimeCache);
+  if (sonar) await store.writeJson(FILES.sonar, sonar);
   if (chimera) await store.writeJson(FILES.crossVenue, { ...chimera, dionysos: dionysosPub, ...(orpheus ? { orpheus } : {}) });
   if (ecoState) await store.writeJson(FILES.ecology, ecoState);
   if (zephyr) await store.writeJson(FILES.zephyrState, zephyr);
