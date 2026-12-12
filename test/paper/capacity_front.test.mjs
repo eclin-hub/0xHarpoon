@@ -81,9 +81,34 @@ test("encart : compteur de couverture du journal OI/impact, part de saut ex-ante
   assert.equal(full.tape.ready, true); assert.match(full.tape.note, /contraction réelle/);
   assert.equal(CC.model(base).tape, null);
   assert.equal(short.rows[0].jump, "42 %"); assert.equal(short.rows[0].jumpHigh, true); assert.equal(short.rows[1].jumpHigh, false);
-  assert.match(rd("public/main.js"), /Greek\.row\(\["Impact √", "capacity_frontier"\], \["Saut ex-ante", "jump_regime"\]\)/);
+  assert.match(rd("public/main.js"), /Greek\.row\(\["Impact √", "capacity_frontier"\], \["Saut ex-ante", "jump_regime"\], \["Hamilton", "hamilton_regime"\]\)/);
   const c = vm.createContext({}); vm.runInContext(rd("public/greek_text.js") + "\nglobalThis.G = GreekText;", c);
   const o = c.G.omega.jump_regime;
   for (const part of ["mech", "read", "trap"]) assert.ok(o[part]?.length > 200, part);
   assert.match(o.mech, /RV − BV|BV = \(π\/2\)/); assert.match(o.read, /35 %/); assert.match(o.trap, /conditionnement ex-post/);
+});
+
+test("encart : P(désendettement) et régime de Hamilton, asymétrie signée par actif, taille du journal, fiche Ω", () => {
+  const m = CC.model({ regime: { pDeleveraging: 0.72, regime: "DELEVERAGING", days: 29 }, tape: { days: 3, needDays: 7, bytes: 3763414 },
+    frontier: [{ symbol: "X", rank: 9, netEdge: -0.002, signedJumpRatio: 0.31 }, { symbol: "Z", rank: 11, netEdge: -0.002, signedJumpRatio: -0.4 }, { symbol: "W", rank: 12, netEdge: -0.002 }] });
+  assert.equal(m.regime.p, "72 %"); assert.equal(m.regime.label, "désendettement"); assert.equal(m.regime.tone, "down"); assert.match(m.regime.note, /Hamilton causal, panier top 5, 29 j/);
+  assert.equal(m.tape.size, "3,76 Mo"); assert.equal(CC.mo(3199), "3 ko"); assert.equal(CC.mo(0), null);
+  assert.deepEqual(m.rows.map((r) => [r.sjr, r.sjrHigh]), [["+0,31", true], ["−0,40", false], ["—", false]]);
+  assert.equal(CC.model({ frontier: [] }).regime, null);
+  const c = vm.createContext({}); vm.runInContext(rd("public/greek_text.js") + "\nglobalThis.G = GreekText;", c);
+  const o = c.G.omega.hamilton_regime;
+  for (const part of ["mech", "read", "trap"]) assert.ok(o[part]?.length > 300, part);
+  assert.match(o.mech, /RS\+/); assert.match(o.mech, /probabilité filtrée/); assert.match(o.read, /500 rotations/); assert.match(o.read, /p < 0,05/); assert.match(o.trap, /après coup/);
+});
+
+test("scanner : régime causal du panier top 5 sur les jours complets, asymétrie signée par actif", async () => {
+  const { top5Regime } = await import("../../lib/paper/capacity_scan.mjs");
+  const D = 86400e3, T0 = Date.UTC(2026, 10, 1), n = 30 * 24;
+  const mkS = (drift) => ({ t: Array.from({ length: n }, (_, i) => T0 + i * 3600e3 + 600e3), c: Array.from({ length: n }, (_, i) => 100 * Math.exp((drift * i) / 24)) });
+  const down = top5Regime({ A: mkS(-0.03), B: mkS(-0.03) }, ["A", "B"], T0 + 30 * D + 5 * 3600e3);
+  assert.equal(down.regime, "DELEVERAGING"); assert.ok(down.pDeleveraging > 0.9); assert.ok(down.days >= 27); assert.equal(down.asOf, new Date(T0 + 30 * D).toISOString());
+  assert.equal(top5Regime({ A: mkS(0.03) }, ["A"], T0 + 30 * D).regime, "EXPANSION");
+  const late = mkS(-0.03); for (let i = n - 12; i < n; i++) late.c[i] = 1000;                         // barres du jour en cours : ignorées
+  assert.equal(top5Regime({ A: late }, ["A"], T0 + 30 * D - 1).pDeleveraging, top5Regime({ A: mkS(-0.03) }, ["A"], T0 + 30 * D - 1).pDeleveraging);
+  assert.equal(top5Regime({}, ["A"], T0), null); assert.equal(top5Regime({ A: { t: [T0], c: [1] } }, ["A"], T0 + 3 * D), null);
 });
