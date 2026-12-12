@@ -117,6 +117,22 @@ const AllocCore = (() => {
     return { rows, total: { trades: sum("trades"), covered: sum("covered"), estimated: sum("estimated"), net: sum("net"), cNet, gross, fees: sum("fees"), exec: sum("exec"), cost,
       ofGross: gross > 0 ? cost / gross : null, ofNet: Math.abs(cNet) > 1e-9 ? cost / Math.abs(cNet) : null } };
   }
-  return { DEF, pockets, target, drift, capWeights, sd, dailyReturns, correlation, tradeCost, costs };
+  // Repère diagnostique Kelly rétréci plafonné (KellyCore, miroir de lib/cost_drag.mjs) : μ_net = rendement journalier moyen
+  // du livre D2, Σ par paires sur les jours communs (≥ 7), κ = 0,25, δ = 0,50, réserve 10 %, plafond 40 %. Distinct des poids
+  // actifs, jamais appliqué. Poches de moins de 7 jours : hors repère (poids 0). t = μ / (σ / √jours) pour juger le bruit.
+  const KELLY = Object.freeze({ kellyFraction: 0.25, shrinkage: 0.5, reserve: 0.1, maxWeight: 0.4, minDays: 7, minCommon: 7 });
+  function kelly(P, K = (typeof KellyCore !== "undefined" ? KellyCore : null), o = KELLY) {
+    if (!K || !P.length) return null;
+    const D = P.map((p) => dailyReturns(p.entry)), ok = D.map((d) => Object.keys(d).length >= o.minDays), idx = P.map((_, i) => i).filter((i) => ok[i]);
+    if (!idx.length) return { rows: P.map((p) => ({ id: p.id, name: p.name, w: 0, days: Object.keys(dailyReturns(p.entry)).length, mu: null, t: null, eligible: false })), cash: 1, opt: o, n: 0 };
+    const DK = idx.map((i) => D[i]), mu = DK.map((d) => { const v = Object.values(d); return v.reduce((x, y) => x + y, 0) / v.length; });
+    const { cov } = K.pairwiseCovariance(DK, { minCommon: o.minCommon });
+    const r = K.solve({ muNet: mu, cov, kellyFraction: o.kellyFraction, shrinkage: o.shrinkage, reserve: o.reserve, maxWeight: o.maxWeight });
+    const rows = P.map((p, i) => { const k = idx.indexOf(i), days = Object.keys(D[i]).length;
+      return k < 0 ? { id: p.id, name: p.name, w: 0, days, mu: null, t: null, eligible: false }
+        : { id: p.id, name: p.name, w: r.weights[k], days, mu: mu[k], t: cov[k][k] > 0 ? mu[k] / Math.sqrt(cov[k][k] / days) : null, eligible: true, capped: r.weights[k] >= o.maxWeight - 1e-9 }; });
+    return { rows, cash: r.cashWeight, opt: o, n: idx.length, noisy: rows.some((x) => x.eligible && x.t != null && Math.abs(x.t) < 2) };
+  }
+  return { DEF, KELLY, pockets, target, drift, capWeights, sd, dailyReturns, correlation, tradeCost, costs, kelly };
 })();
 if (typeof module !== "undefined") module.exports = AllocCore;

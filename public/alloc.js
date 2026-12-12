@@ -61,7 +61,7 @@ App.views.alloc = (() => {
   }
 
   // Bloc compact : corrélation glissante des rendements journaliers entre poches D3, et part des coûts dans le PnL
-  function riskCostPanel(P) {
+  function riskCostPanel(P, Tgt) {
     const C = AllocCore.correlation(P), K = AllocCore.costs(P), usd = (x) => (Number.isFinite(x) ? (x < 0 ? "−" : "") + Math.abs(x).toLocaleString("fr-FR", { maximumFractionDigits: 0 }) + " $" : "—");
     const rho = (r) => (r == null ? "—" : (r < 0 ? "−" : "") + Math.abs(r).toFixed(2).replace(".", ","));
     const corr = P.length < 2 ? h("p", { class: "muted", style: "margin:0;font-size:.8rem" }, "Une seule poche D3 : pas de corrélation à mesurer.")
@@ -79,7 +79,22 @@ App.views.alloc = (() => {
       h("h3", { class: "muted", style: "margin:12px 0 6px;font-size:.8rem;font-weight:600" }, "Frais et spreads dans le PnL"),
       h("div", { class: "scroll" }, h("table", {}, h("thead", {}, h("tr", {}, ["Poche", "PnL net", "Frais", "Spread / glissement", "Part du brut", "Rapport au net"].map((t, i) => h("th", { scope: "col", class: i ? "num" : null }, t)))),
         h("tbody", {}, costRows, K.rows.length > 1 ? h("tr", { class: "muted" }, h("td", {}, h("b", {}, "Ensemble"), h("span", { class: "sub2" }, `trades couverts : net ${usd(T.cNet)}, brut ${usd(T.gross)}`)),
-          h("td", { class: "num" }, usd(T.net)), h("td", { class: "num" }, usd(T.fees)), h("td", { class: "num" }, usd(T.exec)), h("td", { class: "num" }, pc(T.ofGross, 0)), h("td", { class: "num" }, pc(T.ofNet, 0))) : null))));
+          h("td", { class: "num" }, usd(T.net)), h("td", { class: "num" }, usd(T.fees)), h("td", { class: "num" }, usd(T.exec)), h("td", { class: "num" }, pc(T.ofGross, 0)), h("td", { class: "num" }, pc(T.ofNet, 0))) : null))),
+      kellyBlock(P, Tgt));
+  }
+
+  // Repère diagnostique : poids Kelly rétréci plafonné face aux poids actifs (jamais appliqués)
+  function kellyBlock(P, Tgt) {
+    const Kl = AllocCore.kelly(P); if (!Kl) return null;
+    const o = Kl.opt, act = Object.fromEntries((Tgt?.rows || []).map((r) => [r.id, r.w]));
+    const tt = (x) => (x == null ? "—" : (x < 0 ? "−" : "") + Math.abs(x).toFixed(2).replace(".", ","));
+    const rows = Kl.rows.map((r) => h("tr", {}, h("td", {}, h("b", {}, r.name), h("span", { class: "sub2" }, r.eligible ? `${r.days} jours · μ ${spc(r.mu, 2)} / jour · t ${tt(r.t)}` : `${r.days} jours < ${o.minDays} : hors repère`)),
+      h("td", { class: "num" }, pc(act[r.id])), h("td", { class: "num" + (r.capped ? " warn" : "") }, r.eligible ? pc(r.w) : "—")));
+    rows.push(h("tr", { class: "muted" }, h("td", {}, h("b", {}, "Réserve cash")), h("td", { class: "num" }, pc(Tgt?.reserve)), h("td", { class: "num" }, pc(Kl.cash))));
+    return h("div", { class: "kelly-ref" },
+      h("h3", { class: "muted", style: "margin:12px 0 6px;font-size:.8rem;font-weight:600" }, "Repère diagnostique · Kelly rétréci plafonné ", Greek.omega("kelly_shrunk")),
+      h("p", { class: "muted", style: "margin:0 0 6px;font-size:.76rem" }, `κ = ${String(o.kellyFraction).replace(".", ",")} · δ = ${String(o.shrinkage).replace(".", ",")} · réserve ≥ ${pc(o.reserve, 0)} · plafond ${pc(o.maxWeight, 0)} par poche · distinct des poids actifs, jamais appliqué${Kl.noisy ? " · |t| < 2 : rendements moyens encore indiscernables du bruit, les plafonds décident plus que l'estimation" : ""}`),
+      h("div", { class: "scroll" }, h("table", {}, h("thead", {}, h("tr", {}, ["Poche", "Poids actif", "Kelly rétréci"].map((t, i) => h("th", { scope: "col", class: i ? "num" : null }, t)))), h("tbody", {}, rows))));
   }
 
   function render() {
@@ -89,7 +104,7 @@ App.views.alloc = (() => {
     const P = AllocCore.pockets(D.lg);
     if (!P.length) return z.box.replaceChildren(empty("Aucun champion en D3 : rien à allouer pour l'instant, tout reste en réserve."));
     const T = AllocCore.target(P, { capital: st.capital, overrides: st.overrides });
-    z.box.replaceChildren(targetPanel(T), driftPanel(T), riskCostPanel(P),
+    z.box.replaceChildren(targetPanel(T), driftPanel(T), riskCostPanel(P, T),
       h("p", { class: "disclaimer" }, "Outil d'aide au dimensionnement à partir de livres virtuels : ce n'est pas un conseil en investissement. Les performances passées des stratégies ne préjugent pas de leurs performances futures."));
   }
   return {

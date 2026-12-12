@@ -196,7 +196,7 @@ test("Lot 3.4 · allocation : corrélation glissante des rendements journaliers 
   assert.deepEqual([E0.covered, E0.ofGross, E0.ofNet], [0, null, null]);
   // la vue : bloc compact branché dans le rendu, mention explicite d'un échantillon insuffisant
   const v = rd("public/alloc.js");
-  assert.match(v, /riskCostPanel\(P\)/); assert.match(v, /échantillon insuffisant/); assert.match(v, /AllocCore\.costs\(P\)/);
+  assert.match(v, /riskCostPanel\(P, T\)/); assert.match(v, /échantillon insuffisant/); assert.match(v, /AllocCore\.costs\(P\)/);
 });
 
 test("mise en page : jauge + barres repliables (Régime de marché) et titres de panneau rétrécissables (rangée de grecs)", () => {
