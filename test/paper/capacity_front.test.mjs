@@ -81,7 +81,7 @@ test("encart : compteur de couverture du journal OI/impact, part de saut ex-ante
   assert.equal(full.tape.ready, true); assert.match(full.tape.note, /contraction réelle/);
   assert.equal(CC.model(base).tape, null);
   assert.equal(short.rows[0].jump, "42 %"); assert.equal(short.rows[0].jumpHigh, true); assert.equal(short.rows[1].jumpHigh, false);
-  assert.match(rd("public/main.js"), /Greek\.row\(\["Impact √", "capacity_frontier"\], \["Saut ex-ante", "jump_regime"\], \["Hamilton", "hamilton_regime"\]\)/);
+  assert.match(rd("public/main.js"), /Greek\.row\(\["Impact √", "capacity_frontier"\], \["Saut ex-ante", "jump_regime"\], \["Hamilton", "hamilton_regime"\]/);
   const c = vm.createContext({}); vm.runInContext(rd("public/greek_text.js") + "\nglobalThis.G = GreekText;", c);
   const o = c.G.omega.jump_regime;
   for (const part of ["mech", "read", "trap"]) assert.ok(o[part]?.length > 200, part);
@@ -111,4 +111,30 @@ test("scanner : régime causal du panier top 5 sur les jours complets, asymétri
   const late = mkS(-0.03); for (let i = n - 12; i < n; i++) late.c[i] = 1000;                         // barres du jour en cours : ignorées
   assert.equal(top5Regime({ A: late }, ["A"], T0 + 30 * D - 1).pDeleveraging, top5Regime({ A: mkS(-0.03) }, ["A"], T0 + 30 * D - 1).pDeleveraging);
   assert.equal(top5Regime({}, ["A"], T0), null); assert.equal(top5Regime({ A: { t: [T0], c: [1] } }, ["A"], T0 + 3 * D), null);
+});
+
+test("encart : verdict corrigé de l'audit CGM, N_eff jour / actif, statut réel du journal v2, fiche Ω Kish-CGM", async () => {
+  const { CAPACITY_AUDIT } = await import("../../lib/paper/capacity_scan.mjs");
+  const m = CC.model({ audit: JSON.parse(JSON.stringify(CAPACITY_AUDIT)), tape: { days: 1, needDays: 7, format: 2, bytes: 3763414, gzipBytes: 1099670 }, frontier: [] });
+  assert.equal(m.audit.verdict, "REJETER"); assert.equal(m.audit.tone, "down"); assert.match(m.audit.headline, /piste close/);
+  assert.equal(m.audit.neff, "N_eff 19,8 j / 11,0 actifs (70 trades)");
+  assert.equal(m.audit.cells, "(a) EN OBSERVATION · (b) REJETER · placebo 0,71 · (c) EN OBSERVATION");
+  assert.match(m.audit.neutral, /neutre en dollar : −0,07 % \[−0,53 ; \+0,39\] avant, −0,17 % \[−0,47 ; \+0,13\] après le 01\/10/);
+  assert.equal(m.tape.size, "format v2 · 3,76 Mo · 1,10 Mo gzip");
+  assert.equal(CC.model({ frontier: [] }).audit, null);
+  assert.match(rd("public/main.js"), /\["N_eff · CGM", "cluster_inference"\]\)/);
+  const c = vm.createContext({}); vm.runInContext(rd("public/greek_text.js") + "\nglobalThis.G = GreekText;", c);
+  const o = c.G.omega.cluster_inference;
+  for (const part of ["mech", "read", "trap"]) assert.ok(o[part]?.length > 300, part);
+  assert.match(o.mech, /N_eff = \(Σ W_g\)² \/ Σ W_g²/); assert.match(o.mech, /intersection/); assert.match(o.read, /≈ 8,5/); assert.match(o.read, /20/); assert.match(o.trap, /neutre en dollar/);
+});
+
+test("scanner : journal publié avec format, taille brute et gzip ; audit recopié tel quel", async () => {
+  const { capacityScan, CAPACITY_AUDIT } = await import("../../lib/paper/capacity_scan.mjs");
+  const { updateMicroTape } = await import("../../lib/paper/perp_micro_tape.mjs");
+  const tape = updateMicroTape(null, { BTC: { coin: "BTC", mark: 100, mid: 100.01, vol: 1e9, oi: 1e9, funding: 1e-5, impact: [99.99, 100.03] } }, Date.UTC(2026, 11, 12, 14, 10));
+  const d = capacityScan({ markets: {}, tape, now: 0 });
+  assert.equal(d.tape.format, 2); assert.equal(d.tape.bytes, JSON.stringify(tape).length); assert.ok(d.tape.gzipBytes > 0 && d.tape.gzipBytes < d.tape.bytes + 40);
+  assert.equal(d.audit, CAPACITY_AUDIT); assert.ok(Object.isFrozen(CAPACITY_AUDIT.cells[0]));
+  assert.deepEqual(capacityScan({ markets: {}, now: 0 }).tape, { days: 0, needDays: 7, symbols: 0, format: null, bytes: 0, gzipBytes: 0 });
 });

@@ -26,6 +26,7 @@ App.views.capacity = (() => {
       h("td", { class: "num" }, r.tail), h("td", { class: "num " + r.tone }, r.ratio), h("td", { class: "num" + (r.jumpHigh ? " warn" : " muted") }, r.jump), h("td", { class: "num" + (r.sjrHigh ? " warn" : " muted") }, r.sjr), h("td", { class: "num" + (r.signalOn ? " warn" : " muted") }, r.signal)));
     z.box.replaceChildren(...[
       h("p", { class: "muted cap-meta" }, [m.ticket, when ? `relevé du ${when}` : null].filter(Boolean).join(" · ")),
+      m.audit ? h("p", { class: "cap-meta" }, h("span", { class: "muted" }, "Audit CGM "), h("b", { class: m.audit.tone }, m.audit.verdict), h("span", { class: "muted" }, " · " + [m.audit.headline, m.audit.neff, m.audit.cells, m.audit.neutral].filter(Boolean).join(" · "))) : null,
       m.regime ? h("p", { class: "cap-meta" }, h("span", { class: "muted" }, "P(désendettement) "), h("b", { class: m.regime.tone }, `${m.regime.p} · ${m.regime.label}`), h("span", { class: "muted" }, " · " + m.regime.note)) : null,
       m.tape ? h("p", { class: "cap-meta" }, h("b", { class: m.tape.ready ? "up" : "warn" }, m.tape.label), h("span", { class: "muted" }, " · " + [m.tape.size, m.tape.note].filter(Boolean).join(" · "))) : null,
       m.rows.length ? h("div", { class: "scroll" }, h("table", { class: "cap-table" },

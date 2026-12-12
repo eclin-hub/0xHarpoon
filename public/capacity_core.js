@@ -23,7 +23,14 @@ const CapacityCore = (() => {
       // régime causal de Hamilton sur le panier top 5 (probabilité filtrée, jours complets seulement)
       regime: d.regime && Number.isFinite(d.regime.pDeleveraging) ? { state: d.regime.regime, label: REGIME[d.regime.regime] || d.regime.regime, p: pc(d.regime.pDeleveraging, 0),
         tone: d.regime.regime === "DELEVERAGING" ? "down" : d.regime.regime === "EXPANSION" ? "up" : "muted", note: `filtre de Hamilton causal, panier top 5, ${d.regime.days} j` } : null,
-      tape: d.tape ? { label: `journal OI/impact ${nf(Math.min(d.tape.days ?? 0, 99), 1)} / ${d.tape.needDays ?? 7} j`, size: mo(d.tape.bytes), ready: (d.tape.days ?? 0) >= (d.tape.needDays ?? 7),
+      // dernier audit à double regroupement (verdict pré-enregistré corrigé, N_eff de Kish jour / actif)
+      audit: d.audit?.cells?.length ? (() => { const a = d.audit.cells[0], dn = d.audit.dollarNeutral, V = { REJETER: "REJETER", EN_OBSERVATION: "EN OBSERVATION", PROMOUVOIR_EN_D1: "PROMOUVOIR EN D1" };
+        return { verdict: V[d.audit.verdict] || d.audit.verdict, tone: d.audit.verdict === "REJETER" ? "down" : d.audit.verdict === "PROMOUVOIR_EN_D1" ? "up" : "warn", headline: d.audit.headline || "",
+          neff: `N_eff ${nf(a.nEffTime, 1)} j / ${nf(a.nEffEntity, 1)} actifs (${a.n} trades)`,
+          cells: d.audit.cells.map((c) => `(${c.id}) ${V[c.verdict] || c.verdict}${Number.isFinite(c.placeboP) ? ` · placebo ${nf(c.placeboP, 2)}` : ""}`).join(" · "),
+          neutral: dn ? `neutre en dollar : ${sgn(dn.meanPre * 100)} % [${sgn(dn.loPre * 100)} ; ${sgn(dn.hiPre * 100)}] avant, ${sgn(dn.meanPost * 100)} % [${sgn(dn.loPost * 100)} ; ${sgn(dn.hiPost * 100)}] après le 01/10` : "",
+          at: d.audit.at }; })() : null,
+      tape: d.tape ? { label: `journal OI/impact ${nf(Math.min(d.tape.days ?? 0, 99), 1)} / ${d.tape.needDays ?? 7} j`, size: [d.tape.format ? `format v${d.tape.format}` : null, mo(d.tape.bytes), d.tape.gzipBytes ? `${mo(d.tape.gzipBytes)} gzip` : null].filter(Boolean).join(" · ") || null, ready: (d.tape.days ?? 0) >= (d.tape.needDays ?? 7),
         note: (d.tape.days ?? 0) >= (d.tape.needDays ?? 7) ? "signal sur la contraction réelle d'open interest" : "en attendant : repli sur le dégonflement du funding" } : null,
       rejected: d.rejected?.count ? `${d.rejected.count} hors top 5 écartés : ` + Object.entries(d.rejected.reasons || {}).sort((a, b) => b[1] - a[1]).map(([k, n]) => `${n} ${REASONS[k] || k}`).join(", ") : "",
       // ordre de l'agent (frontierOrder) : edges nets positifs par ratio, puis edges négatifs par edge net et queue fine
