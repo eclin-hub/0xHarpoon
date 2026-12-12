@@ -63,6 +63,7 @@ import { immuneLibrary } from "../lib/paper/immune_evolution.mjs";
 import { liquidationWall } from "../lib/paper/candidates.mjs";
 import { acousticMap, measureCrowdHypnosis, findPolymarketConvexityBugs } from "../lib/paper/orpheus.mjs";
 import { sonarScan } from "../lib/paper/sonar_scan.mjs";
+import { capacityScan, capacityCandidates } from "../lib/paper/capacity_scan.mjs";
 import { detectWeatherMarkets, fetchWeatherEvents, collectForecasts } from "../lib/paper/weather_oracle.mjs";
 import { runZephyrCycle } from "../lib/paper/weather_strategies.mjs";
 import { appendFile } from "node:fs/promises";
@@ -333,6 +334,13 @@ try {
 // (calque « Tension de queue ») et Ligues & Labo (audit d'échelles). Lecture seule : aucun candidat, aucun ordre. Jamais bloquant.
 let sonar = null;
 try { sonar = sonarScan({ pmHistory: pmHist, pmMarkets: pmi.cache, series: live.series, now }); } catch (e) { problems.push(`sonar : ${e.message || e}`); }
+// frontière de capacité (perps crypto hors top 5 assez profonds pour un ticket de 1 000 €) : carnets des seuls candidats
+let capacity = null;
+try {
+  let capBooks = { ...extra.hlBooks, ...ecoBooks };
+  if (!noNet) { const cb = await collectBooks(capacityCandidates(extra.markets), fetchL2Book, { have: capBooks }); capBooks = { ...capBooks, ...cb.books }; if (cb.errors.length) problems.push(`capacité · carnets : ${cb.errors.slice(0, 3).join(" ; ")}`); }
+  capacity = capacityScan({ markets: extra.markets, series: live.series, books: capBooks, now });
+} catch (e) { problems.push(`capacité : ${e.message || e}`); }
 // contexte de marché des candidats Hyperliquid (tendance 24 h / 7 j, position dans le range 7 j, déséquilibre du carnet) :
 // ajouté à leurs métriques avant le vote (market_context.mjs). Jamais bloquant.
 try {
@@ -460,6 +468,7 @@ const summary = {
     traps: Object.entries(eco).filter(([, x]) => Math.abs(x.trap_score) >= 0.2).map(([c, x]) => `${c} ${x.trap_score}${x.dynamic ? "" : " (statique)"}`),
     redTeam: dionysosPub.redTeam.total ? `${dionysosPub.redTeam.vetoes} veto(s), ${dionysosPub.redTeam.halved} taille(s) ÷ 2 sur ${dionysosPub.redTeam.total}` : "aucun ordre examiné" },
   zephyr: zephyrSummary,
+  capacity: capacity ? { frontier: capacity.frontier.length, rejected: capacity.rejected.count } : null,
   sonar: sonar ? { ...sonar.stats, shifts: Object.fromEntries(Object.entries(sonar.beta).map(([k, b]) => [k, b.shifts.length])) } : null,
   chimera: chimera ? { spectral: spectral?.regime ?? null, absorption: spectral?.absorption ?? null, blockTechShorts: !!spectral?.blockTechShorts, ...chimera.stats,
     top: chimera.top.map((a) => `${a.side} ${a.q.slice(0, 50)} ΔP=${a.dP} z=${a.z}`), injected: chimera.injected, bayes: bayesMult,
@@ -499,6 +508,7 @@ if (!dry) {
   if (ledger) await store.writeJson(FILES.ledger, ledger);
   await store.writeJson(FILES.regimeCache, regimeCache);
   if (sonar) await store.writeJson(FILES.sonar, sonar);
+  if (capacity) await store.writeJson(FILES.capacity, capacity);
   if (chimera) await store.writeJson(FILES.crossVenue, { ...chimera, dionysos: dionysosPub, ...(orpheus ? { orpheus } : {}) });
   if (ecoState) await store.writeJson(FILES.ecology, ecoState);
   if (zephyr) await store.writeJson(FILES.zephyrState, zephyr);
