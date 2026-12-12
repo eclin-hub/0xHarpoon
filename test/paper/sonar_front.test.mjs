@@ -68,6 +68,7 @@ test("Ligues & Labo : bloc d'audit d'échelles intégré sous les ligues (pas de
   assert.match(snap, /"live_feed\.js", "sonar_core\.js", "sonar\.js"/);
   assert.match(store, /sonar: "sonar\.json"/); assert.match(store, /"shadow_opt\.json", "sonar\.json"/);
   assert.match(view, /spread ≤ 0,04/); assert.doesNotMatch(view, /localStorage/);
+  assert.match(view, /replaceChildren\(\.\.\.\[[\s\S]*\]\.filter\(Boolean\)\)/);                        // sans fichier : pas de texte « null »
   assert.match(rd("scripts/paper.mjs"), /try \{ sonar = sonarScan\(\{ pmHistory: pmHist, pmMarkets: pmi\.cache, series: live\.series, now \}\); \} catch/);
 });
 

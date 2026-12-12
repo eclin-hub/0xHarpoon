@@ -54,11 +54,12 @@ App.views.sonar = (() => {
     z.drawn = D.at;
     const m = SonarCore.model(D.data);
     const when = m.at ? new Date(m.at).toLocaleString("fr-FR", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" }) : null;
-    z.box.replaceChildren(
+    // replaceChildren insère null comme texte « null » : on filtre les blocs absents
+    z.box.replaceChildren(...[
       m.empty ? empty(D.err ? `Données SONAR indisponibles (${D.err}).` : "Aucune famille multi-barrières active pour l'instant (barreaux cotés avec un spread ≤ 0,04) : la liste se remplit au cycle horaire de l'agent.")
         : h("div", { class: "kpis" }, kpi("Échelles actives", String(m.stats.ladders), when ? `relevé du ${when}` : null), kpi("Barreaux", String(m.stats.rungs)),
           kpi("Paires dominées", String(m.stats.pairs), "niveau 1, nettes de spread", m.stats.pairs ? "up" : ""), kpi("Barreaux externes surcotés", String(m.stats.outer), "au-delà de l'enveloppe Kou-Wang", m.stats.outer ? "warn" : "")),
-      m.empty ? null : h("div", { class: "sonar-grid" }, m.ladders.slice(0, 8).map(card)));
+      m.empty ? null : h("div", { class: "sonar-grid" }, m.ladders.slice(0, 8).map(card))].filter(Boolean));
   }
   return {
     init(box) { z.box = h("div", { class: "sonar", style: "display:flex;flex-direction:column;gap:var(--gap)" }); box.append(z.box); render(); load(true).then(render); },
