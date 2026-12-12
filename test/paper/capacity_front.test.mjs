@@ -1,0 +1,75 @@
+// Frontière de capacité côté agent (capacity_scan.mjs) et interface (capacity_core.js sous vm, encart de Ligues & Labo, fiche Ω).
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import vm from "node:vm";
+import { capacityScan, capacityCandidates, halfSpreadOf, CAPACITY_CFG } from "../../lib/paper/capacity_scan.mjs";
+import { HL_BASE_FUNDING } from "../../lib/capacity_frontier.mjs";
+
+const rd = (f) => readFileSync(new URL("../../" + f, import.meta.url), "utf8");
+const mk = (coin, vol, extra = {}) => ({ coin, mark: 10, vol, funding: HL_BASE_FUNDING, oi: vol / 2, ...extra });
+const serie = (n = 200, amp = 0.01, funding = null) => ({ c: Array.from({ length: n }, (_, i) => 10 * Math.exp((i % 2 ? 1 : -1) * amp * (i > 0))), funding: funding ?? Array(n).fill(HL_BASE_FUNDING) });
+const book = (half) => ({ bids: [[10 * (1 - half), 5]], asks: [[10 * (1 + half), 5]] });
+const MARKETS = Object.fromEntries([
+  mk("BTC", 3e9), mk("ETH", 8e8), mk("HYPE", 2e8), mk("ZEC", 1.9e8), mk("SOL", 1.5e8),
+  mk("NEAR", 3e7), mk("XMR", 2.5e7), mk("AAVE", 2e7), mk("STRK", 1.2e7), mk("TINY", 2e6), mk("NOHIST", 9e6),
+  mk("xyz:NVDA", 5e8), { coin: "xyz:EUR", mark: 1.16, vol: 1e7 },
+].map((m) => [m.coin, m]));
+
+test("candidats : rangs > 5 au volume suffisant, actions xyz exclues", () => {
+  assert.deepEqual(capacityCandidates(MARKETS), ["NEAR", "XMR", "AAVE", "STRK", "NOHIST"]);
+  assert.equal(halfSpreadOf(book(0.001)).toFixed(6), "0.001000"); assert.equal(halfSpreadOf({ bids: [], asks: [] }), null);
+});
+
+test("scan : frontière éligible triée par ratio, motifs de rejet, ticket converti en dollars, top 5 exclu", () => {
+  const fu = Array(200).fill(HL_BASE_FUNDING); for (let k = 180; k < 184; k++) fu[k] = 6 * HL_BASE_FUNDING; fu[184] = HL_BASE_FUNDING;   // signal à 184
+  const series = { NEAR: serie(200, 0.004, fu), XMR: serie(200, 0.02), AAVE: serie(200, 0.008), STRK: serie(200, 0.01), TINY: serie() };
+  const books = { NEAR: book(0.0002), XMR: book(0.0005), AAVE: book(0.004), STRK: book(0.0003) };
+  const d = capacityScan({ markets: MARKETS, series, books, now: Date.UTC(2026, 11, 12, 10), cfg: { ...CAPACITY_CFG, grossEdge: 0.004 } });
+  assert.equal(d.cfg.orderUsd, 1160); assert.deepEqual(d.top5.map((t) => t.symbol), ["BTC", "ETH", "HYPE", "ZEC", "SOL"]);
+  assert.deepEqual(d.frontier.map((r) => r.symbol), ["NEAR", "STRK", "XMR"]);                         // queue fine et coût bas d'abord
+  const flat = capacityScan({ markets: MARKETS, series, books, now: 0 });                             // edge brut 0 : edge net = − coût
+  assert.deepEqual(flat.frontier.map((r) => r.symbol), ["NEAR", "STRK", "XMR"]);                      // le moins cher d'abord, jamais la queue la plus épaisse
+  assert.ok(d.frontier.every((r, i, a) => i === 0 || a[i - 1].ratio >= r.ratio));
+  assert.deepEqual(d.rejected.reasons, { SPREAD_TROP_LARGE: 1, VOLUME_TROP_FAIBLE: 1, HISTORIQUE_ABSENT: 1 });
+  const near = d.frontier[0];
+  assert.ok(Math.abs(near.totalCost - (0.0009 + 2 * near.halfSpread + 2 * near.impactOneWay)) < 1e-12);
+  assert.deepEqual(near.signal, { dir: -1, hoursAgo: 15 });                                           // entrée à 184, dernière heure 199
+  assert.equal(d.frontier[1].signal, null);
+  assert.equal(capacityScan({}).frontier.length, 0);
+});
+
+const ctx = vm.createContext({}); vm.runInContext(rd("public/capacity_core.js") + "\nglobalThis.C = CapacityCore;", ctx);
+const CC = ctx.C;
+
+test("CapacityCore : lignes hors top 5 seulement, triées par ratio, libellés, note d'edge honnête", () => {
+  const d = capacityScan({ markets: MARKETS, series: { NEAR: serie(200, 0.004), STRK: serie() }, books: { NEAR: book(0.0002), STRK: book(0.0003) }, now: 0 });
+  const m = CC.model(JSON.parse(JSON.stringify(d)));
+  assert.equal(m.empty, false); assert.deepEqual(m.rows.map((r) => r.symbol), ["NEAR", "STRK"]);
+  assert.match(m.ticket, /ticket 1\s000 € ≈ 1\s160 \$/); assert.match(m.edgeNote, /non démontré/);
+  assert.match(m.rows[0].cost, / pb$/); assert.match(m.rows[0].participation, / %$/); assert.equal(m.rows[0].tone, "muted");   // edge 0 : edge net = − coût
+  assert.match(m.rows[0].ratio, /^edge [−-]\d/);
+  assert.match(m.top5, /^BTC · ETH/); assert.match(m.rejected, /écartés/);
+  const pos = CC.model({ cfg: { grossEdge: 0.01, grossEdgeSource: "banc" }, frontier: [{ symbol: "X", rank: 9, ratio: 0.4, netEdge: 0.008, totalCost: 0.002 }, { symbol: "Y", rank: 2, ratio: 9 }] });
+  assert.deepEqual(pos.rows.map((r) => r.symbol), ["X"]); assert.equal(pos.rows[0].tone, "up"); assert.match(pos.edgeNote, /edge brut du signal 100,0 pb/);
+  assert.equal(CC.model(null).empty, true); assert.equal(CC.usd(2.5e9), "2,50 G$");
+});
+
+test("Ligues & Labo : encart replié sous les ligues (pas de nouvel onglet), fichier publié, scripts chargés, cycle paper", () => {
+  const main = rd("public/main.js"), core = rd("public/core.js"), idx = rd("public/index.html"), snap = rd("scripts/snapshot.mjs"), store = rd("lib/paper/store.mjs"), view = rd("public/capacity.js");
+  assert.match(main, /fold\("ligues", "capacity", \["Frontière de capacité \(hors top 5\)", Greek\.row\(\["Impact √", "capacity_frontier"\]\)\]/);
+  assert.doesNotMatch(core, /id: "capacity"/);
+  assert.ok(idx.indexOf("capacity_core.js") < idx.indexOf("capacity.js\"") && idx.indexOf("capacity.js\"") < idx.indexOf("main.js"));
+  assert.match(snap, /"sonar\.js", "capacity_core\.js", "capacity\.js"/);
+  assert.match(store, /capacity: "capacity\.json"/); assert.match(store, /"sonar\.json", "capacity\.json"/);
+  assert.doesNotMatch(view + rd("public/capacity_core.js"), /localStorage|sessionStorage/);
+  assert.match(rd("scripts/paper.mjs"), /capacity = capacityScan\(\{ markets: extra\.markets, series: live\.series, books: capBooks, now \}\);/);
+});
+
+test("fiche Ω : trois volets (mécanisme, seuils de participation, piège de l'illusion de liquidité)", () => {
+  const c = vm.createContext({}); vm.runInContext(rd("public/greek_text.js") + "\nglobalThis.G = GreekText;", c);
+  const o = c.G.omega.capacity_frontier;
+  assert.match(o.title, /racine carrée/);
+  for (const part of ["mech", "read", "trap"]) assert.ok(o[part]?.length > 200, part);
+  assert.match(o.mech, /c·σ·√\(Q\/V\)/); assert.match(o.read, /0,2 %/); assert.match(o.trap, /illusion de liquidité/); assert.match(o.trap, /prime de risque de saut/);
+});
