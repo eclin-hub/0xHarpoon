@@ -9,6 +9,10 @@
 //                                                               part de saut ex-ante ≤ 0,35 sur les 48 rendements
 //                                                               horaires antérieurs à l'entrée), frontière et top5
 //                                                               (avec --offline : relit le cache sans télécharger)
+//   … --hamilton                                                short seul sur la frontière : sans filtre, filtre causal
+//                                                               de Hamilton P(désendettement) ≥ 0,65 (panier top5),
+//                                                               puis + semi-variance signée ≤ 0,25 sur 48 h ; placebo par
+//                                                               500 rotations circulaires (≥ 14 jours, graine fixe)
 //
 // Lecture seule : API publique Hyperliquid (metaAndAssetCtxs, candleSnapshot 1 h, fundingHistory, l2Book), aucune clé,
 // rien n'est écrit dans state. Règles :
@@ -31,7 +35,8 @@ import {
   percentile, FRONTIER_SIGNAL,
 } from "../lib/capacity_frontier.mjs";
 import { profitFactor, psr, maxDrawdown } from "../lib/barrier_edge.mjs";
-import { exAnteJumpShare } from "../lib/jump_regime.mjs";
+import { exAnteJumpShare, pastLogReturns } from "../lib/jump_regime.mjs";
+import { computeSignedJumpAsymmetry, hamiltonPath, circularShiftPlacebo, DEFAULT_HAMILTON_PARAMS } from "../lib/regime_hamilton.mjs";
 
 const H = 3600e3, DAY = 86400e3, INFO = "https://api.hyperliquid.xyz/info";
 const arg = (k) => process.argv.find((a) => a.startsWith(`--${k}=`))?.slice(k.length + 3);
@@ -292,13 +297,61 @@ if (DECOMPOSE) {
   decompose.gateRejected = { midFrontier: r4(mf.filter((t) => !(t.jumpShareExAnte != null && t.jumpShareExAnte <= GATE.maxJumpShare)).length / Math.max(1, mf.length)) };
 }
 
+/* ---------- --hamilton : régime causal de désendettement × semi-variance signée, placebo circulaire ---------- */
+// Règles fixées avant le calcul. Rendement du jour k = moyenne équipondérée des log-rendements [T(k−1), T(k)] des membres
+// du top5 du jour k − 1 (strate connue à T(k−1)) ; le filtre (paramètres DEFAULT_HAMILTON_PARAMS, départ 0,5) avance d'un
+// pas à T(k) et sa probabilité filtrée sert aux seules entrées du jour k, toutes à T ≥ T(k). Semi-variance signée : 48
+// rendements horaires qui se terminent à la clôture d'entrée. Placebo : la série journalière P(désendettement) est tournée
+// circulairement (décalage uniforme dans [14, n − 14] jours, 500 rotations, graine 20261212) ; statistique = écart moyen au
+// témoin des shorts autorisés de la période, indéfinie sous 10 trades ; p = (1 + #{placebo ≥ réel}) / (1 + #valides).
+// PROMOUVOIR EN D1 : borne basse de l'IC > 0 avant ET après la coupure, n ≥ 30 sur chaque période, p placebo < 0,05 avant
+// ET après, rendement net moyen ≥ 0 avant la coupure. REJETER : p ≥ 0,05 et rendement net < 0 avant la coupure, ou écart
+// au témoin ≤ 0 sur les deux périodes. Sinon EN OBSERVATION. grossEdge n'est jamais relevé par ce banc.
+const HAMILTON = process.argv.includes("--hamilton"), HG = { minDelev: 0.65, maxUp: 0.25, lookback: 48, rotations: 500, minShift: 14, seed: 20261212, minN: 10 };
+let hamilton = null;
+if (HAMILTON) {
+  const basket = days.map((d, k) => {
+    if (!k) return NaN;
+    const prev = days[k - 1], i0 = idxOf(prev.T), i1 = idxOf(d.T), rs = [];
+    for (const [coin, info] of prev.map) if (info.stratum === "top5") { const s = series.get(coin), a = s.close[i0], b = s.close[i1]; if (a > 0 && b > 0) rs.push(Math.log(b / a)); }
+    return rs.length ? mean(rs) : NaN;
+  });
+  const path = hamiltonPath(basket, DEFAULT_HAMILTON_PARAMS), pDel = path.map((s) => s.pDeleveraging);
+  const dayIdx = (T) => { const d = dayOf(T); return d ? days.indexOf(d) : -1; };
+  const shorts = trades.filter((t) => t.stratum === "midFrontier" && t.dir === -1).map((t) => {
+    const s = series.get(t.coin), k = dayIdx(t.t);
+    return { ...t, dayK: k, sjr: r4(computeSignedJumpAsymmetry(pastLogReturns(s.close, idxOf(t.t), HG.lookback)).signedJumpRatio) };
+  }).filter((t) => t.dayK >= 0);
+  const cells = [["(a) short seul · sans filtre", () => true], ["(b) short + P(désendettement) ≥ 0,65", (t, p) => p[t.dayK] >= HG.minDelev],
+    ["(c) (b) + semi-variance signée ≤ 0,25", (t, p) => p[t.dayK] >= HG.minDelev && t.sjr <= HG.maxUp], ["hors régime : short + P < 0,65", (t, p) => !(p[t.dayK] >= HG.minDelev)]];
+  const placebo = (keep, oos) => circularShiftPlacebo(pDel, (p) => { const ex = shorts.filter((t) => t.oos === oos && keep(t, p)).map((t) => t.excess).filter(Number.isFinite); return ex.length >= HG.minN ? mean(ex) : NaN; },
+    { rotations: HG.rotations, minShift: HG.minShift, seed: HG.seed });
+  const pl = (x) => x && { real: r4(x.real), p: r4(x.p), valid: x.valid, undefined: x.undefinedCount, q50: r4(x.q50), q95: r4(x.q95) };
+  const rows = cells.map(([label, keep], ci) => {
+    const is = cellStats(shorts.filter((t) => !t.oos && keep(t, pDel))), oos = cellStats(shorts.filter((t) => t.oos && keep(t, pDel)));
+    const pIS = ci === 0 ? null : placebo(keep, false), pOOS = ci === 0 ? null : placebo(keep, true);
+    let verdict = null;
+    if (ci === 1 || ci === 2) {
+      const promote = is.n >= 30 && oos.n >= 30 && is.ciExcess?.lo > 0 && oos.ciExcess?.lo > 0 && pIS?.p < 0.05 && pOOS?.p < 0.05 && is.meanNet >= 0;
+      const reject = (!(pIS?.p < 0.05) && !(pOOS?.p < 0.05) && is.meanNet < 0) || ((is.meanExcess ?? 0) <= 0 && (oos.meanExcess ?? 0) <= 0);
+      verdict = promote ? "PROMOUVOIR EN D1" : reject ? "REJETER" : "EN OBSERVATION";
+    }
+    return { cell: label, inSample: is, oos, placeboIS: pl(pIS), placeboOOS: pl(pOOS), verdict };
+  });
+  const daysIS = days.filter((d) => d.T < CUT).length, delevIS = days.filter((d, k) => d.T < CUT && pDel[k] >= HG.minDelev).length, delevOOS = days.filter((d, k) => d.T >= CUT && pDel[k] >= HG.minDelev).length;
+  const cumIS = basket.reduce((a, r, k) => a + (days[k].T < CUT && Number.isFinite(r) ? r : 0), 0), cumOOS = basket.reduce((a, r, k) => a + (days[k].T >= CUT && Number.isFinite(r) ? r : 0), 0);
+  hamilton = { gate: HG, params: DEFAULT_HAMILTON_PARAMS, regimeDays: { inSample: [delevIS, daysIS], oos: [delevOOS, days.length - daysIS] },
+    top5Basket: { cumLogIS: r4(cumIS), cumLogOOS: r4(cumOOS) }, rows,
+    path: days.map((d, k) => ({ day: iso(d.T).slice(0, 10), r: r6(basket[k]), pDel: r4(pDel[k]) })) };
+}
+
 const report = {
   generatedAt: new Date().toISOString(), source: "API publique Hyperliquid (cache " + CACHE + ")", ms: Date.now() - t0Run, apiCalls: calls,
   window: { start: iso(START), end: iso(END), cut: iso(CUT), days: DAYS }, ticket: { eur: TICKET_EUR, eurusd: r4(EURUSD), usd: r4(ORDER_USD) },
   costs: { feeRoundTrip: FEE_RT, impactCoeff: IMPACT_C, spread: "demi-spread du carnet au téléchargement (constant)" },
   signal: { ...FRONTIER_SIGNAL, direction: "contre la foule", oiProxy: "dégonflement du funding (pas d'historique public d'open interest)" },
   universe: { perps: series.size, withSpread: [...series.values()].filter((s) => s.halfSpread != null).length, stratumDaysMean: Object.fromEntries(STRATA.map((k) => [k, r4(mean(days.map((d) => d.counts[k])))])) },
-  result, diffs, jumps, verdict, nNeededOosMid: nNeeded, frontierNow, decompose, trades,
+  result, diffs, jumps, verdict, nNeededOosMid: nNeeded, frontierNow, decompose, hamilton, trades,
 };
 if (OUT) writeFileSync(OUT, JSON.stringify(report, null, 1));
 
@@ -310,6 +363,16 @@ for (const k of STRATA) for (const [lab, R] of [["appr.", result.inSample[k]], [
 console.log(`écart HORS : frontière − top5 ${JSON.stringify(diffs.midVsTop5)} · frontière − queue ${JSON.stringify(diffs.midVsTail)}`);
 console.log(`sauts > ${r4(JUMP)} (p99 groupé) HORS : ` + STRATA.map((k) => `${k} ${jumps.oos[k].freq} (×${jumps.oos[k].vsUniform})`).join(" · "));
 console.log(`verdict : ${verdict}`);
+if (hamilton) {
+  const H0 = hamilton;
+  console.log(`\nHamilton causal (panier top5) · jours en désendettement : appr. ${H0.regimeDays.inSample.join(" / ")} · HORS ${H0.regimeDays.oos.join(" / ")} · log-rendement cumulé du panier : appr. ${H0.top5Basket.cumLogIS} · HORS ${H0.top5Basket.cumLogOOS}`);
+  console.log("cellule                                   période  n     moyNette  écartTémoin  IC95 (blocs jour)    PF      DDmax€    top5j   p placebo (méd. / q95)");
+  for (const c of H0.rows) {
+    for (const [lab, R, P] of [["appr.", c.inSample, c.placeboIS], ["HORS", c.oos, c.placeboOOS]])
+      console.log(`${c.cell.padEnd(41)} ${lab.padEnd(7)} ${pad(R.n, 4)} ${pad(R.meanNet, 9)}  ${pad(R.meanExcess, 10)}  ${(R.ciExcess ? `[${R.ciExcess.lo}, ${R.ciExcess.hi}]` : "—").padEnd(19)} ${pad(R.pf, 6)}  ${pad(R.maxDDEur, 8)}  ${pad(R.top5DaysShare, 6)}  ${P ? `${P.p} (${P.q50} / ${P.q95}, ${P.valid} valides)` : "—"}`);
+    if (c.verdict) console.log(`${"".padEnd(41)} → ${c.verdict}`);
+  }
+}
 if (decompose) {
   console.log(`\nMatrice 2 × 2 (saut ex-ante BNS, ${GATE.lookback} h, seuil ${GATE.maxJumpShare}) · trades frontière écartés par la porte : ${decompose.gateRejected.midFrontier}`);
   console.log("strate       cellule                              période  n     moyNette  écartTémoin  IC95 (blocs jour)    PF      DDmax€    top5j   queue>p99");
