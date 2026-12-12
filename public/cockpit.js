@@ -7,7 +7,10 @@
    News & Rumeurs (au-dessus du cours), Baleines & Flux (en dessous), Macro & CFTC (repères verticaux). Au survol ou au clic :
    titre exact, heure, source et variation observée du cours 1 h, 4 h et 24 h après. Aucun point n'est inventé.
    Dépêches quasi identiques (±90 min, mêmes actifs : lib/catalysts.mjs clusterNews) : un seul repère, daté de la première
-   (référence des variations), avec la liste des sources agrégées au clic. */
+   (référence des variations), avec la liste des sources agrégées au clic.
+   Flux live (bouton, désactivé par défaut et jamais mémorisé) : WebSocket public Hyperliquid (live_feed.js), bougie 1 h en cours
+   et dernier prix de l'actif affiché mis à jour en direct ; frise redessinée au plus toutes les 5 s et jamais sous la souris ;
+   coupé en quittant le Cockpit, en pause quand l'onglet du navigateur est masqué ; échec de reconnexion → données statiques. */
 App.views.cockpit = (() => {
   const z = {}, D = { lg: null, cv: null, at: 0, candles: {} };
   const ASSETS = [["BTC", "BTC", "Bitcoin"], ["ETH", "ETH", "Ether"], ["GOLD", "xyz:GOLD", "Or (Gold)"], ["OIL", "xyz:CL", "Pétrole (WTI)"], ["SPX", "xyz:SP500", "S&P 500"], ["NVDA", "xyz:NVDA", "Nvidia (NVDA)"]];
@@ -26,6 +29,43 @@ App.views.cockpit = (() => {
   const dday = (t) => new Date(t).toLocaleDateString("fr-FR", { day: "2-digit", month: "short" });
   const PHASE = { PREDATOR_BLOOM: ["Prédateurs en essor", "down"], PREY_RECOVERY: ["Liquidité qui revient", "up"], PREDATOR_DECLINE: ["Prédateurs en repli", "cyan"], GRAZING: ["Pâturage (équilibre)", "neutral"] };
   const asset = () => ASSETS.find((a) => a[0] === ui.cockpit.asset) || ASSETS[0];
+
+  /* ---------- flux live (WebSocket Hyperliquid) ---------- */
+  const LIVE = { on: false, feed: null, status: "idle", note: "", last: null, redraw: 0, paused: false };
+  const liveText = () => {
+    if (LIVE.status === "live" && LIVE.last) return `● direct · ${px(LIVE.last.c)} · ${new Date(LIVE.last.at).toLocaleTimeString("fr-FR")}`;
+    if (LIVE.status === "live") return "● direct · en attente d'une transaction";
+    if (LIVE.status === "connecting") return "connexion au flux…";
+    if (LIVE.status === "reconnecting") return `reconnexion ${LIVE.note}`;
+    if (LIVE.status === "failed") return `flux indisponible (${LIVE.note}) : données statiques`;
+    return LIVE.paused ? "flux en pause (onglet masqué)" : "";
+  };
+  const paintLive = () => { if (z.liveTag) { z.liveTag.textContent = liveText(); z.liveTag.className = "ck-live-st " + (LIVE.status === "live" ? "up" : LIVE.status === "failed" ? "warn" : "muted"); } };
+  function onCandle(k) {
+    const coin = asset()[1]; if (k.s !== coin) return;
+    LIVE.last = { c: Number(k.c), at: Date.now() };
+    for (const [key, c] of Object.entries(D.candles)) {
+      const [cn, days] = key.split("|");
+      if (cn === coin && c.step === H && c.pts?.length) c.pts = LiveFeed.mergeCandle(c.pts, k, Number(days) * DAY + H);
+    }
+    paintLive();
+    // redessin limité : au plus toutes les 5 s, jamais pendant un survol de la frise (infobulle ouverte)
+    if (App.cur === "cockpit" && !z.hover && Date.now() - LIVE.redraw > 5000) { LIVE.redraw = Date.now(); render(); }
+  }
+  function startLive() {
+    if (typeof LiveFeed === "undefined") { LIVE.status = "failed"; LIVE.note = "module absent"; paintLive(); return; }
+    LIVE.on = true; LIVE.paused = false;
+    LIVE.feed ??= LiveFeed.create({ coin: asset()[1], onCandle, onStatus: (s) => {
+      LIVE.status = s.status; LIVE.note = s.status === "reconnecting" ? `${s.retries}/5 dans ${Math.round(s.delay / 1000)} s` : s.reason || "";
+      if (s.status === "failed") { LIVE.on = false; LIVE.feed = null; if (App.cur === "cockpit") render(); }
+      paintLive(); } });
+    LIVE.feed.setCoin(asset()[1]); LIVE.feed.start();
+  }
+  function stopLive(paused = false) { LIVE.feed?.stop(); LIVE.feed = null; LIVE.on = paused; LIVE.paused = paused; LIVE.status = "idle"; LIVE.last = null; paintLive(); }
+  if (typeof document !== "undefined") document.addEventListener("visibilitychange", () => {
+    if (document.hidden && LIVE.on && LIVE.feed) stopLive(true);
+    else if (!document.hidden && LIVE.paused && App.cur === "cockpit") startLive();
+  });
 
   async function loadPaper() {
     const b = base(); if (!b) return;
@@ -109,7 +149,7 @@ App.views.cockpit = (() => {
   /* ---------- frise ---------- */
   function chart(S) {
     const { days, layers: L } = ui.cockpit, [key, coin, lbl] = asset(), c = D.candles[coin + "|" + days];
-    const host = h("div", { class: "ck-chart" }), legend = h("div", { class: "ck-legend" });
+    const host = h("div", { class: "ck-chart", onpointerenter: () => { z.hover = true; }, onpointerleave: () => { z.hover = false; } }), legend = h("div", { class: "ck-legend" });
     if (!c) { host.append(empty("Chargement des bougies horaires…")); return { host, legend, list: [] }; }
     if (c.pts.length < 2) { host.append(empty("Aucun cours disponible pour " + lbl + ".")); return { host, legend, list: [] }; }
     const el = Ch.el, P = c.pts, t0 = P[0][0], t1 = Math.max(P.at(-1)[0] + c.step, Date.now() - H);
@@ -206,14 +246,19 @@ App.views.cockpit = (() => {
     return h("div", { class: "scroll ck-feed" }, h("table", {}, h("thead", {}, h("tr", {}, ["Heure", "", "Catalyseur", "+4 h", "+24 h"].map((t, i) => h("th", { scope: "col", class: i > 2 ? "num" : null }, t)))), h("tbody", {}, rows)));
   }
 
-  function setUi(patch) { Object.assign(ui.cockpit, patch); save(); z.sel = null; render(); loadCandles(asset()[1], ui.cockpit.days); }
+  function setUi(patch) { Object.assign(ui.cockpit, patch); save(); z.sel = null; LIVE.last = null; if (LIVE.feed) LIVE.feed.setCoin(asset()[1]); render(); loadCandles(asset()[1], ui.cockpit.days); }
   function tools() {
     const s = ui.cockpit, bar = h("div", { class: "ck-tools" });
     const sel = h("select", { class: "ck-sel", "aria-label": "Actif", onchange: (e) => setUi({ asset: e.target.value }) }, ...ASSETS.map(([k, , l]) => h("option", { value: k, selected: k === s.asset || null }, l)));
     bar.append(sel,
       h("div", { class: "seg" }, ...RANGES.map(([d, l]) => h("button", { type: "button", "aria-pressed": String(s.days === d), onclick: () => setUi({ days: d }) }, l))),
       h("div", { class: "seg ck-layers", role: "group", "aria-label": "Calques" }, ...LAYERS.map(([k, l, col]) => h("button", { type: "button", "aria-pressed": String(!!s.layers[k]),
-        onclick: () => { s.layers = { ...s.layers, [k]: !s.layers[k] }; save(); render(); } }, h("i", { class: "ck-sw", style: `background:${col}` }), l))));
+        onclick: () => { s.layers = { ...s.layers, [k]: !s.layers[k] }; save(); render(); } }, h("i", { class: "ck-sw", style: `background:${col}` }), l))),
+      h("button", { type: "button", class: "btn ck-live" + (LIVE.on ? " on" : ""), "aria-pressed": String(LIVE.on),
+        title: "Cours et bougie en cours en direct par le WebSocket public d'Hyperliquid (désactivé par défaut)",
+        onclick: () => { LIVE.on ? stopLive() : startLive(); render(); } }, LIVE.on ? "Flux live : actif" : "Flux live"));
+    z.liveTag = h("span", { class: "ck-live-st", role: "status", "aria-live": "polite" }); paintLive();
+    bar.append(z.liveTag);
     return bar;
   }
 
@@ -236,6 +281,8 @@ App.views.cockpit = (() => {
     },
     // le direct met l'état à jour toutes les quelques secondes : on ne redessine que si les analyses ont changé (ou chaque minute),
     // pour ne pas couper une infobulle ni une bulle Ω ouverte
+    // fermeture propre du flux en quittant le Cockpit
+    leave() { if (LIVE.on || LIVE.feed) { stopLive(); render(); } z.hover = false; },   // redessin : le bouton revient à « Flux live » pour le retour
     update(S) {
       if (Date.now() - D.at > 5 * 60e3) loadPaper(); loadCandles(asset()[1], ui.cockpit.days);
       if (S?.updatedAt !== z.seen || Date.now() - (z.drawn || 0) > 60e3) render();
