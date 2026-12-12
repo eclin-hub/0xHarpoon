@@ -514,7 +514,7 @@ if (!dry) {
   await store.writeJson(FILES.regimeCache, regimeCache);
   if (sonar) await store.writeJson(FILES.sonar, sonar);
   if (capacity) await store.writeJson(FILES.capacity, capacity);
-  if (microTape) await store.writeJson(FILES.microTape, microTape);
+  if (microTape) await store.writeJson(FILES.microTape, microTape, { compact: true });
   if (chimera) await store.writeJson(FILES.crossVenue, { ...chimera, dionysos: dionysosPub, ...(orpheus ? { orpheus } : {}) });
   if (ecoState) await store.writeJson(FILES.ecology, ecoState);
   if (zephyr) await store.writeJson(FILES.zephyrState, zephyr);

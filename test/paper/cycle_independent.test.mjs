@@ -17,7 +17,8 @@ test("cycle --no-net, livre principal retiré : SONAR, frontière de capacité e
     const sonar = read("sonar.json"), cap = read("capacity.json"), tape = read("perp_micro_tape.json");
     assert.equal(sonar.version, 1); assert.ok(Array.isArray(sonar.ladders));
     assert.equal(cap.version, 1); assert.ok(Array.isArray(cap.frontier)); assert.equal(cap.tape.needDays, 7);
-    assert.equal(tape.version, 2); assert.deepEqual(tape.columns.slice(0, 2), ["hourIndex", "openInterestK"]);
+    assert.equal(tape.version, 2);
+    assert.ok(!readFileSync(join(dir, "paper", "perp_micro_tape.json"), "utf8").includes("\n"), "journal écrit sans indentation"); assert.deepEqual(tape.columns.slice(0, 2), ["hourIndex", "openInterestK"]);
     for (const f of ["trades_history.jsonl", "equity_curve.jsonl", "model_votes.jsonl", "metrics.json", "llm_ranking.json"]) assert.equal(existsSync(join(dir, "paper", f)), false, f);
   } finally { rmSync(dir, { recursive: true, force: true }); }
 });
