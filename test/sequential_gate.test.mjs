@@ -150,12 +150,13 @@ test("AllocCore.sequential et colonne « Seq. net » : net en pb du capital, a p
   const root = box.kids[0], cost = find(root, (n) => n.t === "table" && find(n, (m) => m.t === "omega" && m.a.k === "sequential_gate").length)[0];
   assert.ok(cost, "tableau des coûts avec la colonne Seq. net");
   const heads = find(cost, (n) => n.t === "th").map(text);
-  assert.equal(heads.at(-1).trim(), "Seq. net"); assert.equal(heads.length, 8);
+  assert.equal(heads.at(-1).trim(), "Seq. net"); assert.equal(heads.length, 7); assert.ok(heads.includes("Coûts") && !heads.includes("Frais"));
   const rows = find(cost, (n) => n.t === "tr").slice(1);
-  for (const tr of rows) assert.equal(find(tr, (n) => n.t === "td").length, 8);
+  for (const tr of rows) assert.equal(find(tr, (n) => n.t === "td").length, 7);
   assert.equal(text(find(rows[0], (n) => n.t === "td").at(-1)), "certifié > 0");
   assert.match(find(rows[0], (n) => n.t === "td").at(-1).a.title, /IC à tout instant \[\+\d/);
   assert.match(text(find(rows[1], (n) => n.t === "td").at(-1)), /^(\+[\d  ]+ tr\.|en cours)$/);
+  assert.match(find(rows[0], (n) => n.t === "td")[2].a.title, /^frais .* \+ spread \/ glissement /);
   assert.equal(writes.length, 0);
 
   // fiche Ω : trois volets, hypothèse de symétrie et limite de 5,7 %
