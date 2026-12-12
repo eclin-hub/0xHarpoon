@@ -16,11 +16,15 @@ const CapacityCore = (() => {
       ticket: `ticket ${nf(cfg.ticketEur ?? 1000, 0)} € ≈ ${nf(cfg.orderUsd, 0)} $ · frais A/R ${bp(cfg.feeRoundTrip)} · impact c = ${nf(cfg.impactCoeff, 1)}`,
       edgeNote: edgeKnown ? `edge brut du signal ${bp(cfg.grossEdge)} par trade (${cfg.grossEdgeSource || "banc"})` : "edge brut du signal non démontré : le ratio classe les actifs par coût et par queue (edge net = − coût)",
       top5: (d.top5 || []).map((t) => t.symbol).join(" · "),
+      // journal horaire OI / impact (perp_micro_tape) : bascule du signal sur la vraie contraction d'OI à 7 jours
+      tape: d.tape ? { label: `journal OI/impact ${nf(Math.min(d.tape.days ?? 0, 99), 1)} / ${d.tape.needDays ?? 7} j`, ready: (d.tape.days ?? 0) >= (d.tape.needDays ?? 7),
+        note: (d.tape.days ?? 0) >= (d.tape.needDays ?? 7) ? "signal sur la contraction réelle d'open interest" : "en attendant : repli sur le dégonflement du funding" } : null,
       rejected: d.rejected?.count ? `${d.rejected.count} hors top 5 écartés : ` + Object.entries(d.rejected.reasons || {}).sort((a, b) => b[1] - a[1]).map(([k, n]) => `${n} ${REASONS[k] || k}`).join(", ") : "",
       // ordre de l'agent (frontierOrder) : edges nets positifs par ratio, puis edges négatifs par edge net et queue fine
       rows: rows.map((r) => ({
         symbol: r.symbol, rank: r.rank, vol: usd(r.dailyVolumeUsd), participation: pc(r.participation, 3), cost: bp(r.totalCost), impact: bp(r.impactOneWay), spread: bp(r.halfSpread),
         tail: pc(r.tailJump99, 2), ratio: r.netEdge > 0 ? nf(r.ratio, 2) : r.netEdge == null ? "—" : "edge " + bp(r.netEdge), tone: r.netEdge > 0 ? "up" : "muted",
+        jump: pc(r.jumpShare, 0), jumpHigh: Number.isFinite(r.jumpShare) && r.jumpShare > 0.35,
         signal: r.signal ? `${r.signal.dir < 0 ? "short" : "long"} · il y a ${r.signal.hoursAgo} h` : r.fundingZ == null ? "—" : `z ${nf(r.fundingZ, 1)}`, signalOn: !!r.signal,
       })),
     };

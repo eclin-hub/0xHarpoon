@@ -57,7 +57,7 @@ test("CapacityCore : lignes hors top 5 seulement, triées par ratio, libellés, 
 
 test("Ligues & Labo : encart replié sous les ligues (pas de nouvel onglet), fichier publié, scripts chargés, cycle paper", () => {
   const main = rd("public/main.js"), core = rd("public/core.js"), idx = rd("public/index.html"), snap = rd("scripts/snapshot.mjs"), store = rd("lib/paper/store.mjs"), view = rd("public/capacity.js");
-  assert.match(main, /fold\("ligues", "capacity", \["Frontière de capacité \(hors top 5\)", Greek\.row\(\["Impact √", "capacity_frontier"\]\)\]/);
+  assert.match(main, /fold\("ligues", "capacity", \["Frontière de capacité \(hors top 5\)", Greek\.row\(\["Impact √", "capacity_frontier"\]/);
   assert.doesNotMatch(core, /id: "capacity"/);
   assert.ok(idx.indexOf("capacity_core.js") < idx.indexOf("capacity.js\"") && idx.indexOf("capacity.js\"") < idx.indexOf("main.js"));
   assert.match(snap, /"sonar\.js", "capacity_core\.js", "capacity\.js"/);
@@ -72,4 +72,18 @@ test("fiche Ω : trois volets (mécanisme, seuils de participation, piège de l'
   assert.match(o.title, /racine carrée/);
   for (const part of ["mech", "read", "trap"]) assert.ok(o[part]?.length > 200, part);
   assert.match(o.mech, /c·σ·√\(Q\/V\)/); assert.match(o.read, /0,2 %/); assert.match(o.trap, /illusion de liquidité/); assert.match(o.trap, /prime de risque de saut/);
+});
+
+test("encart : compteur de couverture du journal OI/impact, part de saut ex-ante par actif, fiche Ω bipuissance", () => {
+  const base = { frontier: [{ symbol: "X", rank: 9, netEdge: -0.002, totalCost: 0.002, jumpShare: 0.42 }, { symbol: "Z", rank: 11, netEdge: -0.003, jumpShare: 0.08 }] };
+  const short = CC.model({ ...base, tape: { days: 2.25, needDays: 7, symbols: 60 } }), full = CC.model({ ...base, tape: { days: 8, needDays: 7 } });
+  assert.match(short.tape.label, /journal OI\/impact 2,3 \/ 7 j/); assert.equal(short.tape.ready, false); assert.match(short.tape.note, /repli sur le dégonflement du funding/);
+  assert.equal(full.tape.ready, true); assert.match(full.tape.note, /contraction réelle/);
+  assert.equal(CC.model(base).tape, null);
+  assert.equal(short.rows[0].jump, "42 %"); assert.equal(short.rows[0].jumpHigh, true); assert.equal(short.rows[1].jumpHigh, false);
+  assert.match(rd("public/main.js"), /Greek\.row\(\["Impact √", "capacity_frontier"\], \["Saut ex-ante", "jump_regime"\]\)/);
+  const c = vm.createContext({}); vm.runInContext(rd("public/greek_text.js") + "\nglobalThis.G = GreekText;", c);
+  const o = c.G.omega.jump_regime;
+  for (const part of ["mech", "read", "trap"]) assert.ok(o[part]?.length > 200, part);
+  assert.match(o.mech, /RV − BV|BV = \(π\/2\)/); assert.match(o.read, /35 %/); assert.match(o.trap, /conditionnement ex-post/);
 });
