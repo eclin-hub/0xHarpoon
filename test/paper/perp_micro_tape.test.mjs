@@ -1,7 +1,7 @@
 // Journal horaire OI / funding / impact (perp_micro_tape.mjs) et bascule du signal sur la vraie variation d'OI à 7 jours.
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { updateMicroTape, tapeCoverageDays, alignTapeOi, impactHalfSpread, emptyTape, TAPE_COLUMNS, TAPE_CFG } from "../../lib/paper/perp_micro_tape.mjs";
+import { updateMicroTape, tapeCoverageDays, alignTapeOi, impactHalfSpread, emptyTape, rowsOf, encodeTape, TAPE_STORAGE_V2, TAPE_CFG } from "../../lib/paper/perp_micro_tape.mjs";
 import { oiForSignal, detectFundingUnwind, HL_BASE_FUNDING } from "../../lib/capacity_frontier.mjs";
 import { capacityScan } from "../../lib/paper/capacity_scan.mjs";
 
@@ -11,23 +11,37 @@ const mk = (coin, vol, oi = 1e7, extra = {}) => ({ coin, mark: 10, mid: 10.001, 
 test("journal : top N crypto par volume, une ligne par heure (le second relevé de l'heure remplace), colonnes fixes", () => {
   const markets = { A: mk("A", 5e8), B: mk("B", 3e8), C: mk("C", 1e6), "xyz:NVDA": mk("xyz:NVDA", 9e9), Z: mk("Z", 0) };
   let t = updateMicroTape(null, markets, T0, { ...TAPE_CFG, topN: 2 });
-  assert.deepEqual(t.columns, [...TAPE_COLUMNS]); assert.deepEqual(Object.keys(t.symbols), ["A", "B"]);
-  assert.deepEqual(t.symbols.A[0], [T0, 1e7, 0.0000125, 5e8, 10, 10.001, 9.99, 10.01]);
+  assert.equal(t.version, 2); assert.deepEqual(t.columns, [...TAPE_STORAGE_V2]); assert.deepEqual(Object.keys(t.symbols), ["A", "B"]);
+  assert.deepEqual(t.hours, [T0 / 1000]); assert.deepEqual(t.symbols.A[0], [0, 1e4, 1250, 5e5, 10.001, -100, -1100, 900]);
+  assert.deepEqual(rowsOf(t, "A")[0], [T0, 1e7, 0.0000125, 5e8, 10, 10.001, 9.99, 10.01]);
   t = updateMicroTape(t, { A: mk("A", 5e8, 2e7) }, T0 + 20 * 60e3, { ...TAPE_CFG, topN: 2 });       // même heure
-  assert.equal(t.symbols.A.length, 1); assert.equal(t.symbols.A[0][1], 2e7);
+  assert.equal(t.symbols.A.length, 1); assert.equal(rowsOf(t, "A")[0][1], 2e7); assert.equal(rowsOf(t, "B")[0][0], T0);
   t = updateMicroTape(t, { A: mk("A", 5e8, 3e7) }, T0 + H, { ...TAPE_CFG, topN: 2 });
   assert.equal(t.symbols.A.length, 2);
   assert.equal(updateMicroTape(t, {}, T0 + 2 * H).updatedAt, t.updatedAt);                       // sans marchés : inchangé
   const noImp = updateMicroTape(null, { A: mk("A", 5e8, 1e7, { impact: [0, 0], mid: null }) }, T0);
-  assert.deepEqual(noImp.symbols.A[0].slice(5), [null, null, null]);
+  assert.deepEqual(rowsOf(noImp, "A")[0].slice(4), [10, null, null, null]);                        // sans mid : mark brut gardé
 });
 
 test("rétention glissante de 60 jours, couverture en jours, demi-spread d'impact", () => {
   let t = emptyTape();
   for (let d = 0; d <= 70; d++) t = updateMicroTape(t, { A: mk("A", 5e8) }, T0 + d * DAY);
-  assert.equal(t.symbols.A.length, 61); assert.equal(t.symbols.A[0][0], T0 + 10 * DAY);
+  assert.equal(t.symbols.A.length, 61); assert.equal(rowsOf(t, "A")[0][0], T0 + 10 * DAY); assert.equal(t.hours.length, 61);
   assert.equal(tapeCoverageDays(t, "A"), 60); assert.equal(tapeCoverageDays(t), 60); assert.equal(tapeCoverageDays(null), 0);
   assert.ok(Math.abs(impactHalfSpread(t, "A") - 0.02 / 20) < 1e-12); assert.equal(impactHalfSpread(t, "NOPE"), null);
+});
+
+test("v1 déjà écrit sur state : relu tel quel, migré en v2 au cycle suivant, précision conservée, taille réduite", () => {
+  const v1 = { version: 1, columns: ["available_ts"], updatedAt: "x", symbols: { A: [[T0, 2148280000, 0.000018233, 2333130000, 47587.9, 47588.4, 47587.9, 47588.9]] } };
+  assert.deepEqual(rowsOf(v1, "A"), v1.symbols.A); assert.equal(tapeCoverageDays(v1, "A"), 0);
+  const v2 = updateMicroTape(v1, { A: mk("A", 5e8, 2.2e9, { mark: 47600, mid: 47600.5, impact: [47600, 47601] }) }, T0 + H);
+  assert.equal(v2.version, 2); assert.equal(v2.symbols.A.length, 2);
+  const [r0] = rowsOf(v2, "A");
+  assert.equal(r0[0], T0); assert.ok(Math.abs(r0[1] / 2148280000 - 1) < 1e-6); assert.ok(Math.abs(r0[2] - 0.000018233) < 1e-8);
+  for (const k of [4, 6, 7]) assert.ok(Math.abs(r0[k] / v1.symbols.A[0][k] - 1) < 2e-6, String(k));            // ≤ 0,02 pb
+  const many = {}; for (let s = 0; s < 60; s++) many["S" + s] = Array.from({ length: 48 }, (_, h) => [T0 + h * H + 417, 1234567890 * (1 + s / 100), 0.0000125 + h * 1e-7, 987654321, 1.23456 + h / 1e4, 1.23461 + h / 1e4, 1.23441 + h / 1e4, 1.23481 + h / 1e4]);
+  const big1 = JSON.stringify({ version: 1, symbols: many }).length, big2 = JSON.stringify(encodeTape(many)).length;
+  assert.ok(big2 < 0.6 * big1, `${big2} / ${big1}`);
 });
 
 test("alignement : dernier relevé au plus tard à t, vieux d'au plus 2 h, sinon NaN (aucun relevé futur)", () => {
