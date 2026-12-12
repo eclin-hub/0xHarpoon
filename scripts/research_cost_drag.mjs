@@ -8,11 +8,16 @@
 // 11/12/2026, sinon estimés pour les perps (paramètres du simulateur), inconnus pour Polymarket antérieur (AllocCore.costs).
 // Kelly : μ_net = rendement journalier moyen du livre, Σ par paires sur les jours communs (≥ 7), κ = 0,25, δ = 0,50,
 // réserve 10 %, plafond 40 % ; repère diagnostique, les poids actifs ne sont jamais modifiés.
+// Identifiabilité (Fieller, 1954) : IC à 95 % de θ = E[coût] / E[brut] par trade couvert, non borné tant que le brut moyen
+// n'est pas significatif. Bande de Whalley-Wilmott (1997) : ε = coût proportionnel par côté (frais + exécution rapportés au
+// notionnel déduit des frais au taux du simulateur, perps uniquement), σ² = variance journalière du livre, γ = 2, Γ = 1 ;
+// seuil = 2ε + ½ γ σ² h, comparé au brut moyen par trade rapporté au notionnel d'un côté.
 // Microstructure : dernier relevé de chaque actif du journal, EN OBSERVATION — JOURNALISATION PROSPECTIVE (aucun backtest,
 // aucun relèvement de grossEdge avant 30 jours de journal et N_eff ≥ 20).
 import { execFileSync } from "node:child_process";
 import { readFileSync, writeFileSync } from "node:fs";
 import vm from "node:vm";
+import { computeFiellerCostShare, computeWhalleyWilmottBand, classifyFieller } from "../lib/fieller_friction.mjs";
 import { computeExecutionDrag, solveShrunkKellyCapped, pairwiseCovariance, distributionSummary, minHoldingHorizon, extractImpactMicrostructure } from "../lib/cost_drag.mjs";
 import { rowsOf, tapeCoverageDays } from "../lib/paper/perp_micro_tape.mjs";
 
@@ -75,14 +80,37 @@ const microstructure = { label: "EN OBSERVATION — JOURNALISATION PROSPECTIVE",
   assets: micro.length, impactSpreadBps: sum("impactSpreadBps"), bookSkew: sum("bookSkew"), oracleBasisBps: sum("oracleBasisBps"),
   widest: [...micro].sort((a, b) => b.impactSpreadBps - a.impactSpreadBps).slice(0, 5).map((x) => `${x.symbol} ${r4(x.impactSpreadBps)} pb`) };
 
+/* ---------- identifiabilité de la part des coûts (Fieller) et bande de non-rebalancement (Whalley-Wilmott) ---------- */
+export const FW_CFG = Object.freeze({ z: 1.96, minTrades: 5, riskAversion: 2, gammaExposure: 1 });
+const SIM = AllocCore.DEF.sim;
+const identifiability = P.map((p) => {
+  const pairs = [], eps = [], grossRate = [];
+  for (const t of p.entry.d2?.book?.trades || []) {
+    const c = AllocCore.tradeCost(t); if (!c || !Number.isFinite(t.pnl)) continue;
+    const gross = t.pnl + c.fees + c.exec, cost = c.fees + c.exec; pairs.push({ gross, cost });
+    if (!/^PM/.test(String(t.T)) && c.fees > 0) { const notional2 = c.fees / SIM.fee; eps.push(cost / notional2); grossRate.push(gross / (notional2 / 2)); }
+  }
+  const f = computeFiellerCostShare(pairs, { z: FW_CFG.z, minTrades: FW_CFG.minTrades });
+  const d = Object.values(AllocCore.dailyReturns(p.entry)), md = d.length ? d.reduce((a, b) => a + b, 0) / d.length : 0;
+  const varDay = d.length > 1 ? d.reduce((a, x) => a + (x - md) ** 2, 0) / (d.length - 1) : null;
+  const e = eps.length ? eps.reduce((a, b) => a + b, 0) / eps.length : null, g = grossRate.length ? grossRate.reduce((a, b) => a + b, 0) / grossRate.length : null;
+  const w = e != null ? computeWhalleyWilmottBand({ halfCostRate: e, variancePerUnitTime: varDay ?? 0, riskAversion: FW_CFG.riskAversion, gammaExposure: FW_CFG.gammaExposure }) : null;
+  return { id: p.id, name: p.name, division: p.division, n: f.n, status: f.status, reading: classifyFieller(f), bounded: f.bounded, pointShare: r4(f.pointShare), grossTStat: r4(f.grossTStat === Infinity ? null : f.grossTStat),
+    ciLow: r4(f.ciLow), ciHigh: r4(f.ciHigh), epsBp: r4(e != null ? e * 1e4 : null), varDay: r6(varDay), halfWidth: r4(w?.halfWidth ?? null), minMoveBp: r4(w ? w.minExpectedMoveToRebalance * 1e4 : null),
+    grossPerTradeBp: r4(g != null ? g * 1e4 : null), clearsBand: w && g != null ? g >= w.minExpectedMoveToRebalance : null };
+});
+
 const report = { at: new Date().toISOString(), cfg: AUDIT_CFG, source: arg("leagues") ? "fichiers locaux" : "origin/state (lecture seule)", errors: [lg.error, tape.error].filter(Boolean),
-  friction, allocation, kellyCash: r4(kelly.cashWeight), activeReserve: r4(active.reserve), pairs, microstructure };
+  friction, identifiability, fwCfg: FW_CFG, allocation, kellyCash: r4(kelly.cashWeight), activeReserve: r4(active.reserve), pairs, microstructure };
 if (arg("out")) writeFileSync(arg("out"), JSON.stringify(report, null, 1));
 
 const pad = (s, n) => String(s ?? "—").padStart(n), pct = (x) => (Number.isFinite(x) ? (x * 100).toFixed(1) + " %" : "—");
 console.log(`Audit de friction (${report.source}) · ${P.length} poches D2/D3${report.errors.length ? " · erreurs : " + report.errors.join(" ; ") : ""}`);
 console.log("poche                                            trades couv.  brut $   frais $  exéc. $  part brut  brut/trade $  coût/trade $  rot./j  drag pb/j  net pb/j  H_min h  tenue h");
 for (const f of friction) console.log(`${(f.division + " " + f.name).slice(0, 48).padEnd(48)} ${pad(f.trades, 6)} ${pad(f.covered, 5)} ${pad(f.grossUsd?.toFixed?.(0), 8)} ${pad(f.feesUsd?.toFixed?.(0), 8)} ${pad(f.execUsd?.toFixed?.(0), 8)} ${pad(pct(f.costShareOfGross), 9)}  ${pad(f.grossPerTradeUsd?.toFixed?.(2), 11)}  ${pad(f.costPerTradeUsd?.toFixed?.(2), 11)}  ${pad(f.turnoverPerDay?.toFixed?.(2), 6)}  ${pad(f.dragPerDayBp?.toFixed?.(2), 9)}  ${pad(f.netPerDayBp?.toFixed?.(2), 8)}  ${pad(f.hMinHours?.toFixed?.(1), 7)}  ${pad(f.meanHoldHours?.toFixed?.(1), 7)}`);
+console.log(`\nIdentifiabilité de la part des coûts · Fieller IC ${FW_CFG.z === 1.96 ? "95 %" : "z = " + FW_CFG.z} · Whalley-Wilmott (γ ${FW_CFG.riskAversion}, Γ ${FW_CFG.gammaExposure})`);
+console.log("poche                                            n    part ponct.  t brut   IC Fieller                ε pb/côté  h WW     seuil pb  brut pb/trade  passe");
+for (const x of identifiability) console.log(`${(x.division + " " + x.name).slice(0, 48).padEnd(48)} ${pad(x.n, 4)} ${pad(pct(x.pointShare), 11)}  ${pad(x.grossTStat?.toFixed?.(2), 6)}   ${({ BORNE: `[${pct(x.ciLow)} ; ${pct(x.ciHigh)}]`, BRUT_NEGATIF: "brut < 0 significatif", INSUFFISANT: "échantillon insuffisant", NON_BORNE: "IC non borné" }[x.reading]).padEnd(24)}  ${pad(x.epsBp?.toFixed?.(2), 9)}  ${pad(x.halfWidth?.toFixed?.(4), 6)}  ${pad(x.minMoveBp?.toFixed?.(2), 8)}  ${pad(x.grossPerTradeBp?.toFixed?.(2), 13)}  ${x.clearsBand == null ? "—" : x.clearsBand ? "oui" : "non"}`);
 console.log(`\nAllocation (${PK.length} poches avec ≥ ${AUDIT_CFG.minDays} jours) · actif 50 % 1/σ + 50 % 1/DD contre Kelly rétréci (κ ${AUDIT_CFG.kellyFraction}, δ ${AUDIT_CFG.shrinkage}, réserve ${pct(AUDIT_CFG.reserve)}, plafond ${pct(AUDIT_CFG.maxWeight)})`);
 for (const a of allocation) console.log(`  ${(a.division + " " + a.name).slice(0, 48).padEnd(48)} ${pad(a.days, 3)} j · μ ${pad(((a.muDaily ?? 0) * 1e4).toFixed(1), 6)} pb/j · σ ${pad(((a.sdDaily ?? 0) * 1e4).toFixed(0), 4)} pb/j · t ${pad(a.tStat?.toFixed?.(2), 5)} · actif ${pad(pct(a.activeWeight), 7)} · Kelly ${pad(pct(a.kellyWeight), 7)}`);
 console.log(`  réserve : actif ${pct(report.activeReserve)} · Kelly ${pct(report.kellyCash)}`);

@@ -70,16 +70,24 @@ App.views.alloc = (() => {
           h("td", { class: "num" }, String(p.common)),
           h("td", { class: "num" + (p.rho != null && p.rho > 0.6 ? " warn" : "") }, p.enough ? rho(p.rho) : h("span", { class: "muted", title: `il faut au moins ${C.min} jours communs` }, `échantillon insuffisant (${p.n} j < ${C.min})`)))))));
     const T = K.total;
-    const costRows = K.rows.map((r) => h("tr", {}, h("td", {}, h("b", {}, r.name), h("span", { class: "sub2" }, r.covered ? `${r.covered}/${r.trades} trades couverts${r.estimated ? ` · ${r.estimated} estimé(s)` : ""}` : `${r.trades} trades, coûts non journalisés avant le 11/12/2026`)),
+    // identifiabilité de la part des coûts : IC de Fieller à 95 %, non borné tant que le brut moyen n'est pas significatif
+    const FI = AllocCore.fieller(P), pc0 = (x) => (x * 100).toFixed(0).replace("-", "−");
+    const fiCell = (i) => { const f = FI?.rows[i]?.fieller, rd = FI?.rows[i]?.reading, tt = f?.grossTStat != null && Number.isFinite(f.grossTStat) ? f.grossTStat.toFixed(2).replace(".", ",").replace("-", "−") : "—";
+      if (!f) return h("td", { class: "num muted" }, "—");
+      if (rd === "BORNE") return h("td", { class: "num", title: `${f.n} trades · t du brut ${tt}` }, `[${pc0(f.ciLow)} ; ${pc0(f.ciHigh)} %]`);
+      if (rd === "BRUT_NEGATIF") return h("td", { class: "num warn", title: `${f.n} trades · t du brut ${tt} : le brut est significativement négatif, la part des coûts n'a pas de sens` }, "brut < 0");
+      if (rd === "NON_BORNE") return h("td", { class: "num muted", title: `${f.n} trades · t du brut ${tt} < 1,96 : la part des coûts n'est pas identifiable` }, "IC non borné");
+      return h("td", { class: "num muted", title: `${f.n} trade(s) couvert(s) : il en faut au moins 5` }, "—"); };
+    const costRows = K.rows.map((r, i) => h("tr", {}, h("td", {}, h("b", {}, r.name), h("span", { class: "sub2" }, r.covered ? `${r.covered}/${r.trades} trades couverts${r.estimated ? ` · ${r.estimated} estimé(s)` : ""}` : `${r.trades} trades, coûts non journalisés avant le 11/12/2026`)),
       h("td", { class: "num" }, usd(r.net)), h("td", { class: "num" }, r.covered ? usd(r.fees) : "—"), h("td", { class: "num" }, r.covered ? usd(r.exec) : "—"),
-      h("td", { class: "num" + (r.ofGross != null && r.ofGross > 0.5 ? " warn" : "") }, pc(r.ofGross, 0)), h("td", { class: "num" }, pc(r.ofNet, 0))));
+      h("td", { class: "num" + (r.ofGross != null && r.ofGross > 0.5 ? " warn" : "") }, pc(r.ofGross, 0)), fiCell(i), h("td", { class: "num" }, pc(r.ofNet, 0))));
     return panel("Corrélation et coûts des poches", { sub: `fenêtre glissante de ${C.window} jours communs · coûts couverts sur ${T.covered}/${T.trades} trades`,
-      noteText: `Corrélation : rendements journaliers (jour UTC) du livre D2 de chaque champion, coefficient de Pearson sur les ${C.window} derniers jours que les deux livres ont en commun ; aucun chiffre en dessous de ${C.min} jours communs. Au-delà de 0,6, deux poches portent en grande partie le même risque. Coûts : frais de la plateforme et coût d'exécution (demi-spread payé sur Polymarket, glissement sur les perps), à l'entrée et à la sortie. Ils sont journalisés sur chaque trade depuis le 11/12/2026 ; avant, ceux des perps sont estimés avec les paramètres du simulateur et ceux de Polymarket, dont le spread n'était pas conservé, restent hors couverture. « Part du brut » : coûts / (PnL net + coûts) ; « rapport au net » : coûts / |PnL net|, sur les trades couverts.` },
+      noteText: `Corrélation : rendements journaliers (jour UTC) du livre D2 de chaque champion, coefficient de Pearson sur les ${C.window} derniers jours que les deux livres ont en commun ; aucun chiffre en dessous de ${C.min} jours communs. Au-delà de 0,6, deux poches portent en grande partie le même risque. Coûts : frais de la plateforme et coût d'exécution (demi-spread payé sur Polymarket, glissement sur les perps), à l'entrée et à la sortie. Ils sont journalisés sur chaque trade depuis le 11/12/2026 ; avant, ceux des perps sont estimés avec les paramètres du simulateur et ceux de Polymarket, dont le spread n'était pas conservé, restent hors couverture. « Part du brut » : coûts / (PnL net + coûts) ; « IC 95 % » : intervalle de Fieller de cette part, « IC non borné » tant que le brut moyen par trade n'est pas significatif ; « rapport au net » : coûts / |PnL net|, sur les trades couverts.` },
       h("h3", { class: "muted", style: "margin:0 0 6px;font-size:.8rem;font-weight:600" }, "Corrélation des rendements journaliers"), corr,
       h("h3", { class: "muted", style: "margin:12px 0 6px;font-size:.8rem;font-weight:600" }, "Frais et spreads dans le PnL"),
-      h("div", { class: "scroll" }, h("table", {}, h("thead", {}, h("tr", {}, ["Poche", "PnL net", "Frais", "Spread / glissement", "Part du brut", "Rapport au net"].map((t, i) => h("th", { scope: "col", class: i ? "num" : null }, t)))),
+      h("div", { class: "scroll" }, h("table", {}, h("thead", {}, h("tr", {}, ["Poche", "PnL net", "Frais", "Spread / glissement", "Part du brut", ["IC 95 % ", Greek.omega("fieller_friction")], "Rapport au net"].map((t, i) => h("th", { scope: "col", class: i ? "num" : null }, t)))),
         h("tbody", {}, costRows, K.rows.length > 1 ? h("tr", { class: "muted" }, h("td", {}, h("b", {}, "Ensemble"), h("span", { class: "sub2" }, `trades couverts : net ${usd(T.cNet)}, brut ${usd(T.gross)}`)),
-          h("td", { class: "num" }, usd(T.net)), h("td", { class: "num" }, usd(T.fees)), h("td", { class: "num" }, usd(T.exec)), h("td", { class: "num" }, pc(T.ofGross, 0)), h("td", { class: "num" }, pc(T.ofNet, 0))) : null))),
+          h("td", { class: "num" }, usd(T.net)), h("td", { class: "num" }, usd(T.fees)), h("td", { class: "num" }, usd(T.exec)), h("td", { class: "num" }, pc(T.ofGross, 0)), h("td", {}), h("td", { class: "num" }, pc(T.ofNet, 0))) : null))),
       kellyBlock(P, Tgt));
   }
 

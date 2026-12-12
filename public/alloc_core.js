@@ -133,6 +133,19 @@ const AllocCore = (() => {
         : { id: p.id, name: p.name, w: r.weights[k], days, mu: mu[k], t: cov[k][k] > 0 ? mu[k] / Math.sqrt(cov[k][k] / days) : null, eligible: true, capped: r.weights[k] >= o.maxWeight - 1e-9 }; });
     return { rows, cash: r.cashWeight, opt: o, n: idx.length, noisy: rows.some((x) => x.eligible && x.t != null && Math.abs(x.t) < 2) };
   }
-  return { DEF, KELLY, pockets, target, drift, capWeights, sd, dailyReturns, correlation, tradeCost, costs, kelly };
+  // Identifiabilité de la part des coûts (FiellerCore, miroir de lib/fieller_friction.mjs) : sur les trades couverts,
+  // brut = PnL net + frais + exécution, coût = frais + exécution ; IC de Fieller à 95 % de θ = E[coût] / E[brut], non borné
+  // tant que le brut moyen n'est pas significatif (A = ḡ² − z² v_g ≤ 0).
+  function fieller(P, F = (typeof FiellerCore !== "undefined" ? FiellerCore : null), sim = DEF.sim) {
+    if (!F) return null;
+    const rows = P.map((p) => {
+      const pairs = [];
+      for (const t of p.entry?.d2?.book?.trades || []) { const c = tradeCost(t, sim); if (c && Number.isFinite(t.pnl)) pairs.push({ gross: t.pnl + c.fees + c.exec, cost: c.fees + c.exec }); }
+      const f = F.costShare(pairs);
+      return { id: p.id, name: p.name, fieller: f, reading: F.classify(f) };
+    });
+    return { rows, byId: Object.fromEntries(rows.map((r) => [r.id, r.fieller])) };
+  }
+  return { DEF, KELLY, pockets, target, drift, capWeights, sd, dailyReturns, correlation, tradeCost, costs, kelly, fieller };
 })();
 if (typeof module !== "undefined") module.exports = AllocCore;
