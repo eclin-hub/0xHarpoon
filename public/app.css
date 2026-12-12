@@ -586,6 +586,19 @@ img, svg, canvas { max-width: 100%; }
 .ck-chart .ck-mk:hover path, .ck-chart .ck-mk:hover circle, .ck-chart .ck-mk:focus-visible path, .ck-chart .ck-mk:focus-visible circle { stroke: #fff; stroke-width: 1.6; }
 .ck-live-st { align-self: center; font: 400 .72rem var(--font-mono); white-space: nowrap; }   /* flux live : statut et dernier prix */
 .ck-live-st:empty { display: none; }
+.btn.ck-sonar[disabled] { opacity: .4; cursor: not-allowed; }
+.ck-sonar-wrap { display: inline-flex; align-items: center; gap: 4px; }
+/* SONAR v2 · audit d'échelles (Ligues & Labo) */
+.sonar-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: var(--gap); }
+.sonar-card { border: 1px solid var(--line); border-radius: 12px; padding: 12px 12px 10px; background: var(--panel); min-width: 0; }
+.sonar-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 4px 10px; font-size: .82rem; }
+.sonar-head .mono { font-size: .72rem; }
+svg.sonar-plot { width: 100%; height: auto; display: block; margin-top: 6px; }
+.sonar-rung { cursor: help; outline: none; } .sonar-rung:focus circle { stroke: #fff; stroke-width: 1.6; }
+.sonar-legend { display: flex; flex-wrap: wrap; gap: 4px 12px; font-size: .72rem; margin: 4px 0 6px; }
+.sonar-legend .ck-sw { margin-right: 4px; }
+.sonar-card .feed { margin-top: 6px; } .sonar-card .orow { font-size: .76rem; }
+.sonar-audit { font-size: .76rem; margin: 6px 0 0; line-height: 1.4; }
 .ck-sel { width: auto; min-width: 150px; padding: 6px 10px; font-size: .8rem; }
 .ck-sw { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 6px; vertical-align: 1px; }
 .ck-layers button { display: inline-flex; align-items: center; }

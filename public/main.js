@@ -99,6 +99,7 @@ fold("xasset", "funding", ["Funding et open interest", Greek.row(["Funding", "fu
 fold("xasset", "opts", ["Options (BTC et ETH)", Greek.row(["Max pain", "maxpain"], ["Put / call", "pcr"], ["DVOL", "dvol"], ["GEX", "gex"])], "Max pain, ratio put / call et volatilité implicite de Deribit, pour les deux seuls actifs dont le carnet d'options est relevé.");
 fold("xasset", "liq", ["Murs de liquidation", Greek.omega("liqwall")], "Où se trouvent les positions à effet de levier qui seraient liquidées si le prix y allait.");
 fold("cal", "odds", ["Probabilités des marchés prédictifs", Greek.omega("odds")], "La probabilité implicite que l'argent réel donne aux événements politiques, économiques et géopolitiques.");
+fold("ligues", "sonar", ["Audit d'échelles · SONAR v2", Greek.row(["Inclusion", "sonar_pairs"], ["Kou-Wang", "sonar_kou"], ["OU-Kalman · NIS", "sonar_kalman"])], "Familles multi-barrières actives de Polymarket (spread ≤ 0,04) : potentiel H = −ln q des barreaux face à l'enveloppe de Kou-Wang, paires dominées sans modèle et lecture du barreau externe. Lecture seule, aucun ordre.");
 fold("flux", "tape", "Grosses transactions (Whale Tape)", "Les plus gros ordres exécutés sur Hyperliquid, dans l'ordre d'arrivée.");
 buildChrome();
 Tidy.start();   // mise en ordre automatique des tableaux et listes de la vue affichée

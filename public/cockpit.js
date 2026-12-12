@@ -10,14 +10,17 @@
    (référence des variations), avec la liste des sources agrégées au clic.
    Flux live (bouton, désactivé par défaut et jamais mémorisé) : WebSocket public Hyperliquid (live_feed.js), bougie 1 h en cours
    et dernier prix de l'actif affiché mis à jour en direct ; frise redessinée au plus toutes les 5 s et jamais sous la souris ;
-   coupé en quittant le Cockpit, en pause quand l'onglet du navigateur est masqué ; échec de reconnexion → données statiques. */
+   coupé en quittant le Cockpit, en pause quand l'onglet du navigateur est masqué ; échec de reconnexion → données statiques.
+   Calque « Tension de queue SONAR » (bouton, désactivé par défaut ; BTC et ETH) : bascules confirmées de la pente β̂ des
+   barrières basses Polymarket (paper/sonar.json, filtre OU-Kalman, deux relevés aberrants concordants au test NIS), en repère
+   vertical : ▼ queue qui s'épaissit (pente en baisse), ▲ détente. */
 App.views.cockpit = (() => {
-  const z = {}, D = { lg: null, cv: null, at: 0, candles: {} };
+  const z = {}, D = { lg: null, cv: null, sonar: null, at: 0, candles: {} };
   const ASSETS = [["BTC", "BTC", "Bitcoin"], ["ETH", "ETH", "Ether"], ["GOLD", "xyz:GOLD", "Or (Gold)"], ["OIL", "xyz:CL", "Pétrole (WTI)"], ["SPX", "xyz:SP500", "S&P 500"], ["NVDA", "xyz:NVDA", "Nvidia (NVDA)"]];
   const RANGES = [[3, "3 j"], [7, "7 j"], [14, "14 j"], [30, "30 j"]];
   const LAYERS = [["news", "News & Rumeurs", "#f2b84b"], ["whales", "Baleines & Flux", "#9d8cff"], ["macro", "Macro & CFTC", "#f472b6"]];
   const COL = Object.fromEntries(LAYERS.map(([k, , c]) => [k, c])), LBL = Object.fromEntries(LAYERS.map(([k, l]) => [k, l]));
-  ui.cockpit = { asset: "BTC", days: 7, ...(ui.cockpit || {}) };
+  ui.cockpit = { asset: "BTC", days: 7, sonar: false, ...(ui.cockpit || {}) };
   if (!ASSETS.some((a) => a[0] === ui.cockpit.asset)) ui.cockpit.asset = "BTC";
   if (!RANGES.some((r) => r[0] === ui.cockpit.days)) ui.cockpit.days = 7;
   ui.cockpit.layers = { news: true, whales: true, macro: true, ...(ui.cockpit.layers || {}) };
@@ -70,7 +73,7 @@ App.views.cockpit = (() => {
   async function loadPaper() {
     const b = base(); if (!b) return;
     const get = (f) => fetch(b + f + (App.PAGES ? "?t=" + Date.now() : ""), { cache: "no-store" }).then((r) => (r.ok ? r.json() : null)).catch(() => null);
-    [D.lg, D.cv] = await Promise.all([get("leagues.json"), get("cross_venue_signals.json")]); D.at = Date.now();
+    [D.lg, D.cv, D.sonar] = await Promise.all([get("leagues.json"), get("cross_venue_signals.json"), get("sonar.json")]); D.at = Date.now();
     render();
   }
   // bougies horaires Hyperliquid (cache 10 min par actif et par fenêtre) ; repli : clôtures journalières de la collecte.
@@ -184,6 +187,16 @@ App.views.cockpit = (() => {
       svg.append(tipOn(el("g", { class: "ck-mk" + (on ? " on" : "") }, el("line", { x1: x, x2: x, y1: m.t, y2: HH - m.b, stroke: COL.macro, "stroke-dasharray": cftc ? "1 4" : "3 4", opacity: on ? 0.95 : 0.45 }),
         el("rect", { x: x - 5, y: HH - m.b + 24, width: 10, height: 10, rx: cftc ? 5 : 2, fill: COL.macro, opacity: 0.9, stroke: on ? "#fff" : "none" })), e));
     }
+    // SONAR : bascules confirmées de β̂ (repère vertical, triangle en haut du cadre)
+    if (sonarOn()) for (const s of SonarCore.shifts(D.sonar, key, t0, t1)) {
+      const x = X(s.t), col = s.dir < 0 ? Ch.C.down : Ch.C.up, y = m.t + 1, tri = s.dir < 0 ? `M${x - 5},${y} L${x + 5},${y} L${x},${y + 8} Z` : `M${x - 5},${y + 8} L${x + 5},${y + 8} L${x},${y} Z`;
+      const node = el("g", { class: "ck-mk ck-sonar-mk", tabindex: "0", role: "img", "aria-label": `SONAR, ${hhmm(s.t)} : ${s.label}` },
+        el("line", { x1: x, x2: x, y1: m.t, y2: HH - m.b, stroke: col, "stroke-dasharray": "6 3", opacity: 0.55 }), el("path", { d: tri, fill: col, stroke: "#0a0d12" }));
+      const rows = () => [el("b", {}, "Tension de queue SONAR"), el("div", {}, `${hhmm(s.t)} · bascule confirmée : ${s.label}`),
+        el("div", {}, `β̂ ${f2(s.beta)} · z ${f2(s.z)} · NIS ${f2(s.nis)} · ${s.rungs ?? "—"} barreaux`), el("div", { class: "muted" }, "deux relevés concordants hors de la bande NIS 9 : changement de pente retenu")];
+      node.addEventListener("pointerenter", (ev) => Ch.showTip(ev, rows())); node.addEventListener("pointermove", (ev) => Ch.showTip(ev, rows())); node.addEventListener("pointerleave", Ch.hideTip);
+      svg.append(node);
+    }
     // cours
     const d = P.map((p, i) => (i ? "L" : "M") + X(p[0]).toFixed(1) + "," + Y(p[1]).toFixed(1)).join(" ");
     svg.append(el("path", { d: d + ` L${X(P.at(-1)[0]).toFixed(1)},${HH - m.b} L${X(P[0][0]).toFixed(1)},${HH - m.b} Z`, fill: Ch.C.cyan, opacity: 0.05, "pointer-events": "none" }),
@@ -209,6 +222,7 @@ App.views.cockpit = (() => {
     host.append(svg);
     const cnt = (k) => all.filter((e) => e.layer === k).length;
     legend.append(h("span", { class: "muted" }, c.src), ...LAYERS.map(([k, l, col]) => h("span", {}, h("i", { class: "ck-sw", style: `background:${col}` + (k === "whales" ? ";transform:rotate(45deg);border-radius:1px" : k === "macro" ? ";border-radius:2px" : "") }), `${l} : ${cnt(k)}${L[k] ? "" : " (masqué)"}`)));
+    if (sonarOn()) { const n = SonarCore.shifts(D.sonar, key, t0, t1).length; legend.append(h("span", {}, h("i", { class: "ck-sw", style: `background:${Ch.C.down}` }), `Tension de queue SONAR : ${n} bascule${n > 1 ? "s" : ""} confirmée${n > 1 ? "s" : ""}`)); }
     if (!Array.isArray(S?.catalysts)) legend.append(h("span", { class: "warn" }, "historique des catalyseurs pas encore publié par la collecte"));
     else { const old = S.catalysts.length ? Math.min(...S.catalysts.map((e) => e.t)) : null; if (old && old > t0 + DAY) legend.append(h("span", {}, `historique gardé depuis le ${dday(old)}`)); }
     const up = upcoming(S, key);
@@ -246,6 +260,15 @@ App.views.cockpit = (() => {
     return h("div", { class: "scroll ck-feed" }, h("table", {}, h("thead", {}, h("tr", {}, ["Heure", "", "Catalyseur", "+4 h", "+24 h"].map((t, i) => h("th", { scope: "col", class: i > 2 ? "num" : null }, t)))), h("tbody", {}, rows)));
   }
 
+  // calque SONAR : actif seulement si le fichier suit l'actif affiché (barrières basses BTC et ETH)
+  const sonarAvail = () => typeof SonarCore !== "undefined" && SonarCore.tracks(D.sonar, asset()[0]);
+  const sonarOn = () => !!ui.cockpit.sonar && sonarAvail();
+  function sonarButton() {
+    const ok = sonarAvail(), on = sonarOn();
+    return h("button", { type: "button", class: "btn ck-sonar" + (on ? " on" : ""), "aria-pressed": String(on), disabled: ok ? null : true,
+      title: ok ? "Bascules confirmées de la pente β̂ des barrières basses Polymarket (filtre OU-Kalman, double confirmation NIS)" : D.sonar ? "SONAR ne suit que les barrières basses de Bitcoin et d'Ether" : "Données SONAR pas encore publiées",
+      onclick: () => { ui.cockpit.sonar = !ui.cockpit.sonar; save(); render(); } }, "Tension de queue SONAR");
+  }
   function setUi(patch) { Object.assign(ui.cockpit, patch); save(); z.sel = null; LIVE.last = null; if (LIVE.feed) LIVE.feed.setCoin(asset()[1]); render(); loadCandles(asset()[1], ui.cockpit.days); }
   function tools() {
     const s = ui.cockpit, bar = h("div", { class: "ck-tools" });
@@ -254,6 +277,7 @@ App.views.cockpit = (() => {
       h("div", { class: "seg" }, ...RANGES.map(([d, l]) => h("button", { type: "button", "aria-pressed": String(s.days === d), onclick: () => setUi({ days: d }) }, l))),
       h("div", { class: "seg ck-layers", role: "group", "aria-label": "Calques" }, ...LAYERS.map(([k, l, col]) => h("button", { type: "button", "aria-pressed": String(!!s.layers[k]),
         onclick: () => { s.layers = { ...s.layers, [k]: !s.layers[k] }; save(); render(); } }, h("i", { class: "ck-sw", style: `background:${col}` }), l))),
+      h("span", { class: "ck-sonar-wrap" }, sonarButton(), Greek.omega("sonar_kalman")),
       h("button", { type: "button", class: "btn ck-live" + (LIVE.on ? " on" : ""), "aria-pressed": String(LIVE.on),
         title: "Cours et bougie en cours en direct par le WebSocket public d'Hyperliquid (désactivé par défaut)",
         onclick: () => { LIVE.on ? stopLive() : startLive(); render(); } }, LIVE.on ? "Flux live : actif" : "Flux live"));
