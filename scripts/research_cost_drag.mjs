@@ -12,21 +12,28 @@
 // n'est pas significatif. Bande de Whalley-Wilmott (1997) : ε = coût proportionnel par côté (frais + exécution rapportés au
 // notionnel déduit des frais au taux du simulateur, perps uniquement), σ² = variance journalière du livre, γ = 2, Γ = 1 ;
 // seuil = 2ε + ½ γ σ² h, comparé au brut moyen par trade rapporté au notionnel d'un côté.
+// Porte séquentielle (lib/sequential_gate.mjs) : séquence de confiance à tout instant sur le rendement net par trade couvert
+// (pnl net des coûts rapporté au capital du livre, en pb, trades dans l'ordre de clôture), a priori fixé avant de regarder
+// les données : priorStd 100 pb pour une poche perps, 250 pb pour une poche majoritairement Polymarket ; α = 0,05.
+// Journal v2 : nombre de cycles, taille brute et gzip du blob paper/perp_micro_tape.json, absence de saut de ligne.
 // Microstructure : dernier relevé de chaque actif du journal, EN OBSERVATION — JOURNALISATION PROSPECTIVE (aucun backtest,
 // aucun relèvement de grossEdge avant 30 jours de journal et N_eff ≥ 20).
 import { execFileSync } from "node:child_process";
 import { readFileSync, writeFileSync } from "node:fs";
+import { gzipSync } from "node:zlib";
 import vm from "node:vm";
 import { computeFiellerCostShare, computeWhalleyWilmottBand, classifyFieller } from "../lib/fieller_friction.mjs";
 import { computeExecutionDrag, solveShrunkKellyCapped, pairwiseCovariance, distributionSummary, minHoldingHorizon, extractImpactMicrostructure } from "../lib/cost_drag.mjs";
 import { rowsOf, tapeCoverageDays } from "../lib/paper/perp_micro_tape.mjs";
+import { computeAnytimeNetSequence, estimateAdditionalTradesToCertify } from "../lib/sequential_gate.mjs";
 
 // modèle d'allocation du terminal (script classique du navigateur) chargé tel quel, comme dans les tests du front
 const ctx = vm.createContext({}); vm.runInContext(readFileSync(new URL("../public/alloc_core.js", import.meta.url), "utf8") + "\nglobalThis.A = AllocCore;", ctx);
 const AllocCore = ctx.A;
 const arg = (k) => process.argv.find((a) => a.startsWith(`--${k}=`))?.slice(k.length + 3);
-const fromState = (p) => JSON.parse(execFileSync("git", ["show", `origin/state:${p}`], { encoding: "utf8", maxBuffer: 256 << 20 }));
-const load = (file, statePath) => { try { return file ? JSON.parse(readFileSync(file, "utf8")) : fromState(statePath); } catch (e) { return { error: String(e.message || e).split("\n")[0] }; } };
+const rawOf = (file, statePath) => (file ? readFileSync(file, "utf8") : execFileSync("git", ["show", `origin/state:${statePath}`], { encoding: "utf8", maxBuffer: 256 << 20 }));
+const raws = {};
+const load = (file, statePath) => { try { return JSON.parse((raws[statePath] = rawOf(file, statePath))); } catch (e) { return { error: String(e.message || e).split("\n")[0] }; } };
 if (!process.argv.includes("--cost-audit")) { console.error("mode attendu : --cost-audit"); process.exit(2); }
 
 export const AUDIT_CFG = Object.freeze({ kellyFraction: 0.25, shrinkage: 0.5, reserve: 0.1, maxWeight: 0.4, minDays: 7, minCommon: 7, journalDaysForPromotion: 30, minEffectiveN: 20 });
@@ -100,17 +107,40 @@ const identifiability = P.map((p) => {
     grossPerTradeBp: r4(g != null ? g * 1e4 : null), clearsBand: w && g != null ? g >= w.minExpectedMoveToRebalance : null };
 });
 
+/* ---------- porte séquentielle sur le rendement net par trade (valide à tout instant) ---------- */
+export const SEQ_CFG = Object.freeze({ alpha: 0.05, priorStdPerpBp: 100, priorStdPolymarketBp: 250, minTrades: 5, maxTotalTrades: 20000 });
+const sequential = P.map((p) => {
+  const book = p.entry.d2?.book || {}, cap = book.capital || 10000;
+  const tr = (book.trades || []).filter((t) => AllocCore.tradeCost(t) && Number.isFinite(t.pnl)).sort((a, b) => (a.tClose ?? 0) - (b.tClose ?? 0));
+  const pm = tr.filter((t) => /^PM/.test(String(t.T))).length, polymarket = tr.length > 0 && pm * 2 > tr.length;
+  const priorStd = polymarket ? SEQ_CFG.priorStdPolymarketBp : SEQ_CFG.priorStdPerpBp;
+  const net = tr.map((t) => (t.pnl / cap) * 1e4); // pnl net = brut − (frais + exécution)
+  const s = computeAnytimeNetSequence(net, { alpha: SEQ_CFG.alpha, priorStd, minTrades: SEQ_CFG.minTrades });
+  const k = s.n >= SEQ_CFG.minTrades ? estimateAdditionalTradesToCertify({ currentN: s.n, meanNet: s.meanNet, perTradeStd: s.sampleStd, alpha: SEQ_CFG.alpha, priorStd, maxTotalTrades: SEQ_CFG.maxTotalTrades }) : null;
+  return { id: p.id, name: p.name, division: p.division, n: s.n, polymarketShare: tr.length ? r4(pm / tr.length) : null, priorStdBp: priorStd, meanNetBp: r4(s.meanNet), sdNetBp: r4(s.sampleStd),
+    csLowBp: r4(s.csLow), csHighBp: r4(s.csHigh), halfWidthBp: r4(s.halfWidth), eValueZero: r4(s.eValueZero), status: s.status, nRemaining: k?.nRemaining ?? null, certifyReason: k?.reason ?? null };
+});
+const iso = (h) => (Number.isFinite(h) ? new Date(h * 1000).toISOString().slice(0, 16) + "Z" : null);
+const tapeRaw = raws["paper/perp_micro_tape.json"];
+const tapeFile = tapeRaw ? { cycles: tape?.hours?.length ?? null, bytes: Buffer.byteLength(tapeRaw, "utf8"), gzipBytes: gzipSync(Buffer.from(tapeRaw, "utf8")).length,
+  newlines: (tapeRaw.match(/\n/g) || []).length, firstHour: iso(tape?.hours?.[0]), lastHour: iso(tape?.hours?.at?.(-1)) } : null;
+const stateHead = arg("leagues") ? null : (() => { try { return execFileSync("git", ["log", "-1", "--format=%h %s", "origin/state"], { encoding: "utf8" }).trim(); } catch { return null; } })();
+
 const report = { at: new Date().toISOString(), cfg: AUDIT_CFG, source: arg("leagues") ? "fichiers locaux" : "origin/state (lecture seule)", errors: [lg.error, tape.error].filter(Boolean),
-  friction, identifiability, fwCfg: FW_CFG, allocation, kellyCash: r4(kelly.cashWeight), activeReserve: r4(active.reserve), pairs, microstructure };
+  stateHead, friction, identifiability, fwCfg: FW_CFG, sequential, seqCfg: SEQ_CFG, tapeFile, allocation, kellyCash: r4(kelly.cashWeight), activeReserve: r4(active.reserve), pairs, microstructure };
 if (arg("out")) writeFileSync(arg("out"), JSON.stringify(report, null, 1));
 
 const pad = (s, n) => String(s ?? "—").padStart(n), pct = (x) => (Number.isFinite(x) ? (x * 100).toFixed(1) + " %" : "—");
-console.log(`Audit de friction (${report.source}) · ${P.length} poches D2/D3${report.errors.length ? " · erreurs : " + report.errors.join(" ; ") : ""}`);
+console.log(`Audit de friction (${report.source}${stateHead ? " · " + stateHead : ""}) · ${P.length} poches D2/D3${report.errors.length ? " · erreurs : " + report.errors.join(" ; ") : ""}`);
 console.log("poche                                            trades couv.  brut $   frais $  exéc. $  part brut  brut/trade $  coût/trade $  rot./j  drag pb/j  net pb/j  H_min h  tenue h");
 for (const f of friction) console.log(`${(f.division + " " + f.name).slice(0, 48).padEnd(48)} ${pad(f.trades, 6)} ${pad(f.covered, 5)} ${pad(f.grossUsd?.toFixed?.(0), 8)} ${pad(f.feesUsd?.toFixed?.(0), 8)} ${pad(f.execUsd?.toFixed?.(0), 8)} ${pad(pct(f.costShareOfGross), 9)}  ${pad(f.grossPerTradeUsd?.toFixed?.(2), 11)}  ${pad(f.costPerTradeUsd?.toFixed?.(2), 11)}  ${pad(f.turnoverPerDay?.toFixed?.(2), 6)}  ${pad(f.dragPerDayBp?.toFixed?.(2), 9)}  ${pad(f.netPerDayBp?.toFixed?.(2), 8)}  ${pad(f.hMinHours?.toFixed?.(1), 7)}  ${pad(f.meanHoldHours?.toFixed?.(1), 7)}`);
 console.log(`\nIdentifiabilité de la part des coûts · Fieller IC ${FW_CFG.z === 1.96 ? "95 %" : "z = " + FW_CFG.z} · Whalley-Wilmott (γ ${FW_CFG.riskAversion}, Γ ${FW_CFG.gammaExposure})`);
 console.log("poche                                            n    part ponct.  t brut   IC Fieller                ε pb/côté  h WW     seuil pb  brut pb/trade  passe");
 for (const x of identifiability) console.log(`${(x.division + " " + x.name).slice(0, 48).padEnd(48)} ${pad(x.n, 4)} ${pad(pct(x.pointShare), 11)}  ${pad(x.grossTStat?.toFixed?.(2), 6)}   ${({ BORNE: `[${pct(x.ciLow)} ; ${pct(x.ciHigh)}]`, BRUT_NEGATIF: "brut < 0 significatif", INSUFFISANT: "échantillon insuffisant", NON_BORNE: "IC non borné" }[x.reading]).padEnd(24)}  ${pad(x.epsBp?.toFixed?.(2), 9)}  ${pad(x.halfWidth?.toFixed?.(4), 6)}  ${pad(x.minMoveBp?.toFixed?.(2), 8)}  ${pad(x.grossPerTradeBp?.toFixed?.(2), 13)}  ${x.clearsBand == null ? "—" : x.clearsBand ? "oui" : "non"}`);
+console.log(`\nPorte séquentielle à tout instant · rendement net par trade (pb du capital), α ${SEQ_CFG.alpha}, a priori ${SEQ_CFG.priorStdPerpBp} pb perps / ${SEQ_CFG.priorStdPolymarketBp} pb Polymarket`);
+console.log("poche                                            n    a priori  net moy. pb  σ pb    IC à tout instant pb       e-valeur(0)  statut                   trades restants");
+const ci = (x) => (Number.isFinite(x.csLowBp) ? `[${x.csLowBp.toFixed(1)} ; ${x.csHighBp.toFixed(1)}]` : "[−∞ ; +∞]");
+for (const x of sequential) console.log(`${(x.division + " " + x.name).slice(0, 48).padEnd(48)} ${pad(x.n, 4)} ${pad(x.priorStdBp, 9)}  ${pad(x.meanNetBp?.toFixed?.(2), 11)}  ${pad(x.sdNetBp?.toFixed?.(1), 6)}  ${ci(x).padEnd(24)}  ${pad(x.eValueZero?.toFixed?.(3), 11)}  ${String(x.status).padEnd(23)}  ${x.nRemaining ?? (x.certifyReason === "AU_DELA_DU_PLAFOND" ? "> " + SEQ_CFG.maxTotalTrades : "—")}`);
 console.log(`\nAllocation (${PK.length} poches avec ≥ ${AUDIT_CFG.minDays} jours) · actif 50 % 1/σ + 50 % 1/DD contre Kelly rétréci (κ ${AUDIT_CFG.kellyFraction}, δ ${AUDIT_CFG.shrinkage}, réserve ${pct(AUDIT_CFG.reserve)}, plafond ${pct(AUDIT_CFG.maxWeight)})`);
 for (const a of allocation) console.log(`  ${(a.division + " " + a.name).slice(0, 48).padEnd(48)} ${pad(a.days, 3)} j · μ ${pad(((a.muDaily ?? 0) * 1e4).toFixed(1), 6)} pb/j · σ ${pad(((a.sdDaily ?? 0) * 1e4).toFixed(0), 4)} pb/j · t ${pad(a.tStat?.toFixed?.(2), 5)} · actif ${pad(pct(a.activeWeight), 7)} · Kelly ${pad(pct(a.kellyWeight), 7)}`);
 console.log(`  réserve : actif ${pct(report.activeReserve)} · Kelly ${pct(report.kellyCash)}`);
@@ -119,3 +149,4 @@ const M = microstructure, line = (k, s) => `  ${k.padEnd(16)} n ${s.n} · moy ${
 console.log(`\nMicrostructure d'impact · ${M.label} · journal v${M.journalFormat} · ${M.readings} relevé(s) · ${M.journalDays} j (promotion : ${M.promotionGate.journalDays} j et N_eff ≥ ${M.promotionGate.minEffectiveN})`);
 console.log(line("impactSpreadBps", M.impactSpreadBps)); console.log(line("bookSkew", M.bookSkew)); console.log(line("oracleBasisBps", M.oracleBasisBps));
 console.log(`  plus larges : ${M.widest.join(" · ")}`);
+if (tapeFile) console.log(`  fichier paper/perp_micro_tape.json : ${tapeFile.cycles} cycle(s) (${tapeFile.firstHour} → ${tapeFile.lastHour}) · ${tapeFile.bytes} o bruts · ${tapeFile.gzipBytes} o gzip · ${tapeFile.newlines} saut(s) de ligne`);
