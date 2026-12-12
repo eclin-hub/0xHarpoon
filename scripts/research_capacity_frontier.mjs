@@ -382,12 +382,14 @@ if (CGM_AUDIT) {
     if (elig.length < 10) continue;
     elig.sort((a, b) => b.z - a.z);
     const q = Math.max(1, Math.floor(elig.length / 5)), shortLeg = elig.slice(0, q), longLeg = elig.slice(-q);
-    const leg = (L, dir) => { const r = L.map((e) => tradeAt(series.get(e.coin), i, dir, e.info)).filter(Boolean); return r.length === L.length ? { net: mean(r.map((x) => x.net)), gross: mean(r.map((x) => x.gross ?? NaN)) } : null; };
+    const leg = (L, dir) => { const r = L.map((e) => tradeAt(series.get(e.coin), i, dir, e.info)).filter(Boolean); return r.length === L.length ? { net: mean(r.map((x) => x.net)), gross: mean(r.map((x) => x.gross ?? NaN)), cost: mean(r.map((x) => x.cost ?? NaN)) } : null; };
     const s = leg(shortLeg, -1), l = leg(longLeg, 1);
     if (!s || !l) continue;
-    port.push({ t: d.T, coin: "PORTEFEUILLE", oos: d.T >= CUT, n: elig.length, q, net: 0.5 * s.net + 0.5 * l.net, shortNet: s.net, longNet: l.net, shorts: shortLeg.map((e) => e.coin), longs: longLeg.map((e) => e.coin) });
+    port.push({ t: d.T, coin: "PORTEFEUILLE", oos: d.T >= CUT, n: elig.length, q, net: 0.5 * s.net + 0.5 * l.net, gross: 0.5 * s.gross + 0.5 * l.gross, cost: 0.5 * s.cost + 0.5 * l.cost, shortNet: s.net, longNet: l.net, shorts: shortLeg.map((e) => e.coin), longs: longLeg.map((e) => e.coin) });
   }
-  const pst = (list) => { const r = st(list, "net"), pf = profitFactor(list.map((x) => x.net)); return { ...pub(r), pf: pf === Infinity ? "∞" : r4(pf), maxDDEur: r4(maxDrawdown(list.map((x) => x.net * TICKET_EUR))), shortLeg: r4(mean(list.map((x) => x.shortNet))), longLeg: r4(mean(list.map((x) => x.longNet))), meanAssets: r4(mean(list.map((x) => x.n))) }; };
+  const pst = (list) => { const r = st(list, "net"), pf = profitFactor(list.map((x) => x.net)); return { ...pub(r), pf: pf === Infinity ? "∞" : r4(pf), maxDDEur: r4(maxDrawdown(list.map((x) => x.net * TICKET_EUR))), shortLeg: r4(mean(list.map((x) => x.shortNet))), longLeg: r4(mean(list.map((x) => x.longNet))), meanAssets: r4(mean(list.map((x) => x.n))),
+    // rendement brut (prix + funding) et coût déduit : un aller-retour complet par jambe, pondéré 50/50 sur les 1 000 € engagés
+    grossMean: r4(mean(list.map((x) => x.gross))), costMean: r4(mean(list.map((x) => x.cost))) }; };
   const pPre = pst(port.filter((x) => !x.oos)), pPost = pst(port.filter((x) => x.oos));
   const beatsPre = pPre.lo > 0, beatsPost = pPost.lo > 0;
   cgmAudit = { rule: { minEffectiveN: 20, z: 1.96 }, cells,
@@ -420,7 +422,7 @@ if (cgmAudit) {
     console.log(`${c.cell.padEnd(41)} ${lab.padEnd(7)} ${pad(R.n, 4)} ${pad(R.mean, 8)}   ${`[${R.lo}, ${R.hi}]`.padEnd(19)} ${(lab === "HORS" && c.iidPostExcess ? `[${c.iidPostExcess.lo}, ${c.iidPostExcess.hi}]` : "").padEnd(19)} ${pad(R.nEffTime, 9)}  ${pad(R.nEffEntity, 10)}  ${lab === "HORS" ? `${c.verdict} (${c.reason}${c.placeboP != null ? `, p = ${c.placeboP}` : ""})` : ""}`);
   const D0 = cgmAudit.dollarNeutral;
   console.log(`\nPortefeuille neutre en dollar (frontière, quintiles de funding, 500 € + 500 €, 24 h) · ${D0.days} jours`);
-  for (const [lab, R] of [["appr.", D0.pre], ["HORS", D0.post]]) console.log(`  ${lab.padEnd(6)} jours ${pad(R.n, 4)} · net moyen ${R.mean} · IC95 CGM [${R.lo}, ${R.hi}] · PF ${R.pf} · DD max ${R.maxDDEur} € · jambe short ${R.shortLeg} · jambe long ${R.longLeg} · actifs/jour ${R.meanAssets}`);
+  for (const [lab, R] of [["appr.", D0.pre], ["HORS", D0.post]]) console.log(`  ${lab.padEnd(6)} jours ${pad(R.n, 4)} · net moyen ${R.mean} · IC95 CGM [${R.lo}, ${R.hi}] · PF ${R.pf} · DD max ${R.maxDDEur} € · brut moyen ${R.grossMean} · coût déduit ${R.costMean} · jambe short ${R.shortLeg} · jambe long ${R.longLeg} · actifs/jour ${R.meanAssets}`);
   console.log(`  → ${D0.decision}`);
 }
 if (hamilton) {
