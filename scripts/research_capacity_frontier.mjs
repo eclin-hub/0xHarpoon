@@ -13,6 +13,10 @@
 //                                                               de Hamilton P(désendettement) ≥ 0,65 (panier top5),
 //                                                               puis + semi-variance signée ≤ 0,25 sur 48 h ; placebo par
 //                                                               500 rotations circulaires (≥ 14 jours, graine fixe)
+//   … --cgm-audit                                               inclut --hamilton : IC à double regroupement (jour UTC ×
+//                                                               actif, Cameron-Gelbach-Miller), N_eff de Kish et verdict
+//                                                               corrigé des variantes (a)(b)(c) ; portefeuille transversal
+//                                                               neutre en dollar sur la frontière (quintiles de funding)
 //
 // Lecture seule : API publique Hyperliquid (metaAndAssetCtxs, candleSnapshot 1 h, fundingHistory, l2Book), aucune clé,
 // rien n'est écrit dans state. Règles :
@@ -32,10 +36,11 @@ import { mkdirSync, readFileSync, writeFileSync, existsSync } from "node:fs";
 import { join } from "node:path";
 import {
   scoreCapacityTier, partitionLiquidityFrontier, stratumOf, trailingFeatures, detectFundingUnwind, netTradeReturn,
-  percentile, FRONTIER_SIGNAL,
+  percentile, fundingZ, FRONTIER_SIGNAL,
 } from "../lib/capacity_frontier.mjs";
 import { profitFactor, psr, maxDrawdown } from "../lib/barrier_edge.mjs";
 import { exAnteJumpShare, pastLogReturns } from "../lib/jump_regime.mjs";
+import { computeTwoWayClusterStats, evaluateFalsificationVerdict } from "../lib/cluster_inference.mjs";
 import { computeSignedJumpAsymmetry, hamiltonPath, circularShiftPlacebo, DEFAULT_HAMILTON_PARAMS } from "../lib/regime_hamilton.mjs";
 
 const H = 3600e3, DAY = 86400e3, INFO = "https://api.hyperliquid.xyz/info";
@@ -307,8 +312,8 @@ if (DECOMPOSE) {
 // PROMOUVOIR EN D1 : borne basse de l'IC > 0 avant ET après la coupure, n ≥ 30 sur chaque période, p placebo < 0,05 avant
 // ET après, rendement net moyen ≥ 0 avant la coupure. REJETER : p ≥ 0,05 et rendement net < 0 avant la coupure, ou écart
 // au témoin ≤ 0 sur les deux périodes. Sinon EN OBSERVATION. grossEdge n'est jamais relevé par ce banc.
-const HAMILTON = process.argv.includes("--hamilton"), HG = { minDelev: 0.65, maxUp: 0.25, lookback: 48, rotations: 500, minShift: 14, seed: 20261212, minN: 10 };
-let hamilton = null;
+const CGM_AUDIT = process.argv.includes("--cgm-audit"), HAMILTON = CGM_AUDIT || process.argv.includes("--hamilton"), HG = { minDelev: 0.65, maxUp: 0.25, lookback: 48, rotations: 500, minShift: 14, seed: 20261212, minN: 10 };
+let hamilton = null, hamShorts = null, hamPDel = null, hamKeeps = null;
 if (HAMILTON) {
   const basket = days.map((d, k) => {
     if (!k) return NaN;
@@ -340,9 +345,54 @@ if (HAMILTON) {
   });
   const daysIS = days.filter((d) => d.T < CUT).length, delevIS = days.filter((d, k) => d.T < CUT && pDel[k] >= HG.minDelev).length, delevOOS = days.filter((d, k) => d.T >= CUT && pDel[k] >= HG.minDelev).length;
   const cumIS = basket.reduce((a, r, k) => a + (days[k].T < CUT && Number.isFinite(r) ? r : 0), 0), cumOOS = basket.reduce((a, r, k) => a + (days[k].T >= CUT && Number.isFinite(r) ? r : 0), 0);
+  hamShorts = shorts; hamPDel = pDel; hamKeeps = cells;
   hamilton = { gate: HG, params: DEFAULT_HAMILTON_PARAMS, regimeDays: { inSample: [delevIS, daysIS], oos: [delevOOS, days.length - daysIS] },
     top5Basket: { cumLogIS: r4(cumIS), cumLogOOS: r4(cumOOS) }, rows,
     path: days.map((d, k) => ({ day: iso(d.T).slice(0, 10), r: r6(basket[k]), pDel: r4(pDel[k]) })) };
+}
+
+/* ---------- --cgm-audit : inférence à double regroupement et portefeuille neutre en dollar ---------- */
+// Règles fixées avant le calcul. Statistique : écart au témoin (et rendement net) par trade, regroupé par jour UTC d'entrée
+// et par actif ; IC 95 % = moyenne ± 1,96 · √Var_CGM ; verdict = evaluateFalsificationVerdict (N_eff min ≥ 20, p placebo
+// de la période après coupure quand il existe). Portefeuille neutre en dollar : chaque jour à 00:00 UTC, parmi les actifs de
+// la frontière du jour dont le z du funding (fenêtre 168 h, connu à l'heure pleine) existe, au moins 10 : short à poids
+// égaux sur le quintile supérieur (500 €), long à poids égaux sur le quintile inférieur (500 €), tenue 24 h, coûts complets
+// de chaque jambe (impact compté au ticket entier : prudent) et funding net ; rendement rapporté aux 1 000 € engagés.
+// Clôture de la piste si l'IC du portefeuille ne bat zéro ni avant ni après la coupure.
+let cgmAudit = null;
+if (CGM_AUDIT) {
+  const day = (t) => Math.floor(t.t / DAY), sym = (t) => t.coin;
+  const st = (list, key) => { const r = computeTwoWayClusterStats(list, { valueFn: (t) => t[key], timeKeyFn: day, entityKeyFn: sym });
+    return { n: r.n, mean: r4(r.mean), se: r4(r.se), lo: r4(r.ci95Low), hi: r4(r.ci95High), tStat: r4(r.tStat), days: r.timeClusters, assets: r.entityClusters, nEffTime: r4(r.nEffTime), nEffEntity: r4(r.nEffEntity), nEffMin: r4(r.nEffMin),
+      ci95Low: r.ci95Low, ci95High: r.ci95High, nEffMinRaw: r.nEffMin }; };
+  const pub = ({ ci95Low, ci95High, nEffMinRaw, ...x }) => x;
+  const cells = hamKeeps.slice(0, 3).map(([label, keep], ci) => {
+    const pre = hamShorts.filter((t) => !t.oos && keep(t, hamPDel)), post = hamShorts.filter((t) => t.oos && keep(t, hamPDel));
+    const exPre = st(pre, "excess"), exPost = st(post, "excess"), netPre = st(pre, "net"), netPost = st(post, "net");
+    const p = ci === 0 ? null : hamilton.rows[ci].placeboOOS?.p ?? null;
+    const v = evaluateFalsificationVerdict({ pre: { ci95Low: exPre.ci95Low, ci95High: exPre.ci95High, nEffMin: exPre.nEffMinRaw }, post: { ci95Low: exPost.ci95Low, ci95High: exPost.ci95High, nEffMin: exPost.nEffMinRaw }, placeboPValue: p });
+    const iidPost = (() => { const x = post.map((t) => t.excess).filter(Number.isFinite), m = mean(x), s = sd(x); return x.length > 1 ? { lo: r4(m - 1.96 * s / Math.sqrt(x.length)), hi: r4(m + 1.96 * s / Math.sqrt(x.length)) } : null; })();
+    return { cell: label, placeboP: p, excess: { pre: pub(exPre), post: pub(exPost) }, net: { pre: pub(netPre), post: pub(netPost) }, iidPostExcess: iidPost, ...v };
+  });
+  // portefeuille transversal neutre en dollar
+  const port = [];
+  for (const d of days) {
+    const i = idxOf(d.T), elig = [];
+    for (const [coin, info] of d.map) if (info.stratum === "midFrontier") { const z = fundingZ(Array.from(series.get(coin).funding), i); if (Number.isFinite(z)) elig.push({ coin, info, z }); }
+    if (elig.length < 10) continue;
+    elig.sort((a, b) => b.z - a.z);
+    const q = Math.max(1, Math.floor(elig.length / 5)), shortLeg = elig.slice(0, q), longLeg = elig.slice(-q);
+    const leg = (L, dir) => { const r = L.map((e) => tradeAt(series.get(e.coin), i, dir, e.info)).filter(Boolean); return r.length === L.length ? { net: mean(r.map((x) => x.net)), gross: mean(r.map((x) => x.gross ?? NaN)) } : null; };
+    const s = leg(shortLeg, -1), l = leg(longLeg, 1);
+    if (!s || !l) continue;
+    port.push({ t: d.T, coin: "PORTEFEUILLE", oos: d.T >= CUT, n: elig.length, q, net: 0.5 * s.net + 0.5 * l.net, shortNet: s.net, longNet: l.net, shorts: shortLeg.map((e) => e.coin), longs: longLeg.map((e) => e.coin) });
+  }
+  const pst = (list) => { const r = st(list, "net"), pf = profitFactor(list.map((x) => x.net)); return { ...pub(r), pf: pf === Infinity ? "∞" : r4(pf), maxDDEur: r4(maxDrawdown(list.map((x) => x.net * TICKET_EUR))), shortLeg: r4(mean(list.map((x) => x.shortNet))), longLeg: r4(mean(list.map((x) => x.longNet))), meanAssets: r4(mean(list.map((x) => x.n))) }; };
+  const pPre = pst(port.filter((x) => !x.oos)), pPost = pst(port.filter((x) => x.oos));
+  const beatsPre = pPre.lo > 0, beatsPost = pPost.lo > 0;
+  cgmAudit = { rule: { minEffectiveN: 20, z: 1.96 }, cells,
+    dollarNeutral: { pre: pPre, post: pPost, days: port.length, closed: !beatsPre && !beatsPost,
+      decision: !beatsPre && !beatsPost ? "PISTE CLOSE : funding directionnel sur la frontière, grossEdge maintenu à 0" : beatsPre && beatsPost ? "BAT ZÉRO DES DEUX CÔTÉS" : "BAT ZÉRO D'UN SEUL CÔTÉ" } };
 }
 
 const report = {
@@ -351,7 +401,7 @@ const report = {
   costs: { feeRoundTrip: FEE_RT, impactCoeff: IMPACT_C, spread: "demi-spread du carnet au téléchargement (constant)" },
   signal: { ...FRONTIER_SIGNAL, direction: "contre la foule", oiProxy: "dégonflement du funding (pas d'historique public d'open interest)" },
   universe: { perps: series.size, withSpread: [...series.values()].filter((s) => s.halfSpread != null).length, stratumDaysMean: Object.fromEntries(STRATA.map((k) => [k, r4(mean(days.map((d) => d.counts[k])))])) },
-  result, diffs, jumps, verdict, nNeededOosMid: nNeeded, frontierNow, decompose, hamilton, trades,
+  result, diffs, jumps, verdict, nNeededOosMid: nNeeded, frontierNow, decompose, hamilton, cgmAudit, trades,
 };
 if (OUT) writeFileSync(OUT, JSON.stringify(report, null, 1));
 
@@ -363,6 +413,16 @@ for (const k of STRATA) for (const [lab, R] of [["appr.", result.inSample[k]], [
 console.log(`écart HORS : frontière − top5 ${JSON.stringify(diffs.midVsTop5)} · frontière − queue ${JSON.stringify(diffs.midVsTail)}`);
 console.log(`sauts > ${r4(JUMP)} (p99 groupé) HORS : ` + STRATA.map((k) => `${k} ${jumps.oos[k].freq} (×${jumps.oos[k].vsUniform})`).join(" · "));
 console.log(`verdict : ${verdict}`);
+if (cgmAudit) {
+  console.log("\nAudit CGM (regroupement jour UTC × actif) · écart au témoin");
+  console.log("cellule                                   période  n     moyenne   IC95 CGM            IC95 iid            N_eff jour  N_eff actif  verdict");
+  for (const c of cgmAudit.cells) for (const [lab, R] of [["appr.", c.excess.pre], ["HORS", c.excess.post]])
+    console.log(`${c.cell.padEnd(41)} ${lab.padEnd(7)} ${pad(R.n, 4)} ${pad(R.mean, 8)}   ${`[${R.lo}, ${R.hi}]`.padEnd(19)} ${(lab === "HORS" && c.iidPostExcess ? `[${c.iidPostExcess.lo}, ${c.iidPostExcess.hi}]` : "").padEnd(19)} ${pad(R.nEffTime, 9)}  ${pad(R.nEffEntity, 10)}  ${lab === "HORS" ? `${c.verdict} (${c.reason}${c.placeboP != null ? `, p = ${c.placeboP}` : ""})` : ""}`);
+  const D0 = cgmAudit.dollarNeutral;
+  console.log(`\nPortefeuille neutre en dollar (frontière, quintiles de funding, 500 € + 500 €, 24 h) · ${D0.days} jours`);
+  for (const [lab, R] of [["appr.", D0.pre], ["HORS", D0.post]]) console.log(`  ${lab.padEnd(6)} jours ${pad(R.n, 4)} · net moyen ${R.mean} · IC95 CGM [${R.lo}, ${R.hi}] · PF ${R.pf} · DD max ${R.maxDDEur} € · jambe short ${R.shortLeg} · jambe long ${R.longLeg} · actifs/jour ${R.meanAssets}`);
+  console.log(`  → ${D0.decision}`);
+}
 if (hamilton) {
   const H0 = hamilton;
   console.log(`\nHamilton causal (panier top5) · jours en désendettement : appr. ${H0.regimeDays.inSample.join(" / ")} · HORS ${H0.regimeDays.oos.join(" / ")} · log-rendement cumulé du panier : appr. ${H0.top5Basket.cumLogIS} · HORS ${H0.top5Basket.cumLogOOS}`);
