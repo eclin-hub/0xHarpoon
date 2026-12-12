@@ -5,6 +5,10 @@
 //   … --cache=<dir>                                             cache (défaut data/cache/capacity_frontier, hors git)
 //   … --offline                                                 n'utilise que le cache
 //   … --out=<fichier.json>                                      rapport complet ; sinon tableau seul
+//   … --decompose                                               matrice 2 × 2 (tous sens / short seul × sans filtre /
+//                                                               part de saut ex-ante ≤ 0,35 sur les 48 rendements
+//                                                               horaires antérieurs à l'entrée), frontière et top5
+//                                                               (avec --offline : relit le cache sans télécharger)
 //
 // Lecture seule : API publique Hyperliquid (metaAndAssetCtxs, candleSnapshot 1 h, fundingHistory, l2Book), aucune clé,
 // rien n'est écrit dans state. Règles :
@@ -27,6 +31,7 @@ import {
   percentile, FRONTIER_SIGNAL,
 } from "../lib/capacity_frontier.mjs";
 import { profitFactor, psr, maxDrawdown } from "../lib/barrier_edge.mjs";
+import { exAnteJumpShare } from "../lib/jump_regime.mjs";
 
 const H = 3600e3, DAY = 86400e3, INFO = "https://api.hyperliquid.xyz/info";
 const arg = (k) => process.argv.find((a) => a.startsWith(`--${k}=`))?.slice(k.length + 3);
@@ -247,13 +252,53 @@ const last = days.at(-1), grossIS = result.inSample.midFrontier.meanGross ?? 0;
 const frontierNow = last ? [...last.map.values()].filter((s) => s.stratum === "midFrontier").map((s) => scoreCapacityTier({ ...s, volumeRank: s.rank, grossEdgePerTrade: grossIS }, { orderUsd: ORDER_USD, feeRoundTrip: FEE_RT, impactCoeff: IMPACT_C }))
   .sort((a, b) => b.jumpAdjustedRatio - a.jumpAdjustedRatio).map((s) => ({ symbol: s.symbol, rank: s.rank, volM: r4(s.dailyVolumeUsd / 1e6), halfSpreadBp: r4(s.halfSpread * 1e4), impactBp: r4(s.impactOneWay * 1e4), costBp: r4(s.totalCost * 1e4), participation: r6(s.participation), tailJump99: r4(s.tailJump99), ratio: r4(s.jumpAdjustedRatio) })) : [];
 
+/* ---------- --decompose : matrice 2 × 2, règles fixées avant le calcul ---------- */
+// cellules : sens (tous | short seul = excès de funding positif qui dégonfle) × filtre (aucun | jumpShare ex-ante ≤ 0,35,
+// BNS sur les 48 rendements horaires qui se terminent à la clôture d'entrée). Le témoin reste celui de chaque trade (pairs
+// non filtrés de même strate, heure et sens). PROMOUVOIR EN D1 : borne basse de l'IC 95 % de l'écart au témoin > 0 AVANT
+// ET APRÈS la coupure, n ≥ 30 sur chaque période, PF hors échantillon ≥ 1,15 ; REJETER : écart moyen au témoin ≤ 0 sur les
+// deux périodes, ou n ≥ 30 hors échantillon et PF ≤ 1 ; sinon EN OBSERVATION.
+const DECOMPOSE = process.argv.includes("--decompose"), GATE = { lookback: 48, minN: 24, maxJumpShare: 0.35 };
+function topDaysShare(list) {
+  const g = new Map(); for (const t of list) { const d = Math.floor(t.t / DAY); g.set(d, (g.get(d) ?? 0) + t.net); }
+  const tot = [...g.values()].reduce((a, b) => a + b, 0);
+  return tot > 0 ? r4([...g.values()].sort((a, b) => b - a).slice(0, 5).reduce((a, b) => a + b, 0) / tot) : null;
+}
+function cellStats(list) {
+  const net = list.map((t) => t.net), pf = profitFactor(net), ex = list.map((t) => t.excess).filter(Number.isFinite);
+  return { n: list.length, meanNet: r4(mean(net)), meanExcess: r4(mean(ex)), ciExcess: dayCI(list, "excess"), pf: pf === Infinity ? "∞" : r4(pf),
+    maxDDEur: r4(maxDrawdown(net.map((x) => x * TICKET_EUR))), top5DaysShare: topDaysShare(list), tailShare: r4(list.length ? list.filter((t) => t.maxAbs > JUMP).length / list.length : null),
+    worst: r4(net.length ? Math.min(...net) : null), meanJumpShare: r4(mean(list.map((t) => t.jumpShareExAnte).filter(Number.isFinite))) };
+}
+function cellVerdict(is, oos) {
+  const pf = oos.pf === "∞" ? Infinity : oos.pf ?? 0;
+  if (is.n >= 30 && oos.n >= 30 && (is.ciExcess?.lo ?? -1) > 0 && (oos.ciExcess?.lo ?? -1) > 0 && pf >= 1.15) return "PROMOUVOIR EN D1";
+  if (((is.meanExcess ?? 0) <= 0 && (oos.meanExcess ?? 0) <= 0) || (oos.n >= 30 && pf <= 1)) return "REJETER";
+  return "EN OBSERVATION";
+}
+let decompose = null;
+if (DECOMPOSE) {
+  for (const t of trades) { const s = series.get(t.coin); t.jumpShareExAnte = r4(exAnteJumpShare(s.close, idxOf(t.t), GATE)); }
+  const cells = [["tous sens · sans filtre", () => true], ["tous sens · saut ex-ante ≤ 0,35", (t) => t.jumpShareExAnte != null && t.jumpShareExAnte <= GATE.maxJumpShare],
+    ["short seul · sans filtre", (t) => t.dir === -1], ["short seul · saut ex-ante ≤ 0,35", (t) => t.dir === -1 && t.jumpShareExAnte != null && t.jumpShareExAnte <= GATE.maxJumpShare]];
+  decompose = { gate: GATE, strata: {} };
+  for (const k of ["midFrontier", "top5"]) {
+    decompose.strata[k] = cells.map(([label, keep]) => {
+      const is = cellStats(by(false, k).filter(keep)), oos = cellStats(by(true, k).filter(keep));
+      return { cell: label, inSample: is, oos, verdict: cellVerdict(is, oos) };
+    });
+  }
+  const mf = by(false, "midFrontier").concat(by(true, "midFrontier"));
+  decompose.gateRejected = { midFrontier: r4(mf.filter((t) => !(t.jumpShareExAnte != null && t.jumpShareExAnte <= GATE.maxJumpShare)).length / Math.max(1, mf.length)) };
+}
+
 const report = {
   generatedAt: new Date().toISOString(), source: "API publique Hyperliquid (cache " + CACHE + ")", ms: Date.now() - t0Run, apiCalls: calls,
   window: { start: iso(START), end: iso(END), cut: iso(CUT), days: DAYS }, ticket: { eur: TICKET_EUR, eurusd: r4(EURUSD), usd: r4(ORDER_USD) },
   costs: { feeRoundTrip: FEE_RT, impactCoeff: IMPACT_C, spread: "demi-spread du carnet au téléchargement (constant)" },
   signal: { ...FRONTIER_SIGNAL, direction: "contre la foule", oiProxy: "dégonflement du funding (pas d'historique public d'open interest)" },
   universe: { perps: series.size, withSpread: [...series.values()].filter((s) => s.halfSpread != null).length, stratumDaysMean: Object.fromEntries(STRATA.map((k) => [k, r4(mean(days.map((d) => d.counts[k])))])) },
-  result, diffs, jumps, verdict, nNeededOosMid: nNeeded, frontierNow, trades,
+  result, diffs, jumps, verdict, nNeededOosMid: nNeeded, frontierNow, decompose, trades,
 };
 if (OUT) writeFileSync(OUT, JSON.stringify(report, null, 1));
 
@@ -265,3 +310,12 @@ for (const k of STRATA) for (const [lab, R] of [["appr.", result.inSample[k]], [
 console.log(`écart HORS : frontière − top5 ${JSON.stringify(diffs.midVsTop5)} · frontière − queue ${JSON.stringify(diffs.midVsTail)}`);
 console.log(`sauts > ${r4(JUMP)} (p99 groupé) HORS : ` + STRATA.map((k) => `${k} ${jumps.oos[k].freq} (×${jumps.oos[k].vsUniform})`).join(" · "));
 console.log(`verdict : ${verdict}`);
+if (decompose) {
+  console.log(`\nMatrice 2 × 2 (saut ex-ante BNS, ${GATE.lookback} h, seuil ${GATE.maxJumpShare}) · trades frontière écartés par la porte : ${decompose.gateRejected.midFrontier}`);
+  console.log("strate       cellule                              période  n     moyNette  écartTémoin  IC95 (blocs jour)    PF      DDmax€    top5j   queue>p99");
+  for (const [k, rows] of Object.entries(decompose.strata)) for (const c of rows) {
+    for (const [lab, R] of [["appr.", c.inSample], ["HORS", c.oos]])
+      console.log(`${k.padEnd(12)} ${c.cell.padEnd(36)} ${lab.padEnd(7)} ${pad(R.n, 4)} ${pad(R.meanNet, 9)}  ${pad(R.meanExcess, 10)}  ${(R.ciExcess ? `[${R.ciExcess.lo}, ${R.ciExcess.hi}]` : "—").padEnd(19)} ${pad(R.pf, 6)}  ${pad(R.maxDDEur, 8)}  ${pad(R.top5DaysShare, 6)}  ${pad(R.tailShare, 6)}`);
+    console.log(`${"".padEnd(12)} → ${c.verdict}`);
+  }
+}
