@@ -146,6 +146,22 @@ const AllocCore = (() => {
     });
     return { rows, byId: Object.fromEntries(rows.map((r) => [r.id, r.fieller])) };
   }
-  return { DEF, KELLY, pockets, target, drift, capWeights, sd, dailyReturns, correlation, tradeCost, costs, kelly, fieller };
+  // Porte séquentielle à tout instant (SequentialCore, miroir de lib/sequential_gate.mjs) : net par trade couvert = PnL net
+  // (frais et exécution déjà déduits) rapporté au capital du livre, en pb, dans l'ordre de clôture. A priori fixé par règle,
+  // jamais ajusté sur l'échantillon : 250 pb si plus de la moitié des trades couverts sont Polymarket, 100 pb sinon.
+  const SEQ = Object.freeze({ alpha: 0.05, priorStdPerpBp: 100, priorStdPolymarketBp: 250, minTrades: 5, maxTotalTrades: 20000 });
+  function sequential(P, S = (typeof SequentialCore !== "undefined" ? SequentialCore : null), sim = DEF.sim) {
+    if (!S) return null;
+    const rows = P.map((p) => {
+      const book = p.entry?.d2?.book || {}, cap = book.capital || 10000;
+      const tr = (book.trades || []).filter((t) => tradeCost(t, sim) && Number.isFinite(t.pnl)).sort((a, b) => (a.tClose ?? 0) - (b.tClose ?? 0));
+      const pm = tr.filter((t) => /^PM/.test(String(t.T))).length, priorStd = tr.length > 0 && pm * 2 > tr.length ? SEQ.priorStdPolymarketBp : SEQ.priorStdPerpBp;
+      const s = S.computeAnytimeNetSequence(tr.map((t) => (t.pnl / cap) * 1e4), { alpha: SEQ.alpha, priorStd, minTrades: SEQ.minTrades });
+      const k = s.n >= SEQ.minTrades ? S.estimateAdditionalTradesToCertify({ currentN: s.n, meanNet: s.meanNet, perTradeStd: s.sampleStd, alpha: SEQ.alpha, priorStd, maxTotalTrades: SEQ.maxTotalTrades }) : null;
+      return { id: p.id, name: p.name, priorStd, seq: s, proj: k };
+    });
+    return { rows, opt: SEQ };
+  }
+  return { DEF, KELLY, SEQ, pockets, target, drift, capWeights, sd, dailyReturns, correlation, tradeCost, costs, kelly, fieller, sequential };
 })();
 if (typeof module !== "undefined") module.exports = AllocCore;

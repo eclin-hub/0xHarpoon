@@ -89,3 +89,80 @@ test("porte séquentielle : trades restants à certifier, bornes, monotonie et c
   assert.equal(estimateAdditionalTradesToCertify({ currentN: 10, meanNet: 0, perTradeStd: 100 }).reason, "MOYENNE_OU_DISPERSION_INVALIDE");
   assert.equal(estimateAdditionalTradesToCertify({ currentN: 10, meanNet: 5, perTradeStd: NaN }).reachable, false);
 });
+
+const vmLoad = async (files, expose) => {
+  const vm = await import("node:vm"), ctx = vm.createContext({});
+  vm.runInContext(files.map((f) => readFileSync(f, "utf8")).join("\n") + "\n" + expose, ctx);
+  return ctx;
+};
+
+test("miroir navigateur public/sequential_core.js : mêmes fonctions, mêmes sorties que le module sur 30 jeux variés", async () => {
+  const lib = readFileSync("lib/sequential_gate.mjs", "utf8").replace(/\r\n/g, "\n"), mir = readFileSync("public/sequential_core.js", "utf8").replace(/\r\n/g, "\n");
+  assert.equal(/^\s*(import|export)\s/m.test(mir), false);
+  const body = lib.slice(lib.indexOf("const finite")).replace(/^export /gm, "").trimEnd().split("\n").map((l) => (l ? "  " + l : l)).join("\n");
+  assert.ok(mir.includes(body), "le miroir doit reprendre le module à l'identique");
+  const ctx = await vmLoad(["public/sequential_core.js"], "globalThis.S = SequentialCore;");
+  const r = rng(2026), sets = [
+    [[], {}], [[1, 2, 3], {}], [[1, 2, 3], { alpha: 0 }], [[1, 2, 3], { priorStd: -1 }], [[5, 5, 5, 5, 5, 5], {}], [[40, 60, 50, 55, 45], { priorStd: 100 }],
+    [[1, NaN, 2, Infinity, null, 3, 4, 5], {}], [[50, 50.001, 49.999, 50, 50.0005, 49.9995, 50], { priorStd: 1 }],
+  ];
+  const rr = rng(77), up = Array.from({ length: 200 }, () => 30 + gauss(rr, 60));
+  sets.push([up, { priorStd: 50 }], [up.map((x) => -x), { priorStd: 50 }]);
+  for (let k = 0; k < 22; k++) { const n = 3 + Math.floor(r() * 180), mu = (r() - 0.4) * 30, sd = 5 + r() * 120; sets.push([Array.from({ length: n }, () => mu + gauss(r, sd)), { priorStd: [50, 100, 250][k % 3], alpha: [0.05, 0.01, 0.1][k % 3] }]); }
+  assert.ok(sets.length >= 25);
+  const seen = new Set();
+  for (const [xs, o] of sets) {
+    const a = computeAnytimeNetSequence(xs, o), b = { ...ctx.S.computeAnytimeNetSequence(xs, o) };
+    assert.deepEqual(b, a); seen.add(a.status);
+    if (a.n >= 5 && Number.isFinite(a.sampleStd)) {
+      const q = { currentN: a.n, meanNet: a.meanNet, perTradeStd: a.sampleStd, priorStd: o.priorStd ?? 50 };
+      assert.deepEqual({ ...ctx.S.estimateAdditionalTradesToCertify(q) }, estimateAdditionalTradesToCertify(q));
+    }
+  }
+  for (const st of ["ECHANTILLON_INSUFFISANT", "PARAMETRES_INVALIDES", "INDETERMINE", "CERTIFIE_POSITIF", "CERTIFIE_NEGATIF"]) assert.ok(seen.has(st), st);
+  assert.ok(sets.some(([xs, o]) => computeAnytimeNetSequence(xs, o).halfWidth === Infinity));
+});
+
+test("AllocCore.sequential et colonne « Seq. net » : net en pb du capital, a priori par règle, rendu et fiche Ω", async () => {
+  const ctx = await vmLoad(["public/fieller_core.js", "public/sequential_core.js", "public/kelly_core.js", "public/alloc_core.js"], "globalThis.A = AllocCore; globalThis.S = SequentialCore;");
+  const r = rng(5), perp = Array.from({ length: 150 }, (_, i) => ({ T: "BTC", side: "long", entry: 100, exit: 101, pnl: 40 + gauss(r, 30), fees: 1, exec: 1, tOpen: i, tClose: 1000 - i }));
+  const pm = Array.from({ length: 9 }, (_, i) => ({ T: "PM:x|Yes", side: "long", entry: 0.5, exit: 0.6, pnl: (i % 2 ? 1 : -1) * 20, fees: 0, exec: 0.5, tOpen: i, tClose: i }));
+  pm.push({ T: "PM:y|Yes", side: "long", entry: 0.5, exit: 0.6, pnl: 500 });   // coûts non journalisés : écarté
+  const P = [{ id: "a", name: "A", entry: { d2: { book: { capital: 10000, trades: perp, returns: [] } } } }, { id: "b", name: "B", entry: { d2: { book: { capital: 5000, trades: pm, returns: [] } } } }];
+  const Q = ctx.A.sequential(P);
+  const netA = [...perp].sort((x, y) => x.tClose - y.tClose).map((t) => (t.pnl / 10000) * 1e4);
+  assert.deepEqual({ ...Q.rows[0].seq }, computeAnytimeNetSequence(netA, { alpha: 0.05, priorStd: 100, minTrades: 5 }));
+  assert.equal(Q.rows[0].priorStd, 100); assert.equal(Q.rows[0].seq.status, "CERTIFIE_POSITIF"); assert.equal(Q.rows[0].proj.nRemaining, 0);
+  assert.equal(Q.rows[1].priorStd, 250); assert.equal(Q.rows[1].seq.n, 9);
+  assert.deepEqual({ ...Q.rows[1].seq }, computeAnytimeNetSequence(pm.slice(0, 9).map((t) => (t.pnl / 5000) * 1e4), { alpha: 0.05, priorStd: 250, minTrades: 5 }));
+  assert.equal(ctx.A.sequential(P, null), null);
+
+  // rendu réel de la vue (h minimal, aucun DOM) : en-tête, cellules, ligne « Ensemble », aucune écriture localStorage
+  const writes = [], text = (n) => (n == null || n === false ? "" : typeof n === "string" ? n : Array.isArray(n) ? n.map(text).join("") : (n.k || []).map(text).join(""));
+  const h = (t, a, ...k) => ({ t, a: a || {}, k: k.flat(Infinity), replaceChildren(...x) { this.k = x.flat(Infinity); }, append(...x) { this.k.push(...x.flat(Infinity)); } }), find = (n, f, out = []) => { if (n && typeof n === "object" && !Array.isArray(n)) { if (f(n)) out.push(n); (n.k || []).forEach((c) => find(c, f, out)); } return out; };
+  const lg = { entries: P.map((p) => ({ id: p.id, name: p.name, division: "D3", d2: { ...p.entry.d2, metrics: { maxDrawdown: 0.1 } } })) };
+  const vm = await import("node:vm"), view = vm.createContext({ AllocCore: ctx.A, h, Greek: { omega: (k) => h("omega", { k }) }, panel: (title, o, ...b) => h("panel", { title, ...o }, ...b), empty: (s) => h("empty", {}, s),
+    App: { views: {}, PAGES: true }, localStorage: { getItem: () => null, setItem: (...x) => writes.push(x) }, Date, Number, JSON, Math, Object, Array, String, console,
+    fetch: async () => ({ ok: true, json: async () => lg }) });
+  vm.runInContext(readFileSync("public/alloc.js", "utf8") + "\nglobalThis.V = App.views.alloc;", view);
+  const box = { kids: [], append(...x) { this.kids.push(...x); } };
+  view.V.init(box); await new Promise((res) => setTimeout(res, 20));
+  const root = box.kids[0], cost = find(root, (n) => n.t === "table" && find(n, (m) => m.t === "omega" && m.a.k === "sequential_gate").length)[0];
+  assert.ok(cost, "tableau des coûts avec la colonne Seq. net");
+  const heads = find(cost, (n) => n.t === "th").map(text);
+  assert.equal(heads.at(-1).trim(), "Seq. net"); assert.equal(heads.length, 8);
+  const rows = find(cost, (n) => n.t === "tr").slice(1);
+  for (const tr of rows) assert.equal(find(tr, (n) => n.t === "td").length, 8);
+  assert.equal(text(find(rows[0], (n) => n.t === "td").at(-1)), "certifié > 0");
+  assert.match(find(rows[0], (n) => n.t === "td").at(-1).a.title, /IC à tout instant \[\+\d/);
+  assert.match(text(find(rows[1], (n) => n.t === "td").at(-1)), /^(\+[\d  ]+ tr\.|en cours)$/);
+  assert.equal(writes.length, 0);
+
+  // fiche Ω : trois volets, hypothèse de symétrie et limite de 5,7 %
+  const g = await vmLoad(["public/greek_text.js"], "globalThis.G = GreekText;"), o = g.G.omega.sequential_gate;
+  for (const part of ["mech", "read", "trap"]) assert.ok(o[part]?.length > 300, part);
+  assert.match(o.mech, /Ville/); assert.match(o.read, /pb/); assert.match(o.trap, /symétriques/); assert.match(o.trap, /5,7 %/);
+  const idx = readFileSync("public/index.html", "utf8"), snap = readFileSync("scripts/snapshot.mjs", "utf8");
+  assert.ok(idx.indexOf("fieller_core.js") < idx.indexOf("sequential_core.js") && idx.indexOf("sequential_core.js") < idx.indexOf("alloc_core.js"));
+  assert.match(snap, /"fieller_core\.js", "sequential_core\.js"/);
+});

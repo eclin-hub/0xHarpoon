@@ -85,7 +85,7 @@ test("miroir navigateur public/fieller_core.js et AllocCore.fieller : mêmes ré
   assert.equal(ctx.A.fieller(P, null), null);
   const view = readFileSync("public/alloc.js", "utf8"), idx = readFileSync("public/index.html", "utf8"), snap = readFileSync("scripts/snapshot.mjs", "utf8");
   assert.match(view, /AllocCore\.fieller\(P\)/); assert.match(view, /IC non borné/); assert.match(view, /Greek\.omega\("fieller_friction"\)/);
-  assert.ok(idx.indexOf("fieller_core.js") < idx.indexOf("alloc_core.js")); assert.match(snap, /"fieller_core\.js", "kelly_core\.js", "alloc_core\.js"/);
+  assert.ok(idx.indexOf("fieller_core.js") < idx.indexOf("alloc_core.js")); assert.match(snap, /"fieller_core\.js", "sequential_core\.js", "kelly_core\.js", "alloc_core\.js"/);
   const g = vm.createContext({}); vm.runInContext(readFileSync("public/greek_text.js", "utf8") + "\nglobalThis.G = GreekText;", g);
   const o = g.G.omega.fieller_friction;
   for (const part of ["mech", "read", "trap"]) assert.ok(o[part]?.length > 300, part);
