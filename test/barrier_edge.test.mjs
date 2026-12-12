@@ -2,14 +2,14 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { parseContract, parseLevel, assetOf, touchSide, familyKey, oneTouch, terminal, modelProb, realizedVol, yesSide, quote,
-  auditFamily, modelGap, auditBook, touched, profitFactor, psr, maxDrawdown, normCdf } from "../lib/barrier_edge.mjs";
+  auditFamily, modelGap, auditBook, touched, profitFactor, psr, maxDrawdown, normCdf, resolveEnd, nyTime } from "../lib/barrier_edge.mjs";
 
 const close = (a, b, eps, msg) => assert.ok(Math.abs(a - b) <= eps, `${msg ?? ""} ${a} ≠ ${b} (±${eps})`);
 const YEAR = 365 * 86400e3, NOW = Date.UTC(2026, 11, 12);
 
 test("lecture des titres : actif, sens, seuil, échéance ; fourchettes et « Up or Down » écartés", () => {
   const end = "2026-12-31";
-  assert.deepEqual(parseContract("Will Bitcoin dip to $35,000 by December 31, 2026?", end), { asset: "BTC", kind: "touch_down", level: 35000, end: Date.parse("2026-12-31T23:59:59Z") });
+  assert.deepEqual(parseContract("Will Bitcoin dip to $35,000 by December 31, 2026?", end), { asset: "BTC", kind: "touch_down", level: 35000, end: Date.parse("2026-12-31T05:00:00Z") });
   assert.equal(parseContract("Will Ethereum reach $3,500 by December 31, 2026?", end).kind, "touch_up");
   assert.deepEqual(parseContract("Will Gold (GC) hit (HIGH) $5,000 by end of December?", end).asset, "GOLD");
   assert.equal(parseContract("Will Gold (GC) hit (LOW) $3,000 by end of December?", end).kind, "touch_down");
@@ -26,6 +26,18 @@ test("lecture des titres : actif, sens, seuil, échéance ; fourchettes et « Up
   assert.deepEqual([parseLevel("$1.5k"), parseLevel("$2m"), parseLevel("no level"), assetOf("Ether"), assetOf("Solana")], [1500, 2e6, null, "ETH", "SOL"]);
   assert.deepEqual([touchSide("touch", 150000, 46000), touchSide("touch", 30000, 46000), touchSide("touch_up", 1, 2)], ["touch_up", "touch_down", "touch_up"]);
   assert.equal(familyKey({ asset: "BTC", kind: "touch_down", end: 5 }), "BTC|touch_down|5");
+});
+
+test("échéance effective : midi ET pour « above … on <jour> », minuit ET pour les barrières, heure d'été US, horodatage complet tel quel", () => {
+  const iso = (t) => new Date(t).toISOString().slice(0, 16);
+  assert.equal(iso(resolveEnd("2026-12-06", "above")), "2026-12-06T17:00");                        // heure d'hiver : UTC − 5
+  assert.equal(iso(resolveEnd("2026-07-06", "below")), "2026-07-06T16:00");                        // heure d'été : UTC − 4
+  assert.equal(iso(resolveEnd("2026-12-07", "touch_down")), "2026-12-07T05:00");                   // « November 30-December 6 »
+  assert.equal(iso(resolveEnd("2026-11-30T05:00:00Z", "touch_up")), "2026-11-30T05:00");
+  assert.deepEqual([resolveEnd(null, "above"), resolveEnd(123, "above"), resolveEnd("n/a", "above")], [null, 123, null]);
+  assert.equal(iso(nyTime(Date.UTC(2026, 2, 8), 2)), "2026-03-08T06:00"); assert.equal(iso(nyTime(Date.UTC(2026, 2, 9), 2)), "2026-03-09T06:00");   // bascule le 8 mars : le jour même compte en été (minuit UTC ≥ dimanche)
+  assert.equal(iso(nyTime(Date.UTC(2026, 10, 1), 12)), "2026-11-01T17:00");                         // retour à l'heure d'hiver le 1er novembre
+  assert.equal(iso(parseContract("Will the price of Bitcoin be above $60,000 on December 6?", "2026-12-06").end), "2026-12-06T17:00");
 });
 
 test("premier passage GBM : principe de réflexion exact sans dérive du log (ν = 0), bornes, monotonie, symétrie", () => {
@@ -108,7 +120,7 @@ test("audit d'un carnet : familles, côté No ramené au Yes, écarts au modèle
   assert.deepEqual(up.rows.map((r) => r.id), [1, 2]); close(up.rows[1].mid, 0.14, 1e-12);
   assert.equal(R.netViolations, 1); assert.equal(R.grossViolations, 1);
   const dn = R.families.find((f) => f.key.startsWith("BTC|touch_down")).rows[0];
-  close(dn.model, oneTouch({ S: 46000, B: 40000, sigma: 0.55, T: (Date.parse("2026-12-31T23:59:59Z") - NOW) / YEAR }), 1e-12);
+  close(dn.model, oneTouch({ S: 46000, B: 40000, sigma: 0.55, T: (Date.parse("2026-12-31T05:00:00Z") - NOW) / YEAR }), 1e-12);
   assert.ok(Number.isFinite(dn.gap.best));
   assert.equal(auditBook(book, {}, { now: NOW }).families.every((f) => f.rows.every((r) => r.model === null)), true);   // sans cours : pas de modèle
 });
