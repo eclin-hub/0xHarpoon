@@ -153,7 +153,7 @@ test("lot 3.3 : Liquidité & Macro et Cockpit affichent l'arrêté (event_ts) et
   assert.match(macro, /fredAvailable\(s\.id, s\.date\)/); assert.match(alt, /available: cftcAvailable\(date\)\.t/);
 });
 
-test("Lot 3.4 · allocation : corrélation glissante des rendements journaliers (≥ 7 jours communs) et part des coûts dans le PnL", () => {
+test("Lot 3.4 · allocation : corrélation glissante des rendements journaliers (≥ 7 jours communs)", () => {
   const ctx = vm.createContext({});
   vm.runInContext(rd("public/alloc_core.js") + "\nglobalThis.A = AllocCore;", ctx);
   const A = ctx.A, D = 86400e3, T0 = Date.UTC(2026, 11, 1);
@@ -172,31 +172,10 @@ test("Lot 3.4 · allocation : corrélation glissante des rendements journaliers 
   assert.equal(C.pairs[0].from, "2026-12-03"); assert.equal(C.pairs[0].to, "2026-12-16");
   assert.equal(C.pairs[1].rho, null);                                                                 // 6 jours < 7 : pas de chiffre
   assert.equal(A.correlation(P, { min: 6 }).pairs[1].rho > 0.999, true);
-  // coûts : journal (fees + exec), perp antérieur estimé depuis SIM, Polymarket antérieur hors couverture
-  const { fee: f, slippage: s } = A.DEF.sim, q = 10, mid0 = 100, mid1 = 110, en = mid0 * (1 + s), ex = mid1 * (1 - s);
-  const legacyPnl = q * (ex - en) - f * q * (en + ex);
-  const trades = [
-    { T: "BTC", side: "long", entry: en, exit: ex, pnl: legacyPnl },                                   // perp antérieur : estimé
-    { T: "ETH", side: "short", entry: 50, exit: 49, pnl: 8, fees: 1, exec: 1 },                        // journalisé
-    { T: "PM:0xab|Yes", side: "long", entry: 0.5, exit: 0.6, pnl: 40 },                                 // PM antérieur : inconnu
-  ];
-  const est = A.tradeCost(trades[0]);
-  assert.equal(est.src, "estimé");
-  assert.ok(Math.abs(est.fees - f * q * (en + ex)) < 1e-9 && Math.abs(est.exec - q * ((en - mid0) + (mid1 - ex))) < 1e-9);
-  assert.equal(A.tradeCost(trades[2]), null);
-  const K = A.costs([{ id: "p", name: "P", entry: { d2: { book: { trades } } } }]);
-  const r = K.rows[0], cost = est.fees + est.exec + 2;
-  assert.deepEqual([r.trades, r.covered, r.estimated], [3, 2, 1]);
-  assert.ok(Math.abs(r.net - (legacyPnl + 8 + 40)) < 1e-9);                                           // net : tous les trades
-  assert.ok(Math.abs(r.gross - (legacyPnl + 8 + cost)) < 1e-9);                                       // brut = net couvert + coûts
-  assert.ok(Math.abs(r.ofGross - cost / r.gross) < 1e-12 && Math.abs(r.ofNet - cost / (legacyPnl + 8)) < 1e-12);
-  assert.ok(Math.abs(r.gross - (q * (mid1 - mid0) + 10)) < 1e-9);                                    // brut perp = q × Δmid
-  // aucune donnée de coût : parts nulles, pas de division par zéro
-  const E0 = A.costs([{ id: "x", entry: { d2: { book: { trades: [trades[2]] } } } }]).rows[0];
-  assert.deepEqual([E0.covered, E0.ofGross, E0.ofNet], [0, null, null]);
-  // la vue : bloc compact branché dans le rendu, mention explicite d'un échantillon insuffisant
+  // la vue : bloc de corrélation branché dans le rendu, mention explicite d'un échantillon insuffisant ; coûts et verdict lus
+  // dans entry.verdict (calculés côté serveur, test/paper/verdict.test.mjs)
   const v = rd("public/alloc.js");
-  assert.match(v, /riskCostPanel\(P, T\)/); assert.match(v, /échantillon insuffisant/); assert.match(v, /AllocCore\.costs\(P\)/);
+  assert.match(v, /corrPanel\(P\)/); assert.match(v, /échantillon insuffisant/);
 });
 
 test("mise en page : jauge + barres repliables (Régime de marché) et titres de panneau rétrécissables (rangée de grecs)", () => {

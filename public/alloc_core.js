@@ -9,12 +9,10 @@
    Dérive : montant détenu / montant cible − 1 ; hors de la bande ±band, la poche est à rééquilibrer.
    Corrélation : rendements journaliers (jour UTC, cycles composés) de chaque poche, Pearson sur les corrWindow derniers
    jours communs à la paire ; en dessous de corrMin jours communs, pas de chiffre (échantillon insuffisant).
-   Coûts : chaque trade porte fees (frais) et exec (demi-spread Polymarket ou glissement perp) depuis le 11/12/2026.
-   Trade perp antérieur : estimé à partir de SIM (frais et glissement par côté, quantité retrouvée depuis le PnL) ;
-   trade Polymarket antérieur : spread inconnu, hors couverture. Brut = net + coûts. */
+   Gain net, coûts et verdict de chaque poche : calculés côté serveur à chaque cycle (lib/paper/verdict.mjs) et lus tels
+   quels dans entry.verdict ; aucun calcul statistique ici. */
 const AllocCore = (() => {
-  const DEF = Object.freeze({ capital: 5000, reserve: 0.1, cap: 0.4, band: 0.1, volFloor: 0.001, ddFloor: 0.01, corrWindow: 14, corrMin: 7,
-    sim: Object.freeze({ fee: 0.00035, slippage: 0.0003 }) });   // = SIM de lib/paper/blueprint_eval.mjs
+  const DEF = Object.freeze({ capital: 5000, reserve: 0.1, cap: 0.4, band: 0.1, volFloor: 0.001, ddFloor: 0.01, corrWindow: 14, corrMin: 7 });
   const sd = (a) => { if (a.length < 2) return null; const m = a.reduce((x, y) => x + y, 0) / a.length; return Math.sqrt(a.reduce((x, y) => x + (y - m) ** 2, 0) / (a.length - 1)); };
   // poches D3 tirées de leagues.json
   function pockets(lg) {
@@ -88,82 +86,6 @@ const AllocCore = (() => {
     }
     return { pairs, window, min, enough: pairs.some((p) => p.enough) };
   }
-  // coûts d'un trade : journalisés, sinon estimés (perp), sinon inconnus (Polymarket antérieur au journal)
-  function tradeCost(t, sim = DEF.sim) {
-    if (Number.isFinite(t.fees) && Number.isFinite(t.exec)) return { fees: t.fees, exec: t.exec, src: "journal" };
-    if (/^PM/.test(String(t.T)) || !Number.isFinite(t.pnl) || !(t.entry > 0) || !(t.exit > 0)) return null;
-    const dir = t.side === "short" ? -1 : 1, f = sim.fee, s = sim.slippage;
-    const qty = Number.isFinite(t.qty) ? t.qty : t.pnl / (dir * (t.exit - t.entry) - f * (t.entry + t.exit));
-    if (!(qty > 0) || !Number.isFinite(qty)) return null;
-    const fees = Number.isFinite(t.fees) ? t.fees : f * qty * (t.entry + t.exit);
-    const exec = qty * (Math.abs(t.entry - t.entry / (1 + dir * s)) + Math.abs(t.exit / (1 - dir * s) - t.exit));
-    return { fees, exec, src: "estimé" };
-  }
-  // décomposition par poche : net (tous les trades), et sur les trades couverts : brut, frais, exécution, part des coûts
-  function costs(P, sim = DEF.sim) {
-    const rows = P.map((p) => {
-      const tr = p.entry?.d2?.book?.trades || [];
-      let net = 0, cNet = 0, fees = 0, exec = 0, n = 0, est = 0;
-      for (const t of tr) {
-        if (Number.isFinite(t.pnl)) net += t.pnl;
-        const c = tradeCost(t, sim); if (!c) continue;
-        n++; if (c.src === "estimé") est++; cNet += t.pnl; fees += c.fees; exec += c.exec;
-      }
-      const cost = fees + exec, gross = cNet + cost;
-      return { id: p.id, name: p.name, trades: tr.length, covered: n, estimated: est, net, cNet, gross, fees, exec, cost,
-        ofGross: gross > 0 ? cost / gross : null, ofNet: Math.abs(cNet) > 1e-9 ? cost / Math.abs(cNet) : null };
-    });
-    const sum = (k) => rows.reduce((a, r) => a + r[k], 0), cost = sum("cost"), gross = sum("gross"), cNet = sum("cNet");
-    return { rows, total: { trades: sum("trades"), covered: sum("covered"), estimated: sum("estimated"), net: sum("net"), cNet, gross, fees: sum("fees"), exec: sum("exec"), cost,
-      ofGross: gross > 0 ? cost / gross : null, ofNet: Math.abs(cNet) > 1e-9 ? cost / Math.abs(cNet) : null } };
-  }
-  // Repère diagnostique Kelly rétréci plafonné (KellyCore, miroir de lib/cost_drag.mjs) : μ_net = rendement journalier moyen
-  // du livre D2, Σ par paires sur les jours communs (≥ 7), κ = 0,25, δ = 0,50, réserve 10 %, plafond 40 %. Distinct des poids
-  // actifs, jamais appliqué. Poches de moins de 7 jours : hors repère (poids 0). t = μ / (σ / √jours) pour juger le bruit.
-  const KELLY = Object.freeze({ kellyFraction: 0.25, shrinkage: 0.5, reserve: 0.1, maxWeight: 0.4, minDays: 7, minCommon: 7 });
-  function kelly(P, K = (typeof KellyCore !== "undefined" ? KellyCore : null), o = KELLY) {
-    if (!K || !P.length) return null;
-    const D = P.map((p) => dailyReturns(p.entry)), ok = D.map((d) => Object.keys(d).length >= o.minDays), idx = P.map((_, i) => i).filter((i) => ok[i]);
-    if (!idx.length) return { rows: P.map((p) => ({ id: p.id, name: p.name, w: 0, days: Object.keys(dailyReturns(p.entry)).length, mu: null, t: null, eligible: false })), cash: 1, opt: o, n: 0 };
-    const DK = idx.map((i) => D[i]), mu = DK.map((d) => { const v = Object.values(d); return v.reduce((x, y) => x + y, 0) / v.length; });
-    const { cov } = K.pairwiseCovariance(DK, { minCommon: o.minCommon });
-    const r = K.solve({ muNet: mu, cov, kellyFraction: o.kellyFraction, shrinkage: o.shrinkage, reserve: o.reserve, maxWeight: o.maxWeight });
-    const rows = P.map((p, i) => { const k = idx.indexOf(i), days = Object.keys(D[i]).length;
-      return k < 0 ? { id: p.id, name: p.name, w: 0, days, mu: null, t: null, eligible: false }
-        : { id: p.id, name: p.name, w: r.weights[k], days, mu: mu[k], t: cov[k][k] > 0 ? mu[k] / Math.sqrt(cov[k][k] / days) : null, eligible: true, capped: r.weights[k] >= o.maxWeight - 1e-9 }; });
-    return { rows, cash: r.cashWeight, opt: o, n: idx.length, noisy: rows.some((x) => x.eligible && x.t != null && Math.abs(x.t) < 2) };
-  }
-  // Identifiabilité de la part des coûts (FiellerCore, miroir de lib/fieller_friction.mjs) : sur les trades couverts,
-  // brut = PnL net + frais + exécution, coût = frais + exécution ; IC de Fieller à 95 % de θ = E[coût] / E[brut], non borné
-  // tant que le brut moyen n'est pas significatif (A = ḡ² − z² v_g ≤ 0).
-  function fieller(P, F = (typeof FiellerCore !== "undefined" ? FiellerCore : null), sim = DEF.sim) {
-    if (!F) return null;
-    const rows = P.map((p) => {
-      const pairs = [];
-      for (const t of p.entry?.d2?.book?.trades || []) { const c = tradeCost(t, sim); if (c && Number.isFinite(t.pnl)) pairs.push({ gross: t.pnl + c.fees + c.exec, cost: c.fees + c.exec }); }
-      const f = F.costShare(pairs);
-      return { id: p.id, name: p.name, fieller: f, reading: F.classify(f) };
-    });
-    return { rows, byId: Object.fromEntries(rows.map((r) => [r.id, r.fieller])) };
-  }
-  // Porte séquentielle à tout instant (SequentialCore, miroir de lib/sequential_gate.mjs) : net par trade couvert = PnL net
-  // (frais et exécution déjà déduits) rapporté au capital du livre, en pb, dans l'ordre de clôture. A priori fixé par règle,
-  // jamais ajusté sur l'échantillon : 250 pb si plus de la moitié des trades couverts sont Polymarket, 100 pb sinon.
-  const SEQ = Object.freeze({ alpha: 0.05, priorStdPerpBp: 100, priorStdPolymarketBp: 250, minTrades: 5, maxTotalTrades: 20000 });
-  function sequential(P, S = (typeof SequentialCore !== "undefined" ? SequentialCore : null), sim = DEF.sim) {
-    if (!S) return null;
-    const rows = P.map((p) => {
-      const book = p.entry?.d2?.book || {}, cap = book.capital || 10000;
-      const tr = (book.trades || []).filter((t) => tradeCost(t, sim) && Number.isFinite(t.pnl)).sort((a, b) => (a.tClose ?? 0) - (b.tClose ?? 0));
-      const pm = tr.filter((t) => /^PM/.test(String(t.T))).length, priorStd = tr.length > 0 && pm * 2 > tr.length ? SEQ.priorStdPolymarketBp : SEQ.priorStdPerpBp;
-      const s = S.computeAnytimeNetSequence(tr.map((t) => (t.pnl / cap) * 1e4), { alpha: SEQ.alpha, priorStd, minTrades: SEQ.minTrades });
-      const k = s.n >= SEQ.minTrades ? S.estimateAdditionalTradesToCertify({ currentN: s.n, meanNet: s.meanNet, perTradeStd: s.sampleStd, alpha: SEQ.alpha, priorStd, maxTotalTrades: SEQ.maxTotalTrades }) : null;
-      const all = book.trades || [], t0 = Math.min(...all.map((t) => t.tOpen).filter(Number.isFinite)), t1 = Math.max(...all.map((t) => t.tClose).filter(Number.isFinite));
-      const perDay = t1 > t0 ? all.length / ((t1 - t0) / 864e5) : null; // rythme de trades du livre, pour traduire les trades restants en jours
-      return { id: p.id, name: p.name, priorStd, seq: s, proj: k, perDay };
-    });
-    return { rows, opt: SEQ };
-  }
-  return { DEF, KELLY, SEQ, pockets, target, drift, capWeights, sd, dailyReturns, correlation, tradeCost, costs, kelly, fieller, sequential };
+  return { DEF, pockets, target, drift, capWeights, sd, dailyReturns, correlation };
 })();
 if (typeof module !== "undefined") module.exports = AllocCore;

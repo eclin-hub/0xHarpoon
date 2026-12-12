@@ -14,7 +14,8 @@ const PASS = () => ({ trades: 40, profitFactor: 1.6, winRate: 0.55, maxDrawdown:
 const FAIL = () => ({ trades: 40, profitFactor: 0.9, winRate: 0.45, maxDrawdown: 0.2, sharpe: -1, psr: 0.2, stressSurvivalRate: 0.4 });
 function fakeBook(n, ret) {
   const b = newBook(10_000);
-  for (let k = 0; k < n; k++) b.trades.push({ T: "BTC", pnl: ret * 10_000 * (k % 4 === 3 ? -0.5 : 1), ret: ret * (k % 4 === 3 ? -0.5 : 1) });
+  // trades à coûts journalisés (frais, exécution), clos une heure après l'ouverture : couverts par le verdict après coûts
+  for (let k = 0; k < n; k++) b.trades.push({ T: "BTC", pnl: ret * 10_000 * (k % 4 === 3 ? -0.5 : 1), ret: ret * (k % 4 === 3 ? -0.5 : 1), fees: 1, exec: 0.5, tOpen: NOW - (n - k + 1) * H, tClose: NOW - (n - k) * H });
   b.returns = Array.from({ length: 40 }, (_, k) => [NOW - (40 - k) * H, k % 2 ? 0.004 : -0.001]);
   Object.assign(b, { equity: 10_000 * (1 + n * ret), peak: 10_000 * (1 + n * ret), lastT: NOW });
   return b;
@@ -29,7 +30,7 @@ test("d1Stats : figées à l'évaluation D1 et conservées après la promotion e
   const e1 = st.entries[0];
   assert.equal(e1.division, "D2"); assert.deepEqual(e1.d1Stats, e0.d1Stats);
   // en D2, de bons résultats live : promotion en D3, d1Stats intactes
-  e1.d2.book = fakeBook(16, 0.01);
+  e1.d2.book = fakeBook(40, 0.01);
   st = stepLeagues(st, { series: {} }, { now: NOW + 2 * H });
   assert.equal(st.entries[0].division, "D3"); assert.deepEqual(st.entries[0].d1Stats, e0.d1Stats);
   // coupe-circuit : retour en D2, d1Stats toujours là
@@ -82,7 +83,7 @@ test("carnet : persistance non destructive — fiches purgées des ligues conser
   assert.equal(c2.status, "D3_RELEGATED"); assert.match(c2.exitReason, /D3 → D2 : drawdown/);
   assert.equal(c2.dates.promotedD2At, iso(NOW - 90 * H));                                    // date de passage écrite une fois
   assert.equal(c2.dates.promotedD3At, iso(NOW - 10 * H)); assert.equal(c2.dates.relegatedD3At, iso(NOW + H));
-  assert.equal(c2.d3Stats.rollingPsr, 0.8); assert.equal(c2.d3Stats.until, iso(NOW + H));    // bilan D3 gardé après la rétrogradation
+  assert.equal(c2.d3Stats.drawdown, 0.02); assert.equal(c2.d3Stats.until, iso(NOW + H));    // bilan D3 gardé après la rétrogradation
   assert.equal(c2.d2Stats.trades, 18);                                                        // bilan D2 mis à jour
   assert.deepEqual(c2.history.map((x) => x.status), ["D3_CHAMPION", "D3_RELEGATED"]);
   // cycle 3 : état des ligues vide (réinitialisé, corrompu) → le carnet ne perd rien ; mise à jour idempotente

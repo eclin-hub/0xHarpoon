@@ -37,20 +37,23 @@ test("matrice lead-lag : cellules signées et colorées, diagonale neutre, coupl
   assert.equal(levyModel(null).empty, true); assert.equal(levyModel({ assets: "x" }).keys.length, 0);
 });
 
-test("QuantStats par stratégie : progression vers D3 (trades / 15, PSR / 0,75, PF / 1,30) et statut", () => {
+test("QuantStats par stratégie : verdict après coûts publié par le serveur, champions puis prêtes puis gain net", () => {
+  const v = (o) => ({ meanNetBp: 0, text: "x", tone: "muted", promotable: false, ...o });
   const rows = quantRows({ entries: [
-    { id: "a", name: "A", division: "D2", family: "trend_breakout", d2: { metrics: { trades: 6, psr: 0.5, profitFactor: 1.6, winRate: 0.5, sortino: 1.234, recovery: 2.6, expectancy: -3.2, maxDrawdown: 0.05, totalReturn: 0.01 } } },
-    { id: "b", name: "B", division: "D3", d2: { metrics: { trades: 30, psr: 0.9, profitFactor: 1.5 } } },
-    { id: "c", name: "C", division: "D2", d2: { metrics: { trades: 20, psr: 0.8, profitFactor: 1.4 } } },
+    { id: "a", name: "A", division: "D2", family: "trend_breakout", d2: { metrics: { trades: 6, psr: 0.5, profitFactor: 1.6, winRate: 0.5, sortino: 1.234, recovery: 2.6, expectancy: -3.2, maxDrawdown: 0.05, totalReturn: 0.01 } },
+      verdict: v({ meanNetBp: 4, text: "trop tôt : 6 trades avec coûts" }) },
+    { id: "b", name: "B", division: "D3", d2: { metrics: { trades: 30, psr: 0.9, profitFactor: 1.5 } }, verdict: v({ meanNetBp: 1 }) },
+    { id: "c", name: "C", division: "D2", d2: { metrics: { trades: 40, psr: 0.8, profitFactor: 1.4 } }, verdict: v({ meanNetBp: 2, promotable: true, tone: "up" }) },
+    { id: "e", name: "E", division: "D2", d2: { metrics: { trades: 3 } } },
     { id: "d", name: "D", division: "OUT", d2: { metrics: {} } }] });
-  assert.equal(rows.length, 3); assert.equal(rows[0].id, "b"); assert.equal(rows[1].id, "c");
-  assert.equal(rows[1].status, "prête pour D3");
+  assert.deepEqual(rows.map((r) => r.id), ["b", "c", "a", "e"]);
+  assert.equal(rows[1].status, "prête pour D3"); assert.equal(rows[1].statusTone, "cyan");
   const a = rows[2];
-  close(a.prog.trades, 0.4); close(a.prog.psr, 0.5 / 0.75); assert.equal(a.prog.pf, 1);
-  assert.equal(a.progLabel.trades, "6 / 15"); assert.equal(a.sortino, "1,23"); assert.equal(a.calmar, "RF +2,60"); assert.equal(a.expectancy, "−3,20 $"); assert.equal(a.retTone, "up");
+  assert.equal(a.status, "trop tôt : 6 trades avec coûts"); assert.equal(a.statusTone, "muted");
+  assert.equal(rows[3].status, "verdict au prochain cycle");
+  assert.equal(a.sortino, "1,23"); assert.equal(a.calmar, "RF +2,60"); assert.equal(a.expectancy, "−3,20 $"); assert.equal(a.retTone, "up");
   assert.equal(quantRows(null).length, 0);
 });
-
 test("labo : pipeline, expérience LevyPathLeadLag et statut X", () => {
   const leagues = { entries: [{ id: "vault-levy-path-leadlag", division: "D1Q", d1: { profitFactor: 1.464, trades: 581, maxDrawdown: 0.024, protocol35: { pass: true, oosPF: 1.362, oosTrades: 2996, maxDrawdown: 0.055 } } },
     { id: "x", division: "D2" }, { id: "y", division: "D3" }] };

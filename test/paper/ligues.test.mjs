@@ -158,43 +158,53 @@ test("promotion D1 → D2 : seuils PF / DD / survie / 12 trades ; places limité
 // carnet D2 fabriqué : n trades de rendement donné, rendements horaires alternés
 function fakeBook(n, ret, { equity = 10_000 * (1 + n * ret), returns = null } = {}) {
   const b = newBook(10_000);
-  for (let k = 0; k < n; k++) b.trades.push({ T: "BTC", pnl: ret * 10_000 * (k % 4 === 3 ? -0.5 : 1), ret: ret * (k % 4 === 3 ? -0.5 : 1) });
+  // trades à coûts journalisés (frais, exécution), clos une heure après l'ouverture : couverts par le verdict après coûts
+  for (let k = 0; k < n; k++) b.trades.push({ T: "BTC", pnl: ret * 10_000 * (k % 4 === 3 ? -0.5 : 1), ret: ret * (k % 4 === 3 ? -0.5 : 1), fees: 1, exec: 0.5, tOpen: NOW - (n - k + 1) * H, tClose: NOW - (n - k) * H });
   b.returns = returns ?? Array.from({ length: 40 }, (_, k) => [NOW - (40 - k) * H, k % 2 ? 0.004 : -0.001]);
   Object.assign(b, { equity, peak: equity, lastT: NOW });
   return b;
 }
 const d2Entry = (id, book, extra = {}) => ({ id, name: id, gen: "Gen-1", src: "arxiv", blueprint: BP, division: "D2", d1: PASS(), d2: { since: new Date(NOW - 72 * H).toISOString(), book, metrics: null }, ...extra });
 
-test("promotion D2 → D3 : 15 trades, PSR ≥ 0,75, PF ≥ 1,30, corrélation < 0,60 avec D3 ; relégation au-delà de 20 trades", () => {
-  const st = { ...emptyLeagues(), entries: [d2Entry("good", fakeBook(16, 0.01)), d2Entry("young", fakeBook(10, 0.01)), d2Entry("bad", fakeBook(22, -0.01))] };
+test("promotion D2 → D3 : gain net certifié sur au moins 30 trades couverts, corrélation < 0,60 avec D3 ; relégation au-delà de 45 trades", () => {
+  const st = { ...emptyLeagues(), entries: [d2Entry("good", fakeBook(40, 0.01)), d2Entry("young", fakeBook(16, 0.01)), d2Entry("bad", fakeBook(22, -0.01))] };
   const s1 = stepLeagues(st, { series: {} }, { now: NOW });
   const by = Object.fromEntries(s1.entries.map((e) => [e.id, e]));
-  assert.equal(by.good.division, "D3"); assert.ok(by.good.d2.metrics.psr >= 0.75 && by.good.d2.metrics.profitFactor >= 1.3);
-  assert.equal(by.young.division, "D2"); assert.ok(by.young.d2.metrics.progress < 1);
+  assert.equal(by.good.division, "D3"); assert.equal(by.good.verdict.promotable, true); assert.match(s1.log.find((l) => /promu en D3/.test(l.msg)).msg, /gain net certifié : 62\.5 pb par trade, IC \[\d/);
+  // 16 trades gagnants : pas encore prouvé → reste en D2, verdict publié
+  assert.equal(by.young.division, "D2"); assert.equal(by.young.verdict.promotable, false); assert.match(by.young.verdict.text, /^pas encore prouvé : ~\d+ trades/);
+  assert.equal(by.young.d2.metrics.progress, undefined);
+  // trades sans coûts connus (Polymarket antérieur au journal) : non couverts, jamais promus
+  const blind = fakeBook(40, 0.01); blind.trades = blind.trades.map(({ fees, exec, ...t }) => t);
+  assert.equal(stepLeagues({ ...emptyLeagues(), entries: [d2Entry("blind", blind)] }, { series: {} }, { now: NOW }).entries[0].division, "D2");
   // 22 trades perdants en 3 jours : encore en observation (45 trades ou 7 jours) ; au-delà de 45 trades, PF < 1 → éliminée
   assert.equal(by.bad.division, "D2");
   const late = stepLeagues({ ...emptyLeagues(), entries: [d2Entry("bad", fakeBook(46, -0.0005, { equity: 9_900 }))] }, { series: {} }, { now: NOW });
   assert.equal(late.entries[0].division, "OUT"); assert.match(late.entries[0].outReason, /PF .* < 1 après 46 trades/);
   // un clone (rendements identiques) d'un champion de D3 n'est pas promu : corrélation 1
-  const s2 = stepLeagues({ ...s1, entries: [...s1.entries, d2Entry("clone", fakeBook(16, 0.01, { returns: by.good.d2.book.returns }))] }, { series: {} }, { now: NOW });
+  const s2 = stepLeagues({ ...s1, entries: [...s1.entries, d2Entry("clone", fakeBook(40, 0.01, { returns: by.good.d2.book.returns }))] }, { series: {} }, { now: NOW });
   assert.equal(s2.entries.find((e) => e.id === "clone").division, "D2");
-  const s3 = stepLeagues({ ...s1, entries: [...s1.entries, d2Entry("ortho", fakeBook(16, 0.01, { returns: by.good.d2.book.returns.map(([t], k) => [t, k % 3 ? 0.002 : -0.003]) }))] }, { series: {} }, { now: NOW });
+  const s3 = stepLeagues({ ...s1, entries: [...s1.entries, d2Entry("ortho", fakeBook(40, 0.01, { returns: by.good.d2.book.returns.map(([t], k) => [t, k % 3 ? 0.002 : -0.003]) }))] }, { series: {} }, { now: NOW });
   assert.equal(s3.entries.find((e) => e.id === "ortho").division, "D3");
 });
 
-test("coupe-circuit D3 : drawdown individuel > 8 % → retour immédiat en D2, pas de nouvelle promotion pendant 72 h", () => {
+test("descente D3 : drawdown individuel > 8 % ou perte nette certifiée → retour en D2 ; nouvelle montée sur gain certifié, pas avant 72 h", () => {
   const book = fakeBook(16, 0.01);
   const st = { ...emptyLeagues(), entries: [d2Entry("champ", book, { division: "D3", d3: { since: new Date(NOW - 24 * H).toISOString(), peak: book.equity / 0.91, drawdown: 0 } })] };
   const s1 = stepLeagues(st, { series: {} }, { now: NOW });
   const e = s1.entries[0];
   assert.equal(e.division, "D2"); assert.equal(e.demotedAt, new Date(NOW).toISOString()); assert.equal(e.d3, null);
   assert.match(s1.log[0].msg, /rétrogradé de D3 en D2 \(drawdown 9\.0 % > 8 %\)/);
-  assert.equal(stepLeagues(s1, { series: {} }, { now: NOW + 24 * H }).entries[0].division, "D2");       // délai de 72 h
-  assert.equal(stepLeagues(s1, { series: {} }, { now: NOW + 73 * H }).entries[0].division, "D3");
-  // PSR glissant sous 0,50 : même sanction
-  const weak = fakeBook(16, 0.01); weak.trades.push(...Array.from({ length: 20 }, (_, k) => ({ T: "BTC", pnl: k % 2 ? -60 : -30, ret: k % 2 ? -0.006 : -0.003 })));
+  // 16 trades : pas de gain prouvé sur 30 trades → pas de nouvelle montée, quel que soit le délai
+  assert.equal(stepLeagues(s1, { series: {} }, { now: NOW + 73 * H }).entries[0].division, "D2");
+  s1.entries[0].d2.book = fakeBook(40, 0.01);
+  assert.equal(stepLeagues(structuredClone(s1), { series: {} }, { now: NOW + 24 * H }).entries[0].division, "D2");   // délai de 72 h
+  assert.equal(stepLeagues(structuredClone(s1), { series: {} }, { now: NOW + 73 * H }).entries[0].division, "D3");   // gain certifié sur 40 trades : remonte
+  // perte nette certifiée, sans drawdown : même sanction
+  const weak = fakeBook(40, -0.01, { equity: 10_000 });
   const s2 = stepLeagues({ ...emptyLeagues(), entries: [d2Entry("w", weak, { division: "D3", d3: { since: new Date(NOW).toISOString(), peak: weak.equity, drawdown: 0 } })] }, { series: {} }, { now: NOW });
-  assert.match(s2.log[0].msg, /PSR glissant .* < 0\.5/);
+  assert.equal(s2.entries[0].division, "D2"); assert.equal(s2.entries[0].verdict.demote, true);
+  assert.match(s2.log[0].msg, /perte nette certifiée : −?-?62\.5 pb par trade, IC \[/);
 });
 
 test("D2 trade sur les vrais prix : une barre par heure, frais et glissement ; signaux des champions", () => {

@@ -17,8 +17,6 @@ App.views.labo = (() => {
     D.err = D.cv || D.lg ? null : "aucun fichier de l'agent lisible pour l'instant";
   }
   const small = (t) => h("div", { class: "muted", style: "font-size:.74rem;margin-top:2px" }, t);
-  const meter = (x, label, tone) => h("div", { class: "lab-meter", title: label, role: "img", "aria-label": label },
-    h("div", { class: "lab-meter-fill " + (x >= 1 ? "ok" : tone || ""), style: `width:${Math.round(Math.max(0, Math.min(1, x)) * 100)}%` }), h("span", { class: "mono" }, label));
 
   function heatmap(m) {
     if (!m.keys.length) return empty("Matrice pas encore calculée : il faut au moins 16 barres horaires communes aux majeurs.");
@@ -53,13 +51,12 @@ App.views.labo = (() => {
         : h("div", { class: "muted", style: "font-size:.8rem;margin-top:10px" }, "Polymarket ↔ perp : aucun marché à seuil avec 16 heures de cotes communes."));
     // 2. QuantStats
     z.quant.replaceChildren(rows.length ? h("div", { class: "scroll" }, h("table", { class: "lab-qs" },
-      h("thead", {}, h("tr", {}, ["Stratégie", "Trades", "Réussite", "PF", "Sortino", "Calmar / RF", "PSR", "Espérance / trade", "Max DD", "Rendement", "Trades / 15", "PSR / 0,75", "PF / 1,30", "Statut"]
+      h("thead", {}, h("tr", {}, ["Stratégie", "Trades", "Réussite", "PF", "Sortino", "Calmar / RF", "PSR", "Espérance / trade", "Max DD", "Rendement", "Verdict après coûts"]
         .map((t, i) => h("th", { scope: "col", class: i ? "r" : "" }, t)))),
       h("tbody", {}, rows.map((r) => h("tr", {}, h("td", {}, h("b", {}, r.name), h("span", { class: "sub2" }, `${r.division}${r.family ? " · " + r.family : ""}`)),
         h("td", { class: "r mono" }, r.trades), h("td", { class: "r mono" }, r.winRate), h("td", { class: "r mono" }, r.pf), h("td", { class: "r mono" }, r.sortino), h("td", { class: "r mono", title: r.calmarTitle }, r.calmar),
         h("td", { class: "r mono" }, r.psr), h("td", { class: "r mono", title: r.expectancyPct ? `${r.expectancyPct} de l'équité par trade` : "" }, r.expectancy), h("td", { class: "r mono" }, r.maxDD),
-        h("td", { class: "r mono " + r.retTone }, r.ret), h("td", { class: "r" }, meter(r.prog.trades, r.progLabel.trades)), h("td", { class: "r" }, meter(r.prog.psr, r.progLabel.psr)),
-        h("td", { class: "r" }, meter(r.prog.pf, r.progLabel.pf)), h("td", { class: "r" }, h("span", { class: "chip " + r.statusTone }, r.status)))))))
+        h("td", { class: "r mono " + r.retTone }, r.ret), h("td", { class: "r" }, h("span", { class: "chip " + r.statusTone }, r.status)))))))
       : empty("Aucune stratégie en D2 / D3 pour l'instant."));
     // 3. labo
     z.pipe.replaceChildren(h("div", { class: "lab-pipe" }, lab.pipeline.map((p, i) => [i ? h("span", { class: "lab-arrow", "aria-hidden": "true" }, "→") : null,

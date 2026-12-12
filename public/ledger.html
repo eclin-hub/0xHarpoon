@@ -89,7 +89,7 @@ function detail(s) {
     h("div", { style: "display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px" },
       kv("Labo D1 (figé)", s.d1Stats, [["trades", "trades", String], ["profitFactor", "PF", f2], ["winRate", "réussite", (x) => pct(x, 0)], ["maxDrawdown", "DD", pct], ["sharpe", "Sharpe", f2], ["psr", "PSR", f2], ["stressSurvivalRate", "stress", (x) => pct(x, 0)]]),
       kv(`Live D2${s.d2Stats?.final ? " (bilan final)" : " (en cours)"}`, s.d2Stats, [["trades", "trades", (x) => String(x ?? 0)], ["profitFactor", "PF", f2], ["psr", "PSR", f2], ["winRate", "réussite", (x) => pct(x, 0)], ["maxDrawdown", "DD", pct], ["totalReturn", "rendement", (x) => pct(x, 2)]]),
-      kv("Ensemble D3", s.d3Stats, [["rollingPsr", "PSR glissant", f2], ["drawdown", "DD depuis D3", pct], ["maxCorr", "corrélation max", f2]])),
+      kv("Ensemble D3", s.d3Stats, [["meanNetBp", "gain net / trade (pb)", f2], ["drawdown", "DD depuis D3", pct], ["maxCorr", "corrélation max", f2]])),
     (s.history || []).length ? h("div", { style: "font-size:.76rem" }, h("span", { class: "muted" }, "Historique : "), s.history.map((x, i) => [i ? " → " : "", h("span", { class: "mono", title: x.note || null }, `${STATUS[x.status]?.[0] || x.status} (${day(x.at)})`)])) : null,
     s.parents?.length ? h("div", { class: "muted", style: "font-size:.76rem" }, "Parents : ", s.parents.join(" × ")) : null,
     h("details", { class: "fold" }, h("summary", {}, "Règles complètes (Blueprint JSON)"), h("div", { class: "in" }, h("pre", { class: "json" }, JSON.stringify(s.blueprint, null, 2)))));

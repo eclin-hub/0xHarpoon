@@ -60,80 +60,33 @@ App.views.alloc = (() => {
       h("div", { class: "scroll" }, h("table", {}, h("thead", {}, h("tr", {}, ["Poche", "Détenu", "Cible", "Dérive", "Action"].map((t, i) => h("th", { scope: "col", class: i && i < 4 ? "num" : null }, t)))), h("tbody", {}, rows))));
   }
 
-  // Bloc compact : corrélation glissante des rendements journaliers entre poches D3, et part des coûts dans le PnL
-  function riskCostPanel(P, Tgt) {
-    const C = AllocCore.correlation(P), K = AllocCore.costs(P), usd = (x) => (Number.isFinite(x) ? (x < 0 ? "−" : "") + Math.abs(x).toLocaleString("fr-FR", { maximumFractionDigits: 0 }) + " $" : "—");
-    const rho = (r) => (r == null ? "—" : (r < 0 ? "−" : "") + Math.abs(r).toFixed(2).replace(".", ","));
-    const corr = P.length < 2 ? h("p", { class: "muted", style: "margin:0;font-size:.8rem" }, "Une seule poche D3 : pas de corrélation à mesurer.")
-      : h("div", { class: "scroll" }, h("table", {}, h("thead", {}, h("tr", {}, ["Paire de poches", "Jours communs", "Corrélation"].map((t, i) => h("th", { scope: "col", class: i ? "num" : null }, t)))),
+  // Corrélation glissante des rendements journaliers entre poches D3 (au moins deux poches)
+  function corrPanel(P) {
+    if (P.length < 2) return null;
+    const C = AllocCore.correlation(P), rho = (r) => (r == null ? "—" : (r < 0 ? "−" : "") + Math.abs(r).toFixed(2).replace(".", ","));
+    return panel("Corrélation des poches", { sub: `fenêtre glissante de ${C.window} jours communs`,
+      noteText: `Rendements journaliers (jour UTC) du livre de chaque champion, coefficient de Pearson sur les ${C.window} derniers jours que les deux livres ont en commun ; aucun chiffre en dessous de ${C.min} jours communs. Au-delà de 0,6, deux poches portent en grande partie le même risque.` },
+      h("div", { class: "scroll" }, h("table", {}, h("thead", {}, h("tr", {}, ["Paire de poches", "Jours communs", "Corrélation"].map((t, i) => h("th", { scope: "col", class: i ? "num" : null }, t)))),
         h("tbody", {}, C.pairs.map((p) => h("tr", {}, h("td", {}, h("b", {}, p.an), " × ", h("b", {}, p.bn), p.enough ? h("span", { class: "sub2" }, `${p.n} derniers jours communs, du ${p.from} au ${p.to}`) : null),
           h("td", { class: "num" }, String(p.common)),
-          h("td", { class: "num" + (p.rho != null && p.rho > 0.6 ? " warn" : "") }, p.enough ? rho(p.rho) : h("span", { class: "muted", title: `il faut au moins ${C.min} jours communs` }, `échantillon insuffisant (${p.n} j < ${C.min})`)))))));
-    const T = K.total;
-    // identifiabilité de la part des coûts : IC de Fieller à 95 %, non borné tant que le brut moyen n'est pas significatif
-    const FI = AllocCore.fieller(P), pc0 = (x) => (x * 100).toFixed(0).replace("-", "−");
-    const fiCell = (i) => { const f = FI?.rows[i]?.fieller, rd = FI?.rows[i]?.reading, tt = f?.grossTStat != null && Number.isFinite(f.grossTStat) ? f.grossTStat.toFixed(2).replace(".", ",").replace("-", "−") : "—";
-      if (!f) return h("td", { class: "num muted" }, "—");
-      if (rd === "BORNE") return h("td", { class: "num", title: `${f.n} trades · t du brut ${tt}` }, `[${pc0(f.ciLow)} ; ${pc0(f.ciHigh)} %]`);
-      if (rd === "BRUT_NEGATIF") return h("td", { class: "num warn", title: `${f.n} trades · t du brut ${tt} : le brut est significativement négatif, la part des coûts n'a pas de sens` }, "brut < 0");
-      if (rd === "NON_BORNE") return h("td", { class: "num muted", title: `${f.n} trades · t du brut ${tt} < 1,96 : la part des coûts n'est pas identifiable` }, "IC non borné");
-      return h("td", { class: "num muted", title: `${f.n} trade(s) couvert(s) : il en faut au moins 5` }, "—"); };
-    // porte séquentielle à tout instant sur le net par trade (pb du capital du livre)
-    const SQ = AllocCore.sequential(P), bp = (x) => (Number.isFinite(x) ? (x < 0 ? "−" : "+") + Math.abs(x).toFixed(1).replace(".", ",") : x > 0 ? "+∞" : "−∞");
-    const sqCell = (i) => { const r = SQ?.rows[i], s = r?.seq, k = r?.proj;
-      if (!s || s.status === "PARAMETRES_INVALIDES") return h("td", { class: "num muted" }, "—");
-      const tip = `${s.n} trades couverts · net moyen ${s.meanNet == null ? "—" : bp(s.meanNet)} pb du capital par trade · IC à tout instant [${bp(s.csLow)} ; ${bp(s.csHigh)}] pb · e-valeur contre un net nul ${s.eValueZero.toFixed(2).replace(".", ",")} · a priori ${r.priorStd} pb`;
-      if (s.status === "CERTIFIE_POSITIF") return h("td", { class: "num", title: tip }, "certifié > 0");
-      if (s.status === "CERTIFIE_NEGATIF") return h("td", { class: "num warn", title: tip }, "certifié < 0");
-      if (s.status === "ECHANTILLON_INSUFFISANT") return h("td", { class: "num muted", title: tip }, "n < 5");
-      if (k?.reachable && k.nRemaining > 0) return h("td", { class: "num muted", title: `${tip} · environ ${k.nRemaining} trades de plus pour certifier un net ${k.direction === "POSITIF" ? "positif" : "négatif"}, si moyenne et dispersion se maintiennent` }, `+${k.nRemaining.toLocaleString("fr-FR")} tr.`);
-      return h("td", { class: "num muted", title: k?.reason === "AU_DELA_DU_PLAFOND" ? `${tip} · plus de ${SQ.opt.maxTotalTrades.toLocaleString("fr-FR")} trades nécessaires au rythme actuel` : tip }, "en cours"); };
-    // frais et exécution fusionnés en une colonne « Coûts », décomposition exacte au survol
-    const costCell = (covered, fees, exec) => (covered ? h("td", { class: "num", title: `frais ${usd(fees)} + spread / glissement ${usd(exec)}` }, usd(fees + exec)) : h("td", { class: "num muted" }, "—"));
-    const costRows = K.rows.map((r, i) => h("tr", {}, h("td", {}, h("b", {}, r.name), h("span", { class: "sub2" }, r.covered ? `${r.covered}/${r.trades} trades couverts${r.estimated ? ` · ${r.estimated} estimé(s)` : ""}` : `${r.trades} trades, coûts non journalisés avant le 11/12/2026`)),
-      h("td", { class: "num" }, usd(r.net)), costCell(r.covered, r.fees, r.exec),
-      h("td", { class: "num" + (r.ofGross != null && r.ofGross > 0.5 ? " warn" : "") }, pc(r.ofGross, 0)), fiCell(i), h("td", { class: "num" }, pc(r.ofNet, 0)), sqCell(i)));
-    return panel("Corrélation et coûts des poches", { sub: `fenêtre glissante de ${C.window} jours communs · coûts couverts sur ${T.covered}/${T.trades} trades`,
-      noteText: `Corrélation : rendements journaliers (jour UTC) du livre D2 de chaque champion, coefficient de Pearson sur les ${C.window} derniers jours que les deux livres ont en commun ; aucun chiffre en dessous de ${C.min} jours communs. Au-delà de 0,6, deux poches portent en grande partie le même risque. « Coûts » : frais de la plateforme plus coût d'exécution (détail au survol) (demi-spread payé sur Polymarket, glissement sur les perps), à l'entrée et à la sortie. Ils sont journalisés sur chaque trade depuis le 11/12/2026 ; avant, ceux des perps sont estimés avec les paramètres du simulateur et ceux de Polymarket, dont le spread n'était pas conservé, restent hors couverture. « Part du brut » : coûts / (PnL net + coûts) ; « IC 95 % » : intervalle de Fieller de cette part, « IC non borné » tant que le brut moyen par trade n'est pas significatif ; « rapport au net » : coûts / |PnL net|, sur les trades couverts. « Seq. net » : porte séquentielle sur le net par trade couvert, en pb du capital du livre, valide quel que soit le nombre de consultations ; « certifié > 0 » ou « < 0 » quand l'intervalle à tout instant exclut zéro, sinon le nombre approximatif de trades encore nécessaires si moyenne et dispersion se maintiennent.` },
-      h("h3", { class: "muted", style: "margin:0 0 6px;font-size:.8rem;font-weight:600" }, "Corrélation des rendements journaliers"), corr,
-      h("h3", { class: "muted", style: "margin:12px 0 6px;font-size:.8rem;font-weight:600" }, "Frais et spreads dans le PnL"),
-      h("div", { class: "scroll" }, h("table", {}, h("thead", {}, h("tr", {}, ["Poche", "PnL net", "Coûts", "Part du brut", ["IC 95 % ", Greek.omega("fieller_friction")], "Rapport au net", ["Seq. net ", Greek.omega("sequential_gate")]].map((t, i) => h("th", { scope: "col", class: i ? "num" : null }, t)))),
-        h("tbody", {}, costRows, K.rows.length > 1 ? h("tr", { class: "muted" }, h("td", {}, h("b", {}, "Ensemble"), h("span", { class: "sub2" }, `trades couverts : net ${usd(T.cNet)}, brut ${usd(T.gross)}`)),
-          h("td", { class: "num" }, usd(T.net)), costCell(true, T.fees, T.exec), h("td", { class: "num" }, pc(T.ofGross, 0)), h("td", {}), h("td", { class: "num" }, pc(T.ofNet, 0)), h("td", {})) : null))),
-      kellyBlock(P, Tgt));
+          h("td", { class: "num" + (p.rho != null && p.rho > 0.6 ? " warn" : "") }, p.enough ? rho(p.rho) : h("span", { class: "muted", title: `il faut au moins ${C.min} jours communs` }, `échantillon insuffisant (${p.n} j < ${C.min})`))))))));
   }
 
-  // Repère diagnostique : poids Kelly rétréci plafonné face aux poids actifs (jamais appliqués)
-  function kellyBlock(P, Tgt) {
-    const Kl = AllocCore.kelly(P); if (!Kl) return null;
-    const o = Kl.opt, act = Object.fromEntries((Tgt?.rows || []).map((r) => [r.id, r.w]));
-    const tt = (x) => (x == null ? "—" : (x < 0 ? "−" : "") + Math.abs(x).toFixed(2).replace(".", ","));
-    const rows = Kl.rows.map((r) => h("tr", {}, h("td", {}, h("b", {}, r.name), h("span", { class: "sub2" }, r.eligible ? `${r.days} jours · μ ${spc(r.mu, 2)} / jour · t ${tt(r.t)}` : `${r.days} jours < ${o.minDays} : hors repère`)),
-      h("td", { class: "num" }, pc(act[r.id])), h("td", { class: "num" + (r.capped ? " warn" : "") }, r.eligible ? pc(r.w) : "—")));
-    rows.push(h("tr", { class: "muted" }, h("td", {}, h("b", {}, "Réserve cash")), h("td", { class: "num" }, pc(Tgt?.reserve)), h("td", { class: "num" }, pc(Kl.cash))));
-    return h("div", { class: "kelly-ref" },
-      h("h3", { class: "muted", style: "margin:12px 0 6px;font-size:.8rem;font-weight:600" }, "Repère diagnostique · Kelly rétréci plafonné ", Greek.omega("kelly_shrunk")),
-      h("p", { class: "muted", style: "margin:0 0 6px;font-size:.76rem" }, `κ = ${String(o.kellyFraction).replace(".", ",")} · δ = ${String(o.shrinkage).replace(".", ",")} · réserve ≥ ${pc(o.reserve, 0)} · plafond ${pc(o.maxWeight, 0)} par poche · distinct des poids actifs, jamais appliqué${Kl.noisy ? " · |t| < 2 : rendements moyens encore indiscernables du bruit, les plafonds décident plus que l'estimation" : ""}`),
-      h("div", { class: "scroll" }, h("table", {}, h("thead", {}, h("tr", {}, ["Poche", "Poids actif", "Kelly rétréci"].map((t, i) => h("th", { scope: "col", class: i ? "num" : null }, t)))), h("tbody", {}, rows))));
-  }
-
-  // Sans champion D3 : une ligne par candidate D2, une seule question — gagne-t-elle après coûts, et quand le saura-t-on ?
-  function verdictPanel(lg) {
-    const C = (lg?.entries || []).filter((e) => e.division === "D2").map((e) => ({ id: e.id, name: e.name, entry: e }));
-    const Q = C.length ? AllocCore.sequential(C) : null; if (!Q) return null;
-    const bp = (x) => (x == null ? "—" : (x < 0 ? "−" : "+") + Math.abs(x).toFixed(1).replace(".", ",") + " pb");
-    const say = (r) => { const s = r.seq, k = r.proj;
-      if (s.status === "CERTIFIE_POSITIF") return ["gagne après coûts (prouvé)", "up"];
-      if (s.status === "CERTIFIE_NEGATIF") return ["perd après coûts (prouvé)", "down"];
-      if (s.status === "ECHANTILLON_INSUFFISANT") return [`trop tôt : ${s.n} trade(s) avec coûts`, "muted"];
-      if (!k?.reachable) return ["indiscernable de zéro, même à 20 000 trades", "muted"];
-      const d = r.perDay > 0 ? Math.ceil(k.nRemaining / r.perDay) : null, sens = k.direction === "POSITIF" ? "le gain" : "la perte";
-      return [`pas encore prouvé : ~${k.nRemaining.toLocaleString("fr-FR")} trades${d != null ? ` (≈ ${d > 365 ? "plus d'un an" : d + " j"})` : ""} pour confirmer ${sens}`, "muted"]; };
-    const rows = Q.rows.sort((a, b) => (b.seq.meanNet ?? -1e9) - (a.seq.meanNet ?? -1e9)).map((r) => { const [txt, tone] = say(r);
-      return h("tr", {}, h("td", {}, h("b", {}, r.name)), h("td", { class: "num", title: `${r.seq.n} trades avec coûts · IC à tout instant [${bp(Number.isFinite(r.seq.csLow) ? r.seq.csLow : null)} ; ${bp(Number.isFinite(r.seq.csHigh) ? r.seq.csHigh : null)}]` }, bp(r.seq.meanNet)), h("td", { class: tone }, txt)); });
-    return panel("Candidates D2 · gagnent-elles après coûts ?", { sub: "gain net moyen par trade (frais et glissement déduits, en pb du capital) et verdict valable à tout instant",
-      noteText: "Verdict de la porte séquentielle : « prouvé » signifie qu'on se tromperait au plus 5 fois sur 100, même en regardant après chaque trade. Le délai suppose que la moyenne et la dispersion actuelles se maintiennent, au rythme de trades observé." },
-      h("div", { class: "scroll" }, h("table", {}, h("thead", {}, h("tr", {}, ["Candidate", "Net / trade", "Verdict"].map((t, i) => h("th", { scope: "col", class: i === 1 ? "num" : null }, t)))), h("tbody", {}, rows))));
+  // Une ligne par poche, une question : gagne-t-elle après coûts ? Tout vient de entry.verdict, calculé côté serveur à
+  // chaque cycle des ligues (lib/paper/verdict.mjs) ; la page n'effectue aucun calcul statistique.
+  function verdictPanel(entries, title) {
+    const usd = (x) => (Number.isFinite(x) ? (x < 0 ? "−" : "") + Math.abs(x).toLocaleString("fr-FR", { maximumFractionDigits: 0 }) + " $" : "—");
+    const bp = (x) => (Number.isFinite(x) ? (x < 0 ? "−" : "+") + Math.abs(x).toFixed(1).replace(".", ",") + " pb" : "—");
+    const rows = entries.sort((a, b) => (b.verdict?.meanNetBp ?? -1e9) - (a.verdict?.meanNetBp ?? -1e9)).map((e) => { const v = e.verdict;
+      if (!v) return h("tr", {}, h("td", {}, h("b", {}, e.name)), h("td", { class: "num muted" }, "—"), h("td", { class: "num muted" }, "—"), h("td", { class: "muted", style: "white-space:normal" }, "verdict au prochain cycle des ligues"));
+      const costs = Number.isFinite(v.feesUsd) && Number.isFinite(v.execUsd) ? h("td", { class: "num", title: `frais ${usd(v.feesUsd)} + spread / glissement ${usd(v.execUsd)}` }, usd(v.feesUsd + v.execUsd)) : h("td", { class: "num muted", title: "coût déjà compris dans le prix payé" }, "—");
+      return h("tr", {}, h("td", {}, h("b", {}, e.name), h("span", { class: "sub2" }, `${v.n} / ${v.trades} trades avec coûts`)),
+        h("td", { class: "num", title: `net total ${usd(v.netUsd)} · IC à tout instant [${bp(v.csLowBp)} ; ${bp(v.csHighBp)}] par trade` }, bp(v.meanNetBp)), costs,
+        h("td", { class: v.tone, style: "white-space:normal" }, v.text)); });
+    if (!rows.length) return null;
+    return panel([title, " ", Greek.omega("sequential_gate")], { sub: "gain net moyen par trade (frais et glissement déduits, en pb du capital) et verdict valable à tout instant",
+      noteText: "« Prouvé » : on se tromperait au plus 5 fois sur 100, même en regardant après chaque trade. La montée en D3 exige un gain prouvé sur au moins 30 trades avec coûts ; une perte prouvée renvoie en D2. Le délai suppose que la moyenne et la dispersion actuelles se maintiennent, au rythme de trades observé." },
+      h("div", { class: "scroll" }, h("table", {}, h("thead", {}, h("tr", {}, ["Poche", "Gain net", "Coûts", "Verdict"].map((t, i) => h("th", { scope: "col", class: i === 1 || i === 2 ? "num" : null }, t)))), h("tbody", {}, rows))));
   }
 
   function render() {
@@ -141,9 +94,10 @@ App.views.alloc = (() => {
     if (!base()) return z.box.replaceChildren(empty("Instantané : l'allocation lit les ligues publiées, visibles sur le site en ligne ou dans la version locale."));
     if (!D.lg) return z.box.replaceChildren(empty(D.err ? `leagues.json indisponible (${D.err}).` : "Chargement des champions D3…"));
     const P = AllocCore.pockets(D.lg);
-    if (!P.length) return z.box.replaceChildren(empty("Aucun champion en D3 : rien à allouer pour l'instant, tout reste en réserve."), verdictPanel(D.lg));
+    if (!P.length) return z.box.replaceChildren(empty("Aucun champion en D3 : rien à allouer pour l'instant, tout reste en réserve."),
+      verdictPanel((D.lg.entries || []).filter((e) => e.division === "D2"), "Candidates D2 · gagnent-elles après coûts ?"));
     const T = AllocCore.target(P, { capital: st.capital, overrides: st.overrides });
-    z.box.replaceChildren(targetPanel(T), driftPanel(T), riskCostPanel(P, T),
+    z.box.replaceChildren(targetPanel(T), driftPanel(T), verdictPanel(P.map((p) => p.entry), "Champions D3 · gagnent-ils après coûts ?"), corrPanel(P),
       h("p", { class: "disclaimer" }, "Outil d'aide au dimensionnement à partir de livres virtuels : ce n'est pas un conseil en investissement. Les performances passées des stratégies ne préjugent pas de leurs performances futures."));
   }
   return {

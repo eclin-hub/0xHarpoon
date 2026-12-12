@@ -5,11 +5,9 @@
 const LaboCore = (() => {
   const num = (x) => (typeof x === "number" && Number.isFinite(x) ? x : null);
   const fr = (x, d = 2) => (num(x) == null ? "—" : x.toFixed(d).replace(".", ","));
+  const clamp01 = (x) => Math.max(0, Math.min(1, x));
   const pct = (x, d = 1) => (num(x) == null ? "—" : (x * 100).toFixed(d).replace(".", ",") + " %");
   const sgn = (x, d = 2) => (num(x) == null ? "—" : (x >= 0 ? "+" : "−") + Math.abs(x).toFixed(d).replace(".", ","));
-  // barre D2 → D3 (league_engine LEAGUE.d2.promote)
-  const PROMOTE = { trades: 15, psr: 0.75, pf: 1.3 };
-  const clamp01 = (x) => Math.max(0, Math.min(1, x));
 
   /* ---------- matrice lead-lag (aire de Lévy) ---------- */
   // cellule : score de la ligne (meneur) vers la colonne ; ton up si la ligne mène, down si elle suit
@@ -39,18 +37,17 @@ const LaboCore = (() => {
   function quantRows(leagues) {
     const E = Array.isArray(leagues?.entries) ? leagues.entries : [];
     return E.filter((e) => e && (e.division === "D2" || e.division === "D3") && e.d2).map((e) => {
-      const m = e.d2.metrics || {}, trades = num(m.trades) ?? 0;
-      const prog = { trades: clamp01(trades / PROMOTE.trades), psr: clamp01((num(m.psr) ?? 0) / PROMOTE.psr), pf: clamp01((num(m.profitFactor) ?? 0) / PROMOTE.pf) };
-      const ready = prog.trades >= 1 && prog.psr >= 1 && prog.pf >= 1;
+      // verdict après coûts publié par le cycle des ligues (lib/paper/verdict.mjs) : seule règle de montée en D3
+      const m = e.d2.metrics || {}, trades = num(m.trades) ?? 0, v = e.verdict || null, ready = v?.promotable === true;
       return { id: String(e.id), name: String(e.name || e.id), division: e.division, family: e.family || null,
         trades, winRate: pct(m.winRate, 0), pf: fr(m.profitFactor), sortino: fr(m.sortino),
         calmar: num(m.calmar) != null ? fr(m.calmar) : num(m.recovery) != null ? `RF ${sgn(m.recovery)}` : "—", calmarTitle: num(m.calmar) != null ? "Calmar annualisé (≥ 30 jours)" : "moins de 30 jours : facteur de récupération = rendement total / drawdown maximal", psr: fr(m.psr), sharpe: fr(m.sharpe),
         expectancy: num(m.expectancy) == null ? "—" : (m.expectancy >= 0 ? "+" : "−") + Math.abs(m.expectancy).toFixed(2).replace(".", ",") + " $",
         expectancyPct: num(m.expectancyPct) == null ? null : sgn(m.expectancyPct * 100) + " %", maxDD: pct(m.maxDrawdown), ret: pct(m.totalReturn, 2),
         retTone: num(m.totalReturn) == null ? "" : m.totalReturn >= 0 ? "up" : "down",
-        prog, progLabel: { trades: `${trades} / ${PROMOTE.trades}`, psr: `${fr(m.psr)} / 0,75`, pf: `${fr(m.profitFactor)} / 1,30` },
-        status: e.division === "D3" ? "D3 · champion" : ready ? "prête pour D3" : "en route vers D3", statusTone: e.division === "D3" ? "up" : ready ? "cyan" : "neutral" };
-    }).sort((a, b) => (b.division === "D3") - (a.division === "D3") || Math.min(b.prog.trades, b.prog.psr, b.prog.pf) - Math.min(a.prog.trades, a.prog.psr, a.prog.pf));
+        netBp: num(v?.meanNetBp),
+        status: e.division === "D3" ? "D3 · champion" : ready ? "prête pour D3" : v?.text || "verdict au prochain cycle", statusTone: e.division === "D3" ? "up" : ready ? "cyan" : v?.tone || "neutral" };
+    }).sort((a, b) => (b.division === "D3") - (a.division === "D3") || (b.status === "prête pour D3") - (a.status === "prête pour D3") || (b.netBp ?? -1e9) - (a.netBp ?? -1e9));
   }
 
   /* ---------- microstructure L2 : depth map temps × actif et micro-prix ---------- */
@@ -121,6 +118,6 @@ const LaboCore = (() => {
     return { pipeline, levy, x, stats, rejected: REJECTED.map((r) => ({ ...r })), at: crossVenue?.at || leagues?.updatedAt || null };
   }
 
-  return { levyModel, quantRows, labModel, microModel, PROMOTE };
+  return { levyModel, quantRows, labModel, microModel };
 })();
 if (typeof globalThis !== "undefined") globalThis.LaboCore = LaboCore;
