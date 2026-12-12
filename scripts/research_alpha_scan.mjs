@@ -11,23 +11,17 @@
 //   · découpage chronologique strict : paramètres choisis sur les 60 % les plus anciens de la période, figés ensuite, évalués
 //     sur les 40 % restants ; « 35 graines » = 35 rééchantillonnages par blocs journaliers des trades hors échantillon
 //     (le protocole synthétique du dépôt, runProtocol35, ne couvre ni les barrières Polymarket ni les séances cash).
-import { execFileSync } from "node:child_process";
-import { readFileSync, writeFileSync } from "node:fs";
-import path from "node:path";
-import { parseContract, resolveEnd, touchSide, modelProb, realizedVol, yesSide, quote, auditFamily, touched, profitFactor, psr, maxDrawdown } from "../lib/barrier_edge.mjs";
+import { writeFileSync } from "node:fs";
+import { touchSide, modelProb, quote, auditFamily, profitFactor, psr, maxDrawdown } from "../lib/barrier_edge.mjs";
+import { loadStateFiles, prepareResearchData, sprAt as sprAtRaw, lastSpr, quoteAfter } from "../lib/research_data.mjs";
 import { SIM } from "../lib/paper/blueprint_eval.mjs";
 import { usHolidays, nyToUtc } from "../lib/bitemporal.mjs";
 
 const H = 3600e3, DAY = 86400e3, YEAR = 365 * DAY;
 const arg = (k) => process.argv.find((a) => a.startsWith(`--${k}=`))?.slice(k.length + 3);
 const DATA = arg("data"), OUT = arg("out"), REF = arg("ref") || "origin/state";
-function load(f) {
-  if (DATA) return JSON.parse(readFileSync(path.join(DATA, f), "utf8"));
-  return JSON.parse(execFileSync("git", ["show", `${REF}:${f}`], { maxBuffer: 1 << 28, encoding: "utf8" }));
-}
 const SPLIT = 0.6, STAKE = 100, PM_FEE = SIM.pmFee ?? 0, PM_MAX = SIM.pmMaxSpread, PERP_RT = 2 * (SIM.fee + SIM.slippage);
 const SPR_MAX_AGE = 2 * H, VOL_BARS = 168, HORIZON = 24 * H;
-const arr = (o) => (Array.isArray(o) ? o : Object.values(o || {}));
 const mean = (a) => (a.length ? a.reduce((x, y) => x + y, 0) / a.length : null);
 const sd = (a) => { const m = mean(a); return a.length > 1 ? Math.sqrt(a.reduce((x, y) => x + (y - m) ** 2, 0) / (a.length - 1)) : null; };
 const r4 = (x) => (x == null || !Number.isFinite(x) ? x : Math.round(x * 1e4) / 1e4);
@@ -35,65 +29,10 @@ const iso = (t) => new Date(t).toISOString().slice(0, 16);
 // mulberry32 : graines reproductibles
 const rng = (seed) => { let a = seed >>> 0; return () => { a = (a + 0x6D2B79F5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; };
 
-/* ---------- chargement ---------- */
-const pmh = load("paper/pm_history.json"), mkts = load("paper/pm_markets.json"), lm = load("paper/league_market.json");
-const SER = lm.series || {};
-const KEY = { BTC: "BTC", ETH: "ETH", SOL: "SOL", XRP: "XRP", DOGE: "DOGE", GOLD: "xyz:GOLD", SILVER: "xyz:SILVER", CL: "xyz:CL", SP500: "xyz:SP500", NVDA: "NVDA" };
-// bougies : t = ouverture, disponibles à t + 1 h
-const bars = {};
-for (const [a, k] of Object.entries(KEY)) { const s = SER[k]; if (!s?.t?.length) continue;
-  bars[a] = s.t.map((t, i) => ({ t, h: s.h[i], l: s.l[i], c: s.c[i], f: s.funding?.[i] ?? null })).filter((b) => b.c > 0).sort((x, y) => x.t - y.t); }
-const lastBarIdx = (a, T) => { const B = bars[a]; if (!B) return -1; let lo = 0, hi = B.length - 1, r = -1;
-  while (lo <= hi) { const m = (lo + hi) >> 1; if (B[m].t + H <= T) { r = m; lo = m + 1; } else hi = m - 1; } return r; };
-const spotAt = (a, T) => { const i = lastBarIdx(a, T); return i >= 0 && T - (bars[a][i].t + H) <= 2 * H ? bars[a][i].c : null; };
-const volCache = new Map();
-const sigmaAt = (a, T) => { const i = lastBarIdx(a, T); if (i < VOL_BARS) return null; const k = a + i; if (!volCache.has(k)) volCache.set(k, realizedVol(bars[a].slice(i - VOL_BARS, i + 1).map((b) => b.c))); return volCache.get(k); };
-const marketEnd = Math.max(...Object.values(bars).map((B) => B.at(-1).t + H));
-const marketStart = Math.min(...Object.values(bars).map((B) => B[0].t));
-
-/* ---------- contrats Polymarket : un côté par marché, ramené au Yes ---------- */
-const byCid = new Map();
-for (const e of Object.values(pmh.pm || {})) {
-  const pts = arr(e.pts).filter((p) => Array.isArray(p) && Number.isFinite(p[1])), cur = byCid.get(e.cid);
-  if (!pts.length || (cur && cur.pts.length >= pts.length)) continue;
-  byCid.set(e.cid, { cid: e.cid, title: e.title, outcome: e.outcome, coin: e.coin, pts: pts.map(([t, p]) => [t, yesSide(p, e.outcome)]).sort((a, b) => a[0] - b[0]),
-    spr: arr(e.spr).filter((p) => Array.isArray(p) && Number.isFinite(p[1])).sort((a, b) => a[0] - b[0]) });
-}
-const contracts = [...byCid.values()].map((c) => {
-  const endStr = mkts[c.cid]?.endDate ?? null, bar = parseContract(c.title, endStr), end = resolveEnd(endStr, bar?.kind ?? null);
-  return { ...c, end: Number.isFinite(end) ? end : null, bar };
-});
-const sprAt = (c, T) => { let r = null; for (const [t, s] of c.spr) { if (t <= T) r = [t, s]; else break; } return r && T - r[0] <= SPR_MAX_AGE ? r[1] : null; };
-const lastSpr = (c, T) => { let r = null; for (const [t, s] of c.spr) { if (t <= T) r = s; else break; } return r; };
-const quoteAfter = (c, T) => c.pts.find((p) => p[0] >= T) ?? null;
-const pmTimes = contracts.flatMap((c) => c.pts.map((p) => p[0]));
-const pmStart = Math.min(...pmTimes), pmEnd = Math.max(...pmTimes);
-
-// Résolution (côté Yes), connue à l'échéance : prix réglé par Polymarket s'il existe (sa source de référence est Binance, pas
-// Hyperliquid), sinon chemin du sous-jacent Hyperliquid (barrière franchie dans la fenêtre, ou cours à l'échéance)
-function outcomeOf(c) {
-  const r = pathOutcome(c);
-  if (r?.settled != null) return { y: r.settled, src: "prix réglé", path: r.y ?? null };
-  return r?.y != null ? { y: r.y, src: "chemin", path: r.y } : null;
-}
-function pathOutcome(c) {
-  if (!(c.end <= pmEnd)) return null;
-  const last = [...c.pts].reverse().find((p) => p[0] <= c.end + 6 * H) ?? c.pts.at(-1), settled = last[0] >= c.end - 2 * H && (last[1] >= 0.97 || last[1] <= 0.03) ? (last[1] >= 0.97 ? 1 : 0) : null;
-  const b = c.bar, B = b && bars[b.asset];
-  if (B && (b.kind.startsWith("touch") || b.kind === "touch")) {
-    const t0 = c.pts[0][0], S0 = spotAt(b.asset, t0), kind = S0 ? touchSide(b.kind, b.level, S0) : null;
-    if (kind && c.pts[0][1] < 0.97 && t0 >= marketStart && c.end <= marketEnd) {
-      const hit = touched(B.map((x) => ({ t: x.t, h: x.h, l: x.l })), kind, b.level, t0 - H, c.end);
-      return { y: hit != null ? 1 : 0, settled };
-    }
-  }
-  if (b && (b.kind === "above" || b.kind === "below") && B && c.end <= marketEnd) {
-    const i = lastBarIdx(b.asset, c.end); const S = i >= 0 ? B[i].c : null;
-    if (S) return { y: (b.kind === "above" ? S > b.level : S < b.level) ? 1 : 0, settled };
-  }
-  return { y: null, settled };
-}
-for (const c of contracts) c.res = outcomeOf(c);
+/* ---------- chargement (lib/research_data.mjs : bougies à leur clôture, cotes ramenées au Oui, résolutions à l'échéance) ---------- */
+const RAW = loadStateFiles({ data: DATA, ref: REF }), pmh = RAW.pmh, DS = prepareResearchData(RAW, { volBars: VOL_BARS });
+const { bars, lastBarIdx, spotAt, sigmaAt, marketEnd, marketStart, contracts, pmStart, pmEnd } = DS, SER = DS.series;
+const sprAt = (c, T) => sprAtRaw(c, T, SPR_MAX_AGE);
 
 /* ---------- outils communs ---------- */
 function summarize(trades, { days = null } = {}) {
