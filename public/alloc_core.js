@@ -158,7 +158,9 @@ const AllocCore = (() => {
       const pm = tr.filter((t) => /^PM/.test(String(t.T))).length, priorStd = tr.length > 0 && pm * 2 > tr.length ? SEQ.priorStdPolymarketBp : SEQ.priorStdPerpBp;
       const s = S.computeAnytimeNetSequence(tr.map((t) => (t.pnl / cap) * 1e4), { alpha: SEQ.alpha, priorStd, minTrades: SEQ.minTrades });
       const k = s.n >= SEQ.minTrades ? S.estimateAdditionalTradesToCertify({ currentN: s.n, meanNet: s.meanNet, perTradeStd: s.sampleStd, alpha: SEQ.alpha, priorStd, maxTotalTrades: SEQ.maxTotalTrades }) : null;
-      return { id: p.id, name: p.name, priorStd, seq: s, proj: k };
+      const all = book.trades || [], t0 = Math.min(...all.map((t) => t.tOpen).filter(Number.isFinite)), t1 = Math.max(...all.map((t) => t.tClose).filter(Number.isFinite));
+      const perDay = t1 > t0 ? all.length / ((t1 - t0) / 864e5) : null; // rythme de trades du livre, pour traduire les trades restants en jours
+      return { id: p.id, name: p.name, priorStd, seq: s, proj: k, perDay };
     });
     return { rows, opt: SEQ };
   }

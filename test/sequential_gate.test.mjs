@@ -167,3 +167,24 @@ test("AllocCore.sequential et colonne « Seq. net » : net en pb du capital, a p
   assert.ok(idx.indexOf("fieller_core.js") < idx.indexOf("sequential_core.js") && idx.indexOf("sequential_core.js") < idx.indexOf("alloc_core.js"));
   assert.match(snap, /"fieller_core\.js", "sequential_core\.js"/);
 });
+
+test("Allocation sans champion D3 : une ligne de verdict par candidate D2, triée par net, délai en jours", async () => {
+  const ctx = await vmLoad(["public/fieller_core.js", "public/sequential_core.js", "public/kelly_core.js", "public/alloc_core.js"], "globalThis.A = AllocCore;");
+  const r = rng(8), day = 864e5, mkT = (n, mu, sd, perDay) => Array.from({ length: n }, (_, i) => ({ T: "BTC", side: "long", entry: 1, exit: 1, pnl: mu + gauss(r, sd), fees: 1, exec: 1, tOpen: (i * day) / perDay, tClose: (i * day) / perDay + 1 }));
+  const lg = { entries: [
+    { id: "w", name: "Gagnante", division: "D2", d2: { book: { capital: 10000, trades: mkT(150, 40, 30, 10), returns: [] } } },
+    { id: "u", name: "Floue", division: "D2", d2: { book: { capital: 10000, trades: mkT(40, 10, 40, 4), returns: [] } } },
+    { id: "o", name: "Éliminée", division: "OUT", d2: { book: { capital: 10000, trades: mkT(40, 50, 5, 4), returns: [] } } } ] };
+  const h = (t, a, ...k) => ({ t, a: a || {}, k: k.flat(Infinity), replaceChildren(...x) { this.k = x.flat(Infinity); } });
+  const text = (n) => (n == null || n === false ? "" : typeof n === "string" ? n : (n.k || []).map(text).join(""));
+  const find = (n, f, out = []) => { if (n && typeof n === "object") { if (f(n)) out.push(n); (n.k || []).forEach((c) => find(c, f, out)); } return out; };
+  const vm = await import("node:vm"), view = vm.createContext({ AllocCore: ctx.A, h, Greek: { omega: () => null }, panel: (title, o, ...b) => h("panel", { title, ...o }, ...b), empty: (s) => h("empty", {}, s),
+    App: { views: {}, PAGES: true }, localStorage: { getItem: () => null, setItem: () => { throw new Error("écriture interdite"); } }, Date, Number, JSON, Math, Object, Array, String, console, fetch: async () => ({ ok: true, json: async () => lg }) });
+  vm.runInContext(readFileSync("public/alloc.js", "utf8") + "\nglobalThis.V = App.views.alloc;", view);
+  const box = { kids: [], append(...x) { this.kids.push(...x); } }; view.V.init(box); await new Promise((res) => setTimeout(res, 20));
+  const pnl = find(box.kids[0], (n) => n.t === "panel")[0];
+  assert.match(pnl.a.title, /Candidates D2/);
+  const rows = find(pnl, (n) => n.t === "tr").slice(1).map((tr) => find(tr, (n) => n.t === "td").map(text));
+  assert.equal(rows.length, 2); assert.equal(rows[0][0], "Gagnante"); assert.equal(rows[0][2], "gagne après coûts (prouvé)");
+  assert.match(rows[1][2], /^pas encore prouvé : ~[\d  ]+ trades \(≈ (\d+ j|plus d'un an)\) pour confirmer le gain$/);
+});

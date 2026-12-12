@@ -117,12 +117,31 @@ App.views.alloc = (() => {
       h("div", { class: "scroll" }, h("table", {}, h("thead", {}, h("tr", {}, ["Poche", "Poids actif", "Kelly rétréci"].map((t, i) => h("th", { scope: "col", class: i ? "num" : null }, t)))), h("tbody", {}, rows))));
   }
 
+  // Sans champion D3 : une ligne par candidate D2, une seule question — gagne-t-elle après coûts, et quand le saura-t-on ?
+  function verdictPanel(lg) {
+    const C = (lg?.entries || []).filter((e) => e.division === "D2").map((e) => ({ id: e.id, name: e.name, entry: e }));
+    const Q = C.length ? AllocCore.sequential(C) : null; if (!Q) return null;
+    const bp = (x) => (x == null ? "—" : (x < 0 ? "−" : "+") + Math.abs(x).toFixed(1).replace(".", ",") + " pb");
+    const say = (r) => { const s = r.seq, k = r.proj;
+      if (s.status === "CERTIFIE_POSITIF") return ["gagne après coûts (prouvé)", "up"];
+      if (s.status === "CERTIFIE_NEGATIF") return ["perd après coûts (prouvé)", "down"];
+      if (s.status === "ECHANTILLON_INSUFFISANT") return [`trop tôt : ${s.n} trade(s) avec coûts`, "muted"];
+      if (!k?.reachable) return ["indiscernable de zéro, même à 20 000 trades", "muted"];
+      const d = r.perDay > 0 ? Math.ceil(k.nRemaining / r.perDay) : null, sens = k.direction === "POSITIF" ? "le gain" : "la perte";
+      return [`pas encore prouvé : ~${k.nRemaining.toLocaleString("fr-FR")} trades${d != null ? ` (≈ ${d > 365 ? "plus d'un an" : d + " j"})` : ""} pour confirmer ${sens}`, "muted"]; };
+    const rows = Q.rows.sort((a, b) => (b.seq.meanNet ?? -1e9) - (a.seq.meanNet ?? -1e9)).map((r) => { const [txt, tone] = say(r);
+      return h("tr", {}, h("td", {}, h("b", {}, r.name)), h("td", { class: "num", title: `${r.seq.n} trades avec coûts · IC à tout instant [${bp(Number.isFinite(r.seq.csLow) ? r.seq.csLow : null)} ; ${bp(Number.isFinite(r.seq.csHigh) ? r.seq.csHigh : null)}]` }, bp(r.seq.meanNet)), h("td", { class: tone }, txt)); });
+    return panel("Candidates D2 · gagnent-elles après coûts ?", { sub: "gain net moyen par trade (frais et glissement déduits, en pb du capital) et verdict valable à tout instant",
+      noteText: "Verdict de la porte séquentielle : « prouvé » signifie qu'on se tromperait au plus 5 fois sur 100, même en regardant après chaque trade. Le délai suppose que la moyenne et la dispersion actuelles se maintiennent, au rythme de trades observé." },
+      h("div", { class: "scroll" }, h("table", {}, h("thead", {}, h("tr", {}, ["Candidate", "Net / trade", "Verdict"].map((t, i) => h("th", { scope: "col", class: i === 1 ? "num" : null }, t)))), h("tbody", {}, rows))));
+  }
+
   function render() {
     if (!z.box) return;
     if (!base()) return z.box.replaceChildren(empty("Instantané : l'allocation lit les ligues publiées, visibles sur le site en ligne ou dans la version locale."));
     if (!D.lg) return z.box.replaceChildren(empty(D.err ? `leagues.json indisponible (${D.err}).` : "Chargement des champions D3…"));
     const P = AllocCore.pockets(D.lg);
-    if (!P.length) return z.box.replaceChildren(empty("Aucun champion en D3 : rien à allouer pour l'instant, tout reste en réserve."));
+    if (!P.length) return z.box.replaceChildren(empty("Aucun champion en D3 : rien à allouer pour l'instant, tout reste en réserve."), verdictPanel(D.lg));
     const T = AllocCore.target(P, { capital: st.capital, overrides: st.overrides });
     z.box.replaceChildren(targetPanel(T), driftPanel(T), riskCostPanel(P, T),
       h("p", { class: "disclaimer" }, "Outil d'aide au dimensionnement à partir de livres virtuels : ce n'est pas un conseil en investissement. Les performances passées des stratégies ne préjugent pas de leurs performances futures."));
