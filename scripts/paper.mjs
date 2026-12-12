@@ -64,6 +64,7 @@ import { liquidationWall } from "../lib/paper/candidates.mjs";
 import { acousticMap, measureCrowdHypnosis, findPolymarketConvexityBugs } from "../lib/paper/orpheus.mjs";
 import { sonarScan } from "../lib/paper/sonar_scan.mjs";
 import { capacityScan, capacityCandidates } from "../lib/paper/capacity_scan.mjs";
+import { updateMicroTape } from "../lib/paper/perp_micro_tape.mjs";
 import { detectWeatherMarkets, fetchWeatherEvents, collectForecasts } from "../lib/paper/weather_oracle.mjs";
 import { runZephyrCycle } from "../lib/paper/weather_strategies.mjs";
 import { appendFile } from "node:fs/promises";
@@ -335,11 +336,15 @@ try {
 let sonar = null;
 try { sonar = sonarScan({ pmHistory: pmHist, pmMarkets: pmi.cache, series: live.series, now }); } catch (e) { problems.push(`sonar : ${e.message || e}`); }
 // frontière de capacité (perps crypto hors top 5 assez profonds pour un ticket de 1 000 €) : carnets des seuls candidats
+// journal horaire OI / funding / impact (top 60) : étape autonome, indépendante du livre principal ; sans marchés
+// (--no-net ou panne de l'API), le journal est relu et réécrit tel quel
+let microTape = null;
+try { microTape = updateMicroTape(await store.readJson(FILES.microTape).catch(() => null), extra.markets, now); } catch (e) { problems.push(`journal micro : ${e.message || e}`); }
 let capacity = null;
 try {
   let capBooks = { ...extra.hlBooks, ...ecoBooks };
   if (!noNet) { const cb = await collectBooks(capacityCandidates(extra.markets), fetchL2Book, { have: capBooks }); capBooks = { ...capBooks, ...cb.books }; if (cb.errors.length) problems.push(`capacité · carnets : ${cb.errors.slice(0, 3).join(" ; ")}`); }
-  capacity = capacityScan({ markets: extra.markets, series: live.series, books: capBooks, now });
+  capacity = capacityScan({ markets: extra.markets, series: live.series, books: capBooks, tape: microTape, now });
 } catch (e) { problems.push(`capacité : ${e.message || e}`); }
 // contexte de marché des candidats Hyperliquid (tendance 24 h / 7 j, position dans le range 7 j, déséquilibre du carnet) :
 // ajouté à leurs métriques avant le vote (market_context.mjs). Jamais bloquant.
@@ -509,6 +514,7 @@ if (!dry) {
   await store.writeJson(FILES.regimeCache, regimeCache);
   if (sonar) await store.writeJson(FILES.sonar, sonar);
   if (capacity) await store.writeJson(FILES.capacity, capacity);
+  if (microTape) await store.writeJson(FILES.microTape, microTape);
   if (chimera) await store.writeJson(FILES.crossVenue, { ...chimera, dionysos: dionysosPub, ...(orpheus ? { orpheus } : {}) });
   if (ecoState) await store.writeJson(FILES.ecology, ecoState);
   if (zephyr) await store.writeJson(FILES.zephyrState, zephyr);

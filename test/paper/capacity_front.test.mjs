@@ -63,7 +63,7 @@ test("Ligues & Labo : encart replié sous les ligues (pas de nouvel onglet), fic
   assert.match(snap, /"sonar\.js", "capacity_core\.js", "capacity\.js"/);
   assert.match(store, /capacity: "capacity\.json"/); assert.match(store, /"sonar\.json", "capacity\.json"/);
   assert.doesNotMatch(view + rd("public/capacity_core.js"), /localStorage|sessionStorage/);
-  assert.match(rd("scripts/paper.mjs"), /capacity = capacityScan\(\{ markets: extra\.markets, series: live\.series, books: capBooks, now \}\);/);
+  assert.match(rd("scripts/paper.mjs"), /capacity = capacityScan\(\{ markets: extra\.markets, series: live\.series, books: capBooks, tape: microTape, now \}\);/);
 });
 
 test("fiche Ω : trois volets (mécanisme, seuils de participation, piège de l'illusion de liquidité)", () => {
