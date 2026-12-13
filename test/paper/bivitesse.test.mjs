@@ -90,7 +90,17 @@ test("relégation D2 : observation de 45 trades clos ou 7 jours ; avant, seul DD
   assert.equal(relegationReason(E(60, 1.05, 0.08, 10), NOW), null);
   assert.equal(relegationReason(E(0, null, 0, 8), NOW), null);                               // muette, pas encore recalibrée 2 fois
   assert.match(relegationReason(E(0, null, 0, 8, { recalib: [{}, {}] }), NOW), /aucun trade en 8\.0 jours malgré 2 recalibrages/);
-  assert.deepEqual(LEAGUE.d2.relegate, { graceTrades: 45, graceDays: 7, minPF: 1, maxDD: 0.16, maxDDpm: 0.2 });   // 20 % : profil Polymarket
+  assert.deepEqual(LEAGUE.d2.relegate, { graceTrades: 45, graceDays: 7, minPF: 1, maxDD: 0.16, maxDDpm: 0.2, falseStart: { minTrades: 20, maxPF: 0.8 } });   // 20 % : profil Polymarket
+});
+
+test("relégation D2 : faux départ (PF < 0,8 et gain net négatif après 20 trades) pendant l'observation", () => {
+  const E = (trades, pf, net, days = 2) => ({ d2: { since: iso(NOW - days * 24 * H), metrics: { trades, profitFactor: pf, maxDrawdown: 0.02 } }, verdict: net == null ? undefined : { meanNetBp: net } });
+  assert.match(relegationReason(E(20, 0.17, -8.9), NOW), /^faux départ : PF 0\.17 < 0\.8 et -8,9 pb nets par trade après 20 trades/);
+  assert.match(relegationReason(E(37, 0.773, -3.1), NOW), /^faux départ/);
+  assert.equal(relegationReason(E(19, 0.2, -10), NOW), null);      // trop peu de trades
+  assert.equal(relegationReason(E(30, 0.85, -2), NOW), null);      // PF au-dessus du seuil
+  assert.equal(relegationReason(E(30, 0.7, 1.5), NOW), null);      // gain net positif : gardée
+  assert.equal(relegationReason(E(30, 0.7, null), NOW), null);     // pas encore de verdict
 });
 
 /* ---------------- 3. idées et équipes Quant Vault ---------------- */

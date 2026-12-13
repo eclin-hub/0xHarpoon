@@ -5,7 +5,7 @@ import { coerceBlueprint, validateBlueprint, BLUEPRINT_PROMPT_V } from "../../li
 import { blueprintExtractor, runXAlpha, updateLibrary, ingest, X_CONFIG } from "../../lib/paper/x_scraper.mjs";
 import { generateScenario, runSyntheticBenchmark, GJR } from "../../lib/paper/synthetic_market.mjs";
 import { newBook } from "../../lib/paper/blueprint_eval.mjs";
-import { emptyLeagues, admitBlueprints, stepLeagues, maybeMutate, defaultMutator, championSignals, libraryStatus, updateLiveMarket, d1Verdict, LEAGUE, applyEarlyRelegations, EARLY_RELEGATIONS } from "../../lib/paper/league_engine.mjs";
+import { emptyLeagues, admitBlueprints, stepLeagues, maybeMutate, pickParents, defaultMutator, championSignals, libraryStatus, updateLiveMarket, d1Verdict, LEAGUE, applyEarlyRelegations, EARLY_RELEGATIONS } from "../../lib/paper/league_engine.mjs";
 import { metaWeights, mixDecisions, DEFAULT_PROVIDERS } from "../../lib/paper/router.mjs";
 
 const NOW = Date.UTC(2026, 10, 28, 12), H = 3600e3;
@@ -177,8 +177,9 @@ test("promotion D2 → D3 : gain net certifié sur au moins 30 trades couverts, 
   // trades sans coûts connus (Polymarket antérieur au journal) : non couverts, jamais promus
   const blind = fakeBook(40, 0.01); blind.trades = blind.trades.map(({ fees, exec, ...t }) => t);
   assert.equal(stepLeagues({ ...emptyLeagues(), entries: [d2Entry("blind", blind)] }, { series: {} }, { now: NOW }).entries[0].division, "D2");
-  // 22 trades perdants en 3 jours : encore en observation (45 trades ou 7 jours) ; au-delà de 45 trades, PF < 1 → éliminée
-  assert.equal(by.bad.division, "D2");
+  // 22 trades perdants en 3 jours : faux départ (PF < 0,8 et gain net négatif après 20 trades) → éliminée sans attendre
+  // la fin de l'observation ; au-delà de 45 trades, PF < 1 → éliminée
+  assert.equal(by.bad.division, "OUT"); assert.match(by.bad.outReason, /^D2 : faux départ : PF 0\.147 < 0\.8 .* après 22 trades/);
   const late = stepLeagues({ ...emptyLeagues(), entries: [d2Entry("bad", fakeBook(46, -0.0005, { equity: 9_900 }))] }, { series: {} }, { now: NOW });
   assert.equal(late.entries[0].division, "OUT"); assert.match(late.entries[0].outReason, /PF .* < 1 après 46 trades/);
   // un clone (rendements identiques) d'un champion de D3 n'est pas promu : corrélation 1
@@ -334,4 +335,14 @@ test("purge des éliminées : par date d'élimination, jamais une autopsie pas e
   assert.ok(s.entries.some((e) => e.id === "champ"));
   assert.equal(s.entries.filter((e) => e.division === "OUT").length, LEAGUE.outKeep);
   assert.ok(!s.entries.some((e) => ["old0", "old1", "old2"].includes(e.id)));   // les plus anciennes partent
+});
+
+test("mutation Gen-2 : second parent d'une autre famille, jamais une stratégie perdante en D2", () => {
+  const E = (id, family, pf1, d2) => ({ id, family, division: d2 ? "D2" : "D1Q", d1: { profitFactor: pf1 }, ...(d2 ? { d2: { metrics: d2 } } : {}) });
+  const a = E("a", "volatility_squeeze", 1.6), b = E("b", "volatility_squeeze", 1.5), c = E("c", "trend_breakout", 1.2);
+  assert.deepEqual(pickParents([a, b, c]).map((e) => e.id), ["a", "c"]);                 // diversité avant le rang
+  assert.deepEqual(pickParents([a, b]).map((e) => e.id), ["a", "b"]);                    // une seule famille : les 2 meilleurs
+  const loser = E("l", "mean_reversion", 3, { trades: 25, profitFactor: 0.6, psr: 0 });
+  assert.deepEqual(pickParents([loser, a, c]).map((e) => e.id), ["a", "c"]);              // perdante en D2 : exclue
+  assert.equal(pickParents([a]).length, 1);
 });

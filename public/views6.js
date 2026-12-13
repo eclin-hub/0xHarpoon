@@ -165,12 +165,23 @@ function makeXAlpha(mode) { return (() => {
       box("D3", "Ensemble actif", `${count((e) => e.division === "D3")} / 3`, D.lg.meta?.llm != null ? `LLM ${pctv(D.lg.meta.llm, 0)} · champions ${pctv(D.lg.meta.d3 ?? 0, 0)}` : "champions seuls (livre LLM retiré)", srcs((e) => e.division === "D3")));
   }
 
-  // Paper (livre principal) contre chaque stratégie active de D2 / D3, toutes sur la même base 0 % à leur départ.
-  // Toutes les stratégies actives sont tracées, même entrée depuis une seule barre (point de départ à 0 % ajouté) ;
-  // couleur stable par stratégie (hachage de l'identifiant) : une arrivée ou un départ ne recolore pas les autres.
+  // Stratégies actives de D2 / D3 (sans le livre principal Paper), sur une fenêtre glissante : 24 h, 7 jours (défaut),
+  // 30 jours ou tout l'historique. Chaque courbe repart de 0 % au début de la fenêtre (ou à son entrée si elle est plus
+  // récente) : l'axe ne se tasse plus à mesure que la compétition dure. Hauteur fixe et redessin à la largeur réelle du
+  // conteneur (ResizeObserver) : le graphique ne s'étire pas sur grand écran.
+  // Couleur stable par stratégie (hachage de l'identifiant) : une arrivée ou un départ ne recolore pas les autres.
   const FAM = { trend_breakout: "tendance", mean_reversion: "retour à la moyenne", stat_arb_leadlag: "lead-lag", volatility_squeeze: "squeeze de vol.", defensive_hedge: "couverture" };
   const PAL = ["#a78bfa", "#f5b942", "#2bffb0", "#ff5c7a", "#ff9d5c", "#7cd4ff", "#c38bff", "#9be564", "#f472b6", "#94a3b8"];
   const colorOf = (id) => { let x = 0; for (const c of String(id)) x = (x * 31 + c.charCodeAt(0)) >>> 0; return PAL[x % PAL.length]; };
+  const WIN = [["24h", "24 h", 24 * 3600e3], ["7j", "7 jours", 7 * 86400e3], ["30j", "30 jours", 30 * 86400e3], ["tout", "Tout", Infinity]];
+  let curveWin = "7j";
+  // points d'une courbe dans la fenêtre [from, maintenant], rebasés à 0 % sur le premier point gardé
+  function windowPts(pts, from) {
+    let k = pts.findIndex((p) => p[0] >= from);
+    if (k < 0) k = pts.length - 1;
+    const start = k > 0 && pts[k][0] > from ? k - 1 : k, base = 1 + pts[start][1], out = pts.slice(start).map(([t, v]) => [Math.max(t, from), (1 + v) / base - 1]);
+    return out.length > 1 ? out : [...out, [Math.max(Date.now(), out[0][0] + 60e3), out[0][1]]];
+  }
   function curves(E) {
     const live = E.filter((e) => (e.division === "D2" || e.division === "D3") && e.d2?.book);
     if (!live.length) return null;
@@ -179,19 +190,28 @@ function makeXAlpha(mode) { return (() => {
       const out = c.length && c[0][0] <= t0 ? c : [[t0, 0], ...c];
       return out.length > 1 ? out : [...out, [Math.max(Date.now(), out[0][0] + 60e3), out[0][1]]];   // carnet neuf : segment plat à 0 %
     };
-    const all = live.map((e) => ({ e, pts: ptsOf(e) })), since = Math.min(...all.map((x) => x.pts[0][0]));
-    const main = (D.eq || []).filter((p) => Date.parse(p.at) >= since - 3600e3), m0 = main[0]?.equity;
-    const series = [];
-    if (m0) { const pts = main.map((p) => [Date.parse(p.at), p.equity / m0 - 1]); series.push({ name: `Paper · livre principal · ${spc(pts.at(-1)[1], 1)}`, color: Ch.C.cyan, w: 2.6, pts }); }
-    for (const { e, pts } of all.sort((a, b) => (b.e.division === "D3") - (a.e.division === "D3") || a.e.name.localeCompare(b.e.name))) {
-      const n = e.d2.book.trades?.length ?? 0;
-      series.push({ name: `${e.name} (${e.division}) · ${FAM[e.family] || e.family || "?"} · ${spc(pts.at(-1)[1], 1)} · ${n} trade${n > 1 ? "s" : ""}`, color: colorOf(e.id), w: e.division === "D3" ? 2 : 1.3, opacity: 0.9, pts });
-    }
-    const vs = series.flatMap((s) => s.pts.map((p) => p[1])), lo = Math.min(0, ...vs), hi = Math.max(0, ...vs), pad = Math.max(0.005, (hi - lo) * 0.15);
-    const host = h("div", {});
-    requestAnimationFrame(() => Ch.line(host, series, { height: 260, min: lo - pad, max: hi + pad, fmt: (v) => (v >= 0 ? "+" : "") + (v * 100).toFixed(1) + " %", timeFmt: (x) => new Date(x).toLocaleString("fr-FR", { day: "2-digit", month: "2-digit", hour: "2-digit" }) }));
-    return h("div", {}, h("div", { class: "muted", style: "font-size:.78rem;margin:4px 0" }, `Paper contre les ${live.length} stratégie(s) active(s) en D2 / D3 : rendement cumulé, base 0 % au départ de chacune`), host,
-      h("div", { class: "legend", style: "margin-top:8px" }, series.map((s) => h("span", {}, h("i", { style: `background:${s.color}` }), s.name))));
+    const host = h("div", { style: "height:260px" }), legend = h("div", { class: "legend", style: "margin-top:8px" }), seg = h("div", { class: "seg", role: "group", "aria-label": "Fenêtre du graphique" });
+    let lastW = 0;
+    const draw = () => {
+      const span = WIN.find((w) => w[0] === curveWin)[2], now = Date.now();
+      const all = live.map((e) => ({ e, pts: ptsOf(e) })), first = Math.min(...all.map((x) => x.pts[0][0])), from = Math.max(first, now - span);
+      const series = all.sort((a, b) => (b.e.division === "D3") - (a.e.division === "D3") || a.e.name.localeCompare(b.e.name)).map(({ e, pts }) => {
+        const w = windowPts(pts, from), n = e.d2.book.trades?.length ?? 0;
+        return { name: `${e.name} (${e.division}) · ${FAM[e.family] || e.family || "?"} · ${spc(w.at(-1)[1], 1)} · ${n} trade${n > 1 ? "s" : ""}`, color: colorOf(e.id), w: e.division === "D3" ? 2.2 : 1.5, opacity: 0.9, pts: w };
+      });
+      const vs = series.flatMap((s) => s.pts.map((p) => p[1])), lo = Math.min(0, ...vs), hi = Math.max(0, ...vs), pad = Math.max(0.005, (hi - lo) * 0.15);
+      const days = (now - from) / 86400e3;
+      Ch.line(host, series, { height: 260, min: lo - pad, max: hi + pad, fmt: (v) => (v >= 0 ? "+" : "") + (v * 100).toFixed(1) + " %",
+        timeFmt: (x) => new Date(x).toLocaleString("fr-FR", days > 3 ? { day: "2-digit", month: "2-digit" } : { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" }) });
+      legend.replaceChildren(...series.map((s) => h("span", {}, h("i", { style: `background:${s.color}` }), s.name)));
+      seg.replaceChildren(...WIN.map(([k, l]) => h("button", { type: "button", "aria-pressed": String(curveWin === k), onclick: () => { curveWin = k; draw(); } }, l)));
+      lastW = host.clientWidth;
+    };
+    requestAnimationFrame(draw);
+    let rt = 0;
+    if (typeof ResizeObserver !== "undefined") new ResizeObserver(() => { clearTimeout(rt); rt = setTimeout(() => { if (host.isConnected && host.clientWidth && Math.abs(host.clientWidth - lastW) > 24) draw(); }, 150); }).observe(host);
+    return h("div", {}, h("div", { style: "display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin:4px 0" },
+      h("div", { class: "muted", style: "font-size:.78rem" }, `Les ${live.length} stratégie(s) active(s) en D2 / D3 : rendement cumulé sur la fenêtre, base 0 % au début de la fenêtre ou à l'entrée`), seg), host, legend);
   }
 
 
