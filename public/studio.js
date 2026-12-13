@@ -36,7 +36,7 @@ function league(){
  const n=b.trades.length;
  const alert=v&&v.n<n?'<p class="alert">Couverture partielle · '+v.n+' / '+n+' clôtures. Le rendement du livre entier ne valide pas le gain après coûts.</p>':'';
  const detail='<div class="split">'+block('<div class="flex">'+esc(e.name)+'<span class="pill">'+esc(e.division)+'</span></div>',
- '<small>'+esc(e.id)+' · depuis le '+date(e.d2.since||ret[0]?.[0])+'</small>'+
+ '<small>'+esc(e.id)+' · empreinte stratégie '+esc(e.fingerprint||'absente')+' · depuis le '+date(e.d2.since||ret[0]?.[0])+'</small>'+
  cards([['Rendement',sign(perf," %",1)],['Capital initial',fmt(b.capital,0)+' $'],['Valeur du livre',fmt(b.equity)+' $'],['Repli maximal',fmt(100*b.maxDD,1)+' %']])+chart(ret)+
  '<div class="flex sub">Clôtures cumulées '+sign(realized,' $')+'</div><div class="flex sub">Positions ouvertes, frais inclus '+sign(residual,' $')+'</div><small>La courbe reprend Ligues, en % du capital initial de chaque stratégie. Le solde ouvert est la valeur du livre moins le capital initial et les gains clôturés.</small>')+
  '<aside><small>VERDICT DU SERVEUR</small><h2>'+esc(v?.text||"Indisponible")+'</h2><p class="alert">'+esc(warning)+'</p>'+
@@ -47,11 +47,29 @@ function league(){
  '<details><summary>Hypothèse et dernières clôtures</summary><p>'+esc(e.blueprint?.thesis||e.excerpt)+'</p>'+table(["Marché","Clôture UTC","PnL USD","Frais","Exécution"],b.trades.slice(-30).reverse().map(t=>[esc(t.T?.length>26?t.T.slice(0,10)+'…'+t.T.slice(-9):t.T),date(t.tClose),sign(t.pnl),fmt(t.fees),fmt(t.exec)]))+'</details>';
 }
 
+const study={"pm": {"at": "2026-12-12T21:10:54.456Z", "series": 2859, "withSpread": 279, "signals": 63, "noEntry": 10, "noExit": 21, "all": {"n": 53, "complete": 32, "markets": 24, "gross": -2.0765625, "net": -2.7968749999999987, "worst": -16.62830188679245}, "early": {"n": 40, "complete": 25, "markets": 18, "gross": -5.494, "net": -6.247999999999998, "worst": -17.463749999999997}, "late": {"n": 12, "complete": 7, "markets": 9, "gross": 10.12857142857143, "net": 9.528571428571428, "worst": -8.9375}}, "funding": {"at": "2026-12-12T21:10:54.456Z", "items": [{"sym": "BTC", "n": 8, "avg": 0.0867125, "negative": 1, "spread": 0.39355707728138123}, {"sym": "ETH", "n": 8, "avg": 0.015350000000000003, "negative": 4, "spread": 0.7676157800321236}, {"sym": "SOL", "n": 8, "avg": 0.0366125, "negative": 0, "spread": 0.6128752401940061}]}, "revision": "state cc5260a"};
+
+function pmStudy(){
+ const r=study.pm;
+ return block("Retour à la moyenne · piste écartée",'<small>ÉTUDE FIXE · '+date(r.at)+' · hors classement · origine '+esc(study.revision)+'</small>'+
+ cards([["Signaux",r.signals],["Entrées simulées",r.all.n],["Sorties exploitables",r.all.complete],["Après spread, ¢ / part",sign(r.all.net)]])+
+ '<p>La dernière fenêtre paraît favorable sur seulement '+r.late.complete+' sorties. Sur toute la période, '+r.noExit+' sorties manquent. Les marchés sont corrélés et la profondeur est inconnue.</p>'+
+ table(["Par part en cents","Entrées","Sorties","Brut¹","Après spread¹","Stress²"],[["Période entière",r.all],["Avant les 72 h finales",r.early],["72 h finales",r.late]].map(([l,x])=>[l,x.n,x.complete,sign(x.gross),sign(x.net),sign(x.worst)]))+
+ '<small>¹ Moyenne des sorties observables, sans frais ni impact. ² Prix de sortie ramené à zéro si manquant, scénario extrême sur toutes les entrées. Les fenêtres excluent les signaux chevauchant la coupure.</small>'+
+ '<details><summary>Règle et limites</summary><p>Sur '+r.series+' séries, '+r.withSpread+' comportent au moins un spread. Issue Oui à 10–90 cents après une baisse d’au moins 3 points sur trois heures. Spread au signal et à l’entrée ≤ 4 cents. Entrée à la cote suivante majorée du demi-spread, sortie six heures plus tard minorée du demi-spread. '+r.noEntry+' signaux sans entrée exploitable. '+r.all.markets+' marchés avec entrée. Aucun remplissage garanti. Analyse rétrospective, sans sélection indépendante.</p></details>');
+}
+function fundingStudy(){
+ return block("Funding observé · échantillon court",'<small>ÉTUDE FIXE · '+date(study.funding.at)+' · origine '+esc(study.revision)+'</small>'+
+ table(["Perpétuel","Relevés","Taux moyen pb/h","Taux négatifs","Écart d’impact moyen pb"],study.funding.items.map(x=>[esc(x.sym),x.n,sign(x.avg,"",4),x.negative,fmt(x.spread,3)]))+
+ '<p>Taux indiqués aux heures de collecte, sans preuve de versement. L’écart d’impact est la différence entre les prix d’impact vendeur et acheteur rapportée au milieu du carnet. Ni carnet spot synchronisé ni marge observée. Ces valeurs ne renseignent pas automatiquement le simulateur.</p>');
+}
+
+
 function pm(){
  const pmRows=rows.filter(r=>r.b.trades.some(t=>/^PM/.test(t.T)));
  return '<h1>Polymarket · petits budgets</h1><p>Peut-on acheter autant de parts Oui que de parts Non sur le même marché, dans le budget et après friction ?</p>'+
  block("Livres exposés à Polymarket",table(["Livre entier, y compris les autres marchés","Rendement","Trades PM","Couverts tous marchés","Net couvert USD"],pmRows.map(r=>[esc(r.e.name),sign(r.perf," %",1),r.b.trades.filter(t=>/^PM/.test(t.T)).length,(r.v?.n??"—")+" / "+r.b.trades.length,sign(r.v?.netUsd)])))+
- block("Capacité des deux carnets",'<div class="flex"><label>Budget total USD <select id="budget">'+[10,25,50].map(x=>'<option '+(x===budget?'selected':'')+'>'+x+'</option>').join("")+'</select></label><label>Réserve en cents par paire <input type="number" id="reserve" min="0" max="100" step="0.1" value="'+reserve+'"></label></div><div id="pairs"></div><p>Simulation de consommation des offres par prix croissant, à quantité égale. La réserve est une hypothèse globale pour frais et latence. Écart théorique = parts appariées × 1 USD − budget, si les deux achats aboutissent et si la paire règle 1 USD.</p><small>Rejet si décalage entre carnets > 1 s, âge à la collecte > 60 s, profondeur publiée insuffisante ou taille minimale non atteinte. Un relevé horaire ne garantit ni simultanéité ni exécution. Les marchés suivis constituent un échantillon sélectionné.</small>')+
+ pmStudy()+block("Capacité des deux carnets",'<div class="flex"><label>Budget total USD <select id="budget">'+[10,25,50].map(x=>'<option '+(x===budget?'selected':'')+'>'+x+'</option>').join("")+'</select></label><label>Réserve en cents par paire <input type="number" id="reserve" min="0" max="100" step="0.1" value="'+reserve+'"></label></div><div id="pairs"></div><p>Simulation de consommation des offres par prix croissant, à quantité égale. La réserve est une hypothèse globale pour frais et latence. Écart théorique = parts appariées × 1 USD − budget, si les deux achats aboutissent et si la paire règle 1 USD.</p><small>Rejet si décalage entre carnets > 1 s, âge à la collecte > 60 s, profondeur publiée insuffisante ou taille minimale non atteinte. Un relevé horaire ne garantit ni simultanéité ni exécution. Les marchés suivis constituent un échantillon sélectionné.</small>')+
  block("Expérience à mener","<p>Figer la liste des marchés avant le test. Conserver les échecs et les marchés résolus. Relever les deux jambes à la décision puis après la latence supposée. Comparer les coûts observés à ceux du simulateur pour chaque budget. Mesurer aussi la perte sur une jambe isolée.</p>");
 }
 function pairs(){
@@ -70,7 +88,7 @@ function pairs(){
 function delta(){
  return '<h1>Portage à delta neutre</h1><p>Scénario hypothétique · achat au comptant et vente d’un perpétuel sur le même actif, quantités initiales opposées. Aucun taux de marché chargé.</p>'+
  block("Seuil de rentabilité",'<div class="flex">'+[["Notionnel par jambe USD",100,1,1e7],["Durée en heures",72,1,8760],["Funding reçu en pb/h",0.15,-100,100],["Coûts cumulés en pb",16,0,5000],["Base adverse en pb",5,0,5000]].map(([l,x,a,b],i)=>'<label>'+l+'<input required type="number" id="p'+i+'" value="'+x+'" min="'+a+'" max="'+b+'" step="any"></label>').join("")+'</div><div id="carry"></div><small>1 pb = 0,01 %. Coûts des deux jambes à l’entrée et à la sortie, ramenés au notionnel d’une jambe, financement du capital à inclure. Le notionnel ne représente pas la marge disponible. Modèle linéaire à taux constant, hors liquidation et rupture de couverture.</small>')+
- block("Protocole prospectif · 60 jours","<p>Suivre BTC et ETH séparément. Figer les règles avant le départ. À chaque heure, conserver le funding réalisé signé, les deux prix exécutables, la taille et la base. Comptabiliser l’entrée et la sortie des deux jambes, les frais, le portage et la valeur de liquidation des positions ouvertes.</p><p>Comparer une exposition couverte fixe à une entrée conditionnée par le funding passé. Rejeter si le résultat net reste négatif ou nul, si la marge de sécurité prédéfinie est dépassée ou si les deux carnets ne sont pas observables.</p>");
+ fundingStudy()+block("Protocole prospectif · 60 jours","<p>Suivre BTC et ETH séparément. Figer les règles avant le départ. À chaque heure, conserver le funding réalisé signé, les deux prix exécutables, la taille et la base. Comptabiliser l’entrée et la sortie des deux jambes, les frais, le portage et la valeur de liquidation des positions ouvertes.</p><p>Comparer une exposition couverte fixe à une entrée conditionnée par le funding passé. Rejeter si le résultat net reste négatif ou nul, si la marge de sécurité prédéfinie est dépassée ou si les deux carnets ne sont pas observables.</p>");
 }
 function carry(){
  const inputs=Array.from({length:5},(_,i)=>$("p"+i));
@@ -100,7 +118,7 @@ function historyRows(){
 }
 
 function render(){
- $("stamp").textContent=mode+" · "+date(snapshot.updatedAt)+" · "+snapshot.entries.length+" stratégies · "+rows.filter(r=>r.warning).length+" anomalies";
+ $("stamp").textContent=mode+" · "+date(snapshot.updatedAt)+" · "+snapshot.entries.length+" stratégies · "+rows.filter(r=>r.warning).length+" écarts de cohérence";
  $("tabs").innerHTML=tabs.map((l,i)=>'<button data-tab="'+i+'" class="'+(tab===i?'active':'')+'">'+l+'</button>').join("");
  $("view").innerHTML=[league,pm,delta,robust,journal][tab]();
  if(tab===1){$("budget").onchange=$("reserve").oninput=pairs;pairs()}
@@ -138,4 +156,3 @@ $("import").onchange=async e=>{
 };
 $("refresh").onclick=load;
 if(embedded)commit(embedded.leagues,embedded.tape,"ARCHIVE PUBLIÉE");else load();
-
