@@ -65,6 +65,7 @@ import { acousticMap, measureCrowdHypnosis, findPolymarketConvexityBugs } from "
 import { sonarScan } from "../lib/paper/sonar_scan.mjs";
 import { capacityScan, capacityCandidates } from "../lib/paper/capacity_scan.mjs";
 import { updateMicroTape } from "../lib/paper/perp_micro_tape.mjs";
+import { refreshPmBookTape } from "../lib/paper/pm_book_tape.mjs";
 import { detectWeatherMarkets, fetchWeatherEvents, collectForecasts } from "../lib/paper/weather_oracle.mjs";
 import { runZephyrCycle } from "../lib/paper/weather_strategies.mjs";
 import { appendFile } from "node:fs/promises";
@@ -147,6 +148,10 @@ if (!noNet) { const pc = await refreshPmCatalog(pmCatalog, { now, pmHistory: pmH
 // cotes du catalogue versées dans pm_history.json pour les marchés déjà suivis (les deux issues) : une issue quittée par
 // les baleines garde une cote fraîche au lieu de se figer
 pmHist = ingestCatalog(pmHist, pmCatalog, { now }).ph;
+// collecte prospective des carnets publics Polymarket (YES / NO du même marché, coût de 10 / 25 / 50 $) : lecture seule,
+// indépendante des ligues et de la règle D3 (docs/contracts/pm_book_tape.md)
+let pmBookTape = null;
+if (!noNet) { try { const pt = await refreshPmBookTape(await store.readJson(FILES.pmBookTape).catch(() => null), pmCatalog, fetchBook, { now }); pmBookTape = pt.tape; if (pt.error) problems.push(pt.error); } catch (e) { problems.push(`carnets Polymarket : ${e.message || e}`); } }
 // écarts bid-ask des carnets CLOB lus ce cycle (coût d'exécution Polymarket des ligues, prime sur celui du catalogue)
 pmHist = ingestBooks(pmHist, extra.pmBooks, { now }).ph;
 // livre principal : les 3 plus forts mouvements de cote Polymarket (2 h / 24 h) soumis au vote à chaque cycle, en plus des
@@ -515,6 +520,7 @@ if (!dry) {
   if (sonar) await store.writeJson(FILES.sonar, sonar);
   if (capacity) await store.writeJson(FILES.capacity, capacity);
   if (microTape) await store.writeJson(FILES.microTape, microTape, { compact: true });
+  if (pmBookTape) await store.writeJson(FILES.pmBookTape, pmBookTape, { compact: true });
   if (chimera) await store.writeJson(FILES.crossVenue, { ...chimera, dionysos: dionysosPub, ...(orpheus ? { orpheus } : {}) });
   if (ecoState) await store.writeJson(FILES.ecology, ecoState);
   if (zephyr) await store.writeJson(FILES.zephyrState, zephyr);
