@@ -56,6 +56,7 @@ if (process.argv.includes("--site")) {
   }
   console.log("site/paper :", nPaper, "fichiers");
   // carnet des stratégies : page autonome ouverte depuis X Alpha (nouvel onglet), avec la feuille de style du site
+  for (const f of ["studio.html", "studio-core.js", "studio.js"]) await writeFile(path.join(site, f), await pub(f));
   await writeFile(path.join(site, "ledger.html"), await pub("ledger.html"));
   await writeFile(path.join(site, "app.css"), css);
   console.log("site/ledger.html + app.css");
