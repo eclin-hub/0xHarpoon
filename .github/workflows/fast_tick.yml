@@ -4,7 +4,7 @@ name: Tick rapide (stops D2/D3, sans LLM)
 #   - ligues D2 / D3 : stops et objectifs au prix courant ; barre horaire et signaux déterministes si elle est due ;
 #   - choc de marché (> 2,5 % depuis la dernière barre sur BTC ou ETH) : signalé dans le résumé, sans suite.
 # Livre principal « Paper trading LLM » retiré le 11/12/2026 (CONFIG.mainBook) : plus de stops du livre, plus de cycle complet
-# avec vote IA relancé sur choc. Le portefeuille historique (paper/portfolio_state.json) reste dans la branche state, intact.
+# avec vote IA relancé sur choc. Le portefeuille historique n’est pas requis tant que CONFIG.mainBook est désactivé.
 # Déclenchement : cron-job.org (workflow_dispatch) toutes les 5 à 10 min, en évitant les minutes :00 à :25 où tournent
 # « Mise à jour des données » (:00) et le cycle horaire (:10). Raison : les trois workflows partagent le groupe de
 # concurrence « boussole » (ils réécrivent la même branche state) et GitHub annule un run EN ATTENTE quand un autre run
@@ -29,32 +29,53 @@ jobs:
       - uses: actions/checkout@v4
 
       - name: Récupérer l'état (branche state)
+        id: state
         run: |
           set -euo pipefail
           mkdir -p data
-          if ! git ls-remote --exit-code --heads origin state >/dev/null; then
-            echo "Pas encore de branche state : rien à surveiller."; exit 0
+          status=0
+          git ls-remote --exit-code --heads origin state >/dev/null || status=$?
+          if [ "$status" -eq 2 ]; then
+            echo "Pas encore de branche state : rien à surveiller."
+            echo "available=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          elif [ "$status" -ne 0 ]; then
+            echo "::error::Impossible de vérifier la branche state (Git $status)."
+            exit "$status"
           fi
-          git fetch --depth=1 origin state
-          git --work-tree=data checkout FETCH_HEAD -- .
+          git fetch --depth=1 origin refs/heads/state
+          base=$(git rev-parse FETCH_HEAD)
+          git --work-tree=data checkout "$base" -- .
           git reset -q
-          if [ ! -f data/paper/portfolio_state.json ]; then
-            echo "::error::Branche state récupérée sans portefeuille : arrêt pour ne pas écraser l'historique."
-            exit 1
-          fi
+          echo "available=true" >> "$GITHUB_OUTPUT"
+          echo "base=$base" >> "$GITHUB_OUTPUT"
 
       - uses: actions/setup-node@v4
         with:
           node-version: 22
 
+      - name: Vérifier les données du tick
+        if: steps.state.outputs.available == 'true'
+        run: node scripts/validate_fast_tick_state.mjs data/paper
+
       - name: Tick rapide (0 appel LLM)
+        if: steps.state.outputs.available == 'true'
         id: tick
         run: node scripts/paper.mjs --fast-tick
 
       - name: Sauvegarder l'état (branche state)
+        if: steps.state.outputs.available == 'true'
+        env:
+          STATE_BASE: ${{ steps.state.outputs.base }}
         run: |
           cd data
           git init -q -b state
+          git fetch -q --depth=1 --no-tags "$GITHUB_WORKSPACE" "$STATE_BASE"
+          git reset --soft FETCH_HEAD
           git add -A
+          if git diff --cached --quiet; then
+            echo "Aucun changement à sauvegarder."
+            exit 0
+          fi
           git -c user.name="boussole-bot" -c user.email="boussole-bot@users.noreply.github.com" commit -qm "fast-tick $(date -u +%Y-%m-%dT%H:%MZ)"
-          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" state
+          git push -q "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" state
