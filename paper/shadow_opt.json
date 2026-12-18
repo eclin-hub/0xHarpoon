@@ -1,0 +1,854 @@
+{
+ "version": 1,
+ "updatedAt": "2026-12-18T22:11:12.451Z",
+ "pairs": [
+  {
+   "id": "vault-h3-crowding-calibre-opt",
+   "parentId": "vault-h3-crowding-calibre",
+   "parentName": "Hybride 1 · Crowding Fade calibré",
+   "family": "defensive_hedge",
+   "divisionAtT0": "D2",
+   "division": "D2",
+   "status": "live",
+   "source": "témoin",
+   "t0": "2026-12-18T20:11:02.571Z",
+   "parentSince": "2026-12-18T20:11:02.571Z",
+   "selection": {
+    "status": "témoin",
+    "reason": "aucune cellule valide (protocole réussi, ≥ 30 trades, PF hors Labo ≥ 1.1 × base)",
+    "sets": {},
+    "tried": 146,
+    "ms": 18525,
+    "at": "2026-12-18T20:11:02.571Z",
+    "base": {
+     "oosPF": 1.08,
+     "oosTrades": 1252,
+     "pass": false,
+     "maxDrawdown": 0.107
+    },
+    "axes": [
+     "blocks.2.params.lookback",
+     "exit.stop_atr",
+     "blocks.1.params.max_atr_pct"
+    ],
+    "grid": 125,
+    "valid": 0
+   },
+   "diff": [],
+   "base": {
+    "blueprint": {
+     "name": "Hybride 1 · Crowding Fade calibré",
+     "thesis": "Parent Funding-OI Crowding Fade (314 trades, survie 100 %) : score de crowding funding / momentum / ATR, filtre de régime de tendance longue et ratio objectif / stop ATR affiné.",
+     "universe": [
+      "BTC",
+      "ETH",
+      "SOL",
+      "XRP",
+      "DOGE",
+      "kPEPE",
+      "HYPE",
+      "LINK",
+      "AAVE",
+      "ENA",
+      "SUI",
+      "WLD",
+      "ADA",
+      "ZEC",
+      "TAO"
+     ],
+     "side": "short",
+     "horizon_hours": 48,
+     "blocks": [
+      {
+       "type": "linear_ml_score",
+       "weight": 0.48,
+       "params": {
+        "intercept": 0.24,
+        "features": [
+         "funding",
+         "momentum",
+         "atr_pct"
+        ],
+        "coefs": [
+         -1.3,
+         0.66,
+         0.38
+        ]
+       }
+      },
+      {
+       "type": "volatility_regime",
+       "weight": 0.3,
+       "params": {
+        "lookback": 50,
+        "max_atr_pct": 0.041
+       }
+      },
+      {
+       "type": "momentum",
+       "weight": 0.19,
+       "params": {
+        "lookback": 48
+       }
+      },
+      {
+       "type": "bollinger_zscore",
+       "weight": -0.04,
+       "params": {
+        "period": 20,
+        "z": 2
+       }
+      }
+     ],
+     "entry": {
+      "score_above": 0.3
+     },
+     "exit": {
+      "stop_atr": 2.7,
+      "take_profit_atr": 6,
+      "max_hold_hours": 96
+     }
+    },
+    "book": {
+     "capital": 10000,
+     "cash": 10000,
+     "equity": 10000,
+     "peak": 10000,
+     "maxDD": 0,
+     "positions": {},
+     "trades": [],
+     "curve": [
+      [
+       1797624000000,
+       10000
+      ],
+      [
+       1797628255012,
+       10000
+      ],
+      [
+       1797631872451,
+       10000
+      ]
+     ],
+     "returns": [
+      [
+       1797624000000,
+       0
+      ],
+      [
+       1797628255012,
+       0
+      ],
+      [
+       1797631872451,
+       0
+      ]
+     ],
+     "lastT": 1797631872451
+    },
+    "metrics": {
+     "trades": 0,
+     "winRate": null,
+     "profitFactor": null,
+     "maxDrawdown": 0,
+     "equity": 10000,
+     "totalReturn": 0,
+     "psr": null
+    }
+   },
+   "opt": {
+    "blueprint": {
+     "name": "Hybride 1 · Crowding Fade calibré",
+     "thesis": "Parent Funding-OI Crowding Fade (314 trades, survie 100 %) : score de crowding funding / momentum / ATR, filtre de régime de tendance longue et ratio objectif / stop ATR affiné.",
+     "universe": [
+      "BTC",
+      "ETH",
+      "SOL",
+      "XRP",
+      "DOGE",
+      "kPEPE",
+      "HYPE",
+      "LINK",
+      "AAVE",
+      "ENA",
+      "SUI",
+      "WLD",
+      "ADA",
+      "ZEC",
+      "TAO"
+     ],
+     "side": "short",
+     "horizon_hours": 48,
+     "blocks": [
+      {
+       "type": "linear_ml_score",
+       "weight": 0.48,
+       "params": {
+        "intercept": 0.24,
+        "features": [
+         "funding",
+         "momentum",
+         "atr_pct"
+        ],
+        "coefs": [
+         -1.3,
+         0.66,
+         0.38
+        ]
+       }
+      },
+      {
+       "type": "volatility_regime",
+       "weight": 0.3,
+       "params": {
+        "lookback": 50,
+        "max_atr_pct": 0.041
+       }
+      },
+      {
+       "type": "momentum",
+       "weight": 0.19,
+       "params": {
+        "lookback": 48
+       }
+      },
+      {
+       "type": "bollinger_zscore",
+       "weight": -0.04,
+       "params": {
+        "period": 20,
+        "z": 2
+       }
+      }
+     ],
+     "entry": {
+      "score_above": 0.3
+     },
+     "exit": {
+      "stop_atr": 2.7,
+      "take_profit_atr": 6,
+      "max_hold_hours": 96
+     }
+    },
+    "book": {
+     "capital": 10000,
+     "cash": 10000,
+     "equity": 10000,
+     "peak": 10000,
+     "maxDD": 0,
+     "positions": {},
+     "trades": [],
+     "curve": [
+      [
+       1797624000000,
+       10000
+      ],
+      [
+       1797628255012,
+       10000
+      ],
+      [
+       1797631872451,
+       10000
+      ]
+     ],
+     "returns": [
+      [
+       1797624000000,
+       0
+      ],
+      [
+       1797628255012,
+       0
+      ],
+      [
+       1797631872451,
+       0
+      ]
+     ],
+     "lastT": 1797631872451
+    },
+    "metrics": {
+     "trades": 0,
+     "winRate": null,
+     "profitFactor": null,
+     "maxDrawdown": 0,
+     "equity": 10000,
+     "totalReturn": 0,
+     "psr": null
+    }
+   },
+   "paired": {
+    "dPF": null,
+    "dReturn": 0,
+    "dMaxDD": 0,
+    "trades": {
+     "base": 0,
+     "opt": 0
+    },
+    "corr": null,
+    "hours": 3
+   }
+  },
+  {
+   "id": "vault-h3-funding-compression-opt",
+   "parentId": "vault-h3-funding-compression",
+   "parentName": "Hybride 3 · Portage funding et compression",
+   "family": "volatility_squeeze",
+   "divisionAtT0": "D2",
+   "division": "D2",
+   "status": "live",
+   "source": "témoin",
+   "t0": "2026-12-18T21:10:55.012Z",
+   "parentSince": "2026-12-18T20:11:02.571Z",
+   "selection": {
+    "status": "témoin",
+    "reason": "pas de plateau : 2 cellule(s) valide(s) isolée(s) ou en groupe < 4",
+    "sets": {},
+    "tried": 144,
+    "ms": 10374,
+    "at": "2026-12-18T21:10:55.012Z",
+    "base": {
+     "oosPF": 1.37,
+     "oosTrades": 112,
+     "pass": true,
+     "maxDrawdown": 0.024
+    },
+    "axes": [
+     "entry.score_above",
+     "exit.stop_atr",
+     "blocks.2.params.mult"
+    ],
+    "grid": 125,
+    "valid": 2
+   },
+   "diff": [],
+   "base": {
+    "blueprint": {
+     "name": "Hybride 3 · Portage funding et compression",
+     "thesis": "Hyperliquid : extrêmes de funding lus avec la structure de volatilité (compression puis expansion ATR) ; stops serrés, durée courte, drawdown borné.",
+     "universe": [
+      "HL_CRYPTO"
+     ],
+     "side": "both",
+     "horizon_hours": 24,
+     "blocks": [
+      {
+       "type": "linear_ml_score",
+       "weight": 0.8,
+       "params": {
+        "intercept": 0.02,
+        "features": [
+         "funding",
+         "atr_pct",
+         "momentum"
+        ],
+        "coefs": [
+         -0.44,
+         -0.3,
+         -0.81
+        ]
+       }
+      },
+      {
+       "type": "volatility_regime",
+       "weight": 0.05,
+       "params": {
+        "lookback": 100,
+        "max_atr_pct": 0.011
+       }
+      },
+      {
+       "type": "atr_breakout",
+       "weight": 0.63,
+       "params": {
+        "period": 14,
+        "mult": 2.48
+       }
+      }
+     ],
+     "entry": {
+      "score_above": 0.44
+     },
+     "exit": {
+      "stop_atr": 3.7,
+      "take_profit_atr": 3.9,
+      "max_hold_hours": 36
+     }
+    },
+    "book": {
+     "capital": 10000,
+     "cash": 10000,
+     "equity": 10000,
+     "peak": 10000,
+     "maxDD": 0,
+     "positions": {},
+     "trades": [],
+     "curve": [
+      [
+       1797628255012,
+       10000
+      ],
+      [
+       1797631872451,
+       10000
+      ]
+     ],
+     "returns": [
+      [
+       1797628255012,
+       0
+      ],
+      [
+       1797631872451,
+       0
+      ]
+     ],
+     "lastT": 1797631872451
+    },
+    "metrics": {
+     "trades": 0,
+     "winRate": null,
+     "profitFactor": null,
+     "maxDrawdown": 0,
+     "equity": 10000,
+     "totalReturn": 0,
+     "psr": null
+    }
+   },
+   "opt": {
+    "blueprint": {
+     "name": "Hybride 3 · Portage funding et compression",
+     "thesis": "Hyperliquid : extrêmes de funding lus avec la structure de volatilité (compression puis expansion ATR) ; stops serrés, durée courte, drawdown borné.",
+     "universe": [
+      "HL_CRYPTO"
+     ],
+     "side": "both",
+     "horizon_hours": 24,
+     "blocks": [
+      {
+       "type": "linear_ml_score",
+       "weight": 0.8,
+       "params": {
+        "intercept": 0.02,
+        "features": [
+         "funding",
+         "atr_pct",
+         "momentum"
+        ],
+        "coefs": [
+         -0.44,
+         -0.3,
+         -0.81
+        ]
+       }
+      },
+      {
+       "type": "volatility_regime",
+       "weight": 0.05,
+       "params": {
+        "lookback": 100,
+        "max_atr_pct": 0.011
+       }
+      },
+      {
+       "type": "atr_breakout",
+       "weight": 0.63,
+       "params": {
+        "period": 14,
+        "mult": 2.48
+       }
+      }
+     ],
+     "entry": {
+      "score_above": 0.44
+     },
+     "exit": {
+      "stop_atr": 3.7,
+      "take_profit_atr": 3.9,
+      "max_hold_hours": 36
+     }
+    },
+    "book": {
+     "capital": 10000,
+     "cash": 10000,
+     "equity": 10000,
+     "peak": 10000,
+     "maxDD": 0,
+     "positions": {},
+     "trades": [],
+     "curve": [
+      [
+       1797628255012,
+       10000
+      ],
+      [
+       1797631872451,
+       10000
+      ]
+     ],
+     "returns": [
+      [
+       1797628255012,
+       0
+      ],
+      [
+       1797631872451,
+       0
+      ]
+     ],
+     "lastT": 1797631872451
+    },
+    "metrics": {
+     "trades": 0,
+     "winRate": null,
+     "profitFactor": null,
+     "maxDrawdown": 0,
+     "equity": 10000,
+     "totalReturn": 0,
+     "psr": null
+    }
+   },
+   "paired": {
+    "dPF": null,
+    "dReturn": 0,
+    "dMaxDD": 0,
+    "trades": {
+     "base": 0,
+     "opt": 0
+    },
+    "corr": null,
+    "hours": 2
+   }
+  },
+  {
+   "id": "vault-chimera-crossvenue-spectral-opt",
+   "parentId": "vault-chimera-crossvenue-spectral",
+   "parentName": "Gen-3 · Lead-lag cross-venue & filtre spectral",
+   "family": "stat_arb_leadlag",
+   "divisionAtT0": "D2",
+   "division": "D2",
+   "status": "live",
+   "source": "témoin",
+   "t0": "2026-12-18T22:11:12.451Z",
+   "parentSince": "2026-12-18T20:11:02.571Z",
+   "selection": {
+    "status": "témoin",
+    "reason": "aucune cellule valide (protocole réussi, ≥ 30 trades, PF hors Labo ≥ 1.1 × base)",
+    "sets": {},
+    "tried": 142,
+    "ms": 13012,
+    "at": "2026-12-18T22:11:12.451Z",
+    "base": {
+     "oosPF": 1.381,
+     "oosTrades": 5610,
+     "pass": true,
+     "maxDrawdown": 0.041
+    },
+    "axes": [
+     "entry.score_above",
+     "blocks.1.params.min_move",
+     "exit.stop_atr"
+    ],
+    "grid": 125,
+    "valid": 0
+   },
+   "diff": [],
+   "base": {
+    "blueprint": {
+     "name": "Gen-3 · Lead-lag cross-venue & filtre spectral",
+     "thesis": "Divergence entre le mouvement de probabilité implicite (cote Polymarket liée) et la dynamique du perp et de son funding : on suit la cote quand le perp n'a pas encore réagi, seulement hors absorption systémique extrême, taille inversement proportionnelle à l'absorption.",
+     "universe": [
+      "ALL_HL"
+     ],
+     "side": "both",
+     "horizon_hours": 24,
+     "blocks": [
+      {
+       "type": "linear_ml_score",
+       "weight": 0.43,
+       "params": {
+        "intercept": 0,
+        "features": [
+         "pm_move",
+         "momentum",
+         "funding"
+        ],
+        "coefs": [
+         2.78,
+         -1.47,
+         0.12
+        ]
+       }
+      },
+      {
+       "type": "polymarket_edge",
+       "weight": 0.55,
+       "params": {
+        "min_move": 0.077
+       }
+      },
+      {
+       "type": "spectral_gate",
+       "weight": 0.1,
+       "params": {
+        "max_absorption": 0.8
+       }
+      },
+      {
+       "type": "volatility_regime",
+       "weight": 0.1,
+       "params": {
+        "lookback": 50,
+        "max_atr_pct": 0.052
+       }
+      }
+     ],
+     "entry": {
+      "score_above": 0.44
+     },
+     "exit": {
+      "stop_atr": 3,
+      "take_profit_atr": 3.8,
+      "max_hold_hours": 24
+     }
+    },
+    "book": {
+     "capital": 10000,
+     "cash": 9998.626285000002,
+     "equity": 9997.44893264104,
+     "peak": 10000,
+     "maxDD": 0.00025510673589601573,
+     "positions": {
+      "BTC": {
+       "dir": 1,
+       "qty": 0.028462474488851117,
+       "entry": 45965.785599999996,
+       "fee": 0.457905,
+       "exec0": 0.39237228831338106,
+       "stop": 44503.31406905041,
+       "tp": 47818.24953920281,
+       "bars": 0,
+       "t0": 1797631872451,
+       "equity0": 10000,
+       "theme": "BTC"
+      },
+      "ETH": {
+       "dir": 1,
+       "qty": 0.8569700089842004,
+       "entry": 1526.65786,
+       "fee": 0.45790500000000006,
+       "exec0": 0.3923722883134909,
+       "stop": 1470.776053778925,
+       "tp": 1597.4414812133618,
+       "bars": 0,
+       "t0": 1797631872451,
+       "equity0": 10000,
+       "theme": "ETH"
+      },
+      "NVDA": {
+       "dir": -1,
+       "qty": 9.291392316523499,
+       "entry": 140.807745,
+       "fee": 0.45790500000000006,
+       "exec0": 0.392607782334543,
+       "stop": 144.77362672285872,
+       "tp": 135.78429481771232,
+       "bars": 0,
+       "t0": 1797631872451,
+       "equity0": 10000,
+       "theme": "NVDA"
+      }
+     },
+     "trades": [],
+     "curve": [
+      [
+       1797631872451,
+       9997.45
+      ]
+     ],
+     "returns": [
+      [
+       1797631872451,
+       -0.00025510673589601573
+      ]
+     ],
+     "lastT": 1797631872451,
+     "capped": 1
+    },
+    "metrics": {
+     "trades": 0,
+     "winRate": null,
+     "profitFactor": null,
+     "maxDrawdown": 0,
+     "equity": 9997.449,
+     "totalReturn": 0,
+     "psr": null
+    }
+   },
+   "opt": {
+    "blueprint": {
+     "name": "Gen-3 · Lead-lag cross-venue & filtre spectral",
+     "thesis": "Divergence entre le mouvement de probabilité implicite (cote Polymarket liée) et la dynamique du perp et de son funding : on suit la cote quand le perp n'a pas encore réagi, seulement hors absorption systémique extrême, taille inversement proportionnelle à l'absorption.",
+     "universe": [
+      "ALL_HL"
+     ],
+     "side": "both",
+     "horizon_hours": 24,
+     "blocks": [
+      {
+       "type": "linear_ml_score",
+       "weight": 0.43,
+       "params": {
+        "intercept": 0,
+        "features": [
+         "pm_move",
+         "momentum",
+         "funding"
+        ],
+        "coefs": [
+         2.78,
+         -1.47,
+         0.12
+        ]
+       }
+      },
+      {
+       "type": "polymarket_edge",
+       "weight": 0.55,
+       "params": {
+        "min_move": 0.077
+       }
+      },
+      {
+       "type": "spectral_gate",
+       "weight": 0.1,
+       "params": {
+        "max_absorption": 0.8
+       }
+      },
+      {
+       "type": "volatility_regime",
+       "weight": 0.1,
+       "params": {
+        "lookback": 50,
+        "max_atr_pct": 0.052
+       }
+      }
+     ],
+     "entry": {
+      "score_above": 0.44
+     },
+     "exit": {
+      "stop_atr": 3,
+      "take_profit_atr": 3.8,
+      "max_hold_hours": 24
+     }
+    },
+    "book": {
+     "capital": 10000,
+     "cash": 9998.626285000002,
+     "equity": 9997.44893264104,
+     "peak": 10000,
+     "maxDD": 0.00025510673589601573,
+     "positions": {
+      "BTC": {
+       "dir": 1,
+       "qty": 0.028462474488851117,
+       "entry": 45965.785599999996,
+       "fee": 0.457905,
+       "exec0": 0.39237228831338106,
+       "stop": 44503.31406905041,
+       "tp": 47818.24953920281,
+       "bars": 0,
+       "t0": 1797631872451,
+       "equity0": 10000,
+       "theme": "BTC"
+      },
+      "ETH": {
+       "dir": 1,
+       "qty": 0.8569700089842004,
+       "entry": 1526.65786,
+       "fee": 0.45790500000000006,
+       "exec0": 0.3923722883134909,
+       "stop": 1470.776053778925,
+       "tp": 1597.4414812133618,
+       "bars": 0,
+       "t0": 1797631872451,
+       "equity0": 10000,
+       "theme": "ETH"
+      },
+      "NVDA": {
+       "dir": -1,
+       "qty": 9.291392316523499,
+       "entry": 140.807745,
+       "fee": 0.45790500000000006,
+       "exec0": 0.392607782334543,
+       "stop": 144.77362672285872,
+       "tp": 135.78429481771232,
+       "bars": 0,
+       "t0": 1797631872451,
+       "equity0": 10000,
+       "theme": "NVDA"
+      }
+     },
+     "trades": [],
+     "curve": [
+      [
+       1797631872451,
+       9997.45
+      ]
+     ],
+     "returns": [
+      [
+       1797631872451,
+       -0.00025510673589601573
+      ]
+     ],
+     "lastT": 1797631872451,
+     "capped": 1
+    },
+    "metrics": {
+     "trades": 0,
+     "winRate": null,
+     "profitFactor": null,
+     "maxDrawdown": 0,
+     "equity": 9997.449,
+     "totalReturn": 0,
+     "psr": null
+    }
+   },
+   "paired": {
+    "dPF": null,
+    "dReturn": 0,
+    "dMaxDD": 0,
+    "trades": {
+     "base": 0,
+     "opt": 0
+    },
+    "corr": null,
+    "hours": 1
+   }
+  }
+ ],
+ "queue": [
+  "vault-dionysos-phase-fade",
+  "vault-levy-path-leadlag",
+  "gen2-ession-ectral-tq9c2e"
+ ],
+ "log": [
+  {
+   "at": "2026-12-18T20:11:02.571Z",
+   "text": "Hybride 1 · Crowding Fade calibré : clone témoin (aucune cellule valide (protocole réussi, ≥ 30 trades, PF hors Labo ≥ 1.1 × base)) · 146 réglage(s), 18.5 s"
+  },
+  {
+   "at": "2026-12-18T21:10:55.012Z",
+   "text": "Hybride 3 · Portage funding et compression : clone témoin (pas de plateau : 2 cellule(s) valide(s) isolée(s) ou en groupe < 4) · 144 réglage(s), 10.4 s"
+  },
+  {
+   "at": "2026-12-18T22:11:12.451Z",
+   "text": "Gen-3 · Lead-lag cross-venue & filtre spectral : clone témoin (aucune cellule valide (protocole réussi, ≥ 30 trades, PF hors Labo ≥ 1.1 × base)) · 142 réglage(s), 13.0 s"
+  }
+ ]
+}
