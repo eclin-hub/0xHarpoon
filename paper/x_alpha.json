@@ -1,25 +1,25 @@
 {
- "at": "2026-12-18T22:11:12.451Z",
+ "at": "2026-12-18T23:10:52.460Z",
  "collectedAt": null,
  "source": null,
  "status": "X coupé (CONFIG.x.enabled = false ; --with-x pour réactiver) → RSS et arXiv seuls",
  "xEnabled": false,
  "notes": [
   "RSS CoinDesk : HTTP 429",
-  "Builders : repli de compilation — deepseek/deepseek-flash : HTTP 402 : {\"error\":{\"message\":\"Insufficient Balance (request_id: 9892817e-06d3-493e-b5b1-6538a552e0a6)\",\"type\":\"insufficient_balance_error\",\"param\":null,\"code\":\"insufficient_balance_error\"}} | deepseek/deepseek-chat : HTTP 402 : {\"error\":{\"message\":\"Insufficient Balance (request_id: 998be015-c962-469c-8134-ab52a1bd055e)\",\"type\":\"insuffic",
-  "Builders : 10 noté(s) par openai/gpt-oss-120b, 8 sous 6/10, 2 compilé(s), 0 invalide(s) ; 26 en attente",
-  "Blueprint écarté, arXiv Nilay Tiwari (arxiv:2612.09851v1, intérêt 78) : aucune règle testable (groq/openai/gpt-oss-120b : réponse invalide : aucune règle testable ({\"none\":true}) | groq/qwen/qwen3.8-27b : réponse invalide : aucune règle testable ({\"none\":true}))",
-  "Blueprint échoué, arXiv Egor S. Galkin (arxiv:2612.20289v2, intérêt 66) : groq/openai/gpt-oss-120b : HTTP 429 : {\"error\":{\"message\":\"Rate limit reached for model `openai/gpt-oss-120b` in organization `org_01m39v2s0be3steedechxyhrj5` service tier `on_demand` on tokens per minute (TPM): Limit 8000, Used 6258, Req | groq/qwen/qwen3.8-27b : réponse invalide : aucune règle testable ({\"none\":true})",
-  "Blueprints : 2 compilé(s), 1 sans règle testable, 1 échec(s) sur 4 tenté(s) ; 2 en attente"
+  "Builders : repli de compilation — deepseek/deepseek-flash : HTTP 402 : {\"error\":{\"message\":\"Insufficient Balance (request_id: 89cb55d4-c846-4035-bde8-7155bdc15708)\",\"type\":\"insufficient_balance_error\",\"param\":null,\"code\":\"insufficient_balance_error\"}} | deepseek/deepseek-chat : HTTP 402 : {\"error\":{\"message\":\"Insufficient Balance (request_id: 7f142d7b-2a01-47b9-84e5-4551de95729c)\",\"type\":\"insuffic",
+  "Builders : HackerNews · Quant @jcfrei noté 7/10 mais Blueprint invalide (blocks : 1 à 6 blocs)",
+  "Builders : 10 noté(s) par openai/gpt-oss-120b, 9 sous 6/10, 0 compilé(s), 1 invalide(s) ; 16 en attente",
+  "Blueprint échoué, arXiv Joshua Rosaler et al. (arxiv:2612.04137v1, intérêt 66) : groq/openai/gpt-oss-120b : HTTP 429 : {\"error\":{\"message\":\"Rate limit reached for model `openai/gpt-oss-120b` in organization `org_01m39v2s0be3steedechxyhrj5` service tier `on_demand` on tokens per minute (TPM): Limit 8000, Used 6935, Req | groq/qwen/qwen3.8-27b : réponse invalide : aucune règle testable ({\"none\":true})",
+  "Blueprints : 2 compilé(s), 0 sans règle testable, 1 échec(s) sur 3 tenté(s) ; 0 en attente"
  ],
  "stats": {
   "raw": 109,
   "spam": 0,
   "dup": 0,
-  "known": 34,
-  "epsilon": 16,
+  "known": 32,
+  "epsilon": 17,
   "infinity": 0,
-  "ignored": 59,
+  "ignored": 60,
   "free": {
    "rss": 95,
    "arxiv": 14
@@ -43,7 +43,7 @@
     "netNarrativeBias": 0,
     "squeezeWarning": false,
     "mentions1h": 0,
-    "mentions24h": 12,
+    "mentions24h": 10,
     "expiresAt": "2026-12-19T01:09:22.000Z",
     "catalysts": [
      {
@@ -107,44 +107,117 @@
   }
  },
  "builders": {
-  "at": "2026-12-18T22:11:12.451Z",
+  "at": "2026-12-18T23:10:52.460Z",
   "counts": {
    "x": 40,
-   "substack": 70,
+   "substack": 40,
    "medium": 20,
    "reddit": 0,
    "hn": 100,
    "github": 84
   },
   "filter": {
-   "raw": 314,
+   "raw": 284,
    "promo": 7,
-   "short": 9,
-   "noMech": 250,
-   "dup": 41,
-   "kept": 7
+   "short": 10,
+   "noMech": 228,
+   "dup": 39,
+   "kept": 0
   },
-  "queued": 26,
+  "queued": 16,
   "notes": [
-   "Blog tds-algotrading : HTTP 403",
-   "Blog tds-quantfin : HTTP 403",
+   "Blog quantitativo : HTTP 403",
+   "Blog robotjames : HTTP 403",
+   "Blog unexpectedcorrelations : HTTP 403",
    "Google News gn-vxtwitter : aucun résultat",
+   "Blog tds-quantfin : HTTP 403",
+   "Blog tds-algotrading : HTTP 403",
    "Google News gn-fxtwitter : aucun résultat",
    "Google News gn-reddit : aucun résultat"
   ],
   "compile": {
    "scored": 10,
-   "rejected": 8,
-   "compiled": 2,
-   "invalid": 0,
-   "pending": 26,
+   "rejected": 9,
+   "compiled": 0,
+   "invalid": 1,
+   "pending": 16,
    "pendingX": 0,
    "model": "openai/gpt-oss-120b"
   }
  },
  "flash": {
-  "at": "2026-12-18T22:11:12.451Z",
+  "at": "2026-12-18T23:10:52.460Z",
   "items": [
+   {
+    "id": "ghi:7113005845",
+    "fp": "121198e",
+    "t": "2026-12-18T23:00:36.000Z",
+    "title": "Daily Swing Trade Ticket: 2026-12-18.",
+    "src": "github",
+    "via": "github-actions[bot]",
+    "cat": "quant",
+    "url": "https://github.com/cmejo/R_SwingTrading/issues/66"
+   },
+   {
+    "id": "ghi:7094292301",
+    "fp": "1j7mleh",
+    "t": "2026-12-18T23:00:01.000Z",
+    "title": "Climb the pool score over every kind of strategy, in the shared pool, from the stored records.",
+    "src": "github",
+    "via": "8W9aG",
+    "cat": "quant",
+    "url": "https://github.com/8W9aG/open-familyoffice/issues/3483"
+   },
+   {
+    "id": "gn:3we0gv",
+    "fp": "165m1nv",
+    "t": "2026-12-18T22:40:19.000Z",
+    "title": "Gold resumes sharp slide on Fed rate-hike outlook (GLD:NYSEARCA)",
+    "src": "news",
+    "via": "Seeking Alpha",
+    "cat": "taux",
+    "url": "https://news.google.com/rss/articles/CBMikAFBVV95cUxNN09kb3lPYXRyQkpReEFuRWJNQjUwR3NTZkhmOTBvRGRfV0c2VnZQTFNCeThrNW9aOTRha1ZtNlpVWHhlb1p1Uy1MUnBpbU9vam9qbXVfZFNIbHA5TVJSM0s5SDJqMFFOOGl5a2Y5TDdVTUQyc3pwU3FQbGZkeWlOcjhtUFlyYzJuU0Zzd2FBYmc?oc=5"
+   },
+   {
+    "id": "gn:175gl0t",
+    "fp": "1kq2put",
+    "t": "2026-12-18T22:30:51.000Z",
+    "title": "Western Natural Gas Prices Slide, Pipeline Relief Remains Uneven",
+    "src": "news",
+    "via": "Natural Gas Intelligence",
+    "cat": "énergie",
+    "url": "https://news.google.com/rss/articles/CBMingFBVV95cUxQbjItVmNGbm5fcklpbG1McU5mT1cwaVN1WHR3M0IwRUN4MG5rR01FY0RZS1dxZFJfNHo2UnBUVzZ3MnlKaG9CNGptX1VaZEtfNGpISnI3ZEFDWEhLNFYtZXBCTUgyVm9MTUtUd3JDWW5HZUNzYlQySmxqWVU2NXVJM3ZnaUdaWkhhZVBvbWkydkVlNS15Um5zaTB5bERpQQ?oc=5"
+   },
+   {
+    "id": "gn:3db0sj",
+    "fp": "1gbornp",
+    "t": "2026-12-18T22:21:09.000Z",
+    "title": "SCHL: Scholastic Corporation filed SEC Form 8-K: Regulation FD Disclosure, Financial Statements and Exhibits",
+    "src": "news",
+    "via": "Quantisnow",
+    "cat": "régulation",
+    "url": "https://news.google.com/rss/articles/CBMiuwFBVV95cUxPMXpLa0lsZEhyb0JGLWJ4NU1IRV9ocGVOa3owNUU0UVhRVHJNMWpVQ2VSZWVrVUhBa2RhUzNibFpkWnFFSFlwUFI0VEE1Szh2NG1Ba2kxaGNHN1BBUmpTU3pQQS15YmxvVTl3ZGQtdi1ieVctNjF3Q3FTTm9OS1A0dFNMRnZzNjdOYnRScHVoNlB6azU3WngyZ2p5Z19sYUZUWmRnVHNtT20wdm9pNEVrQTdpQ0RvN1NQV3E4?oc=5"
+   },
+   {
+    "id": "gn:1pfgri7",
+    "fp": "1hvck9",
+    "t": "2026-12-18T21:55:18.000Z",
+    "title": "RTX taps GM to supply Tomahawk missile components",
+    "src": "news",
+    "via": "Yahoo Finance",
+    "cat": "géopolitique",
+    "url": "https://news.google.com/rss/articles/CBMinAFBVV95cUxQemNKbzdNSWtDRlJrRUJVTThNaWMyVl9GSlNMSkEtRlBRWmdteG5Oc2ZzR1k4ejUwZFhPdEthejZiWEYzSnpWaGRWTUp4Yk03V1J0dXlxS25qSEVjb3dXNjlUa1FjQ0t4V1ZkVWhRRVlKM2U0X010eEVKLVI2NU82SkVOXzJpdmJta1hhcjFQTTJQQ3FOVVREV0hUdUY?oc=5"
+   },
+   {
+    "id": "gn:6f3cxd",
+    "fp": "1tcu5k3",
+    "t": "2026-12-18T21:48:48.000Z",
+    "title": "INJURY REPORT 12/19 @ CHA: OUT Vit Krejci (L Ankle Fracture) Damian Lillard (R Calf Injury Management) Shaedon Sharpe (R Meniscus) John Tonje (G League Two-Way) Chris Youngblood (G",
+    "src": "x",
+    "via": "google-news",
+    "cat": "quant",
+    "url": "https://news.google.com/rss/articles/CBMiZkFVX3lxTE51cXRpb3NOY0l5dDc0eEVWUzJLd1hSZmhsV0pQRnJ2SVFMVzlHdjNLaEJ3UHlBZ1M2MTItQmZ6Z3JLdk9IaEdwb0FOMzhHWEc1WTM3QTl1MElEcGFGZThuYTBsLXNhUQ?oc=5"
+   },
    {
     "id": "gn:h6wrgw",
     "fp": "vxobp7",
@@ -164,6 +237,16 @@
     "via": "Quantisnow",
     "cat": "régulation",
     "url": "https://news.google.com/rss/articles/CBMingFBVV95cUxPOThGMzBrTUF3Skk0YlozOU5zRXNqOFA5ZDd2UXk3U2dTck9SNHdod2pPMGRIc2ZkLWZfV1FTNUFUZU5KaXJoT2QxMzA5YUhlRWJvV0ZhTDJaay16NnNPcU82MFpHYVd3ckYtMm5tcTRvMGl0Vk81QVBWTFZwT2VPWmcwRTUtN0pkdW5OOHlhbnlMeFpXeHY1d1FhdzBRUQ?oc=5"
+   },
+   {
+    "id": "gn:mhq207",
+    "fp": "187ursw",
+    "t": "2026-12-18T21:46:17.000Z",
+    "title": "CBFV: CB Financial Services Inc.",
+    "src": "news",
+    "via": "Quantisnow",
+    "cat": "régulation",
+    "url": "https://news.google.com/rss/articles/CBMiowFBVV95cUxNLWIxY3gyUUxNVnAxUXNpWmo4OWQ0ajREVzhEVl9aVldiMmR1OUwxamdPc01qdWdCMV9QSGZkNVZoT2MwTmt3S1Fnbk5Ham8tRFV6cHJfcG8zYWd4a0RJdkNIZHl4a1RRWkFFUzFPaVBxX2stTHVxU01LR1FfRE5relBmd2EtOF91VDNiSURyNThpSkVlZldDel9PZllxRERnN0pZ?oc=5"
    },
    {
     "id": "ghi:5161514608",
@@ -224,6 +307,16 @@
     "via": "TradingNEWS",
     "cat": "énergie",
     "url": "https://news.google.com/rss/articles/CBMiwAFBVV95cUxNaUNyM1BKM25HTE5Xb1I5aWVIYUJ3Q050NGV1anZ2R3FIdHdSV2ZGNkJPVnlMMkE4WjRGUF9ZYUNqaWxTRVVmYVVyZnZYdEw3VHJfVTBjTmVKSXRydmpLdjB6WVNzTkYwT1VuNWFTSkNkczN4MmpZTjAwc1JBdWZDRjI3QXE1NWU0UVE1TEFYOG9mUGxWUWhWT0pPQ0RXNEdnQ2dwTEd3bGZ3WmJrZTZxZU9TWlppZTBaR012VE1NcGQ?oc=5"
+   },
+   {
+    "id": "gn:12dlbm3",
+    "fp": "qrs4mv",
+    "t": "2026-12-18T21:02:00.000Z",
+    "title": "WhiteBIT Secures Dubai Exchange Licence and Seeks Separate Approval for Crypto Custody",
+    "src": "news",
+    "via": "TradingView",
+    "cat": "régulation",
+    "url": "https://news.google.com/rss/articles/CBMi5wFBVV95cUxOX1BTMVJfaGNtRVdNTDFnSHQxN3R4eVF4LTVZZzlyOENzRnNnVi0xSjN2d3U1Q3RQS0RMYldVdVhaallVcnJHZ0VIU0NlNndVbF9tei1IMnFGbGV3NTZhbTlDcW1DSEJaS253TXlpSERUWVFKckhhcnpqaDRnMjJVblhjX1FhUTV6MW9wWVM5eEJnQ0laU3FkV1lGTGhrQzZ5Qk9RbDl6djFmcUpzdnpsSjlsTFFEQ1R5SUlYWlNmVzQzY2UtTG5Lc3gyMGpSdnlDemNzdGZWRU9JanhQaXB5Z1BCS2JfbkU?oc=5"
    },
    {
     "id": "hn:50957061",
@@ -454,105 +547,15 @@
     "via": "Nasdaq",
     "cat": "énergie",
     "url": "https://news.google.com/rss/articles/CBMijgFBVV95cUxPbXBpbUxmM2d0NkhWdnZQR3NxUFlibEhzbU50TjV5NGFFWE84Vm5SQ19ZQndNcjd0dEl6Uk5kM3haeTdwN2lRT1BRQkRmZ0J3QXlGSGRpMVBFaUEyVlN2TmRUeGtZT2hVVTNpdGE2U3RBRGJWLWcwU3N6ME14djF3SEczRWxaRGZGU2ZXaFZR?oc=5"
-   },
-   {
-    "id": "gn:7r400",
-    "fp": "1r7mbn6",
-    "t": "2026-12-18T18:01:50.000Z",
-    "title": "Congress, Not Warsh, Raised Interest Rates",
-    "src": "news",
-    "via": "The Heritage Foundation",
-    "cat": "taux",
-    "url": "https://news.google.com/rss/articles/CBMinAFBVV95cUxPaGEzUGhpUTl4cEo5UVJ2STdwS1lCLU1aTVc1Tk82LVYxczcxdFdMMm1PYm5GVXdLQi1XcVZDOWE2WXQ1eGxCSDFHWXp5bjhXQVB0ZWp4T1dJSnVla2RaMXp3cUFMYk5ZbDVYdFdKY0I4eWk2OWFLQktHTENGOUFvZTBmYk92OUZWeF9ocGVNdU5BcnkzSF94R1J2WHM?oc=5"
-   },
-   {
-    "id": "gn:hhgliv",
-    "fp": "1i701z7",
-    "t": "2026-12-18T17:56:04.000Z",
-    "title": "Oil Price Forecast",
-    "src": "news",
-    "via": "TradingNEWS",
-    "cat": "énergie",
-    "url": "https://news.google.com/rss/articles/CBMiwwFBVV95cUxPSHN6aHVBUHkzSGlPMFNvY3VMb2EyVTBGSVg1aGxFSUU5aFdjREhuQzVPdmppZ01DOEtVczlmVVVDOFNqUk5EM2YzcEwzYVdoN3N2d3V4TlhSQmlZM2ZXNGh2MkRhcjEwUlhfRVZ2WDFWdkI4Ukw5MUJOSXFod2wwQno3Y0oyaVdJbzJheEo1QmhqUV9COXpYRmtGRmNYWEZXZ1pUOFBOR2RtRFkxU0c1Si1IdTR4N0prWHNlcmxTRzAxTzQ?oc=5"
-   },
-   {
-    "id": "ghi:7107816688",
-    "fp": "1g605x2",
-    "t": "2026-12-18T17:43:27.000Z",
-    "title": "Review Tsang & Yang (2026): The Anatomy of a Blockchain Prediction Market: Polymarket in the 2024 U.S.",
-    "src": "github",
-    "via": "8W9aG",
-    "cat": "quant",
-    "url": "https://github.com/8W9aG/open-familyoffice/issues/3537"
-   },
-   {
-    "id": "ghi:7107815515",
-    "fp": "64eelg",
-    "t": "2026-12-18T17:43:21.000Z",
-    "title": "Review Gómez-Cram, Guo, Jensen & Kung (2026): Prediction Market Accuracy: Crowd Wisdom or Informed Minority?.",
-    "src": "github",
-    "via": "8W9aG",
-    "cat": "quant",
-    "url": "https://github.com/8W9aG/open-familyoffice/issues/3535"
-   },
-   {
-    "id": "gn:1hiaclk",
-    "fp": "1ddpkyi",
-    "t": "2026-12-18T17:32:06.000Z",
-    "title": "Bitcoin Price Battles $46K Resistance as Crypto Liquidations Top $500 Million",
-    "src": "news",
-    "via": "Bitcoin News",
-    "cat": "liquidations",
-    "url": "https://news.google.com/rss/articles/CBMiswFBVV95cUxOMzhTb3VkYkVIUTdMb3ZIQWxOS01XaWR5MmZ2VDBtbG13dDYySmN1LUpfWHZEVG80OUZTSFViNXVSR182aW01T1JUaDczLXoyZklBRm80bWExQmNaYmVmUFJCX2RvYkItcVgtMGdUVE9LamU3bWJrbnpEVW9uVmRXZ0VLUXktdlZ2dHlIeDJuZ01KcXVRVDhBZXZBTkMxTDg1ZnRrUFRGZnVYaWRPZGozaGhJdw?oc=5"
-   },
-   {
-    "id": "gn:1sz2mkg",
-    "fp": "wok5lq",
-    "t": "2026-12-18T17:15:06.000Z",
-    "title": "Japan's historic rate-hiking year targets inflation",
-    "src": "news",
-    "via": "Axios",
-    "cat": "taux",
-    "url": "https://news.google.com/rss/articles/CBMibkFVX3lxTE1RUjhJcnJfdFlkYzZIZjExc1VrOW5PM01NVVJEaTZaMW42cFpqay1yaC16ckhsQldoNWpFRk94M3RXMWVsTjAtSDYxLV9xVEdFUkMtQWc1WHZLc0c0RHo5UVRRR3dTR2plR29ER21n?oc=5"
-   },
-   {
-    "id": "gn:1c7i6p4",
-    "fp": "jw5xsw",
-    "t": "2026-12-18T17:09:09.000Z",
-    "title": "Euro 2027 Outlook: EUR/USD Near 21-Month Lows as Fed Eyes Two More Hikes",
-    "src": "news",
-    "via": "www.stonex.com",
-    "cat": "taux",
-    "url": "https://news.google.com/rss/articles/CBMiuwFBVV95cUxOWUc5enJSbEhjR1BIZzBCNXhhX2JRNTZBWEczZGhkMjhvVm5FUmtxN2FaNFJudGdKaE5QU0wyLTBVRkNIdmpaTmdPNU1LT1NkaUlZeU0zS1U1OFZ1eUxmaXFLUkpDVXpIMC1POUNCYU45N2ZJcVpJXzUyWmZDbkJxRGNzNzhTVDhzMnNPNFFkNDBhdWN0VkZWTE1fU2xUc2lzaXFlWDFBVHBjLURIaHgyamVGdjVNNXRKenhZ?oc=5"
-   },
-   {
-    "id": "gn:1xgk6u3",
-    "fp": "dkd8ej",
-    "t": "2026-12-18T17:00:00.000Z",
-    "title": "ESPN's Wizards-Blazers Mock Trade: Wizards Receive: • Jrue Holiday • Shaedon Sharpe • 2029 1st-Round Pick (Least favorable of BOS, MIL & POR) Blazers Receive: • Anthony Davis \"Wash",
-    "src": "x",
-    "via": "google-news",
-    "cat": "quant",
-    "url": "https://news.google.com/rss/articles/CBMiX0FVX3lxTE5ueXRaUTRWUUo5VW5nMnhUSk91c2ZoakxBRmlIMUxUU1J5cGNKQzJGYy1HOU9KRldMZnNtSjYzLTVlTmdOdHp3eWM0eGZaWWFIdXFlUnFURjlld09vejJr?oc=5"
-   },
-   {
-    "id": "gn:rf8myy",
-    "fp": "1kn19kz",
-    "t": "2026-12-18T16:55:01.000Z",
-    "title": "Canada working toward expansion of steel and aluminium tariffs",
-    "src": "news",
-    "via": "Newsquawk",
-    "cat": "géopolitique",
-    "url": "https://news.google.com/rss/articles/CBMinwFBVV95cUxOM2ZhVGl5NXFHekQ4WHdsdmVMNUpibHRfVG9hTFRicnlKc3hyaF9Kazh4TnBWVXVwY1otclZ5UGw4SHpPYmlhZ3NNZzBlVFkxNzFDU3NHelgzT3RNWmJEVzVUY1VQMjQ4RkRyR0ZNV0dvcjhGTkI5eVU1NlhyU056MUFMNHFmT0x3N1NENDAxMjFTNUpKMS1lQ010d1owYUk?oc=5"
    }
   ],
   "stats": {
-   "read": 374,
-   "kept": 35,
-   "clickbait": 2,
+   "read": 344,
+   "kept": 39,
+   "clickbait": 3,
    "promo": 7,
-   "offTopic": 253,
-   "dup": 37
+   "offTopic": 227,
+   "dup": 36
   },
   "notes": []
  },
@@ -561,10 +564,116 @@
   "interestMinArxiv": 60,
   "blueprints": [
    {
+    "id": "bp-arxiv:2612.19340v1",
+    "name": "AI Impact Misjudgment",
+    "family": "stat_arb_leadlag",
+    "status": "En attente D1",
+    "createdAt": "2026-12-18T23:10:52.460Z",
+    "interest": 66,
+    "model": "openai/gpt-oss-120b",
+    "source": {
+     "src": "arxiv",
+     "author": "Victoria Ruojie Li",
+     "url": "https://arxiv.org/abs/2612.19340v1",
+     "postId": "arxiv:2612.19340v1",
+     "t": "2026-12-11T20:07:22.000Z",
+     "excerpt": "The Missing Response Rule: How AI Informed Traders Misjudge Their Own Price Impact. An informed trader earns its information rent only if it understands how its own orders move the price. In Kyle (1985) that impact exists because the market maker reads order flow as a signal. We "
+    },
+    "blueprint": {
+     "name": "AI Impact Misjudgment",
+     "thesis": "Les traders IA surestiment leur impact de prix, créant des sur‑transactions; détecter les écarts d'impact via lead‑lag améliore les entrées.",
+     "universe": [
+      "BTC",
+      "ETH"
+     ],
+     "side": "both",
+     "horizon_hours": 12,
+     "blocks": [
+      {
+       "type": "levy_leadlag",
+       "weight": 0.8,
+       "params": {
+        "lookback": 60,
+        "window": 6,
+        "min_score": 0.2,
+        "horizon": 4
+       }
+      },
+      {
+       "type": "momentum",
+       "weight": 0.3,
+       "params": {
+        "lookback": 20
+       }
+      }
+     ],
+     "entry": {
+      "score_above": 0.25
+     },
+     "exit": {
+      "stop_atr": 1.5,
+      "take_profit_atr": 3,
+      "max_hold_hours": 24
+     }
+    }
+   },
+   {
+    "id": "bp-arxiv:2612.20289v2",
+    "name": "SABR Volatility Geometry",
+    "family": "volatility_squeeze",
+    "status": "En attente D1",
+    "createdAt": "2026-12-18T23:10:52.460Z",
+    "interest": 66,
+    "model": "openai/gpt-oss-120b",
+    "source": {
+     "src": "arxiv",
+     "author": "Egor S. Galkin",
+     "url": "https://arxiv.org/abs/2612.20289v2",
+     "postId": "arxiv:2612.20289v2",
+     "t": "2026-12-12T22:41:03.000Z",
+     "excerpt": "Hyperbolic Geometry of Correlation. We show that the correlation parameter admits the same hyperbolic-distance interpretation in the SABR stochastic-volatility model and in the Riemannian geometry of covariance matrices. In SABR, a line of fixed strike is an equidistant curve of "
+    },
+    "blueprint": {
+     "name": "SABR Volatility Geometry",
+     "thesis": "Le modèle SABR suggère que les variations de corrélation affectent la courbe de volatilité de façon prévisible, offrant une opportunité de capturer des ruptures de volatilité sur les actifs les plus liquides.",
+     "universe": [
+      "ALL_HL"
+     ],
+     "side": "both",
+     "horizon_hours": 24,
+     "blocks": [
+      {
+       "type": "volatility_regime",
+       "weight": 0.6,
+       "params": {
+        "lookback": 60,
+        "max_atr_pct": 0.1
+       }
+      },
+      {
+       "type": "atr_breakout",
+       "weight": 0.4,
+       "params": {
+        "period": 20,
+        "mult": 2
+       }
+      }
+     ],
+     "entry": {
+      "score_above": 0.2
+     },
+     "exit": {
+      "stop_atr": 2,
+      "take_profit_atr": 5,
+      "max_hold_hours": 48
+     }
+    }
+   },
+   {
     "id": "bp-arxiv:2612.19974v1",
     "name": "ST-GAT Multi-Period ML",
     "family": "trend_breakout",
-    "status": "En attente D1",
+    "status": "Éliminé D1",
     "createdAt": "2026-12-18T22:11:12.451Z",
     "interest": 78,
     "model": "openai/gpt-oss-120b",
@@ -631,7 +740,7 @@
     "id": "bp-arxiv:2612.23417v1",
     "name": "LEXICON Factor Model",
     "family": "trend_breakout",
-    "status": "En attente D1",
+    "status": "Éliminé D1",
     "createdAt": "2026-12-18T22:11:12.451Z",
     "interest": 78,
     "model": "openai/gpt-oss-120b",
@@ -687,7 +796,7 @@
     "id": "bp-gh:jerryhuang-j-y/S-P-500-Pairs-Trading-Statistical-Arbitrage-Research",
     "name": "S&P500_Pair_ZScore",
     "family": "stat_arb_leadlag",
-    "status": "En attente D1",
+    "status": "Éliminé D1",
     "createdAt": "2026-12-18T22:11:12.451Z",
     "interest": 70,
     "testability": 7,
@@ -735,7 +844,7 @@
     "id": "bp-gh:diegoramfin/Pairs-Trading-Stat-Arb-Engine",
     "name": "StatArb_Spread_ZScore",
     "family": "stat_arb_leadlag",
-    "status": "En attente D1",
+    "status": "Éliminé D1",
     "createdAt": "2026-12-18T22:11:12.451Z",
     "interest": 80,
     "testability": 8,
@@ -1432,14 +1541,14 @@
     }
    }
   ],
-  "pending": 2,
+  "pending": 0,
   "errors": [
-   "arXiv Egor S. Galkin (arxiv:2612.20289v2, intérêt 66) : groq/openai/gpt-oss-120b : HTTP 429 : {\"error\":{\"message\":\"Rate limit reached for model `openai/gpt-oss-120b` in organization `org_01m39v2s0be3steedechxyhrj5` service tier `on_demand` on tokens per minute (TPM): Limit 8000, Used 6258, Req | groq/qwen/qwen3.8-27b : réponse invalide : aucune règle testable ({\"none\":true})"
+   "arXiv Joshua Rosaler et al. (arxiv:2612.04137v1, intérêt 66) : groq/openai/gpt-oss-120b : HTTP 429 : {\"error\":{\"message\":\"Rate limit reached for model `openai/gpt-oss-120b` in organization `org_01m39v2s0be3steedechxyhrj5` service tier `on_demand` on tokens per minute (TPM): Limit 8000, Used 6935, Req | groq/qwen/qwen3.8-27b : réponse invalide : aucune règle testable ({\"none\":true})"
   ],
   "translator": "deepseek-flash → deepseek-chat → gpt-oss-120b → qwen3.8 (après le vote)"
  },
  "leagues": {
-  "at": "2026-12-18T22:11:12.451Z",
+  "at": "2026-12-18T23:10:52.460Z",
   "strategies": [
    {
     "id": "vault-h3-crowding-calibre",
@@ -1492,7 +1601,7 @@
      "ALL_HL"
     ],
     "assets": 25,
-    "equity": 9983.16,
+    "equity": 9971.86,
     "capital": 10000,
     "trades": 2,
     "open": [
@@ -1501,25 +1610,38 @@
       "label": "BTC",
       "side": "long",
       "entry": 45532.6557,
-      "mark": 45952,
-      "pnlPct": 0.0092,
-      "notional": 1165.03,
+      "mark": 45746,
+      "pnlPct": 0.0047,
+      "notional": 1159.81,
       "stop": 44057.6094,
       "tp": 47401.0476,
       "since": "2026-12-18T21:10:55.012Z",
-      "bars": 1
+      "bars": 2
      },
      {
       "asset": "ETH",
       "label": "ETH",
       "side": "long",
       "entry": 1526.6579,
-      "mark": 1526.2,
-      "pnlPct": -0.0003,
-      "notional": 1307.61,
+      "mark": 1520.1,
+      "pnlPct": -0.0043,
+      "notional": 1302.39,
       "stop": 1470.7761,
       "tp": 1597.4415,
       "since": "2026-12-18T22:11:12.451Z",
+      "bars": 1
+     },
+     {
+      "asset": "NVDA",
+      "label": "NVDA",
+      "side": "short",
+      "entry": 141.5875,
+      "mark": 141.63,
+      "pnlPct": -0.0003,
+      "notional": 1310.68,
+      "stop": 145.4373,
+      "tp": 136.7112,
+      "since": "2026-12-18T23:10:52.460Z",
       "bars": 0
      }
     ],
@@ -1560,7 +1682,7 @@
      "HL_CRYPTO"
     ],
     "assets": 20,
-    "equity": 9985.29,
+    "equity": 9978.08,
     "capital": 10000,
     "trades": 0,
     "open": [
@@ -1569,13 +1691,13 @@
       "label": "STRK",
       "side": "short",
       "entry": 0.0436,
-      "mark": 0.044,
-      "pnlPct": -0.0095,
-      "notional": 1511.78,
+      "mark": 0.0442,
+      "pnlPct": -0.0143,
+      "notional": 1518.99,
       "stop": 0.0465,
       "tp": 0.0407,
       "since": "2026-12-18T21:10:55.012Z",
-      "bars": 1
+      "bars": 2
      }
     ],
     "closed": []
@@ -1614,7 +1736,7 @@
      "HL_CRYPTO"
     ],
     "assets": 20,
-    "equity": 10008.53,
+    "equity": 9985.55,
     "capital": 10000,
     "trades": 0,
     "open": [
@@ -1623,39 +1745,39 @@
       "label": "BTC",
       "side": "long",
       "entry": 45532.6557,
-      "mark": 45952,
-      "pnlPct": 0.0092,
-      "notional": 1165.03,
+      "mark": 45746,
+      "pnlPct": 0.0047,
+      "notional": 1159.81,
       "stop": 43959.273,
       "tp": 47401.0476,
       "since": "2026-12-18T21:10:55.012Z",
-      "bars": 1
+      "bars": 2
      },
      {
       "asset": "ETH",
       "label": "ETH",
       "side": "long",
       "entry": 1526.6579,
-      "mark": 1526.2,
-      "pnlPct": -0.0003,
-      "notional": 1307.81,
+      "mark": 1520.1,
+      "pnlPct": -0.0043,
+      "notional": 1302.58,
       "stop": 1467.0506,
       "tp": 1597.4415,
       "since": "2026-12-18T22:11:12.451Z",
-      "bars": 0
+      "bars": 1
      },
      {
       "asset": "SOL",
       "label": "SOL",
       "side": "long",
       "entry": 58.2475,
-      "mark": 58.23,
-      "pnlPct": -0.0003,
-      "notional": 1307.81,
+      "mark": 57.672,
+      "pnlPct": -0.0099,
+      "notional": 1295.28,
       "stop": 56.0886,
       "tp": 60.8111,
       "since": "2026-12-18T22:11:12.451Z",
-      "bars": 0
+      "bars": 1
      }
     ],
     "closed": []
@@ -1663,24 +1785,24 @@
   ]
  },
  "compile": {
-  "at": "2026-12-18T22:11:12.451Z",
+  "at": "2026-12-18T23:10:52.460Z",
   "quota": 6,
-  "made": 4,
+  "made": 2,
   "posts": 2,
-  "builders": 2,
+  "builders": 0,
   "x": {
    "compiled": 0,
    "pending": 0
   },
   "pending": {
-   "posts": 2,
-   "builders": 26
+   "posts": 0,
+   "builders": 16
   },
   "models": {
-   "openai/gpt-oss-120b": 4
+   "openai/gpt-oss-120b": 2
   },
   "errors": [
-   "arXiv Egor S. Galkin (arxiv:2612.20289v2, intérêt 66) : groq/openai/gpt-oss-120b : HTTP 429 : {\"error\":{\"message\":\"Rate limit reached for model `openai/gpt-oss-120b` in organization `org_01m39v2s0be3steedechxyhrj5` service tier `on_demand` on tokens per minute (TPM): Limit 8000, Used 6258, Req | gro"
+   "arXiv Joshua Rosaler et al. (arxiv:2612.04137v1, intérêt 66) : groq/openai/gpt-oss-120b : HTTP 429 : {\"error\":{\"message\":\"Rate limit reached for model `openai/gpt-oss-120b` in organization `org_01m39v2s0be3steedechxyhrj5` service tier `on_demand` on tokens per minute (TPM): Limit 8000, Used 6935, Re"
   ],
   "available": {
    "posts": true,
@@ -1688,15 +1810,15 @@
   }
  },
  "regime": {
-  "at": "2026-12-18T22:11:12.451Z",
-  "regime": "RANGE_COMPRESSION",
-  "label": "Range, volatilité comprimée",
+  "at": "2026-12-18T23:10:52.460Z",
+  "regime": "TREND_RISK_ON",
+  "label": "Tendance, appétit pour le risque",
   "source": "règles",
   "confidence": 50,
   "hard": false,
   "reasons": [
-   "pas de tendance nette (0.90)",
-   "volatilité 1.60 × la normale"
+   "tendance modérée 1.07",
+   "volatilité 1.34 × la normale"
   ],
   "llm": null,
   "calendar": {
@@ -1709,26 +1831,26 @@
    "families": [
     {
      "family": "trend_breakout",
-     "weight": 0.5,
-     "status": "atténuée",
+     "weight": 1.25,
+     "status": "favorisée",
      "cond": null
     },
     {
      "family": "mean_reversion",
-     "weight": 1.25,
-     "status": "favorisée",
-     "cond": null
+     "weight": 1,
+     "status": "restreinte",
+     "cond": "pas de contre-tendance"
     },
     {
      "family": "stat_arb_leadlag",
-     "weight": 1.25,
-     "status": "favorisée",
+     "weight": 1,
+     "status": "autorisée",
      "cond": null
     },
     {
      "family": "volatility_squeeze",
-     "weight": 1,
-     "status": "autorisée",
+     "weight": 1.25,
+     "status": "favorisée",
      "cond": null
     },
     {
@@ -1748,53 +1870,53 @@
    "cut": []
   },
   "risk": {
-   "regime": "RANGE_COMPRESSION",
+   "regime": "TREND_RISK_ON",
    "sizeMult": 1,
    "minConviction": null
   },
   "metrics": {
    "BTC": {
-    "bars": 507,
-    "ret4": 0.0035,
-    "ret24": 0.0052,
-    "ret72": 0.0201,
-    "rv24": 0.0079,
-    "rvBase": 0.0063,
-    "volRatio": 1.2399,
-    "trend": 0.3701,
+    "bars": 508,
+    "ret4": -0.0005,
+    "ret24": 0.0205,
+    "ret72": 0.0331,
+    "rv24": 0.0067,
+    "rvBase": 0.0065,
+    "volRatio": 1.0294,
+    "trend": 0.5876,
     "funding": 0
    },
    "ETH": {
-    "bars": 507,
-    "ret4": 0.0171,
-    "ret24": 0.0359,
-    "ret72": 0.088,
-    "rv24": 0.0112,
-    "rvBase": 0.007,
-    "volRatio": 1.602,
-    "trend": 1.4204,
+    "bars": 508,
+    "ret4": 0.0141,
+    "ret24": 0.0578,
+    "ret72": 0.1011,
+    "rv24": 0.0098,
+    "rvBase": 0.0073,
+    "volRatio": 1.3425,
+    "trend": 1.5561,
     "funding": 0
    },
    "NVDA": {
-    "bars": 507,
-    "ret4": 0.0115,
-    "ret24": 0.0376,
-    "ret72": 0.1804,
-    "rv24": 0.0055,
-    "rvBase": 0.0061,
-    "volRatio": 0.8929,
-    "trend": 3.1953,
+    "bars": 508,
+    "ret4": 0.0122,
+    "ret24": 0.0537,
+    "ret72": 0.1961,
+    "rv24": 0.0049,
+    "rvBase": 0.0062,
+    "volRatio": 0.7998,
+    "trend": 3.4172,
     "funding": 0
    },
    "BRENTOIL": {
-    "bars": 507,
-    "ret4": 0.001,
-    "ret24": 0.0101,
-    "ret72": 0.0753,
+    "bars": 508,
+    "ret4": 0.0011,
+    "ret24": 0.01,
+    "ret72": 0.0765,
     "rv24": 0.0028,
     "rvBase": 0.0027,
-    "volRatio": 1.0508,
-    "trend": 3.2267,
+    "volRatio": 1.0495,
+    "trend": 3.2684,
     "funding": 0
    }
   },

@@ -1,7 +1,304 @@
 {
  "version": 1,
- "updatedAt": "2026-12-18T22:11:12.451Z",
+ "updatedAt": "2026-12-18T23:10:52.460Z",
  "strategies": [
+  {
+   "id": "bp-gh:diegoramfin/Pairs-Trading-Stat-Arb-Engine",
+   "history": [
+    {
+     "at": "2026-12-18T23:10:52.460Z",
+     "status": "D1_OUT",
+     "note": "D1 : PF 0.764 < 1.15"
+    }
+   ],
+   "dates": {
+    "createdAt": "2026-12-18T23:10:52.460Z",
+    "evaluatedD1At": "2026-12-18T23:10:52.460Z",
+    "closedAt": "2026-12-18T23:10:52.460Z"
+   },
+   "name": "StatArb_Spread_ZScore",
+   "family": "stat_arb_leadlag",
+   "generation": "Gen-1",
+   "source": "GitHub",
+   "src": "github",
+   "author": "diegoramfin",
+   "url": "https://github.com/diegoramfin/Pairs-Trading-Stat-Arb-Engine",
+   "excerpt": "diegoramfin/Pairs-Trading-Stat-Arb-Engine: A fully functional pairs trading engine built in Google Colab using Python, Pandas, and yFinance. It identifies cointegrated stock pairs and backtests a spread-based long-short strategy with z-score based entry/exit signals.",
+   "fingerprint": "k1dg3z",
+   "parents": [],
+   "blueprint": {
+    "name": "StatArb_Spread_ZScore",
+    "thesis": "Exploiter la moyenne révertée du spread entre deux actions cointegrées.",
+    "universe": [
+     "xyz:AAPL",
+     "xyz:MSFT"
+    ],
+    "side": "both",
+    "horizon_hours": 24,
+    "blocks": [
+     {
+      "type": "bollinger_zscore",
+      "weight": 1,
+      "params": {
+       "period": 20,
+       "z": 2
+      }
+     }
+    ],
+    "entry": {
+     "score_above": 0.3
+    },
+    "exit": {
+     "stop_atr": 2,
+     "take_profit_atr": 4,
+     "max_hold_hours": 48
+    }
+   },
+   "d1Stats": {
+    "trades": 212,
+    "profitFactor": 0.764,
+    "winRate": 0.542,
+    "maxDrawdown": 0.03,
+    "sharpe": -2.898,
+    "psr": 0.051,
+    "stressSurvivalRate": 1,
+    "evaluatedAt": "2026-12-18T23:10:52.460Z"
+   },
+   "exitReason": "D1 : PF 0.764 < 1.15",
+   "status": "D1_OUT",
+   "lastSeenAt": "2026-12-18T23:10:52.460Z"
+  },
+  {
+   "id": "bp-arxiv:2612.19974v1",
+   "history": [
+    {
+     "at": "2026-12-18T23:10:52.460Z",
+     "status": "D1_OUT",
+     "note": "D1 : PF 0.995 < 1.15"
+    }
+   ],
+   "dates": {
+    "createdAt": "2026-12-18T23:10:52.460Z",
+    "evaluatedD1At": "2026-12-18T23:10:52.460Z",
+    "closedAt": "2026-12-18T23:10:52.460Z"
+   },
+   "name": "ST-GAT Multi-Period ML",
+   "family": "trend_breakout",
+   "generation": "Gen-1",
+   "source": "arXiv",
+   "src": "arxiv",
+   "author": "Supriadi",
+   "url": "https://arxiv.org/abs/2612.19974v1",
+   "excerpt": "Multi-Period Portfolio Optimization via Spatio-Temporal Graph Attention Networks for Tactical Wealth Accumulation. Conventional graph-enhanced and hierarchical portfolio optimizers operate primarily in a myopic, single-period, self-financing setting that ignores ongoing investor ",
+   "fingerprint": null,
+   "parents": [],
+   "blueprint": {
+    "name": "ST-GAT Multi-Period ML",
+    "thesis": "Utiliser un modèle d’apprentissage graph‑attention temporel pour prédire les rendements attendus et allouer dynamiquement entre crypto, actions et matières premières afin d’optimiser la richesse tactique sur plusieurs mois.",
+    "universe": [
+     "BTC",
+     "ETH",
+     "xyz:SP500",
+     "xyz:GOLD",
+     "xyz:CL"
+    ],
+    "side": "both",
+    "horizon_hours": 24,
+    "blocks": [
+     {
+      "type": "linear_ml_score",
+      "weight": 1,
+      "params": {
+       "intercept": 0,
+       "features": [
+        "momentum",
+        "rsi",
+        "zscore",
+        "atr_pct",
+        "funding",
+        "x_bias",
+        "x_velocity",
+        "pm_move"
+       ],
+       "coefs": [
+        0.2,
+        0.15,
+        0.1,
+        0.05,
+        0.1,
+        0.1,
+        0.1,
+        0.1
+       ]
+      }
+     }
+    ],
+    "entry": {
+     "score_above": 0.3
+    },
+    "exit": {
+     "stop_atr": 2,
+     "take_profit_atr": 4,
+     "max_hold_hours": 48
+    }
+   },
+   "d1Stats": {
+    "trades": 359,
+    "profitFactor": 0.995,
+    "winRate": 0.354,
+    "maxDrawdown": 0.054,
+    "sharpe": -0.404,
+    "psr": 0.501,
+    "stressSurvivalRate": 1,
+    "evaluatedAt": "2026-12-18T23:10:52.460Z"
+   },
+   "exitReason": "D1 : PF 0.995 < 1.15",
+   "status": "D1_OUT",
+   "lastSeenAt": "2026-12-18T23:10:52.460Z"
+  },
+  {
+   "id": "bp-arxiv:2612.23417v1",
+   "history": [
+    {
+     "at": "2026-12-18T23:10:52.460Z",
+     "status": "D1_OUT",
+     "note": "D1 : PF 0.655 < 1.15"
+    }
+   ],
+   "dates": {
+    "createdAt": "2026-12-18T23:10:52.460Z",
+    "evaluatedD1At": "2026-12-18T23:10:52.460Z",
+    "closedAt": "2026-12-18T23:10:52.460Z"
+   },
+   "name": "LEXICON Factor Model",
+   "family": "trend_breakout",
+   "generation": "Gen-1",
+   "source": "arXiv",
+   "src": "arxiv",
+   "author": "Namhyoung Kim et al.",
+   "url": "https://arxiv.org/abs/2612.23417v1",
+   "excerpt": "LEXICON: Making Factors Talk with Language-Grounded Anchors in Stock Return Prediction. Modern neural architectures improve cross-sectional stock-return prediction, but their latent representations lack stable financial identities across stocks and dates. We propose LEXICON, an i",
+   "fingerprint": null,
+   "parents": [],
+   "blueprint": {
+    "name": "LEXICON Factor Model",
+    "thesis": "Utiliser un modèle factoriel basé sur le langage pour prédire les rendements actions, en combinant des ancres sémantiques avec des signaux de marché.",
+    "universe": [
+     "BTC",
+     "ETH"
+    ],
+    "side": "both",
+    "horizon_hours": 24,
+    "blocks": [
+     {
+      "type": "linear_ml_score",
+      "weight": 1,
+      "params": {
+       "intercept": 0,
+       "features": [
+        "momentum",
+        "rsi",
+        "zscore",
+        "atr_pct"
+       ],
+       "coefs": [
+        0.3,
+        0.2,
+        -0.25,
+        0.15
+       ]
+      }
+     }
+    ],
+    "entry": {
+     "score_above": 0.2
+    },
+    "exit": {
+     "stop_atr": 2,
+     "take_profit_atr": 5,
+     "max_hold_hours": 48
+    }
+   },
+   "d1Stats": {
+    "trades": 114,
+    "profitFactor": 0.655,
+    "winRate": 0.281,
+    "maxDrawdown": 0.046,
+    "sharpe": -4.216,
+    "psr": 0.042,
+    "stressSurvivalRate": 1,
+    "evaluatedAt": "2026-12-18T23:10:52.460Z"
+   },
+   "exitReason": "D1 : PF 0.655 < 1.15",
+   "status": "D1_OUT",
+   "lastSeenAt": "2026-12-18T23:10:52.460Z"
+  },
+  {
+   "id": "bp-gh:jerryhuang-j-y/S-P-500-Pairs-Trading-Statistical-Arbitrage-Research",
+   "history": [
+    {
+     "at": "2026-12-18T23:10:52.460Z",
+     "status": "D1_OUT",
+     "note": "D1 : PF 0.764 < 1.15"
+    }
+   ],
+   "dates": {
+    "createdAt": "2026-12-18T23:10:52.460Z",
+    "evaluatedD1At": "2026-12-18T23:10:52.460Z",
+    "closedAt": "2026-12-18T23:10:52.460Z"
+   },
+   "name": "S&P500_Pair_ZScore",
+   "family": "stat_arb_leadlag",
+   "generation": "Gen-1",
+   "source": "GitHub",
+   "src": "github",
+   "author": "jerryhuang-j-y",
+   "url": "https://github.com/jerryhuang-j-y/S-P-500-Pairs-Trading-Statistical-Arbitrage-Research",
+   "excerpt": "jerryhuang-j-y/S-P-500-Pairs-Trading-Statistical-Arbitrage-Research: This project investigates pairs trading among historical S&P 500 constituents using daily adjusted prices, industry grouping, and rolling cointegration tests. Data preparation and initial strategy experiments ar",
+   "fingerprint": "gpe5go",
+   "parents": [],
+   "blueprint": {
+    "name": "S&P500_Pair_ZScore",
+    "thesis": "Profiter du retour à la moyenne du spread de paires S&P500 cointegrées.",
+    "universe": [
+     "xyz:AMZN",
+     "xyz:GOOGL"
+    ],
+    "side": "both",
+    "horizon_hours": 24,
+    "blocks": [
+     {
+      "type": "bollinger_zscore",
+      "weight": 1,
+      "params": {
+       "period": 20,
+       "z": 2
+      }
+     }
+    ],
+    "entry": {
+     "score_above": 0.3
+    },
+    "exit": {
+     "stop_atr": 2,
+     "take_profit_atr": 4,
+     "max_hold_hours": 48
+    }
+   },
+   "d1Stats": {
+    "trades": 212,
+    "profitFactor": 0.764,
+    "winRate": 0.542,
+    "maxDrawdown": 0.03,
+    "sharpe": -2.898,
+    "psr": 0.051,
+    "stressSurvivalRate": 1,
+    "evaluatedAt": "2026-12-18T23:10:52.460Z"
+   },
+   "exitReason": "D1 : PF 0.764 < 1.15",
+   "status": "D1_OUT",
+   "lastSeenAt": "2026-12-18T23:10:52.460Z"
+  },
   {
    "id": "bp-gh:Briansim74/Prediction-Markets-Statistical-Arbitrage-Engine",
    "history": [
@@ -64,7 +361,7 @@
    },
    "exitReason": "D1 : 3 trades < 12, PF 0.54 < 1.15",
    "status": "D1_OUT",
-   "lastSeenAt": "2026-12-18T22:11:12.451Z"
+   "lastSeenAt": "2026-12-18T23:10:52.460Z"
   },
   {
    "id": "bp-gh:fayedhakim/crypto-statistical-arbitrage",
@@ -133,7 +430,7 @@
    },
    "exitReason": "D1 : PF 0.85 < 1.15",
    "status": "D1_OUT",
-   "lastSeenAt": "2026-12-18T22:11:12.451Z"
+   "lastSeenAt": "2026-12-18T23:10:52.460Z"
   },
   {
    "id": "bp-gh:skylarshi123/crypto-stat-arb",
@@ -202,7 +499,7 @@
    },
    "exitReason": "D1 : PF 0.753 < 1.15, survie au stress 60 % < 66 %",
    "status": "D1_OUT",
-   "lastSeenAt": "2026-12-18T22:11:12.451Z"
+   "lastSeenAt": "2026-12-18T23:10:52.460Z"
   },
   {
    "id": "bp-gh:shayanponnannamalchira/pairs_trading_statistical_arbitrage",
@@ -271,7 +568,7 @@
    },
    "exitReason": "D1 : PF 0.813 < 1.15",
    "status": "D1_OUT",
-   "lastSeenAt": "2026-12-18T22:11:12.451Z"
+   "lastSeenAt": "2026-12-18T23:10:52.460Z"
   },
   {
    "id": "bp-gh:cel-dotcom/ko-pep-stat-arb",
@@ -340,7 +637,7 @@
    },
    "exitReason": "D1 : PF 0.811 < 1.15",
    "status": "D1_OUT",
-   "lastSeenAt": "2026-12-18T22:11:12.451Z"
+   "lastSeenAt": "2026-12-18T23:10:52.460Z"
   },
   {
    "id": "bp-gh:Aazlxn/statistical-arbitrage-pairs-trading",
@@ -416,7 +713,7 @@
    },
    "exitReason": "D1 : PF 0.835 < 1.15",
    "status": "D1_OUT",
-   "lastSeenAt": "2026-12-18T22:11:12.451Z"
+   "lastSeenAt": "2026-12-18T23:10:52.460Z"
   },
   {
    "id": "bp-arxiv:2612.05866v2",
@@ -527,7 +824,7 @@
    },
    "exitReason": "D1 : PF 1.111 < 1.15",
    "status": "D1_OUT",
-   "lastSeenAt": "2026-12-18T22:11:12.451Z"
+   "lastSeenAt": "2026-12-18T23:10:52.460Z"
   },
   {
    "id": "bp-arxiv:2612.18797v1",
@@ -599,7 +896,7 @@
    },
    "exitReason": "D1 : PF 0.818 < 1.15",
    "status": "D1_OUT",
-   "lastSeenAt": "2026-12-18T22:11:12.451Z"
+   "lastSeenAt": "2026-12-18T23:10:52.460Z"
   },
   {
    "id": "bp-arxiv:2612.21695v1",
@@ -700,7 +997,7 @@
    },
    "exitReason": "D1 : PF 0.754 < 1.15",
    "status": "D1_OUT",
-   "lastSeenAt": "2026-12-18T22:11:12.451Z"
+   "lastSeenAt": "2026-12-18T23:10:52.460Z"
   },
   {
    "id": "bp-gh:diegoramfin/Kalman_Residual_Trading_Signal",
@@ -776,7 +1073,7 @@
    },
    "exitReason": "D1 : PF 0.782 < 1.15",
    "status": "D1_OUT",
-   "lastSeenAt": "2026-12-18T22:11:12.451Z"
+   "lastSeenAt": "2026-12-18T23:10:52.460Z"
   },
   {
    "id": "bp-arxiv:2612.26164v1",
@@ -862,7 +1159,7 @@
    },
    "exitReason": "D1 : PF 1.063 < 1.15",
    "status": "D1_OUT",
-   "lastSeenAt": "2026-12-18T22:11:12.451Z"
+   "lastSeenAt": "2026-12-18T23:10:52.460Z"
   },
   {
    "id": "vault-kalman-trend",
@@ -941,7 +1238,7 @@
    },
    "exitReason": "D1 : PF 0.931 < 1.15",
    "status": "D1_OUT",
-   "lastSeenAt": "2026-12-18T22:11:12.451Z"
+   "lastSeenAt": "2026-12-18T23:10:52.460Z"
   },
   {
    "id": "vault-dfm-common",
@@ -1020,7 +1317,7 @@
    },
    "exitReason": "D1 : PF 0.894 < 1.15",
    "status": "D1_OUT",
-   "lastSeenAt": "2026-12-18T22:11:12.451Z"
+   "lastSeenAt": "2026-12-18T23:10:52.460Z"
   },
   {
    "id": "vault-hidden-residual",
@@ -1100,7 +1397,7 @@
    },
    "exitReason": "D1 : PF 0.832 < 1.15",
    "status": "D1_OUT",
-   "lastSeenAt": "2026-12-18T22:11:12.451Z"
+   "lastSeenAt": "2026-12-18T23:10:52.460Z"
   },
   {
    "id": "vault-hidden-tradfi",
@@ -1174,7 +1471,7 @@
    },
    "exitReason": "D1 : PF 1.044 < 1.15",
    "status": "D1_OUT",
-   "lastSeenAt": "2026-12-18T22:11:12.451Z"
+   "lastSeenAt": "2026-12-18T23:10:52.460Z"
   },
   {
    "id": "vault-gjr-shock",
@@ -1247,7 +1544,7 @@
    },
    "exitReason": "D1 : PF 0.874 < 1.15",
    "status": "D1_OUT",
-   "lastSeenAt": "2026-12-18T22:11:12.451Z"
+   "lastSeenAt": "2026-12-18T23:10:52.460Z"
   },
   {
    "id": "vault-gjr-defensive",
@@ -1322,7 +1619,7 @@
    },
    "exitReason": "D1 : PF 1.092 < 1.15",
    "status": "D1_OUT",
-   "lastSeenAt": "2026-12-18T22:11:12.451Z"
+   "lastSeenAt": "2026-12-18T23:10:52.460Z"
   },
   {
    "id": "vault-contagion-pm",
@@ -1393,7 +1690,7 @@
    },
    "exitReason": "D1 : PF 1.058 < 1.15",
    "status": "D1_OUT",
-   "lastSeenAt": "2026-12-18T22:11:12.451Z"
+   "lastSeenAt": "2026-12-18T23:10:52.460Z"
   },
   {
    "id": "vault-contagion-x",
@@ -1465,7 +1762,7 @@
    },
    "exitReason": "D1 : PF 0.828 < 1.15",
    "status": "D1_OUT",
-   "lastSeenAt": "2026-12-18T22:11:12.451Z"
+   "lastSeenAt": "2026-12-18T23:10:52.460Z"
   },
   {
    "id": "vault-cone-excess",
@@ -1538,7 +1835,7 @@
    },
    "exitReason": "D1 : PF 0.833 < 1.15",
    "status": "D1_OUT",
-   "lastSeenAt": "2026-12-18T22:11:12.451Z"
+   "lastSeenAt": "2026-12-18T23:10:52.460Z"
   },
   {
    "id": "vault-cone-odds",
@@ -1612,7 +1909,7 @@
    },
    "exitReason": "D1 : PF 0.059 < 1.15",
    "status": "D1_OUT",
-   "lastSeenAt": "2026-12-18T22:11:12.451Z"
+   "lastSeenAt": "2026-12-18T23:10:52.460Z"
   },
   {
    "id": "vault-fm-momentum",
@@ -1686,7 +1983,7 @@
    },
    "exitReason": "D1 : PF 1.004 < 1.15",
    "status": "D1_OUT",
-   "lastSeenAt": "2026-12-18T22:11:12.451Z"
+   "lastSeenAt": "2026-12-18T23:10:52.460Z"
   },
   {
    "id": "vault-fm-odds",
@@ -1757,7 +2054,7 @@
    },
    "exitReason": "D1 : PF 0.128 < 1.15",
    "status": "D1_OUT",
-   "lastSeenAt": "2026-12-18T22:11:12.451Z"
+   "lastSeenAt": "2026-12-18T23:10:52.460Z"
   },
   {
    "id": "vault-h3-crowding-calibre",
@@ -1885,11 +2182,11 @@
     "expectancyPct": null,
     "payoff": null,
     "since": "2026-12-18T20:11:02.571Z",
-    "asOf": "2026-12-18T22:11:12.451Z",
+    "asOf": "2026-12-18T23:10:52.460Z",
     "final": false
    },
    "status": "D2_ACTIVE",
-   "lastSeenAt": "2026-12-18T22:11:12.451Z"
+   "lastSeenAt": "2026-12-18T23:10:52.460Z"
   },
   {
    "id": "vault-h3-pm-mean-reversion",
@@ -1989,7 +2286,7 @@
    },
    "exitReason": "D1 : PF 0.031 < 1.15",
    "status": "D1_OUT",
-   "lastSeenAt": "2026-12-18T22:11:12.451Z"
+   "lastSeenAt": "2026-12-18T23:10:52.460Z"
   },
   {
    "id": "vault-h3-funding-compression",
@@ -2095,11 +2392,11 @@
     "expectancyPct": null,
     "payoff": null,
     "since": "2026-12-18T20:11:02.571Z",
-    "asOf": "2026-12-18T22:11:12.451Z",
+    "asOf": "2026-12-18T23:10:52.460Z",
     "final": false
    },
    "status": "D2_ACTIVE",
-   "lastSeenAt": "2026-12-18T22:11:12.451Z"
+   "lastSeenAt": "2026-12-18T23:10:52.460Z"
   },
   {
    "id": "vault-chimera-crossvenue-spectral",
@@ -2200,10 +2497,10 @@
     "winRate": 0,
     "profitFactor": 0,
     "psr": null,
-    "sharpe": -66.892,
-    "maxDrawdown": 0.002,
-    "equity": 9983.164,
-    "totalReturn": -0.002,
+    "sharpe": -93.875,
+    "maxDrawdown": 0.003,
+    "equity": 9971.863,
+    "totalReturn": -0.003,
     "sortino": null,
     "calmar": null,
     "recovery": null,
@@ -2211,11 +2508,11 @@
     "expectancyPct": null,
     "payoff": null,
     "since": "2026-12-18T20:11:02.571Z",
-    "asOf": "2026-12-18T22:11:12.451Z",
+    "asOf": "2026-12-18T23:10:52.460Z",
     "final": false
    },
    "status": "D2_ACTIVE",
-   "lastSeenAt": "2026-12-18T22:11:12.451Z"
+   "lastSeenAt": "2026-12-18T23:10:52.460Z"
   },
   {
    "id": "vault-dionysos-phase-fade",
@@ -2317,10 +2614,10 @@
     "winRate": null,
     "profitFactor": null,
     "psr": null,
-    "sharpe": -59.871,
-    "maxDrawdown": 0.001,
-    "equity": 9985.289,
-    "totalReturn": -0.001,
+    "sharpe": -80.623,
+    "maxDrawdown": 0.002,
+    "equity": 9978.077,
+    "totalReturn": -0.002,
     "sortino": null,
     "calmar": null,
     "recovery": null,
@@ -2328,11 +2625,11 @@
     "expectancyPct": null,
     "payoff": null,
     "since": "2026-12-18T20:11:02.571Z",
-    "asOf": "2026-12-18T22:11:12.451Z",
+    "asOf": "2026-12-18T23:10:52.460Z",
     "final": false
    },
    "status": "D2_ACTIVE",
-   "lastSeenAt": "2026-12-18T22:11:12.451Z"
+   "lastSeenAt": "2026-12-18T23:10:52.460Z"
   },
   {
    "id": "vault-levy-path-leadlag",
@@ -2427,11 +2724,11 @@
     "expectancyPct": null,
     "payoff": null,
     "since": "2026-12-18T20:11:02.571Z",
-    "asOf": "2026-12-18T22:11:12.451Z",
+    "asOf": "2026-12-18T23:10:52.460Z",
     "final": false
    },
    "status": "D2_ACTIVE",
-   "lastSeenAt": "2026-12-18T22:11:12.451Z"
+   "lastSeenAt": "2026-12-18T23:10:52.460Z"
   },
   {
    "id": "gen2-ession-ectral-tq9c2e",
@@ -2550,10 +2847,10 @@
     "winRate": null,
     "profitFactor": null,
     "psr": null,
-    "sharpe": 47.63,
-    "maxDrawdown": 0,
-    "equity": 10008.527,
-    "totalReturn": 0.001,
+    "sharpe": -24.68,
+    "maxDrawdown": 0.002,
+    "equity": 9985.545,
+    "totalReturn": -0.001,
     "sortino": null,
     "calmar": null,
     "recovery": null,
@@ -2561,17 +2858,17 @@
     "expectancyPct": null,
     "payoff": null,
     "since": "2026-12-18T20:11:02.571Z",
-    "asOf": "2026-12-18T22:11:12.451Z",
+    "asOf": "2026-12-18T23:10:52.460Z",
     "final": false
    },
    "status": "D2_ACTIVE",
-   "lastSeenAt": "2026-12-18T22:11:12.451Z"
+   "lastSeenAt": "2026-12-18T23:10:52.460Z"
   }
  ],
  "counts": {
   "D1_PENDING": 0,
   "D1_QUALIFIED": 0,
-  "D1_OUT": 24,
+  "D1_OUT": 28,
   "D2_ACTIVE": 6,
   "D2_OUT": 0,
   "D3_CHAMPION": 0,
