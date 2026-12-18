@@ -24,18 +24,29 @@ jobs:
       - uses: actions/checkout@v4
 
       - name: Récupérer l'historique (branche state)
-        # Garde-fou : la sauvegarde réécrit toute la branche state (dont paper/ : ligues, Zephyr, historiques du livre LLM retiré).
-        # Si la branche existe mais n'a pas pu être récupérée, on s'arrête au lieu de la remplacer par un état vide.
+        id: state
         run: |
           set -euo pipefail
           mkdir -p data
-          if git ls-remote --exit-code --heads origin state >/dev/null; then
-            git fetch --depth=1 origin state
-            git --work-tree=data checkout FETCH_HEAD -- .
-            git reset -q
-          else
-            echo "Pas encore d'historique : première exécution."
+          status=0
+          git ls-remote --exit-code --heads origin state >/dev/null || status=$?
+          if [ "$status" -eq 2 ]; then
+            echo "Pas encore de branche state : premier cycle."
+            exit 0
+          elif [ "$status" -ne 0 ]; then
+            echo "::error::Impossible de vérifier la branche state (Git $status)."
+            exit "$status"
           fi
+          git fetch --depth=1 origin refs/heads/state
+          base=$(git rev-parse FETCH_HEAD)
+          git --work-tree=data checkout "$base" -- .
+          git reset -q
+          if [ ! -s data/last.json ] && [ ! -s data/paper/portfolio_state.json ] &&
+             { [ ! -s data/paper/leagues.json ] || [ ! -s data/paper/league_market.json ]; }; then
+            echo "::error::Branche state récupérée sans données connues : arrêt avant toute écriture."
+            exit 1
+          fi
+          echo "base=$base" >> "$GITHUB_OUTPUT"
 
       - uses: actions/setup-node@v4
         with:
@@ -57,12 +68,22 @@ jobs:
           if [ -f site/paper/strategy_ledger.json ]; then echo "carnet publié : $(grep -o '"id":' site/paper/strategy_ledger.json | wc -l) fiche(s)"; else echo "::warning::strategy_ledger.json absent (pas encore de cycle de l'agent)"; fi
 
       - name: Sauvegarder l'historique (branche state)
+        env:
+          STATE_BASE: ${{ steps.state.outputs.base }}
         run: |
           cd data
           git init -q -b state
+          if [ -n "$STATE_BASE" ]; then
+            git fetch -q --depth=1 --no-tags "$GITHUB_WORKSPACE" "$STATE_BASE"
+            git reset --soft FETCH_HEAD
+          fi
           git add -A
+          if git diff --cached --quiet; then
+            echo "Aucun changement à sauvegarder."
+            exit 0
+          fi
           git -c user.name="boussole-bot" -c user.email="boussole-bot@users.noreply.github.com" commit -qm "état $(date -u +%Y-%m-%dT%H:%MZ)"
-          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" state
+          git push -q "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" state
 
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
