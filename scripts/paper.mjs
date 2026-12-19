@@ -51,7 +51,8 @@ import { quantVaultLibrary } from "../lib/paper/quant_vault.mjs";
 import { refreshPmCatalog } from "../lib/paper/pm_catalog.mjs";
 import { emptyShadow as emptyShadowOpt, seedPilot, spawnNext, refreshQueue, stepShadow } from "../lib/paper/shadow_opt.mjs";
 import { availableParallelism } from "node:os";
-import { runFastTick } from "../lib/paper/fast_tick.mjs";
+import { marksFor, runFastTick } from "../lib/paper/fast_tick.mjs";
+import { initD2Challengers, stepD2Challengers, d2ChallengerAssets, d2ChallengersView } from "../lib/paper/d2_challengers.mjs";
 import { withMarketContext } from "../lib/paper/market_context.mjs";
 import { crossVenueScan, crossVenueCandidates, thresholdMarkets, levyBookFlows, microPanel } from "../lib/paper/cross_venue.mjs";
 import { spectralRegime, spectralContext, spectralVeto, withSpectral } from "../lib/paper/spectral_regime.mjs";
@@ -274,6 +275,18 @@ try {
   if (im.items.length) leagues = admitBlueprints(leagues, im.items, { now });
   problems.push(...im.notes.map((n) => `immunité : ${n}`));
 } catch (e) { problems.push(`ligues : ${e.message || e}`); }
+// Match paper : aucune mutation des carnets officiels, du catalogue ou de leur champ de prix.
+let d2Arena = null, d2ArenaPublic = null;
+if (!noNet && process.env.D2_CHALLENGERS_ENABLED !== "false") try {
+  const prior = await store.readJson(FILES.d2Arena);
+  const own = prior?.status === "observing" ? prior : initD2Challengers(leagues, { now });
+  const series = live?.series || {};
+  const marks = marksFor([...new Set([...Object.keys(series), ...d2ChallengerAssets(own, catalog)])], extra.markets, asHistory(pmHist, history));
+  const next = stepD2Challengers(own, live, { now, regime, catalog, marks,
+    traps: Object.fromEntries(Object.entries(eco).map(([c, x]) => [keyOfCoin(c), x.trap_score])) });
+  d2ArenaPublic = d2ChallengersView(next);
+  d2Arena = next;
+} catch (e) { problems.push(`match D2 séparé : ${e.message || e}`); }
 // Shadow-Opt (lib/paper/shadow_opt.mjs) : paires Champion (jumeau) vs Challenger optimisé des stratégies D2 / D3, dans
 // shadow_opt.json, sans jamais toucher leagues.json. Une seule grille par cycle (le premier parent de la file, budget
 // SHADOW_CFG.budgetMs) ; les suivants aux cycles horaires suivants. Paire pilote semée sans grille.
@@ -489,6 +502,10 @@ const summary = {
   leagues: { d1q: leagues.entries.filter((e) => e.division === "D1Q").length, d2: leagues.entries.filter((e) => e.division === "D2").length,
     d3: leagues.entries.filter((e) => e.division === "D3").length, out: leagues.entries.filter((e) => e.division === "OUT").length, ledger: ledger?.strategies?.length ?? null, llmWeight: leagues.meta?.llm ?? null, log: leagues.log.slice(0, 5).map((l) => l.msg) },
   x: xr.alpha ? { enabled: withX, status: xr.alpha.status, notes: xr.alpha.notes, collectedAt: xr.alpha.collectedAt, epsilon: Object.keys(xContext || {}), blueprints: xr.alpha.infinity?.blueprints?.length ?? 0, stats: xr.alpha.stats } : "désactivé",
+  research: {
+    ssrn: xr.alpha?.ssrn ? { status: xr.alpha.ssrn.status, records: xr.alpha.ssrn.recordCount ?? xr.alpha.ssrn.records.length, received: xr.alpha.ssrn.uniqueFetched, topics: xr.alpha.ssrn.topics } : null,
+    d2Match: d2ArenaPublic ? { status: d2ArenaPublic.status, available: d2ArenaPublic.available, accounts: d2ArenaPublic.accounts.length } : null,
+  },
   whales: { tracked: Object.keys(scores.whales).length, newOutcomes: sc.applied.length, skipped: sc.skipped.length, warmupEndsAt: scores.warmupEndsAt },
   enrich: noNet ? "désactivé" : { markets: Object.keys(extra.markets).length, hlBooks: Object.keys(extra.hlBooks).length, pmBooks: Object.keys(extra.pmBooks).length, resolutions: Object.keys(extra.resolutions).length, pmTitles: Object.keys(pmi.cache).length, gammaCalls: pmi.calls },
   problems,
@@ -514,6 +531,10 @@ if (!dry) {
   await store.writeJson(FILES.pmMarkets, pmi.cache);
   await store.writeJson(FILES.leagues, leagues);
   if (shadowOpt) await store.writeJson(FILES.shadowOpt, shadowOpt);
+  if (d2Arena) try {
+    await store.writeJson(FILES.d2Arena, d2Arena);
+    await store.writeJson(FILES.d2ArenaPublic, d2ArenaPublic);
+  } catch (e) { console.warn("Match D2 : sauvegarde incomplète", e.message || e); }
   await store.writeJson(FILES.leagueMarket, live);
   if (ledger) await store.writeJson(FILES.ledger, ledger);
   await store.writeJson(FILES.regimeCache, regimeCache);

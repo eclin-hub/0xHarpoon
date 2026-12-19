@@ -45,6 +45,14 @@ Institutional trading desks and macro researchers face a structural bottleneck: 
 
 ---
 
+### Research intake and D2 6×6
+
+The D1 research inbox includes SSRN metadata via the [Crossref REST API](https://www.crossref.org/documentation/retrieve-metadata/rest-api/) alongside the existing feeds. Records are deduplicated by DOI; no SSRN PDFs or abstracts are copied. Prop-firm evaluation studies are research leads, not automatic trading rules or proof of a winning strategy.
+
+The separate paper-only match freezes six incumbent rule sets and six distinct D1-qualified challengers. All twelve accounts start with fresh $10,000 virtual capital from the same prospective start, rather than comparing historical gains to new capital. It cannot change the official D2/D3, send orders, or promote a challenger. The panel reports missing price/feature coverage and does not rank an unobserved team. Conservative startup may wait for six qualifying challengers.
+
+Recheck the starting rules on two deterministic synthetic seed blocks (20 scenarios per rule) with `node scripts/audit_d2_match.mjs path/to/leagues.json`. This offline battery is not the prospective result or a claim of real returns. Disable intake with `SSRN_OFF=1` or the separate match with `D2_CHALLENGERS_ENABLED=false`.
+
 ## 01 // System Architecture
 
 **0xHarpoon** operates on a decoupled dual-tier pipeline that separates high-frequency client telemetry from periodic macro ingestion:

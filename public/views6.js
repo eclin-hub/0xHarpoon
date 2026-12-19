@@ -33,9 +33,10 @@ function makeXAlpha(mode) { return (() => {
     const b = base(); if (!b) return;
     try {
       const get = (f) => fetch(b + f + (App.PAGES ? "?t=" + Date.now() : ""), { cache: "no-store" });
-      const [r, rl, re] = await Promise.all([get("x_alpha.json"), get("leagues.json"), get("equity_curve.jsonl")]);
+      const [r, rl, re, rd2] = await Promise.all([get("x_alpha.json"), get("leagues.json"), get("equity_curve.jsonl"), mode === "ligues" ? get("d2_challengers.json").catch(() => null) : null]);
+      const arena = rd2?.ok ? await rd2.json().catch(() => null) : null;
       const eq = re.ok ? (await re.text()).split(/\r?\n/).filter(Boolean).map((l) => { try { return JSON.parse(l); } catch { return null; } }).filter(Boolean) : [];
-      Object.assign(D, { x: r.ok ? await r.json() : null, lg: rl.ok ? await rl.json() : null, eq, err: r.ok ? null : "Aucune donnée X : l'agent n'a pas encore fait de collecte X.", at: Date.now() });
+      Object.assign(D, { x: r.ok ? await r.json() : null, lg: rl.ok ? await rl.json() : null, eq, arena, err: r.ok ? null : "Aucune donnée X : l'agent n'a pas encore fait de collecte X.", at: Date.now() });
     } catch (e) { Object.assign(D, { err: "Lecture impossible : " + e.message, at: Date.now() }); }
     render();
   }
@@ -79,6 +80,46 @@ function makeXAlpha(mode) { return (() => {
     return `${b.type}${p ? ` (${p})` : ""} × ${b.weight}`;
   }
   // une ligne par Blueprint ; règles, JSON et extrait du post d'origine se déplient au clic
+  function ssrnInbox() {
+    const s = D.x?.ssrn;
+    if (!s) return null;
+    const records = Array.isArray(s.records) ? s.records : [];
+    const items = records.slice(0, 100).map((paper) => {
+      const match = /^ssrn:10\.2139\/ssrn\.(\d+)$/i.exec(paper.id);
+      if (!match) return null;
+      const link = "https://doi.org/10.2139/ssrn." + match[1];
+      return h("li", { style: "padding:.25rem 0" }, h("a", { href: link, target: "_blank", rel: "noopener noreferrer" }, paper.title),
+        h("span", { class: "muted sub2" }, [paper.author, paper.publishedAt ? when(paper.publishedAt) : null].filter(Boolean).join(" · ")));
+    }).filter(Boolean);
+    return panel("SSRN · Veille pour la D1", {
+      sub: "Métadonnées Crossref. Les papiers restent à répliquer ; aucun résultat n’est déduit d’un titre.",
+      noteText: "Un papier sur un challenge prop firm peut servir à tester une limite de drawdown sans donner de règle d’entrée. Seules les règles réplicables peuvent ensuite passer le même filtre D1."
+    }, h("p", { class: "muted" }, `${s.recordCount ?? records.length} référence(s) dans le catalogue${s.status === "cached" ? " · cache" : s.status === "partial" ? " · collecte partielle" : s.status === "unavailable" ? " · source momentanément indisponible" : ""}`),
+      items.length ? drawer(`Voir les ${items.length} dernières références`, h("ol", {}, ...items)) : empty("Aucun papier reçu sur les thèmes couverts."));
+  }
+  function d2Match() {
+    const a = D.arena;
+    const sub = "Paper uniquement : deux équipes, six comptes neufs chacune. Les carnets de la D2 officielle ne changent pas.";
+    if (!a || a.status !== "observing") return panel("D2 · Match 6 contre 6", { sub }, empty(a
+      ? `Sélection en cours : ${a.available?.a ?? 0}/6 titulaires et ${a.available?.b ?? 0}/6 challengers admissibles. Aucun score avant six de chaque côté.`
+      : "En attente du premier cycle du match."));
+    const rows = Array.isArray(a.accounts) ? a.accounts : [];
+    const arms = ["A", "B"].map(key => {
+      const roster = rows.filter(row => row.arm === key);
+      const comparable = roster.length === 6 && roster.every(row => Number.isFinite(row.totalReturn) && row.marketFrames > 0) && a.lastT != null;
+      const net = comparable ? roster.reduce((sum, row) => sum + row.totalReturn, 0) / 6 : null;
+      return h("div", {},
+        h("h3", {}, key === "A" ? "A · Réplique des titulaires" : "B · Challengers D1"),
+        h("p", { class: "muted" }, net == null ? "Couverture des prix encore insuffisante pour un score." : `Rendement net indicatif depuis le départ commun : ${pctv(net, 2)}. Aucun vainqueur confirmé.`),
+        tbl(["Stratégie", "Source", "Trades", "Rendement net", "Max DD", "Barres disponibles"], roster.map(row => h("tr", {},
+          h("td", { title: row.strategyId || "" }, `${row.slot} · ${row.name}`), h("td", { class: "muted" }, row.source === "SSRN" ? "SSRN" : row.source === "D1 registry" ? (key === "A" ? "D2 officielle" : "Qualifiée D1") : row.source),
+          h("td", { class: "num" }, row.trades), h("td", { class: "num" }, row.marketFrames > 0 ? pctv(row.totalReturn, 2) : "—"),
+          h("td", { class: "num" }, row.marketFrames > 0 ? pctv(row.maxDrawdown, 2) : "—"),
+          h("td", { class: "num" }, `${row.marketFrames}/${row.marketFrames + row.waitingFrames}`)))));
+    });
+    return panel("D2 · Match 6 contre 6", { sub, noteText: "Même départ, mêmes données disponibles et même simulateur de coûts. Pas d’historique repris ni de promotion automatique. Les résultats restent provisoires ; les prix manquants peuvent laisser certains comptes en attente." },
+      h("p", { class: "muted" }, `Départ commun : ${when(a.since)} · ${a.capital.toLocaleString("fr-FR")} $ virtuels par stratégie.`), ...arms);
+  }
   function infinity() {
     const inf = D.x.infinity || {}, bps = inf.blueprints || [];
     const rows = bps.flatMap((x) => {
@@ -245,6 +286,7 @@ function makeXAlpha(mode) { return (() => {
           h("td", { class: "num" }, m2(e).trades ?? 0), h("td", { class: "num" }, f2(m2(e).profitFactor)), h("td", { class: "num" }, f2(m2(e).psr)),
           h("td", { class: "num" }, pctv(m2(e).maxDrawdown)), h("td", { class: e.verdict?.tone || "muted", style: "font-size:.78rem" }, e.verdict?.text ?? "verdict au prochain cycle")), e)))
           : empty("Aucune stratégie en D2.")),
+      d2Match(), ssrnInbox(),
       panel("D1 · Labo synthétique", { sub: `5 scénarios de 500 h : GJR-GARCH, sauts, régimes, crise imposée · ${L.d1Queue?.cap ?? 8} nouveaux candidats / 24 h au plus${L.d1Queue ? ` (${L.d1Queue.admitted24h} admis, ${L.d1Queue.waiting} en attente)` : ""}`, tools: typeof LeagueView !== "undefined" ? LeagueView.omegas("pf", "maxdd", "stress") : null },
         d1.length ? tbl(["Blueprint", "Trades", "PF", "Max DD", "Survie stress", "Verdict"], d1.map((e) => { const x = d1s(e), ok = passed(e);
           return h("tr", { title: ok ? `réussite ${pctv(x.winRate, 0)} · PSR ${f2(x.psr)}` : e.outReason || "" }, nameCell(e, false, true),
@@ -339,7 +381,7 @@ function makeXAlpha(mode) { return (() => {
     if (mode === "ligues") return z.box.replaceChildren(...(typeof LeagueView !== "undefined" ? LeagueView.top(D) : []), regimeBand(D.x?.regime) || "", leagues());
     if (D.err) return z.box.replaceChildren(empty(D.err));
     if (!D.x) return z.box.replaceChildren(empty("Chargement…"));
-    z.box.replaceChildren(head(), regimeBand(D.x?.regime) || "", infinity(), flashTape(), explorer(),
+    z.box.replaceChildren(head(), regimeBand(D.x?.regime) || "", infinity(), ssrnInbox() || "", flashTape(), explorer(),
       h("p", { class: "disclaimer" }, "Posts filtrés (spams, airdrops, parrainage, doublons) et pondérés par crédibilité et engagement ; le flux ε par actif sert toujours de contexte aux votants (dossier des LLM), jamais de déclencheur."));
   }
 
