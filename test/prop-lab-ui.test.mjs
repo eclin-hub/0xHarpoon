@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import vm from "node:vm";
 
-test("prop lab entrypoint defaults to blocked hedges, toggles simulations and filters safe DOI links", async()=>{
+test("prop lab toggles simulated policies, clamps named exposure and filters DOI links", async()=>{
   const make=tag=>({tag,children:[],textContent:"",value:"",append(...els){
     if(tag==="select"&&!this.children.length&&els.length)this.value=els[0].value;
     this.children.push(...els);
@@ -19,14 +19,26 @@ test("prop lab entrypoint defaults to blocked hedges, toggles simulations and fi
   vm.runInNewContext(js,{document,fetch,Intl});
   await new Promise(resolve=>setImmediate(resolve));
   const results=document.getElementById("results"), sample=document.getElementById("sample"), papers=document.getElementById("papers");
-  assert.equal(results.children.length,5);
-  assert.match(JSON.stringify(results),/Non simulé/);
+  assert.equal(results.children.length,6);
   const policy=sample.children.find(c=>c.id==="prop-policy");
-  assert.equal(policy.value,"unknown");
-  policy.value="hypothetical-permits";policy.onchange();
-  assert.doesNotMatch(JSON.stringify(results),/Non simulé/);
+  assert.equal(policy.value,"hypothetical-permits");
+  assert.doesNotMatch(JSON.stringify(results),/non simulé/i);
   assert.match(JSON.stringify(results),/sans chevauchement/);
   assert.match(JSON.stringify(results),/Versement moyen/);
+  assert.match(JSON.stringify(results),/prop-gain/);
+  assert.match(JSON.stringify(results),/prop-loss/);
+  assert.match(JSON.stringify(results),/Amplitude/);
+  policy.value="unknown";policy.onchange();
+  assert.equal(results.children.length,5);
+  assert.match(JSON.stringify(results),/non simulé/i);
+  const firm=sample.children.find(c=>c.id==="prop-firm");
+  const size=sample.children.find(c=>c.id==="prop-size");
+  firm.value="topstep"; firm.onchange(); size.value="8";size.onchange();
+  assert.match(JSON.stringify(sample),/Demande 8, simulation 5/);
+  assert.match(JSON.stringify(results),/Non simulées sur ce profil nommé/);
+  assert.doesNotMatch(JSON.stringify(results),/Gain simulé|Perte simulée/);
+  assert.equal(report.namedProfiles.length,6);
+
   assert.doesNotMatch(JSON.stringify(papers),/BAD_UNVERIFIED_LINK|javascript:/);
   const input=document.getElementById("papers-filter");
   input.value="unique visible";input.oninput();

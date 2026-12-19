@@ -37,3 +37,11 @@ test("same prefix produces same verdict despite future observation; no intrabar 
   assert.deepEqual(check(prefix),check([...prefix,[day,80]]));
   assert.equal(check(prefix).granularity,"observed-net-equity-samples");
 });
+
+test("minimum winning days counts only completed UTC days, not intraday marks",()=>{
+  const day=86400000;
+  const path=[[0,100],[day,103],[day+1000,106],[2*day,108],[3*day,109]];
+  assert.equal(check(path.slice(0,4),{minWinningDays:2}).status,"unfinished");
+  assert.equal(check(path,{minWinningDays:2}).at,3*day);
+  assert.throws(()=>check(path,{minWinningDays:1.5}),RangeError);
+});

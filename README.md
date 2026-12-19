@@ -55,9 +55,9 @@ Recheck the starting rules on two deterministic synthetic seed blocks (20 scenar
 
 ### Prop Firms Lab
 
-Under **Ligues & Labo**, the Prop Firms Lab indexes relevant SSRN references and tests hypothetical account arrangements outside the official leagues. Default policy blocks offsetting when permission is unverified. A fictional permissive policy can compare one account, alternating activity, a personal-capital offset, two concurrent evaluations and two non-overlapping evaluations, without recommending any real provider arrangement.
+Under **Ligues & Labo**, the Prop Firms Lab indexes relevant SSRN references and tests hypothetical account arrangements outside the official leagues. Named profiles and any unverified policy block the combined arrangements. The explicitly fictional EUR-denominated Prop Firm X can compare one account, alternating activity, a personal-capital offset, two concurrent evaluations and two non-overlapping evaluations, without recommending any real provider arrangement.
 
-The reproducible static report (`node scripts/build_prop_lab.mjs`) uses common seeded shocks across variants, four stress profiles and 5,000 paths per profile. An evaluation pass is distinct from a first hypothetical withdrawal. Payout/combined profitability is intentionally not estimated for offset or dual-account arrangements. No real contract, broker, external collateral or executable hedge is modelled.
+The reproducible static report (`node scripts/build_prop_lab.mjs`) uses common seeded shocks across variants, ten stress profiles and 5,000 paths per profile. An evaluation pass is distinct from a first hypothetical withdrawal. A common chronological synthetic path feeds each fresh funded stage after its own qualification. The toy model can show combined scenario economics, including separate cash-leg P&L, without treating simulated marks as cash withdrawals. A separate EUR price-gap illustration shows the cost of four leg-side fills. Named profiles only replay sampled phase-one rules, distinct units, and verified caps; official sessions, intraday checks, broker margin, provider payouts and taxes are not modelled.
 
 ## 01 // System Architecture
 
