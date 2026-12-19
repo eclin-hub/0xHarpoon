@@ -286,6 +286,8 @@ function makeXAlpha(mode) { return (() => {
           h("td", { class: "num" }, m2(e).trades ?? 0), h("td", { class: "num" }, f2(m2(e).profitFactor)), h("td", { class: "num" }, f2(m2(e).psr)),
           h("td", { class: "num" }, pctv(m2(e).maxDrawdown)), h("td", { class: e.verdict?.tone || "muted", style: "font-size:.78rem" }, e.verdict?.text ?? "verdict au prochain cycle")), e)))
           : empty("Aucune stratégie en D2.")),
+      panel("Labo Prop Firms", { sub: "Spécialisation séparée de D1/D2 : contraintes, couvertures, références et résultats en simulation." },
+        h("a", { href: "./prop-lab.html", style: "display:inline-flex;align-items:center;min-height:44px" }, "Ouvrir le Labo Prop Firms")),
       d2Match(), ssrnInbox(),
       panel("D1 · Labo synthétique", { sub: `5 scénarios de 500 h : GJR-GARCH, sauts, régimes, crise imposée · ${L.d1Queue?.cap ?? 8} nouveaux candidats / 24 h au plus${L.d1Queue ? ` (${L.d1Queue.admitted24h} admis, ${L.d1Queue.waiting} en attente)` : ""}`, tools: typeof LeagueView !== "undefined" ? LeagueView.omegas("pf", "maxdd", "stress") : null },
         d1.length ? tbl(["Blueprint", "Trades", "PF", "Max DD", "Survie stress", "Verdict"], d1.map((e) => { const x = d1s(e), ok = passed(e);

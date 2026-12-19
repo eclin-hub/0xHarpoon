@@ -1,0 +1,2820 @@
+{
+  "regimes": [
+    {
+      "label": "Marché neutre",
+      "results": {
+        "unknown": {
+          "schemaVersion": 1,
+          "simulation": {
+            "synthetic": true,
+            "model": "iid-daily-Gaussian-dollar-shocks",
+            "seed": 203,
+            "paths": 5000,
+            "days": 60,
+            "initial": 25000,
+            "fee": 70,
+            "commissionBpsPerActiveDay": 4,
+            "volatility": 0.012,
+            "drift": 0,
+            "policy": "unknown",
+            "currency": "USD",
+            "paired": true
+          },
+          "evaluation": {
+            "target": 0.05,
+            "buffer": 0.04,
+            "floor": "eod-trailing",
+            "granularity": "observed-net-equity-samples",
+            "sessionBoundary": "UTC",
+            "payoutModel": "hypothetical-first-withdrawal-only",
+            "fundedAssumptions": {
+              "eligibleScenarios": [
+                "directional",
+                "alternate-timing"
+              ],
+              "freshAccount": true,
+              "maxDays": 20,
+              "targetFraction": 0.04,
+              "targetUsd": 1000,
+              "fixedLossFraction": 0.04,
+              "traderShare": 0.8,
+              "extraContractFeesUsd": 0,
+              "refund": false,
+              "reset": false,
+              "market": "independent future paired synthetic shocks",
+              "tradingCommission": "same as evaluation per active day; already netted in funded PnL"
+            },
+            "pairSuccessDefinition": "at-least-one-evaluation-passes; two fees and independent stopping on shared tape",
+            "externalOffset": "hypothetical-only; same magnitude opposite gross mark with same prorated daily cost; no execution or provider validation",
+            "accountPnl": "simulated account marks, not withdrawable; excluded from pre-funding cash flow"
+          },
+          "scenarios": [
+            {
+              "id": "directional",
+              "requirements": {
+                "accountCount": 1,
+                "simulatedStartingCapitalUsd": 25000,
+                "assumedEvaluationFeesUsd": 70,
+                "externalLeg": false,
+                "externalRequiredCapitalUsd": null,
+                "genericPermissionRequired": false,
+                "measures": [
+                  "evaluation-passage",
+                  "simulated-account-net-pnl",
+                  "evaluation-fees"
+                ]
+              },
+              "status": "simulated",
+              "blockedReason": null,
+              "passRate": 0.2908,
+              "counts": {
+                "passed": 1454,
+                "breached": 3543,
+                "unfinished": 3
+              },
+              "meanTerminalNetPnl": -138.069365994338,
+              "meanEvaluationFee": 70,
+              "meanAccountCommissions": 130.252,
+              "meanExternalHedgePnl": null,
+              "meanExternalHedgeCost": null,
+              "meanPreFundingExternalCashFlow": -70,
+              "fundedPayout": {
+                "observations": 1454,
+                "firstPayouts": 484,
+                "probabilityPerEvaluation": 0.0968,
+                "probabilityGivenPass": 0.3328748280605227,
+                "meanUsdPerEvaluation": 90.8089183181495
+              },
+              "combinedEconomics": {
+                "meanNetUsdPerEvaluation": 20.808918318149495,
+                "cashFlowEquation": "first hypothetical payout minus initial evaluation fee"
+              }
+            },
+            {
+              "id": "alternate-timing",
+              "requirements": {
+                "accountCount": 1,
+                "simulatedStartingCapitalUsd": 25000,
+                "assumedEvaluationFeesUsd": 70,
+                "externalLeg": false,
+                "externalRequiredCapitalUsd": null,
+                "genericPermissionRequired": false,
+                "measures": [
+                  "evaluation-passage",
+                  "simulated-account-net-pnl",
+                  "evaluation-fees"
+                ]
+              },
+              "status": "simulated",
+              "blockedReason": null,
+              "passRate": 0.2748,
+              "counts": {
+                "passed": 1374,
+                "breached": 3401,
+                "unfinished": 225
+              },
+              "meanTerminalNetPnl": -127.07572112147454,
+              "meanEvaluationFee": 70,
+              "meanAccountCommissions": 127.894,
+              "meanExternalHedgePnl": null,
+              "meanExternalHedgeCost": null,
+              "meanPreFundingExternalCashFlow": -70,
+              "fundedPayout": {
+                "observations": 1374,
+                "firstPayouts": 265,
+                "probabilityPerEvaluation": 0.053,
+                "probabilityGivenPass": 0.19286754002911208,
+                "meanUsdPerEvaluation": 49.6683352046708
+              },
+              "combinedEconomics": {
+                "meanNetUsdPerEvaluation": -20.331664795329207,
+                "cashFlowEquation": "first hypothetical payout minus initial evaluation fee"
+              }
+            },
+            {
+              "id": "cash-hedge",
+              "requirements": {
+                "accountCount": 1,
+                "simulatedStartingCapitalUsd": 25000,
+                "assumedEvaluationFeesUsd": 70,
+                "externalLeg": true,
+                "externalRequiredCapitalUsd": null,
+                "genericPermissionRequired": true,
+                "measures": [
+                  "evaluation-passage",
+                  "simulated-account-net-pnl",
+                  "evaluation-fees",
+                  "hypothetical-external-leg-net-pnl"
+                ]
+              },
+              "status": "blocked",
+              "blockedReason": "permission-unverified",
+              "passRate": null,
+              "counts": null,
+              "meanTerminalNetPnl": null,
+              "meanEvaluationFee": null,
+              "meanAccountCommissions": null,
+              "meanExternalHedgePnl": null,
+              "meanExternalHedgeCost": null,
+              "meanPreFundingExternalCashFlow": null,
+              "fundedPayout": null,
+              "combinedEconomics": null
+            },
+            {
+              "id": "paired-evaluations",
+              "requirements": {
+                "accountCount": 2,
+                "simulatedStartingCapitalUsd": 50000,
+                "assumedEvaluationFeesUsd": 140,
+                "externalLeg": false,
+                "externalRequiredCapitalUsd": null,
+                "genericPermissionRequired": true,
+                "measures": [
+                  "evaluation-passage",
+                  "simulated-account-net-pnl",
+                  "evaluation-fees"
+                ]
+              },
+              "status": "blocked",
+              "blockedReason": "permission-unverified",
+              "passRate": null,
+              "counts": null,
+              "meanTerminalNetPnl": null,
+              "meanEvaluationFee": null,
+              "meanAccountCommissions": null,
+              "meanExternalHedgePnl": null,
+              "meanExternalHedgeCost": null,
+              "meanPreFundingExternalCashFlow": null,
+              "fundedPayout": null,
+              "combinedEconomics": null
+            },
+            {
+              "id": "paired-alternating",
+              "requirements": {
+                "accountCount": 2,
+                "simulatedStartingCapitalUsd": 50000,
+                "assumedEvaluationFeesUsd": 140,
+                "externalLeg": false,
+                "externalRequiredCapitalUsd": null,
+                "genericPermissionRequired": true,
+                "measures": [
+                  "evaluation-passage",
+                  "simulated-account-net-pnl",
+                  "evaluation-fees"
+                ]
+              },
+              "status": "blocked",
+              "blockedReason": "permission-unverified",
+              "passRate": null,
+              "counts": null,
+              "meanTerminalNetPnl": null,
+              "meanEvaluationFee": null,
+              "meanAccountCommissions": null,
+              "meanExternalHedgePnl": null,
+              "meanExternalHedgeCost": null,
+              "meanPreFundingExternalCashFlow": null,
+              "fundedPayout": null,
+              "combinedEconomics": null
+            }
+          ],
+          "pairedComparisons": [
+            {
+              "against": "directional",
+              "id": "alternate-timing",
+              "passRateDelta": -0.016,
+              "standardError": 0.006954025574754444
+            }
+          ]
+        },
+        "prohibits": {
+          "schemaVersion": 1,
+          "simulation": {
+            "synthetic": true,
+            "model": "iid-daily-Gaussian-dollar-shocks",
+            "seed": 203,
+            "paths": 5000,
+            "days": 60,
+            "initial": 25000,
+            "fee": 70,
+            "commissionBpsPerActiveDay": 4,
+            "volatility": 0.012,
+            "drift": 0,
+            "policy": "prohibits",
+            "currency": "USD",
+            "paired": true
+          },
+          "evaluation": {
+            "target": 0.05,
+            "buffer": 0.04,
+            "floor": "eod-trailing",
+            "granularity": "observed-net-equity-samples",
+            "sessionBoundary": "UTC",
+            "payoutModel": "hypothetical-first-withdrawal-only",
+            "fundedAssumptions": {
+              "eligibleScenarios": [
+                "directional",
+                "alternate-timing"
+              ],
+              "freshAccount": true,
+              "maxDays": 20,
+              "targetFraction": 0.04,
+              "targetUsd": 1000,
+              "fixedLossFraction": 0.04,
+              "traderShare": 0.8,
+              "extraContractFeesUsd": 0,
+              "refund": false,
+              "reset": false,
+              "market": "independent future paired synthetic shocks",
+              "tradingCommission": "same as evaluation per active day; already netted in funded PnL"
+            },
+            "pairSuccessDefinition": "at-least-one-evaluation-passes; two fees and independent stopping on shared tape",
+            "externalOffset": "hypothetical-only; same magnitude opposite gross mark with same prorated daily cost; no execution or provider validation",
+            "accountPnl": "simulated account marks, not withdrawable; excluded from pre-funding cash flow"
+          },
+          "scenarios": [
+            {
+              "id": "directional",
+              "requirements": {
+                "accountCount": 1,
+                "simulatedStartingCapitalUsd": 25000,
+                "assumedEvaluationFeesUsd": 70,
+                "externalLeg": false,
+                "externalRequiredCapitalUsd": null,
+                "genericPermissionRequired": false,
+                "measures": [
+                  "evaluation-passage",
+                  "simulated-account-net-pnl",
+                  "evaluation-fees"
+                ]
+              },
+              "status": "simulated",
+              "blockedReason": null,
+              "passRate": 0.2908,
+              "counts": {
+                "passed": 1454,
+                "breached": 3543,
+                "unfinished": 3
+              },
+              "meanTerminalNetPnl": -138.069365994338,
+              "meanEvaluationFee": 70,
+              "meanAccountCommissions": 130.252,
+              "meanExternalHedgePnl": null,
+              "meanExternalHedgeCost": null,
+              "meanPreFundingExternalCashFlow": -70,
+              "fundedPayout": {
+                "observations": 1454,
+                "firstPayouts": 484,
+                "probabilityPerEvaluation": 0.0968,
+                "probabilityGivenPass": 0.3328748280605227,
+                "meanUsdPerEvaluation": 90.8089183181495
+              },
+              "combinedEconomics": {
+                "meanNetUsdPerEvaluation": 20.808918318149495,
+                "cashFlowEquation": "first hypothetical payout minus initial evaluation fee"
+              }
+            },
+            {
+              "id": "alternate-timing",
+              "requirements": {
+                "accountCount": 1,
+                "simulatedStartingCapitalUsd": 25000,
+                "assumedEvaluationFeesUsd": 70,
+                "externalLeg": false,
+                "externalRequiredCapitalUsd": null,
+                "genericPermissionRequired": false,
+                "measures": [
+                  "evaluation-passage",
+                  "simulated-account-net-pnl",
+                  "evaluation-fees"
+                ]
+              },
+              "status": "simulated",
+              "blockedReason": null,
+              "passRate": 0.2748,
+              "counts": {
+                "passed": 1374,
+                "breached": 3401,
+                "unfinished": 225
+              },
+              "meanTerminalNetPnl": -127.07572112147454,
+              "meanEvaluationFee": 70,
+              "meanAccountCommissions": 127.894,
+              "meanExternalHedgePnl": null,
+              "meanExternalHedgeCost": null,
+              "meanPreFundingExternalCashFlow": -70,
+              "fundedPayout": {
+                "observations": 1374,
+                "firstPayouts": 265,
+                "probabilityPerEvaluation": 0.053,
+                "probabilityGivenPass": 0.19286754002911208,
+                "meanUsdPerEvaluation": 49.6683352046708
+              },
+              "combinedEconomics": {
+                "meanNetUsdPerEvaluation": -20.331664795329207,
+                "cashFlowEquation": "first hypothetical payout minus initial evaluation fee"
+              }
+            },
+            {
+              "id": "cash-hedge",
+              "requirements": {
+                "accountCount": 1,
+                "simulatedStartingCapitalUsd": 25000,
+                "assumedEvaluationFeesUsd": 70,
+                "externalLeg": true,
+                "externalRequiredCapitalUsd": null,
+                "genericPermissionRequired": true,
+                "measures": [
+                  "evaluation-passage",
+                  "simulated-account-net-pnl",
+                  "evaluation-fees",
+                  "hypothetical-external-leg-net-pnl"
+                ]
+              },
+              "status": "blocked",
+              "blockedReason": "policy-prohibits",
+              "passRate": null,
+              "counts": null,
+              "meanTerminalNetPnl": null,
+              "meanEvaluationFee": null,
+              "meanAccountCommissions": null,
+              "meanExternalHedgePnl": null,
+              "meanExternalHedgeCost": null,
+              "meanPreFundingExternalCashFlow": null,
+              "fundedPayout": null,
+              "combinedEconomics": null
+            },
+            {
+              "id": "paired-evaluations",
+              "requirements": {
+                "accountCount": 2,
+                "simulatedStartingCapitalUsd": 50000,
+                "assumedEvaluationFeesUsd": 140,
+                "externalLeg": false,
+                "externalRequiredCapitalUsd": null,
+                "genericPermissionRequired": true,
+                "measures": [
+                  "evaluation-passage",
+                  "simulated-account-net-pnl",
+                  "evaluation-fees"
+                ]
+              },
+              "status": "blocked",
+              "blockedReason": "policy-prohibits",
+              "passRate": null,
+              "counts": null,
+              "meanTerminalNetPnl": null,
+              "meanEvaluationFee": null,
+              "meanAccountCommissions": null,
+              "meanExternalHedgePnl": null,
+              "meanExternalHedgeCost": null,
+              "meanPreFundingExternalCashFlow": null,
+              "fundedPayout": null,
+              "combinedEconomics": null
+            },
+            {
+              "id": "paired-alternating",
+              "requirements": {
+                "accountCount": 2,
+                "simulatedStartingCapitalUsd": 50000,
+                "assumedEvaluationFeesUsd": 140,
+                "externalLeg": false,
+                "externalRequiredCapitalUsd": null,
+                "genericPermissionRequired": true,
+                "measures": [
+                  "evaluation-passage",
+                  "simulated-account-net-pnl",
+                  "evaluation-fees"
+                ]
+              },
+              "status": "blocked",
+              "blockedReason": "policy-prohibits",
+              "passRate": null,
+              "counts": null,
+              "meanTerminalNetPnl": null,
+              "meanEvaluationFee": null,
+              "meanAccountCommissions": null,
+              "meanExternalHedgePnl": null,
+              "meanExternalHedgeCost": null,
+              "meanPreFundingExternalCashFlow": null,
+              "fundedPayout": null,
+              "combinedEconomics": null
+            }
+          ],
+          "pairedComparisons": [
+            {
+              "against": "directional",
+              "id": "alternate-timing",
+              "passRateDelta": -0.016,
+              "standardError": 0.006954025574754444
+            }
+          ]
+        },
+        "hypothetical-permits": {
+          "schemaVersion": 1,
+          "simulation": {
+            "synthetic": true,
+            "model": "iid-daily-Gaussian-dollar-shocks",
+            "seed": 203,
+            "paths": 5000,
+            "days": 60,
+            "initial": 25000,
+            "fee": 70,
+            "commissionBpsPerActiveDay": 4,
+            "volatility": 0.012,
+            "drift": 0,
+            "policy": "hypothetical-permits",
+            "currency": "USD",
+            "paired": true
+          },
+          "evaluation": {
+            "target": 0.05,
+            "buffer": 0.04,
+            "floor": "eod-trailing",
+            "granularity": "observed-net-equity-samples",
+            "sessionBoundary": "UTC",
+            "payoutModel": "hypothetical-first-withdrawal-only",
+            "fundedAssumptions": {
+              "eligibleScenarios": [
+                "directional",
+                "alternate-timing"
+              ],
+              "freshAccount": true,
+              "maxDays": 20,
+              "targetFraction": 0.04,
+              "targetUsd": 1000,
+              "fixedLossFraction": 0.04,
+              "traderShare": 0.8,
+              "extraContractFeesUsd": 0,
+              "refund": false,
+              "reset": false,
+              "market": "independent future paired synthetic shocks",
+              "tradingCommission": "same as evaluation per active day; already netted in funded PnL"
+            },
+            "pairSuccessDefinition": "at-least-one-evaluation-passes; two fees and independent stopping on shared tape",
+            "externalOffset": "hypothetical-only; same magnitude opposite gross mark with same prorated daily cost; no execution or provider validation",
+            "accountPnl": "simulated account marks, not withdrawable; excluded from pre-funding cash flow"
+          },
+          "scenarios": [
+            {
+              "id": "directional",
+              "requirements": {
+                "accountCount": 1,
+                "simulatedStartingCapitalUsd": 25000,
+                "assumedEvaluationFeesUsd": 70,
+                "externalLeg": false,
+                "externalRequiredCapitalUsd": null,
+                "genericPermissionRequired": false,
+                "measures": [
+                  "evaluation-passage",
+                  "simulated-account-net-pnl",
+                  "evaluation-fees"
+                ]
+              },
+              "status": "simulated",
+              "blockedReason": null,
+              "passRate": 0.2908,
+              "counts": {
+                "passed": 1454,
+                "breached": 3543,
+                "unfinished": 3
+              },
+              "meanTerminalNetPnl": -138.069365994338,
+              "meanEvaluationFee": 70,
+              "meanAccountCommissions": 130.252,
+              "meanExternalHedgePnl": null,
+              "meanExternalHedgeCost": null,
+              "meanPreFundingExternalCashFlow": -70,
+              "fundedPayout": {
+                "observations": 1454,
+                "firstPayouts": 484,
+                "probabilityPerEvaluation": 0.0968,
+                "probabilityGivenPass": 0.3328748280605227,
+                "meanUsdPerEvaluation": 90.8089183181495
+              },
+              "combinedEconomics": {
+                "meanNetUsdPerEvaluation": 20.808918318149495,
+                "cashFlowEquation": "first hypothetical payout minus initial evaluation fee"
+              }
+            },
+            {
+              "id": "alternate-timing",
+              "requirements": {
+                "accountCount": 1,
+                "simulatedStartingCapitalUsd": 25000,
+                "assumedEvaluationFeesUsd": 70,
+                "externalLeg": false,
+                "externalRequiredCapitalUsd": null,
+                "genericPermissionRequired": false,
+                "measures": [
+                  "evaluation-passage",
+                  "simulated-account-net-pnl",
+                  "evaluation-fees"
+                ]
+              },
+              "status": "simulated",
+              "blockedReason": null,
+              "passRate": 0.2748,
+              "counts": {
+                "passed": 1374,
+                "breached": 3401,
+                "unfinished": 225
+              },
+              "meanTerminalNetPnl": -127.07572112147454,
+              "meanEvaluationFee": 70,
+              "meanAccountCommissions": 127.894,
+              "meanExternalHedgePnl": null,
+              "meanExternalHedgeCost": null,
+              "meanPreFundingExternalCashFlow": -70,
+              "fundedPayout": {
+                "observations": 1374,
+                "firstPayouts": 265,
+                "probabilityPerEvaluation": 0.053,
+                "probabilityGivenPass": 0.19286754002911208,
+                "meanUsdPerEvaluation": 49.6683352046708
+              },
+              "combinedEconomics": {
+                "meanNetUsdPerEvaluation": -20.331664795329207,
+                "cashFlowEquation": "first hypothetical payout minus initial evaluation fee"
+              }
+            },
+            {
+              "id": "cash-hedge",
+              "requirements": {
+                "accountCount": 1,
+                "simulatedStartingCapitalUsd": 25000,
+                "assumedEvaluationFeesUsd": 70,
+                "externalLeg": true,
+                "externalRequiredCapitalUsd": null,
+                "genericPermissionRequired": true,
+                "measures": [
+                  "evaluation-passage",
+                  "simulated-account-net-pnl",
+                  "evaluation-fees",
+                  "hypothetical-external-leg-net-pnl"
+                ]
+              },
+              "status": "simulated",
+              "blockedReason": null,
+              "passRate": 0.2908,
+              "counts": {
+                "passed": 1454,
+                "breached": 3543,
+                "unfinished": 3
+              },
+              "meanTerminalNetPnl": -138.069365994338,
+              "meanEvaluationFee": 70,
+              "meanAccountCommissions": 130.252,
+              "meanExternalHedgePnl": -122.43463400566226,
+              "meanExternalHedgeCost": 130.252,
+              "meanPreFundingExternalCashFlow": -192.43463400566228,
+              "fundedPayout": null,
+              "combinedEconomics": null
+            },
+            {
+              "id": "paired-evaluations",
+              "requirements": {
+                "accountCount": 2,
+                "simulatedStartingCapitalUsd": 50000,
+                "assumedEvaluationFeesUsd": 140,
+                "externalLeg": false,
+                "externalRequiredCapitalUsd": null,
+                "genericPermissionRequired": true,
+                "measures": [
+                  "evaluation-passage",
+                  "simulated-account-net-pnl",
+                  "evaluation-fees"
+                ]
+              },
+              "status": "simulated",
+              "blockedReason": null,
+              "passRate": 0.5872,
+              "counts": {
+                "passed": 2936,
+                "breached": 2060,
+                "unfinished": 4
+              },
+              "meanTerminalNetPnl": -261.2486646312696,
+              "meanEvaluationFee": 140,
+              "meanAccountCommissions": 260.57,
+              "meanExternalHedgePnl": null,
+              "meanExternalHedgeCost": null,
+              "meanPreFundingExternalCashFlow": -140,
+              "fundedPayout": null,
+              "combinedEconomics": null
+            },
+            {
+              "id": "paired-alternating",
+              "requirements": {
+                "accountCount": 2,
+                "simulatedStartingCapitalUsd": 50000,
+                "assumedEvaluationFeesUsd": 140,
+                "externalLeg": false,
+                "externalRequiredCapitalUsd": null,
+                "genericPermissionRequired": true,
+                "measures": [
+                  "evaluation-passage",
+                  "simulated-account-net-pnl",
+                  "evaluation-fees"
+                ]
+              },
+              "status": "simulated",
+              "blockedReason": null,
+              "passRate": 0.4778,
+              "counts": {
+                "passed": 2389,
+                "breached": 2307,
+                "unfinished": 304
+              },
+              "meanTerminalNetPnl": -240.58153391338396,
+              "meanEvaluationFee": 140,
+              "meanAccountCommissions": 254.466,
+              "meanExternalHedgePnl": null,
+              "meanExternalHedgeCost": null,
+              "meanPreFundingExternalCashFlow": -140,
+              "fundedPayout": null,
+              "combinedEconomics": null
+            }
+          ],
+          "pairedComparisons": [
+            {
+              "against": "directional",
+              "id": "alternate-timing",
+              "passRateDelta": -0.016,
+              "standardError": 0.006954025574754444
+            },
+            {
+              "against": "directional",
+              "id": "cash-hedge",
+              "passRateDelta": 0,
+              "standardError": 0
+            },
+            {
+              "against": "directional",
+              "id": "paired-evaluations",
+              "passRateDelta": 0.2964,
+              "standardError": 0.006458928049630996
+            },
+            {
+              "against": "directional",
+              "id": "paired-alternating",
+              "passRateDelta": 0.187,
+              "standardError": 0.008963384877025573
+            }
+          ]
+        }
+      }
+    },
+    {
+      "label": "Dérive positive",
+      "results": {
+        "unknown": {
+          "schemaVersion": 1,
+          "simulation": {
+            "synthetic": true,
+            "model": "iid-daily-Gaussian-dollar-shocks",
+            "seed": 203,
+            "paths": 5000,
+            "days": 60,
+            "initial": 25000,
+            "fee": 70,
+            "commissionBpsPerActiveDay": 4,
+            "volatility": 0.012,
+            "drift": 0.001,
+            "policy": "unknown",
+            "currency": "USD",
+            "paired": true
+          },
+          "evaluation": {
+            "target": 0.05,
+            "buffer": 0.04,
+            "floor": "eod-trailing",
+            "granularity": "observed-net-equity-samples",
+            "sessionBoundary": "UTC",
+            "payoutModel": "hypothetical-first-withdrawal-only",
+            "fundedAssumptions": {
+              "eligibleScenarios": [
+                "directional",
+                "alternate-timing"
+              ],
+              "freshAccount": true,
+              "maxDays": 20,
+              "targetFraction": 0.04,
+              "targetUsd": 1000,
+              "fixedLossFraction": 0.04,
+              "traderShare": 0.8,
+              "extraContractFeesUsd": 0,
+              "refund": false,
+              "reset": false,
+              "market": "independent future paired synthetic shocks",
+              "tradingCommission": "same as evaluation per active day; already netted in funded PnL"
+            },
+            "pairSuccessDefinition": "at-least-one-evaluation-passes; two fees and independent stopping on shared tape",
+            "externalOffset": "hypothetical-only; same magnitude opposite gross mark with same prorated daily cost; no execution or provider validation",
+            "accountPnl": "simulated account marks, not withdrawable; excluded from pre-funding cash flow"
+          },
+          "scenarios": [
+            {
+              "id": "directional",
+              "requirements": {
+                "accountCount": 1,
+                "simulatedStartingCapitalUsd": 25000,
+                "assumedEvaluationFeesUsd": 70,
+                "externalLeg": false,
+                "externalRequiredCapitalUsd": null,
+                "genericPermissionRequired": false,
+                "measures": [
+                  "evaluation-passage",
+                  "simulated-account-net-pnl",
+                  "evaluation-fees"
+                ]
+              },
+              "status": "simulated",
+              "blockedReason": null,
+              "passRate": 0.422,
+              "counts": {
+                "passed": 2110,
+                "breached": 2889,
+                "unfinished": 1
+              },
+              "meanTerminalNetPnl": 183.66144314927092,
+              "meanEvaluationFee": 70,
+              "meanAccountCommissions": 134.516,
+              "meanExternalHedgePnl": null,
+              "meanExternalHedgeCost": null,
+              "meanPreFundingExternalCashFlow": -70,
+              "fundedPayout": {
+                "observations": 2110,
+                "firstPayouts": 973,
+                "probabilityPerEvaluation": 0.1946,
+                "probabilityGivenPass": 0.4611374407582938,
+                "meanUsdPerEvaluation": 182.90713628118675
+              },
+              "combinedEconomics": {
+                "meanNetUsdPerEvaluation": 112.90713628118674,
+                "cashFlowEquation": "first hypothetical payout minus initial evaluation fee"
+              }
+            },
+            {
+              "id": "alternate-timing",
+              "requirements": {
+                "accountCount": 1,
+                "simulatedStartingCapitalUsd": 25000,
+                "assumedEvaluationFeesUsd": 70,
+                "externalLeg": false,
+                "externalRequiredCapitalUsd": null,
+                "genericPermissionRequired": false,
+                "measures": [
+                  "evaluation-passage",
+                  "simulated-account-net-pnl",
+                  "evaluation-fees"
+                ]
+              },
+              "status": "simulated",
+              "blockedReason": null,
+              "passRate": 0.4082,
+              "counts": {
+                "passed": 2041,
+                "breached": 2708,
+                "unfinished": 251
+              },
+              "meanTerminalNetPnl": 203.27349071314836,
+              "meanEvaluationFee": 70,
+              "meanAccountCommissions": 131.724,
+              "meanExternalHedgePnl": null,
+              "meanExternalHedgeCost": null,
+              "meanPreFundingExternalCashFlow": -70,
+              "fundedPayout": {
+                "observations": 2041,
+                "firstPayouts": 550,
+                "probabilityPerEvaluation": 0.11,
+                "probabilityGivenPass": 0.2694757471827536,
+                "meanUsdPerEvaluation": 103.88678386845112
+              },
+              "combinedEconomics": {
+                "meanNetUsdPerEvaluation": 33.886783868451126,
+                "cashFlowEquation": "first hypothetical payout minus initial evaluation fee"
+              }
+            },
+            {
+              "id": "cash-hedge",
+              "requirements": {
+                "accountCount": 1,
+                "simulatedStartingCapitalUsd": 25000,
+                "assumedEvaluationFeesUsd": 70,
+                "externalLeg": true,
+                "externalRequiredCapitalUsd": null,
+                "genericPermissionRequired": true,
+                "measures": [
+                  "evaluation-passage",
+                  "simulated-account-net-pnl",
+                  "evaluation-fees",
+                  "hypothetical-external-leg-net-pnl"
+                ]
+              },
+              "status": "blocked",
+              "blockedReason": "permission-unverified",
+              "passRate": null,
+              "counts": null,
+              "meanTerminalNetPnl": null,
+              "meanEvaluationFee": null,
+              "meanAccountCommissions": null,
+              "meanExternalHedgePnl": null,
+              "meanExternalHedgeCost": null,
+              "meanPreFundingExternalCashFlow": null,
+              "fundedPayout": null,
+              "combinedEconomics": null
+            },
+            {
+              "id": "paired-evaluations",
+              "requirements": {
+                "accountCount": 2,
+                "simulatedStartingCapitalUsd": 50000,
+                "assumedEvaluationFeesUsd": 140,
+                "externalLeg": false,
+                "externalRequiredCapitalUsd": null,
+                "genericPermissionRequired": true,
+                "measures": [
+                  "evaluation-passage",
+                  "simulated-account-net-pnl",
+                  "evaluation-fees"
+                ]
+              },
+              "status": "blocked",
+              "blockedReason": "permission-unverified",
+              "passRate": null,
+              "counts": null,
+              "meanTerminalNetPnl": null,
+              "meanEvaluationFee": null,
+              "meanAccountCommissions": null,
+              "meanExternalHedgePnl": null,
+              "meanExternalHedgeCost": null,
+              "meanPreFundingExternalCashFlow": null,
+              "fundedPayout": null,
+              "combinedEconomics": null
+            },
+            {
+              "id": "paired-alternating",
+              "requirements": {
+                "accountCount": 2,
+                "simulatedStartingCapitalUsd": 50000,
+                "assumedEvaluationFeesUsd": 140,
+                "externalLeg": false,
+                "externalRequiredCapitalUsd": null,
+                "genericPermissionRequired": true,
+                "measures": [
+                  "evaluation-passage",
+                  "simulated-account-net-pnl",
+                  "evaluation-fees"
+                ]
+              },
+              "status": "blocked",
+              "blockedReason": "permission-unverified",
+              "passRate": null,
+              "counts": null,
+              "meanTerminalNetPnl": null,
+              "meanEvaluationFee": null,
+              "meanAccountCommissions": null,
+              "meanExternalHedgePnl": null,
+              "meanExternalHedgeCost": null,
+              "meanPreFundingExternalCashFlow": null,
+              "fundedPayout": null,
+              "combinedEconomics": null
+            }
+          ],
+          "pairedComparisons": [
+            {
+              "against": "directional",
+              "id": "alternate-timing",
+              "passRateDelta": -0.0138,
+              "standardError": 0.007637642222292371
+            }
+          ]
+        },
+        "prohibits": {
+          "schemaVersion": 1,
+          "simulation": {
+            "synthetic": true,
+            "model": "iid-daily-Gaussian-dollar-shocks",
+            "seed": 203,
+            "paths": 5000,
+            "days": 60,
+            "initial": 25000,
+            "fee": 70,
+            "commissionBpsPerActiveDay": 4,
+            "volatility": 0.012,
+            "drift": 0.001,
+            "policy": "prohibits",
+            "currency": "USD",
+            "paired": true
+          },
+          "evaluation": {
+            "target": 0.05,
+            "buffer": 0.04,
+            "floor": "eod-trailing",
+            "granularity": "observed-net-equity-samples",
+            "sessionBoundary": "UTC",
+            "payoutModel": "hypothetical-first-withdrawal-only",
+            "fundedAssumptions": {
+              "eligibleScenarios": [
+                "directional",
+                "alternate-timing"
+              ],
+              "freshAccount": true,
+              "maxDays": 20,
+              "targetFraction": 0.04,
+              "targetUsd": 1000,
+              "fixedLossFraction": 0.04,
+              "traderShare": 0.8,
+              "extraContractFeesUsd": 0,
+              "refund": false,
+              "reset": false,
+              "market": "independent future paired synthetic shocks",
+              "tradingCommission": "same as evaluation per active day; already netted in funded PnL"
+            },
+            "pairSuccessDefinition": "at-least-one-evaluation-passes; two fees and independent stopping on shared tape",
+            "externalOffset": "hypothetical-only; same magnitude opposite gross mark with same prorated daily cost; no execution or provider validation",
+            "accountPnl": "simulated account marks, not withdrawable; excluded from pre-funding cash flow"
+          },
+          "scenarios": [
+            {
+              "id": "directional",
+              "requirements": {
+                "accountCount": 1,
+                "simulatedStartingCapitalUsd": 25000,
+                "assumedEvaluationFeesUsd": 70,
+                "externalLeg": false,
+                "externalRequiredCapitalUsd": null,
+                "genericPermissionRequired": false,
+                "measures": [
+                  "evaluation-passage",
+                  "simulated-account-net-pnl",
+                  "evaluation-fees"
+                ]
+              },
+              "status": "simulated",
+              "blockedReason": null,
+              "passRate": 0.422,
+              "counts": {
+                "passed": 2110,
+                "breached": 2889,
+                "unfinished": 1
+              },
+              "meanTerminalNetPnl": 183.66144314927092,
+              "meanEvaluationFee": 70,
+              "meanAccountCommissions": 134.516,
+              "meanExternalHedgePnl": null,
+              "meanExternalHedgeCost": null,
+              "meanPreFundingExternalCashFlow": -70,
+              "fundedPayout": {
+                "observations": 2110,
+                "firstPayouts": 973,
+                "probabilityPerEvaluation": 0.1946,
+                "probabilityGivenPass": 0.4611374407582938,
+                "meanUsdPerEvaluation": 182.90713628118675
+              },
+              "combinedEconomics": {
+                "meanNetUsdPerEvaluation": 112.90713628118674,
+                "cashFlowEquation": "first hypothetical payout minus initial evaluation fee"
+              }
+            },
+            {
+              "id": "alternate-timing",
+              "requirements": {
+                "accountCount": 1,
+                "simulatedStartingCapitalUsd": 25000,
+                "assumedEvaluationFeesUsd": 70,
+                "externalLeg": false,
+                "externalRequiredCapitalUsd": null,
+                "genericPermissionRequired": false,
+                "measures": [
+                  "evaluation-passage",
+                  "simulated-account-net-pnl",
+                  "evaluation-fees"
+                ]
+              },
+              "status": "simulated",
+              "blockedReason": null,
+              "passRate": 0.4082,
+              "counts": {
+                "passed": 2041,
+                "breached": 2708,
+                "unfinished": 251
+              },
+              "meanTerminalNetPnl": 203.27349071314836,
+              "meanEvaluationFee": 70,
+              "meanAccountCommissions": 131.724,
+              "meanExternalHedgePnl": null,
+              "meanExternalHedgeCost": null,
+              "meanPreFundingExternalCashFlow": -70,
+              "fundedPayout": {
+                "observations": 2041,
+                "firstPayouts": 550,
+                "probabilityPerEvaluation": 0.11,
+                "probabilityGivenPass": 0.2694757471827536,
+                "meanUsdPerEvaluation": 103.88678386845112
+              },
+              "combinedEconomics": {
+                "meanNetUsdPerEvaluation": 33.886783868451126,
+                "cashFlowEquation": "first hypothetical payout minus initial evaluation fee"
+              }
+            },
+            {
+              "id": "cash-hedge",
+              "requirements": {
+                "accountCount": 1,
+                "simulatedStartingCapitalUsd": 25000,
+                "assumedEvaluationFeesUsd": 70,
+                "externalLeg": true,
+                "externalRequiredCapitalUsd": null,
+                "genericPermissionRequired": true,
+                "measures": [
+                  "evaluation-passage",
+                  "simulated-account-net-pnl",
+                  "evaluation-fees",
+                  "hypothetical-external-leg-net-pnl"
+                ]
+              },
+              "status": "blocked",
+              "blockedReason": "policy-prohibits",
+              "passRate": null,
+              "counts": null,
+              "meanTerminalNetPnl": null,
+              "meanEvaluationFee": null,
+              "meanAccountCommissions": null,
+              "meanExternalHedgePnl": null,
+              "meanExternalHedgeCost": null,
+              "meanPreFundingExternalCashFlow": null,
+              "fundedPayout": null,
+              "combinedEconomics": null
+            },
+            {
+              "id": "paired-evaluations",
+              "requirements": {
+                "accountCount": 2,
+                "simulatedStartingCapitalUsd": 50000,
+                "assumedEvaluationFeesUsd": 140,
+                "externalLeg": false,
+                "externalRequiredCapitalUsd": null,
+                "genericPermissionRequired": true,
+                "measures": [
+                  "evaluation-passage",
+                  "simulated-account-net-pnl",
+                  "evaluation-fees"
+                ]
+              },
+              "status": "blocked",
+              "blockedReason": "policy-prohibits",
+              "passRate": null,
+              "counts": null,
+              "meanTerminalNetPnl": null,
+              "meanEvaluationFee": null,
+              "meanAccountCommissions": null,
+              "meanExternalHedgePnl": null,
+              "meanExternalHedgeCost": null,
+              "meanPreFundingExternalCashFlow": null,
+              "fundedPayout": null,
+              "combinedEconomics": null
+            },
+            {
+              "id": "paired-alternating",
+              "requirements": {
+                "accountCount": 2,
+                "simulatedStartingCapitalUsd": 50000,
+                "assumedEvaluationFeesUsd": 140,
+                "externalLeg": false,
+                "externalRequiredCapitalUsd": null,
+                "genericPermissionRequired": true,
+                "measures": [
+                  "evaluation-passage",
+                  "simulated-account-net-pnl",
+                  "evaluation-fees"
+                ]
+              },
+              "status": "blocked",
+              "blockedReason": "policy-prohibits",
+              "passRate": null,
+              "counts": null,
+              "meanTerminalNetPnl": null,
+              "meanEvaluationFee": null,
+              "meanAccountCommissions": null,
+              "meanExternalHedgePnl": null,
+              "meanExternalHedgeCost": null,
+              "meanPreFundingExternalCashFlow": null,
+              "fundedPayout": null,
+              "combinedEconomics": null
+            }
+          ],
+          "pairedComparisons": [
+            {
+              "against": "directional",
+              "id": "alternate-timing",
+              "passRateDelta": -0.0138,
+              "standardError": 0.007637642222292371
+            }
+          ]
+        },
+        "hypothetical-permits": {
+          "schemaVersion": 1,
+          "simulation": {
+            "synthetic": true,
+            "model": "iid-daily-Gaussian-dollar-shocks",
+            "seed": 203,
+            "paths": 5000,
+            "days": 60,
+            "initial": 25000,
+            "fee": 70,
+            "commissionBpsPerActiveDay": 4,
+            "volatility": 0.012,
+            "drift": 0.001,
+            "policy": "hypothetical-permits",
+            "currency": "USD",
+            "paired": true
+          },
+          "evaluation": {
+            "target": 0.05,
+            "buffer": 0.04,
+            "floor": "eod-trailing",
+            "granularity": "observed-net-equity-samples",
+            "sessionBoundary": "UTC",
+            "payoutModel": "hypothetical-first-withdrawal-only",
+            "fundedAssumptions": {
+              "eligibleScenarios": [
+                "directional",
+                "alternate-timing"
+              ],
+              "freshAccount": true,
+              "maxDays": 20,
+              "targetFraction": 0.04,
+              "targetUsd": 1000,
+              "fixedLossFraction": 0.04,
+              "traderShare": 0.8,
+              "extraContractFeesUsd": 0,
+              "refund": false,
+              "reset": false,
+              "market": "independent future paired synthetic shocks",
+              "tradingCommission": "same as evaluation per active day; already netted in funded PnL"
+            },
+            "pairSuccessDefinition": "at-least-one-evaluation-passes; two fees and independent stopping on shared tape",
+            "externalOffset": "hypothetical-only; same magnitude opposite gross mark with same prorated daily cost; no execution or provider validation",
+            "accountPnl": "simulated account marks, not withdrawable; excluded from pre-funding cash flow"
+          },
+          "scenarios": [
+            {
+              "id": "directional",
+              "requirements": {
+                "accountCount": 1,
+                "simulatedStartingCapitalUsd": 25000,
+                "assumedEvaluationFeesUsd": 70,
+                "externalLeg": false,
+                "externalRequiredCapitalUsd": null,
+                "genericPermissionRequired": false,
+                "measures": [
+                  "evaluation-passage",
+                  "simulated-account-net-pnl",
+                  "evaluation-fees"
+                ]
+              },
+              "status": "simulated",
+              "blockedReason": null,
+              "passRate": 0.422,
+              "counts": {
+                "passed": 2110,
+                "breached": 2889,
+                "unfinished": 1
+              },
+              "meanTerminalNetPnl": 183.66144314927092,
+              "meanEvaluationFee": 70,
+              "meanAccountCommissions": 134.516,
+              "meanExternalHedgePnl": null,
+              "meanExternalHedgeCost": null,
+              "meanPreFundingExternalCashFlow": -70,
+              "fundedPayout": {
+                "observations": 2110,
+                "firstPayouts": 973,
+                "probabilityPerEvaluation": 0.1946,
+                "probabilityGivenPass": 0.4611374407582938,
+                "meanUsdPerEvaluation": 182.90713628118675
+              },
+              "combinedEconomics": {
+                "meanNetUsdPerEvaluation": 112.90713628118674,
+                "cashFlowEquation": "first hypothetical payout minus initial evaluation fee"
+              }
+            },
+            {
+              "id": "alternate-timing",
+              "requirements": {
+                "accountCount": 1,
+                "simulatedStartingCapitalUsd": 25000,
+                "assumedEvaluationFeesUsd": 70,
+                "externalLeg": false,
+                "externalRequiredCapitalUsd": null,
+                "genericPermissionRequired": false,
+                "measures": [
+                  "evaluation-passage",
+                  "simulated-account-net-pnl",
+                  "evaluation-fees"
+                ]
+              },
+              "status": "simulated",
+              "blockedReason": null,
+              "passRate": 0.4082,
+              "counts": {
+                "passed": 2041,
+                "breached": 2708,
+                "unfinished": 251
+              },
+              "meanTerminalNetPnl": 203.27349071314836,
+              "meanEvaluationFee": 70,
+              "meanAccountCommissions": 131.724,
+              "meanExternalHedgePnl": null,
+              "meanExternalHedgeCost": null,
+              "meanPreFundingExternalCashFlow": -70,
+              "fundedPayout": {
+                "observations": 2041,
+                "firstPayouts": 550,
+                "probabilityPerEvaluation": 0.11,
+                "probabilityGivenPass": 0.2694757471827536,
+                "meanUsdPerEvaluation": 103.88678386845112
+              },
+              "combinedEconomics": {
+                "meanNetUsdPerEvaluation": 33.886783868451126,
+                "cashFlowEquation": "first hypothetical payout minus initial evaluation fee"
+              }
+            },
+            {
+              "id": "cash-hedge",
+              "requirements": {
+                "accountCount": 1,
+                "simulatedStartingCapitalUsd": 25000,
+                "assumedEvaluationFeesUsd": 70,
+                "externalLeg": true,
+                "externalRequiredCapitalUsd": null,
+                "genericPermissionRequired": true,
+                "measures": [
+                  "evaluation-passage",
+                  "simulated-account-net-pnl",
+                  "evaluation-fees",
+                  "hypothetical-external-leg-net-pnl"
+                ]
+              },
+              "status": "simulated",
+              "blockedReason": null,
+              "passRate": 0.422,
+              "counts": {
+                "passed": 2110,
+                "breached": 2889,
+                "unfinished": 1
+              },
+              "meanTerminalNetPnl": 183.66144314927092,
+              "meanEvaluationFee": 70,
+              "meanAccountCommissions": 134.516,
+              "meanExternalHedgePnl": -452.69344314927076,
+              "meanExternalHedgeCost": 134.516,
+              "meanPreFundingExternalCashFlow": -522.6934431492708,
+              "fundedPayout": null,
+              "combinedEconomics": null
+            },
+            {
+              "id": "paired-evaluations",
+              "requirements": {
+                "accountCount": 2,
+                "simulatedStartingCapitalUsd": 50000,
+                "assumedEvaluationFeesUsd": 140,
+                "externalLeg": false,
+                "externalRequiredCapitalUsd": null,
+                "genericPermissionRequired": true,
+                "measures": [
+                  "evaluation-passage",
+                  "simulated-account-net-pnl",
+                  "evaluation-fees"
+                ]
+              },
+              "status": "simulated",
+              "blockedReason": null,
+              "passRate": 0.6052,
+              "counts": {
+                "passed": 3026,
+                "breached": 1970,
+                "unfinished": 4
+              },
+              "meanTerminalNetPnl": -228.06833988420846,
+              "meanEvaluationFee": 140,
+              "meanAccountCommissions": 256.318,
+              "meanExternalHedgePnl": null,
+              "meanExternalHedgeCost": null,
+              "meanPreFundingExternalCashFlow": -140,
+              "fundedPayout": null,
+              "combinedEconomics": null
+            },
+            {
+              "id": "paired-alternating",
+              "requirements": {
+                "accountCount": 2,
+                "simulatedStartingCapitalUsd": 50000,
+                "assumedEvaluationFeesUsd": 140,
+                "externalLeg": false,
+                "externalRequiredCapitalUsd": null,
+                "genericPermissionRequired": true,
+                "measures": [
+                  "evaluation-passage",
+                  "simulated-account-net-pnl",
+                  "evaluation-fees"
+                ]
+              },
+              "status": "simulated",
+              "blockedReason": null,
+              "passRate": 0.5062,
+              "counts": {
+                "passed": 2531,
+                "breached": 2177,
+                "unfinished": 292
+              },
+              "meanTerminalNetPnl": -210.05134892895072,
+              "meanEvaluationFee": 140,
+              "meanAccountCommissions": 250.42,
+              "meanExternalHedgePnl": null,
+              "meanExternalHedgeCost": null,
+              "meanPreFundingExternalCashFlow": -140,
+              "fundedPayout": null,
+              "combinedEconomics": null
+            }
+          ],
+          "pairedComparisons": [
+            {
+              "against": "directional",
+              "id": "alternate-timing",
+              "passRateDelta": -0.0138,
+              "standardError": 0.007637642222292371
+            },
+            {
+              "against": "directional",
+              "id": "cash-hedge",
+              "passRateDelta": 0,
+              "standardError": 0
+            },
+            {
+              "against": "directional",
+              "id": "paired-evaluations",
+              "passRateDelta": 0.1832,
+              "standardError": 0.005471155152958244
+            },
+            {
+              "against": "directional",
+              "id": "paired-alternating",
+              "passRateDelta": 0.0842,
+              "standardError": 0.008690061877517733
+            }
+          ]
+        }
+      }
+    },
+    {
+      "label": "Volatilité élevée",
+      "results": {
+        "unknown": {
+          "schemaVersion": 1,
+          "simulation": {
+            "synthetic": true,
+            "model": "iid-daily-Gaussian-dollar-shocks",
+            "seed": 203,
+            "paths": 5000,
+            "days": 60,
+            "initial": 25000,
+            "fee": 70,
+            "commissionBpsPerActiveDay": 4,
+            "volatility": 0.025,
+            "drift": 0,
+            "policy": "unknown",
+            "currency": "USD",
+            "paired": true
+          },
+          "evaluation": {
+            "target": 0.05,
+            "buffer": 0.04,
+            "floor": "eod-trailing",
+            "granularity": "observed-net-equity-samples",
+            "sessionBoundary": "UTC",
+            "payoutModel": "hypothetical-first-withdrawal-only",
+            "fundedAssumptions": {
+              "eligibleScenarios": [
+                "directional",
+                "alternate-timing"
+              ],
+              "freshAccount": true,
+              "maxDays": 20,
+              "targetFraction": 0.04,
+              "targetUsd": 1000,
+              "fixedLossFraction": 0.04,
+              "traderShare": 0.8,
+              "extraContractFeesUsd": 0,
+              "refund": false,
+              "reset": false,
+              "market": "independent future paired synthetic shocks",
+              "tradingCommission": "same as evaluation per active day; already netted in funded PnL"
+            },
+            "pairSuccessDefinition": "at-least-one-evaluation-passes; two fees and independent stopping on shared tape",
+            "externalOffset": "hypothetical-only; same magnitude opposite gross mark with same prorated daily cost; no execution or provider validation",
+            "accountPnl": "simulated account marks, not withdrawable; excluded from pre-funding cash flow"
+          },
+          "scenarios": [
+            {
+              "id": "directional",
+              "requirements": {
+                "accountCount": 1,
+                "simulatedStartingCapitalUsd": 25000,
+                "assumedEvaluationFeesUsd": 70,
+                "externalLeg": false,
+                "externalRequiredCapitalUsd": null,
+                "genericPermissionRequired": false,
+                "measures": [
+                  "evaluation-passage",
+                  "simulated-account-net-pnl",
+                  "evaluation-fees"
+                ]
+              },
+              "status": "simulated",
+              "blockedReason": null,
+              "passRate": 0.3616,
+              "counts": {
+                "passed": 1808,
+                "breached": 3192,
+                "unfinished": 0
+              },
+              "meanTerminalNetPnl": -64.39941960249124,
+              "meanEvaluationFee": 70,
+              "meanAccountCommissions": 47.652,
+              "meanExternalHedgePnl": null,
+              "meanExternalHedgeCost": null,
+              "meanPreFundingExternalCashFlow": -70,
+              "fundedPayout": {
+                "observations": 1808,
+                "firstPayouts": 879,
+                "probabilityPerEvaluation": 0.1758,
+                "probabilityGivenPass": 0.48617256637168144,
+                "meanUsdPerEvaluation": 192.01310018132887
+              },
+              "combinedEconomics": {
+                "meanNetUsdPerEvaluation": 122.01310018132885,
+                "cashFlowEquation": "first hypothetical payout minus initial evaluation fee"
+              }
+            },
+            {
+              "id": "alternate-timing",
+              "requirements": {
+                "accountCount": 1,
+                "simulatedStartingCapitalUsd": 25000,
+                "assumedEvaluationFeesUsd": 70,
+                "externalLeg": false,
+                "externalRequiredCapitalUsd": null,
+                "genericPermissionRequired": false,
+                "measures": [
+                  "evaluation-passage",
+                  "simulated-account-net-pnl",
+                  "evaluation-fees"
+                ]
+              },
+              "status": "simulated",
+              "blockedReason": null,
+              "passRate": 0.3684,
+              "counts": {
+                "passed": 1842,
+                "breached": 3158,
+                "unfinished": 0
+              },
+              "meanTerminalNetPnl": -51.92507507076038,
+              "meanEvaluationFee": 70,
+              "meanAccountCommissions": 47.06,
+              "meanExternalHedgePnl": null,
+              "meanExternalHedgeCost": null,
+              "meanPreFundingExternalCashFlow": -70,
+              "fundedPayout": {
+                "observations": 1842,
+                "firstPayouts": 829,
+                "probabilityPerEvaluation": 0.1658,
+                "probabilityGivenPass": 0.4500542888165038,
+                "meanUsdPerEvaluation": 179.3314585194764
+              },
+              "combinedEconomics": {
+                "meanNetUsdPerEvaluation": 109.3314585194764,
+                "cashFlowEquation": "first hypothetical payout minus initial evaluation fee"
+              }
+            },
+            {
+              "id": "cash-hedge",
+              "requirements": {
+                "accountCount": 1,
+                "simulatedStartingCapitalUsd": 25000,
+                "assumedEvaluationFeesUsd": 70,
+                "externalLeg": true,
+                "externalRequiredCapitalUsd": null,
+                "genericPermissionRequired": true,
+                "measures": [
+                  "evaluation-passage",
+                  "simulated-account-net-pnl",
+                  "evaluation-fees",
+                  "hypothetical-external-leg-net-pnl"
+                ]
+              },
+              "status": "blocked",
+              "blockedReason": "permission-unverified",
+              "passRate": null,
+              "counts": null,
+              "meanTerminalNetPnl": null,
+              "meanEvaluationFee": null,
+              "meanAccountCommissions": null,
+              "meanExternalHedgePnl": null,
+              "meanExternalHedgeCost": null,
+              "meanPreFundingExternalCashFlow": null,
+              "fundedPayout": null,
+              "combinedEconomics": null
+            },
+            {
+              "id": "paired-evaluations",
+              "requirements": {
+                "accountCount": 2,
+                "simulatedStartingCapitalUsd": 50000,
+                "assumedEvaluationFeesUsd": 140,
+                "externalLeg": false,
+                "externalRequiredCapitalUsd": null,
+                "genericPermissionRequired": true,
+                "measures": [
+                  "evaluation-passage",
+                  "simulated-account-net-pnl",
+                  "evaluation-fees"
+                ]
+              },
+              "status": "blocked",
+              "blockedReason": "permission-unverified",
+              "passRate": null,
+              "counts": null,
+              "meanTerminalNetPnl": null,
+              "meanEvaluationFee": null,
+              "meanAccountCommissions": null,
+              "meanExternalHedgePnl": null,
+              "meanExternalHedgeCost": null,
+              "meanPreFundingExternalCashFlow": null,
+              "fundedPayout": null,
+              "combinedEconomics": null
+            },
+            {
+              "id": "paired-alternating",
+              "requirements": {
+                "accountCount": 2,
+                "simulatedStartingCapitalUsd": 50000,
+                "assumedEvaluationFeesUsd": 140,
+                "externalLeg": false,
+                "externalRequiredCapitalUsd": null,
+                "genericPermissionRequired": true,
+                "measures": [
+                  "evaluation-passage",
+                  "simulated-account-net-pnl",
+                  "evaluation-fees"
+                ]
+              },
+              "status": "blocked",
+              "blockedReason": "permission-unverified",
+              "passRate": null,
+              "counts": null,
+              "meanTerminalNetPnl": null,
+              "meanEvaluationFee": null,
+              "meanAccountCommissions": null,
+              "meanExternalHedgePnl": null,
+              "meanExternalHedgeCost": null,
+              "meanPreFundingExternalCashFlow": null,
+              "fundedPayout": null,
+              "combinedEconomics": null
+            }
+          ],
+          "pairedComparisons": [
+            {
+              "against": "directional",
+              "id": "alternate-timing",
+              "passRateDelta": 0.0068,
+              "standardError": 0.007211182443292229
+            }
+          ]
+        },
+        "prohibits": {
+          "schemaVersion": 1,
+          "simulation": {
+            "synthetic": true,
+            "model": "iid-daily-Gaussian-dollar-shocks",
+            "seed": 203,
+            "paths": 5000,
+            "days": 60,
+            "initial": 25000,
+            "fee": 70,
+            "commissionBpsPerActiveDay": 4,
+            "volatility": 0.025,
+            "drift": 0,
+            "policy": "prohibits",
+            "currency": "USD",
+            "paired": true
+          },
+          "evaluation": {
+            "target": 0.05,
+            "buffer": 0.04,
+            "floor": "eod-trailing",
+            "granularity": "observed-net-equity-samples",
+            "sessionBoundary": "UTC",
+            "payoutModel": "hypothetical-first-withdrawal-only",
+            "fundedAssumptions": {
+              "eligibleScenarios": [
+                "directional",
+                "alternate-timing"
+              ],
+              "freshAccount": true,
+              "maxDays": 20,
+              "targetFraction": 0.04,
+              "targetUsd": 1000,
+              "fixedLossFraction": 0.04,
+              "traderShare": 0.8,
+              "extraContractFeesUsd": 0,
+              "refund": false,
+              "reset": false,
+              "market": "independent future paired synthetic shocks",
+              "tradingCommission": "same as evaluation per active day; already netted in funded PnL"
+            },
+            "pairSuccessDefinition": "at-least-one-evaluation-passes; two fees and independent stopping on shared tape",
+            "externalOffset": "hypothetical-only; same magnitude opposite gross mark with same prorated daily cost; no execution or provider validation",
+            "accountPnl": "simulated account marks, not withdrawable; excluded from pre-funding cash flow"
+          },
+          "scenarios": [
+            {
+              "id": "directional",
+              "requirements": {
+                "accountCount": 1,
+                "simulatedStartingCapitalUsd": 25000,
+                "assumedEvaluationFeesUsd": 70,
+                "externalLeg": false,
+                "externalRequiredCapitalUsd": null,
+                "genericPermissionRequired": false,
+                "measures": [
+                  "evaluation-passage",
+                  "simulated-account-net-pnl",
+                  "evaluation-fees"
+                ]
+              },
+              "status": "simulated",
+              "blockedReason": null,
+              "passRate": 0.3616,
+              "counts": {
+                "passed": 1808,
+                "breached": 3192,
+                "unfinished": 0
+              },
+              "meanTerminalNetPnl": -64.39941960249124,
+              "meanEvaluationFee": 70,
+              "meanAccountCommissions": 47.652,
+              "meanExternalHedgePnl": null,
+              "meanExternalHedgeCost": null,
+              "meanPreFundingExternalCashFlow": -70,
+              "fundedPayout": {
+                "observations": 1808,
+                "firstPayouts": 879,
+                "probabilityPerEvaluation": 0.1758,
+                "probabilityGivenPass": 0.48617256637168144,
+                "meanUsdPerEvaluation": 192.01310018132887
+              },
+              "combinedEconomics": {
+                "meanNetUsdPerEvaluation": 122.01310018132885,
+                "cashFlowEquation": "first hypothetical payout minus initial evaluation fee"
+              }
+            },
+            {
+              "id": "alternate-timing",
+              "requirements": {
+                "accountCount": 1,
+                "simulatedStartingCapitalUsd": 25000,
+                "assumedEvaluationFeesUsd": 70,
+                "externalLeg": false,
+                "externalRequiredCapitalUsd": null,
+                "genericPermissionRequired": false,
+                "measures": [
+                  "evaluation-passage",
+                  "simulated-account-net-pnl",
+                  "evaluation-fees"
+                ]
+              },
+              "status": "simulated",
+              "blockedReason": null,
+              "passRate": 0.3684,
+              "counts": {
+                "passed": 1842,
+                "breached": 3158,
+                "unfinished": 0
+              },
+              "meanTerminalNetPnl": -51.92507507076038,
+              "meanEvaluationFee": 70,
+              "meanAccountCommissions": 47.06,
+              "meanExternalHedgePnl": null,
+              "meanExternalHedgeCost": null,
+              "meanPreFundingExternalCashFlow": -70,
+              "fundedPayout": {
+                "observations": 1842,
+                "firstPayouts": 829,
+                "probabilityPerEvaluation": 0.1658,
+                "probabilityGivenPass": 0.4500542888165038,
+                "meanUsdPerEvaluation": 179.3314585194764
+              },
+              "combinedEconomics": {
+                "meanNetUsdPerEvaluation": 109.3314585194764,
+                "cashFlowEquation": "first hypothetical payout minus initial evaluation fee"
+              }
+            },
+            {
+              "id": "cash-hedge",
+              "requirements": {
+                "accountCount": 1,
+                "simulatedStartingCapitalUsd": 25000,
+                "assumedEvaluationFeesUsd": 70,
+                "externalLeg": true,
+                "externalRequiredCapitalUsd": null,
+                "genericPermissionRequired": true,
+                "measures": [
+                  "evaluation-passage",
+                  "simulated-account-net-pnl",
+                  "evaluation-fees",
+                  "hypothetical-external-leg-net-pnl"
+                ]
+              },
+              "status": "blocked",
+              "blockedReason": "policy-prohibits",
+              "passRate": null,
+              "counts": null,
+              "meanTerminalNetPnl": null,
+              "meanEvaluationFee": null,
+              "meanAccountCommissions": null,
+              "meanExternalHedgePnl": null,
+              "meanExternalHedgeCost": null,
+              "meanPreFundingExternalCashFlow": null,
+              "fundedPayout": null,
+              "combinedEconomics": null
+            },
+            {
+              "id": "paired-evaluations",
+              "requirements": {
+                "accountCount": 2,
+                "simulatedStartingCapitalUsd": 50000,
+                "assumedEvaluationFeesUsd": 140,
+                "externalLeg": false,
+                "externalRequiredCapitalUsd": null,
+                "genericPermissionRequired": true,
+                "measures": [
+                  "evaluation-passage",
+                  "simulated-account-net-pnl",
+                  "evaluation-fees"
+                ]
+              },
+              "status": "blocked",
+              "blockedReason": "policy-prohibits",
+              "passRate": null,
+              "counts": null,
+              "meanTerminalNetPnl": null,
+              "meanEvaluationFee": null,
+              "meanAccountCommissions": null,
+              "meanExternalHedgePnl": null,
+              "meanExternalHedgeCost": null,
+              "meanPreFundingExternalCashFlow": null,
+              "fundedPayout": null,
+              "combinedEconomics": null
+            },
+            {
+              "id": "paired-alternating",
+              "requirements": {
+                "accountCount": 2,
+                "simulatedStartingCapitalUsd": 50000,
+                "assumedEvaluationFeesUsd": 140,
+                "externalLeg": false,
+                "externalRequiredCapitalUsd": null,
+                "genericPermissionRequired": true,
+                "measures": [
+                  "evaluation-passage",
+                  "simulated-account-net-pnl",
+                  "evaluation-fees"
+                ]
+              },
+              "status": "blocked",
+              "blockedReason": "policy-prohibits",
+              "passRate": null,
+              "counts": null,
+              "meanTerminalNetPnl": null,
+              "meanEvaluationFee": null,
+              "meanAccountCommissions": null,
+              "meanExternalHedgePnl": null,
+              "meanExternalHedgeCost": null,
+              "meanPreFundingExternalCashFlow": null,
+              "fundedPayout": null,
+              "combinedEconomics": null
+            }
+          ],
+          "pairedComparisons": [
+            {
+              "against": "directional",
+              "id": "alternate-timing",
+              "passRateDelta": 0.0068,
+              "standardError": 0.007211182443292229
+            }
+          ]
+        },
+        "hypothetical-permits": {
+          "schemaVersion": 1,
+          "simulation": {
+            "synthetic": true,
+            "model": "iid-daily-Gaussian-dollar-shocks",
+            "seed": 203,
+            "paths": 5000,
+            "days": 60,
+            "initial": 25000,
+            "fee": 70,
+            "commissionBpsPerActiveDay": 4,
+            "volatility": 0.025,
+            "drift": 0,
+            "policy": "hypothetical-permits",
+            "currency": "USD",
+            "paired": true
+          },
+          "evaluation": {
+            "target": 0.05,
+            "buffer": 0.04,
+            "floor": "eod-trailing",
+            "granularity": "observed-net-equity-samples",
+            "sessionBoundary": "UTC",
+            "payoutModel": "hypothetical-first-withdrawal-only",
+            "fundedAssumptions": {
+              "eligibleScenarios": [
+                "directional",
+                "alternate-timing"
+              ],
+              "freshAccount": true,
+              "maxDays": 20,
+              "targetFraction": 0.04,
+              "targetUsd": 1000,
+              "fixedLossFraction": 0.04,
+              "traderShare": 0.8,
+              "extraContractFeesUsd": 0,
+              "refund": false,
+              "reset": false,
+              "market": "independent future paired synthetic shocks",
+              "tradingCommission": "same as evaluation per active day; already netted in funded PnL"
+            },
+            "pairSuccessDefinition": "at-least-one-evaluation-passes; two fees and independent stopping on shared tape",
+            "externalOffset": "hypothetical-only; same magnitude opposite gross mark with same prorated daily cost; no execution or provider validation",
+            "accountPnl": "simulated account marks, not withdrawable; excluded from pre-funding cash flow"
+          },
+          "scenarios": [
+            {
+              "id": "directional",
+              "requirements": {
+                "accountCount": 1,
+                "simulatedStartingCapitalUsd": 25000,
+                "assumedEvaluationFeesUsd": 70,
+                "externalLeg": false,
+                "externalRequiredCapitalUsd": null,
+                "genericPermissionRequired": false,
+                "measures": [
+                  "evaluation-passage",
+                  "simulated-account-net-pnl",
+                  "evaluation-fees"
+                ]
+              },
+              "status": "simulated",
+              "blockedReason": null,
+              "passRate": 0.3616,
+              "counts": {
+                "passed": 1808,
+                "breached": 3192,
+                "unfinished": 0
+              },
+              "meanTerminalNetPnl": -64.39941960249124,
+              "meanEvaluationFee": 70,
+              "meanAccountCommissions": 47.652,
+              "meanExternalHedgePnl": null,
+              "meanExternalHedgeCost": null,
+              "meanPreFundingExternalCashFlow": -70,
+              "fundedPayout": {
+                "observations": 1808,
+                "firstPayouts": 879,
+                "probabilityPerEvaluation": 0.1758,
+                "probabilityGivenPass": 0.48617256637168144,
+                "meanUsdPerEvaluation": 192.01310018132887
+              },
+              "combinedEconomics": {
+                "meanNetUsdPerEvaluation": 122.01310018132885,
+                "cashFlowEquation": "first hypothetical payout minus initial evaluation fee"
+              }
+            },
+            {
+              "id": "alternate-timing",
+              "requirements": {
+                "accountCount": 1,
+                "simulatedStartingCapitalUsd": 25000,
+                "assumedEvaluationFeesUsd": 70,
+                "externalLeg": false,
+                "externalRequiredCapitalUsd": null,
+                "genericPermissionRequired": false,
+                "measures": [
+                  "evaluation-passage",
+                  "simulated-account-net-pnl",
+                  "evaluation-fees"
+                ]
+              },
+              "status": "simulated",
+              "blockedReason": null,
+              "passRate": 0.3684,
+              "counts": {
+                "passed": 1842,
+                "breached": 3158,
+                "unfinished": 0
+              },
+              "meanTerminalNetPnl": -51.92507507076038,
+              "meanEvaluationFee": 70,
+              "meanAccountCommissions": 47.06,
+              "meanExternalHedgePnl": null,
+              "meanExternalHedgeCost": null,
+              "meanPreFundingExternalCashFlow": -70,
+              "fundedPayout": {
+                "observations": 1842,
+                "firstPayouts": 829,
+                "probabilityPerEvaluation": 0.1658,
+                "probabilityGivenPass": 0.4500542888165038,
+                "meanUsdPerEvaluation": 179.3314585194764
+              },
+              "combinedEconomics": {
+                "meanNetUsdPerEvaluation": 109.3314585194764,
+                "cashFlowEquation": "first hypothetical payout minus initial evaluation fee"
+              }
+            },
+            {
+              "id": "cash-hedge",
+              "requirements": {
+                "accountCount": 1,
+                "simulatedStartingCapitalUsd": 25000,
+                "assumedEvaluationFeesUsd": 70,
+                "externalLeg": true,
+                "externalRequiredCapitalUsd": null,
+                "genericPermissionRequired": true,
+                "measures": [
+                  "evaluation-passage",
+                  "simulated-account-net-pnl",
+                  "evaluation-fees",
+                  "hypothetical-external-leg-net-pnl"
+                ]
+              },
+              "status": "simulated",
+              "blockedReason": null,
+              "passRate": 0.3616,
+              "counts": {
+                "passed": 1808,
+                "breached": 3192,
+                "unfinished": 0
+              },
+              "meanTerminalNetPnl": -64.39941960249124,
+              "meanEvaluationFee": 70,
+              "meanAccountCommissions": 47.652,
+              "meanExternalHedgePnl": -30.90458039750884,
+              "meanExternalHedgeCost": 47.652,
+              "meanPreFundingExternalCashFlow": -100.90458039750884,
+              "fundedPayout": null,
+              "combinedEconomics": null
+            },
+            {
+              "id": "paired-evaluations",
+              "requirements": {
+                "accountCount": 2,
+                "simulatedStartingCapitalUsd": 50000,
+                "assumedEvaluationFeesUsd": 140,
+                "externalLeg": false,
+                "externalRequiredCapitalUsd": null,
+                "genericPermissionRequired": true,
+                "measures": [
+                  "evaluation-passage",
+                  "simulated-account-net-pnl",
+                  "evaluation-fees"
+                ]
+              },
+              "status": "simulated",
+              "blockedReason": null,
+              "passRate": 0.7372,
+              "counts": {
+                "passed": 3686,
+                "breached": 1314,
+                "unfinished": 0
+              },
+              "meanTerminalNetPnl": -86.41662950840688,
+              "meanEvaluationFee": 140,
+              "meanAccountCommissions": 95.216,
+              "meanExternalHedgePnl": null,
+              "meanExternalHedgeCost": null,
+              "meanPreFundingExternalCashFlow": -140,
+              "fundedPayout": null,
+              "combinedEconomics": null
+            },
+            {
+              "id": "paired-alternating",
+              "requirements": {
+                "accountCount": 2,
+                "simulatedStartingCapitalUsd": 50000,
+                "assumedEvaluationFeesUsd": 140,
+                "externalLeg": false,
+                "externalRequiredCapitalUsd": null,
+                "genericPermissionRequired": true,
+                "measures": [
+                  "evaluation-passage",
+                  "simulated-account-net-pnl",
+                  "evaluation-fees"
+                ]
+              },
+              "status": "simulated",
+              "blockedReason": null,
+              "passRate": 0.6046,
+              "counts": {
+                "passed": 3023,
+                "breached": 1977,
+                "unfinished": 0
+              },
+              "meanTerminalNetPnl": -77.1201332624837,
+              "meanEvaluationFee": 140,
+              "meanAccountCommissions": 93.454,
+              "meanExternalHedgePnl": null,
+              "meanExternalHedgeCost": null,
+              "meanPreFundingExternalCashFlow": -140,
+              "fundedPayout": null,
+              "combinedEconomics": null
+            }
+          ],
+          "pairedComparisons": [
+            {
+              "against": "directional",
+              "id": "alternate-timing",
+              "passRateDelta": 0.0068,
+              "standardError": 0.007211182443292229
+            },
+            {
+              "against": "directional",
+              "id": "cash-hedge",
+              "passRateDelta": 0,
+              "standardError": 0
+            },
+            {
+              "against": "directional",
+              "id": "paired-evaluations",
+              "passRateDelta": 0.3756,
+              "standardError": 0.006849402226630615
+            },
+            {
+              "against": "directional",
+              "id": "paired-alternating",
+              "passRateDelta": 0.243,
+              "standardError": 0.009235110040031483
+            }
+          ]
+        }
+      }
+    },
+    {
+      "label": "Coûts triplés",
+      "results": {
+        "unknown": {
+          "schemaVersion": 1,
+          "simulation": {
+            "synthetic": true,
+            "model": "iid-daily-Gaussian-dollar-shocks",
+            "seed": 203,
+            "paths": 5000,
+            "days": 60,
+            "initial": 25000,
+            "fee": 70,
+            "commissionBpsPerActiveDay": 12,
+            "volatility": 0.012,
+            "drift": 0,
+            "policy": "unknown",
+            "currency": "USD",
+            "paired": true
+          },
+          "evaluation": {
+            "target": 0.05,
+            "buffer": 0.04,
+            "floor": "eod-trailing",
+            "granularity": "observed-net-equity-samples",
+            "sessionBoundary": "UTC",
+            "payoutModel": "hypothetical-first-withdrawal-only",
+            "fundedAssumptions": {
+              "eligibleScenarios": [
+                "directional",
+                "alternate-timing"
+              ],
+              "freshAccount": true,
+              "maxDays": 20,
+              "targetFraction": 0.04,
+              "targetUsd": 1000,
+              "fixedLossFraction": 0.04,
+              "traderShare": 0.8,
+              "extraContractFeesUsd": 0,
+              "refund": false,
+              "reset": false,
+              "market": "independent future paired synthetic shocks",
+              "tradingCommission": "same as evaluation per active day; already netted in funded PnL"
+            },
+            "pairSuccessDefinition": "at-least-one-evaluation-passes; two fees and independent stopping on shared tape",
+            "externalOffset": "hypothetical-only; same magnitude opposite gross mark with same prorated daily cost; no execution or provider validation",
+            "accountPnl": "simulated account marks, not withdrawable; excluded from pre-funding cash flow"
+          },
+          "scenarios": [
+            {
+              "id": "directional",
+              "requirements": {
+                "accountCount": 1,
+                "simulatedStartingCapitalUsd": 25000,
+                "assumedEvaluationFeesUsd": 70,
+                "externalLeg": false,
+                "externalRequiredCapitalUsd": null,
+                "genericPermissionRequired": false,
+                "measures": [
+                  "evaluation-passage",
+                  "simulated-account-net-pnl",
+                  "evaluation-fees"
+                ]
+              },
+              "status": "simulated",
+              "blockedReason": null,
+              "passRate": 0.194,
+              "counts": {
+                "passed": 970,
+                "breached": 4029,
+                "unfinished": 1
+              },
+              "meanTerminalNetPnl": -384.04346786836993,
+              "meanEvaluationFee": 70,
+              "meanAccountCommissions": 367.554,
+              "meanExternalHedgePnl": null,
+              "meanExternalHedgeCost": null,
+              "meanPreFundingExternalCashFlow": -70,
+              "fundedPayout": {
+                "observations": 970,
+                "firstPayouts": 228,
+                "probabilityPerEvaluation": 0.0456,
+                "probabilityGivenPass": 0.23505154639175257,
+                "meanUsdPerEvaluation": 42.8317369781879
+              },
+              "combinedEconomics": {
+                "meanNetUsdPerEvaluation": -27.1682630218121,
+                "cashFlowEquation": "first hypothetical payout minus initial evaluation fee"
+              }
+            },
+            {
+              "id": "alternate-timing",
+              "requirements": {
+                "accountCount": 1,
+                "simulatedStartingCapitalUsd": 25000,
+                "assumedEvaluationFeesUsd": 70,
+                "externalLeg": false,
+                "externalRequiredCapitalUsd": null,
+                "genericPermissionRequired": false,
+                "measures": [
+                  "evaluation-passage",
+                  "simulated-account-net-pnl",
+                  "evaluation-fees"
+                ]
+              },
+              "status": "simulated",
+              "blockedReason": null,
+              "passRate": 0.1908,
+              "counts": {
+                "passed": 954,
+                "breached": 3890,
+                "unfinished": 156
+              },
+              "meanTerminalNetPnl": -361.9699773554106,
+              "meanEvaluationFee": 70,
+              "meanAccountCommissions": 361.062,
+              "meanExternalHedgePnl": null,
+              "meanExternalHedgeCost": null,
+              "meanPreFundingExternalCashFlow": -70,
+              "fundedPayout": {
+                "observations": 954,
+                "firstPayouts": 124,
+                "probabilityPerEvaluation": 0.0248,
+                "probabilityGivenPass": 0.129979035639413,
+                "meanUsdPerEvaluation": 22.856954127649185
+              },
+              "combinedEconomics": {
+                "meanNetUsdPerEvaluation": -47.14304587235082,
+                "cashFlowEquation": "first hypothetical payout minus initial evaluation fee"
+              }
+            },
+            {
+              "id": "cash-hedge",
+              "requirements": {
+                "accountCount": 1,
+                "simulatedStartingCapitalUsd": 25000,
+                "assumedEvaluationFeesUsd": 70,
+                "externalLeg": true,
+                "externalRequiredCapitalUsd": null,
+                "genericPermissionRequired": true,
+                "measures": [
+                  "evaluation-passage",
+                  "simulated-account-net-pnl",
+                  "evaluation-fees",
+                  "hypothetical-external-leg-net-pnl"
+                ]
+              },
+              "status": "blocked",
+              "blockedReason": "permission-unverified",
+              "passRate": null,
+              "counts": null,
+              "meanTerminalNetPnl": null,
+              "meanEvaluationFee": null,
+              "meanAccountCommissions": null,
+              "meanExternalHedgePnl": null,
+              "meanExternalHedgeCost": null,
+              "meanPreFundingExternalCashFlow": null,
+              "fundedPayout": null,
+              "combinedEconomics": null
+            },
+            {
+              "id": "paired-evaluations",
+              "requirements": {
+                "accountCount": 2,
+                "simulatedStartingCapitalUsd": 50000,
+                "assumedEvaluationFeesUsd": 140,
+                "externalLeg": false,
+                "externalRequiredCapitalUsd": null,
+                "genericPermissionRequired": true,
+                "measures": [
+                  "evaluation-passage",
+                  "simulated-account-net-pnl",
+                  "evaluation-fees"
+                ]
+              },
+              "status": "blocked",
+              "blockedReason": "permission-unverified",
+              "passRate": null,
+              "counts": null,
+              "meanTerminalNetPnl": null,
+              "meanEvaluationFee": null,
+              "meanAccountCommissions": null,
+              "meanExternalHedgePnl": null,
+              "meanExternalHedgeCost": null,
+              "meanPreFundingExternalCashFlow": null,
+              "fundedPayout": null,
+              "combinedEconomics": null
+            },
+            {
+              "id": "paired-alternating",
+              "requirements": {
+                "accountCount": 2,
+                "simulatedStartingCapitalUsd": 50000,
+                "assumedEvaluationFeesUsd": 140,
+                "externalLeg": false,
+                "externalRequiredCapitalUsd": null,
+                "genericPermissionRequired": true,
+                "measures": [
+                  "evaluation-passage",
+                  "simulated-account-net-pnl",
+                  "evaluation-fees"
+                ]
+              },
+              "status": "blocked",
+              "blockedReason": "permission-unverified",
+              "passRate": null,
+              "counts": null,
+              "meanTerminalNetPnl": null,
+              "meanEvaluationFee": null,
+              "meanAccountCommissions": null,
+              "meanExternalHedgePnl": null,
+              "meanExternalHedgeCost": null,
+              "meanPreFundingExternalCashFlow": null,
+              "fundedPayout": null,
+              "combinedEconomics": null
+            }
+          ],
+          "pairedComparisons": [
+            {
+              "against": "directional",
+              "id": "alternate-timing",
+              "passRateDelta": -0.0032,
+              "standardError": 0.006190768702142302
+            }
+          ]
+        },
+        "prohibits": {
+          "schemaVersion": 1,
+          "simulation": {
+            "synthetic": true,
+            "model": "iid-daily-Gaussian-dollar-shocks",
+            "seed": 203,
+            "paths": 5000,
+            "days": 60,
+            "initial": 25000,
+            "fee": 70,
+            "commissionBpsPerActiveDay": 12,
+            "volatility": 0.012,
+            "drift": 0,
+            "policy": "prohibits",
+            "currency": "USD",
+            "paired": true
+          },
+          "evaluation": {
+            "target": 0.05,
+            "buffer": 0.04,
+            "floor": "eod-trailing",
+            "granularity": "observed-net-equity-samples",
+            "sessionBoundary": "UTC",
+            "payoutModel": "hypothetical-first-withdrawal-only",
+            "fundedAssumptions": {
+              "eligibleScenarios": [
+                "directional",
+                "alternate-timing"
+              ],
+              "freshAccount": true,
+              "maxDays": 20,
+              "targetFraction": 0.04,
+              "targetUsd": 1000,
+              "fixedLossFraction": 0.04,
+              "traderShare": 0.8,
+              "extraContractFeesUsd": 0,
+              "refund": false,
+              "reset": false,
+              "market": "independent future paired synthetic shocks",
+              "tradingCommission": "same as evaluation per active day; already netted in funded PnL"
+            },
+            "pairSuccessDefinition": "at-least-one-evaluation-passes; two fees and independent stopping on shared tape",
+            "externalOffset": "hypothetical-only; same magnitude opposite gross mark with same prorated daily cost; no execution or provider validation",
+            "accountPnl": "simulated account marks, not withdrawable; excluded from pre-funding cash flow"
+          },
+          "scenarios": [
+            {
+              "id": "directional",
+              "requirements": {
+                "accountCount": 1,
+                "simulatedStartingCapitalUsd": 25000,
+                "assumedEvaluationFeesUsd": 70,
+                "externalLeg": false,
+                "externalRequiredCapitalUsd": null,
+                "genericPermissionRequired": false,
+                "measures": [
+                  "evaluation-passage",
+                  "simulated-account-net-pnl",
+                  "evaluation-fees"
+                ]
+              },
+              "status": "simulated",
+              "blockedReason": null,
+              "passRate": 0.194,
+              "counts": {
+                "passed": 970,
+                "breached": 4029,
+                "unfinished": 1
+              },
+              "meanTerminalNetPnl": -384.04346786836993,
+              "meanEvaluationFee": 70,
+              "meanAccountCommissions": 367.554,
+              "meanExternalHedgePnl": null,
+              "meanExternalHedgeCost": null,
+              "meanPreFundingExternalCashFlow": -70,
+              "fundedPayout": {
+                "observations": 970,
+                "firstPayouts": 228,
+                "probabilityPerEvaluation": 0.0456,
+                "probabilityGivenPass": 0.23505154639175257,
+                "meanUsdPerEvaluation": 42.8317369781879
+              },
+              "combinedEconomics": {
+                "meanNetUsdPerEvaluation": -27.1682630218121,
+                "cashFlowEquation": "first hypothetical payout minus initial evaluation fee"
+              }
+            },
+            {
+              "id": "alternate-timing",
+              "requirements": {
+                "accountCount": 1,
+                "simulatedStartingCapitalUsd": 25000,
+                "assumedEvaluationFeesUsd": 70,
+                "externalLeg": false,
+                "externalRequiredCapitalUsd": null,
+                "genericPermissionRequired": false,
+                "measures": [
+                  "evaluation-passage",
+                  "simulated-account-net-pnl",
+                  "evaluation-fees"
+                ]
+              },
+              "status": "simulated",
+              "blockedReason": null,
+              "passRate": 0.1908,
+              "counts": {
+                "passed": 954,
+                "breached": 3890,
+                "unfinished": 156
+              },
+              "meanTerminalNetPnl": -361.9699773554106,
+              "meanEvaluationFee": 70,
+              "meanAccountCommissions": 361.062,
+              "meanExternalHedgePnl": null,
+              "meanExternalHedgeCost": null,
+              "meanPreFundingExternalCashFlow": -70,
+              "fundedPayout": {
+                "observations": 954,
+                "firstPayouts": 124,
+                "probabilityPerEvaluation": 0.0248,
+                "probabilityGivenPass": 0.129979035639413,
+                "meanUsdPerEvaluation": 22.856954127649185
+              },
+              "combinedEconomics": {
+                "meanNetUsdPerEvaluation": -47.14304587235082,
+                "cashFlowEquation": "first hypothetical payout minus initial evaluation fee"
+              }
+            },
+            {
+              "id": "cash-hedge",
+              "requirements": {
+                "accountCount": 1,
+                "simulatedStartingCapitalUsd": 25000,
+                "assumedEvaluationFeesUsd": 70,
+                "externalLeg": true,
+                "externalRequiredCapitalUsd": null,
+                "genericPermissionRequired": true,
+                "measures": [
+                  "evaluation-passage",
+                  "simulated-account-net-pnl",
+                  "evaluation-fees",
+                  "hypothetical-external-leg-net-pnl"
+                ]
+              },
+              "status": "blocked",
+              "blockedReason": "policy-prohibits",
+              "passRate": null,
+              "counts": null,
+              "meanTerminalNetPnl": null,
+              "meanEvaluationFee": null,
+              "meanAccountCommissions": null,
+              "meanExternalHedgePnl": null,
+              "meanExternalHedgeCost": null,
+              "meanPreFundingExternalCashFlow": null,
+              "fundedPayout": null,
+              "combinedEconomics": null
+            },
+            {
+              "id": "paired-evaluations",
+              "requirements": {
+                "accountCount": 2,
+                "simulatedStartingCapitalUsd": 50000,
+                "assumedEvaluationFeesUsd": 140,
+                "externalLeg": false,
+                "externalRequiredCapitalUsd": null,
+                "genericPermissionRequired": true,
+                "measures": [
+                  "evaluation-passage",
+                  "simulated-account-net-pnl",
+                  "evaluation-fees"
+                ]
+              },
+              "status": "blocked",
+              "blockedReason": "policy-prohibits",
+              "passRate": null,
+              "counts": null,
+              "meanTerminalNetPnl": null,
+              "meanEvaluationFee": null,
+              "meanAccountCommissions": null,
+              "meanExternalHedgePnl": null,
+              "meanExternalHedgeCost": null,
+              "meanPreFundingExternalCashFlow": null,
+              "fundedPayout": null,
+              "combinedEconomics": null
+            },
+            {
+              "id": "paired-alternating",
+              "requirements": {
+                "accountCount": 2,
+                "simulatedStartingCapitalUsd": 50000,
+                "assumedEvaluationFeesUsd": 140,
+                "externalLeg": false,
+                "externalRequiredCapitalUsd": null,
+                "genericPermissionRequired": true,
+                "measures": [
+                  "evaluation-passage",
+                  "simulated-account-net-pnl",
+                  "evaluation-fees"
+                ]
+              },
+              "status": "blocked",
+              "blockedReason": "policy-prohibits",
+              "passRate": null,
+              "counts": null,
+              "meanTerminalNetPnl": null,
+              "meanEvaluationFee": null,
+              "meanAccountCommissions": null,
+              "meanExternalHedgePnl": null,
+              "meanExternalHedgeCost": null,
+              "meanPreFundingExternalCashFlow": null,
+              "fundedPayout": null,
+              "combinedEconomics": null
+            }
+          ],
+          "pairedComparisons": [
+            {
+              "against": "directional",
+              "id": "alternate-timing",
+              "passRateDelta": -0.0032,
+              "standardError": 0.006190768702142302
+            }
+          ]
+        },
+        "hypothetical-permits": {
+          "schemaVersion": 1,
+          "simulation": {
+            "synthetic": true,
+            "model": "iid-daily-Gaussian-dollar-shocks",
+            "seed": 203,
+            "paths": 5000,
+            "days": 60,
+            "initial": 25000,
+            "fee": 70,
+            "commissionBpsPerActiveDay": 12,
+            "volatility": 0.012,
+            "drift": 0,
+            "policy": "hypothetical-permits",
+            "currency": "USD",
+            "paired": true
+          },
+          "evaluation": {
+            "target": 0.05,
+            "buffer": 0.04,
+            "floor": "eod-trailing",
+            "granularity": "observed-net-equity-samples",
+            "sessionBoundary": "UTC",
+            "payoutModel": "hypothetical-first-withdrawal-only",
+            "fundedAssumptions": {
+              "eligibleScenarios": [
+                "directional",
+                "alternate-timing"
+              ],
+              "freshAccount": true,
+              "maxDays": 20,
+              "targetFraction": 0.04,
+              "targetUsd": 1000,
+              "fixedLossFraction": 0.04,
+              "traderShare": 0.8,
+              "extraContractFeesUsd": 0,
+              "refund": false,
+              "reset": false,
+              "market": "independent future paired synthetic shocks",
+              "tradingCommission": "same as evaluation per active day; already netted in funded PnL"
+            },
+            "pairSuccessDefinition": "at-least-one-evaluation-passes; two fees and independent stopping on shared tape",
+            "externalOffset": "hypothetical-only; same magnitude opposite gross mark with same prorated daily cost; no execution or provider validation",
+            "accountPnl": "simulated account marks, not withdrawable; excluded from pre-funding cash flow"
+          },
+          "scenarios": [
+            {
+              "id": "directional",
+              "requirements": {
+                "accountCount": 1,
+                "simulatedStartingCapitalUsd": 25000,
+                "assumedEvaluationFeesUsd": 70,
+                "externalLeg": false,
+                "externalRequiredCapitalUsd": null,
+                "genericPermissionRequired": false,
+                "measures": [
+                  "evaluation-passage",
+                  "simulated-account-net-pnl",
+                  "evaluation-fees"
+                ]
+              },
+              "status": "simulated",
+              "blockedReason": null,
+              "passRate": 0.194,
+              "counts": {
+                "passed": 970,
+                "breached": 4029,
+                "unfinished": 1
+              },
+              "meanTerminalNetPnl": -384.04346786836993,
+              "meanEvaluationFee": 70,
+              "meanAccountCommissions": 367.554,
+              "meanExternalHedgePnl": null,
+              "meanExternalHedgeCost": null,
+              "meanPreFundingExternalCashFlow": -70,
+              "fundedPayout": {
+                "observations": 970,
+                "firstPayouts": 228,
+                "probabilityPerEvaluation": 0.0456,
+                "probabilityGivenPass": 0.23505154639175257,
+                "meanUsdPerEvaluation": 42.8317369781879
+              },
+              "combinedEconomics": {
+                "meanNetUsdPerEvaluation": -27.1682630218121,
+                "cashFlowEquation": "first hypothetical payout minus initial evaluation fee"
+              }
+            },
+            {
+              "id": "alternate-timing",
+              "requirements": {
+                "accountCount": 1,
+                "simulatedStartingCapitalUsd": 25000,
+                "assumedEvaluationFeesUsd": 70,
+                "externalLeg": false,
+                "externalRequiredCapitalUsd": null,
+                "genericPermissionRequired": false,
+                "measures": [
+                  "evaluation-passage",
+                  "simulated-account-net-pnl",
+                  "evaluation-fees"
+                ]
+              },
+              "status": "simulated",
+              "blockedReason": null,
+              "passRate": 0.1908,
+              "counts": {
+                "passed": 954,
+                "breached": 3890,
+                "unfinished": 156
+              },
+              "meanTerminalNetPnl": -361.9699773554106,
+              "meanEvaluationFee": 70,
+              "meanAccountCommissions": 361.062,
+              "meanExternalHedgePnl": null,
+              "meanExternalHedgeCost": null,
+              "meanPreFundingExternalCashFlow": -70,
+              "fundedPayout": {
+                "observations": 954,
+                "firstPayouts": 124,
+                "probabilityPerEvaluation": 0.0248,
+                "probabilityGivenPass": 0.129979035639413,
+                "meanUsdPerEvaluation": 22.856954127649185
+              },
+              "combinedEconomics": {
+                "meanNetUsdPerEvaluation": -47.14304587235082,
+                "cashFlowEquation": "first hypothetical payout minus initial evaluation fee"
+              }
+            },
+            {
+              "id": "cash-hedge",
+              "requirements": {
+                "accountCount": 1,
+                "simulatedStartingCapitalUsd": 25000,
+                "assumedEvaluationFeesUsd": 70,
+                "externalLeg": true,
+                "externalRequiredCapitalUsd": null,
+                "genericPermissionRequired": true,
+                "measures": [
+                  "evaluation-passage",
+                  "simulated-account-net-pnl",
+                  "evaluation-fees",
+                  "hypothetical-external-leg-net-pnl"
+                ]
+              },
+              "status": "simulated",
+              "blockedReason": null,
+              "passRate": 0.194,
+              "counts": {
+                "passed": 970,
+                "breached": 4029,
+                "unfinished": 1
+              },
+              "meanTerminalNetPnl": -384.04346786836993,
+              "meanEvaluationFee": 70,
+              "meanAccountCommissions": 367.554,
+              "meanExternalHedgePnl": -351.06453213163,
+              "meanExternalHedgeCost": 367.554,
+              "meanPreFundingExternalCashFlow": -421.06453213163,
+              "fundedPayout": null,
+              "combinedEconomics": null
+            },
+            {
+              "id": "paired-evaluations",
+              "requirements": {
+                "accountCount": 2,
+                "simulatedStartingCapitalUsd": 50000,
+                "assumedEvaluationFeesUsd": 140,
+                "externalLeg": false,
+                "externalRequiredCapitalUsd": null,
+                "genericPermissionRequired": true,
+                "measures": [
+                  "evaluation-passage",
+                  "simulated-account-net-pnl",
+                  "evaluation-fees"
+                ]
+              },
+              "status": "simulated",
+              "blockedReason": null,
+              "passRate": 0.397,
+              "counts": {
+                "passed": 1985,
+                "breached": 3012,
+                "unfinished": 3
+              },
+              "meanTerminalNetPnl": -743.7606252618972,
+              "meanEvaluationFee": 140,
+              "meanAccountCommissions": 739.23,
+              "meanExternalHedgePnl": null,
+              "meanExternalHedgeCost": null,
+              "meanPreFundingExternalCashFlow": -140,
+              "fundedPayout": null,
+              "combinedEconomics": null
+            },
+            {
+              "id": "paired-alternating",
+              "requirements": {
+                "accountCount": 2,
+                "simulatedStartingCapitalUsd": 50000,
+                "assumedEvaluationFeesUsd": 140,
+                "externalLeg": false,
+                "externalRequiredCapitalUsd": null,
+                "genericPermissionRequired": true,
+                "measures": [
+                  "evaluation-passage",
+                  "simulated-account-net-pnl",
+                  "evaluation-fees"
+                ]
+              },
+              "status": "simulated",
+              "blockedReason": null,
+              "passRate": 0.3424,
+              "counts": {
+                "passed": 1712,
+                "breached": 3045,
+                "unfinished": 243
+              },
+              "meanTerminalNetPnl": -719.5395795752676,
+              "meanEvaluationFee": 140,
+              "meanAccountCommissions": 722.73,
+              "meanExternalHedgePnl": null,
+              "meanExternalHedgeCost": null,
+              "meanPreFundingExternalCashFlow": -140,
+              "fundedPayout": null,
+              "combinedEconomics": null
+            }
+          ],
+          "pairedComparisons": [
+            {
+              "against": "directional",
+              "id": "alternate-timing",
+              "passRateDelta": -0.0032,
+              "standardError": 0.006190768702142302
+            },
+            {
+              "against": "directional",
+              "id": "cash-hedge",
+              "passRateDelta": 0,
+              "standardError": 0
+            },
+            {
+              "against": "directional",
+              "id": "paired-evaluations",
+              "passRateDelta": 0.203,
+              "standardError": 0.005688995775581743
+            },
+            {
+              "against": "directional",
+              "id": "paired-alternating",
+              "passRateDelta": 0.1484,
+              "standardError": 0.00795538469397463
+            }
+          ]
+        }
+      }
+    }
+  ]
+}

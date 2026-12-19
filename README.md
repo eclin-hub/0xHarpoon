@@ -53,6 +53,12 @@ The separate paper-only match freezes six incumbent rule sets and six distinct D
 
 Recheck the starting rules on two deterministic synthetic seed blocks (20 scenarios per rule) with `node scripts/audit_d2_match.mjs path/to/leagues.json`. This offline battery is not the prospective result or a claim of real returns. Disable intake with `SSRN_OFF=1` or the separate match with `D2_CHALLENGERS_ENABLED=false`.
 
+### Prop Firms Lab
+
+Under **Ligues & Labo**, the Prop Firms Lab indexes relevant SSRN references and tests hypothetical account arrangements outside the official leagues. Default policy blocks offsetting when permission is unverified. A fictional permissive policy can compare one account, alternating activity, a personal-capital offset, two concurrent evaluations and two non-overlapping evaluations, without recommending any real provider arrangement.
+
+The reproducible static report (`node scripts/build_prop_lab.mjs`) uses common seeded shocks across variants, four stress profiles and 5,000 paths per profile. An evaluation pass is distinct from a first hypothetical withdrawal. Payout/combined profitability is intentionally not estimated for offset or dual-account arrangements. No real contract, broker, external collateral or executable hedge is modelled.
+
 ## 01 // System Architecture
 
 **0xHarpoon** operates on a decoupled dual-tier pipeline that separates high-frequency client telemetry from periodic macro ingestion:

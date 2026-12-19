@@ -69,3 +69,13 @@ test('dedicated catalog retains 2,000 distinct records and exposes at most 100',
  assert.equal(r.alpha.ssrn.records.length,100);
  assert.equal(r.alpha.ssrn.records[0].id,'ssrn:10.2139/ssrn.7004');
 });
+test('prop catalog classifies cached titles independently of search source and preview limit',async()=>{
+ const p={id:'ssrn:10.2139/ssrn.12345',title:'Funded-Trader Challenge Rules',discoveredAt:'2019-01-01'};
+ const irrelevant=Array.from({length:105},(_,i)=>({id:'ssrn:10.2139/ssrn.'+(5000+i),title:'Momentum Factor in Asset Pricing',discoveredAt:'2025-01-01'}));
+ const r=await runXAlpha({x:false,now,net:false,builders:false,env:{},extract:null,cache:{ssrnRecords:[...irrelevant,p]}});
+ assert.equal(r.alpha.ssrn.recordCount,106);
+ assert.equal(r.alpha.ssrn.records.length,100);
+ assert.ok(!r.alpha.ssrn.records.some(x=>x.id===p.id));
+ assert.deepEqual(r.alpha.ssrn.propRecords.map(x=>x.id),[p.id]);
+ assert.equal(r.alpha.ssrn.propRecords[0].title,p.title);
+});
