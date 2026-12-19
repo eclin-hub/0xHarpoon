@@ -22,7 +22,7 @@
   }
   function paperList(data) {
     const src=data?.ssrn || {};
-    const prop=Array.isArray(src.propRecords)?src.propRecords:(src.records||[]).filter(p=>/prop[- ]?firm|proprietary[ -]+trad|funded (?:account|trader|trading)/i.test(p.title));
+    const prop=Array.isArray(src.propRecords)?src.propRecords:(src.records||[]).filter(p=>/\b(?:proprietary[\s\-‐‑–]+trading[\s\-‐‑–]+firms?|prop[\s\-‐‑–]+(?:trading[\s\-‐‑–]+)?firms?|funded[\s\-‐‑–]+(?:trading[\s\-‐‑–]+)?(?:traders?|accounts?)|trad(?:er|ing)[\s\-‐‑–]+(?:funding|evaluation|challenge)s?|ftmo|topstep|funding[\s\-‐‑–]+pips)\b/i.test(p.title));
     const map=new Map();
     for(const row of [...curated,...prop])if(doi.test(row.id)&&row.title)map.set(row.id,{...map.get(row.id),...row});
     get('papers-status').textContent=prop.length?'Catalogue : '+prop.length+' références SSRN repérées comme prop firms, plus les lectures de départ. Le classement se fait par thème, pas par preuve de rentabilité.':'Lectures de départ. Le flux SSRN en direct n’est pas encore accessible ici.';
