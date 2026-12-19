@@ -1,0 +1,1106 @@
+{
+ "version": 1,
+ "capital": 10000,
+ "available": {
+  "a": 6,
+  "b": 6,
+  "ssrn": 0
+ },
+ "status": "observing",
+ "since": 1797639955103,
+ "lastT": null,
+ "accounts": [
+  {
+   "slot": "A1",
+   "arm": "A",
+   "name": "Polymarket Binary Arbitrage",
+   "originalId": "bp-ghi:6715307407",
+   "source": "D1 registry",
+   "family": "stat_arb_leadlag",
+   "blueprint": {
+    "name": "Polymarket Binary Arbitrage",
+    "thesis": "Acheter simultanément YES et NO sur un marché binaire Polymarket lorsque la somme des meilleurs asks est inférieure à 1 $, ce qui garantit un payoff de 1 $ à la résolution pour un coût inférieur. L'edge provient de l'inefficacité de microstructure et du déséquilibre de liquidité entre les deux carnets d'ordres.",
+    "universe": [
+     "ALL_PM"
+    ],
+    "side": "both",
+    "horizon_hours": 48,
+    "blocks": [
+     {
+      "type": "polymarket_edge",
+      "weight": 1,
+      "params": {
+       "min_move": 0.02
+      }
+     }
+    ],
+    "entry": {
+     "score_above": 0.3
+    },
+    "exit": {
+     "stop_atr": 2,
+     "take_profit_atr": 3,
+     "max_hold_hours": 48
+    }
+   },
+   "book": {
+    "capital": 10000,
+    "cash": 10000,
+    "equity": 10000,
+    "peak": 10000,
+    "maxDD": 0,
+    "positions": {},
+    "trades": [],
+    "curve": [],
+    "returns": [],
+    "lastT": null
+   },
+   "fresh": 0,
+   "waiting": 0
+  },
+  {
+   "slot": "A2",
+   "arm": "A",
+   "name": "Hybride 2 · Crowding-PM Fusion",
+   "originalId": "gen2-ectral-alibre-tq309x",
+   "source": "D1 registry",
+   "family": "stat_arb_leadlag",
+   "blueprint": {
+    "name": "Hybride 2 · Crowding-PM Fusion",
+    "thesis": "Fusion du signal de crowding funding (fade des extrêmes) et de l'edge Polymarket (divergence de probabilité) sur les actifs crypto les plus liquides, filtré par régime de volatilité et absorption spectrale pour éviter les pièges de liquidité.",
+    "universe": [
+     "BTC",
+     "ETH",
+     "SOL",
+     "XRP",
+     "DOGE",
+     "HYPE",
+     "ZEC",
+     "NEAR",
+     "LTC",
+     "ADA",
+     "UNI",
+     "AAVE",
+     "WLD",
+     "ENA",
+     "TAO",
+     "STRK",
+     "PUMP",
+     "kPEPE",
+     "TRUMP",
+     "INIT"
+    ],
+    "side": "both",
+    "horizon_hours": 48,
+    "blocks": [
+     {
+      "type": "linear_ml_score",
+      "weight": 0.5,
+      "params": {
+       "intercept": 0.1,
+       "features": [
+        "funding",
+        "momentum",
+        "pm_move",
+        "atr_pct"
+       ],
+       "coefs": [
+        -1.2,
+        0.5,
+        1.8,
+        0.3
+       ]
+      }
+     },
+     {
+      "type": "polymarket_edge",
+      "weight": 0.4,
+      "params": {
+       "min_move": 0.06
+      }
+     },
+     {
+      "type": "volatility_regime",
+      "weight": 0.2,
+      "params": {
+       "lookback": 50,
+       "max_atr_pct": 0.045
+      }
+     },
+     {
+      "type": "spectral_gate",
+      "weight": 0.1,
+      "params": {
+       "max_absorption": 0.85
+      }
+     }
+    ],
+    "entry": {
+     "score_above": 0.35
+    },
+    "exit": {
+     "stop_atr": 2.5,
+     "take_profit_atr": 5,
+     "max_hold_hours": 72
+    }
+   },
+   "book": {
+    "capital": 10000,
+    "cash": 10000,
+    "equity": 10000,
+    "peak": 10000,
+    "maxDD": 0,
+    "positions": {},
+    "trades": [],
+    "curve": [],
+    "returns": [],
+    "lastT": null
+   },
+   "fresh": 0,
+   "waiting": 0
+  },
+  {
+   "slot": "A3",
+   "arm": "A",
+   "name": "Hybrid Funding‑Compression & PM Edge · Gen-4 vacciné",
+   "originalId": "gen4-gen2-ession-465902-tppqi4",
+   "source": "D1 registry",
+   "family": "volatility_squeeze",
+   "blueprint": {
+    "name": "Hybrid Funding‑Compression & PM Edge · Gen-4 vacciné",
+    "thesis": "Combinaison du signal de funding compressé avec la volatilité ATR et l'arbitrage des écarts de probabilité sur Polymarket, pour des entrées brèves et des stops serrés. Vaccin CRYSTAL_AGAINST_TREND (3/5 pertes).",
+    "universe": [
+     "HL_CRYPTO",
+     "ALL_PM"
+    ],
+    "side": "both",
+    "horizon_hours": 24,
+    "blocks": [
+     {
+      "type": "linear_ml_score",
+      "weight": 0.6,
+      "params": {
+       "intercept": 0.02,
+       "features": [
+        "funding",
+        "atr_pct",
+        "momentum"
+       ],
+       "coefs": [
+        -0.44,
+        -0.3,
+        -0.81
+       ]
+      }
+     },
+     {
+      "type": "atr_breakout",
+      "weight": 0.5,
+      "params": {
+       "period": 14,
+       "mult": 2.5
+      }
+     },
+     {
+      "type": "polymarket_edge",
+      "weight": 0.5,
+      "params": {
+       "min_move": 0.04
+      }
+     },
+     {
+      "type": "odds_band",
+      "weight": 0.2,
+      "params": {
+       "min": 0.05,
+       "max": 0.95
+      }
+     },
+     {
+      "type": "volatility_regime",
+      "weight": 0.05,
+      "params": {
+       "lookback": 100,
+       "max_atr_pct": 0.011
+      }
+     },
+     {
+      "type": "hurst_gate",
+      "weight": 0.1,
+      "params": {
+       "min": 0.5,
+       "max": 1
+      }
+     }
+    ],
+    "entry": {
+     "score_above": 0.25
+    },
+    "exit": {
+     "stop_atr": 3.5,
+     "take_profit_atr": 4,
+     "max_hold_hours": 48
+    }
+   },
+   "book": {
+    "capital": 10000,
+    "cash": 10000,
+    "equity": 10000,
+    "peak": 10000,
+    "maxDD": 0,
+    "positions": {},
+    "trades": [],
+    "curve": [],
+    "returns": [],
+    "lastT": null
+   },
+   "fresh": 0,
+   "waiting": 0
+  },
+  {
+   "slot": "A4",
+   "arm": "A",
+   "name": "Hybride 3 · Portage funding et compression · Gen-4 vacciné",
+   "originalId": "gen4-vault-h3-funding-compression",
+   "source": "D1 registry",
+   "family": "volatility_squeeze",
+   "blueprint": {
+    "name": "Hybride 3 · Portage funding et compression · Gen-4 vacciné",
+    "thesis": "Hyperliquid : extrêmes de funding lus avec la structure de volatilité (compression puis expansion ATR) ; stops serrés, durée courte, drawdown borné. Vaccin COLD_MARKET (4/5 pertes).",
+    "universe": [
+     "HL_CRYPTO"
+    ],
+    "side": "both",
+    "horizon_hours": 24,
+    "blocks": [
+     {
+      "type": "linear_ml_score",
+      "weight": 0.8,
+      "params": {
+       "intercept": 0.02,
+       "features": [
+        "funding",
+        "atr_pct",
+        "momentum"
+       ],
+       "coefs": [
+        -0.44,
+        -0.3,
+        -0.81
+       ]
+      }
+     },
+     {
+      "type": "volatility_regime",
+      "weight": 0.05,
+      "params": {
+       "lookback": 100,
+       "max_atr_pct": 0.011
+      }
+     },
+     {
+      "type": "atr_breakout",
+      "weight": 0.63,
+      "params": {
+       "period": 14,
+       "mult": 2.48
+      }
+     },
+     {
+      "type": "entropy_gate",
+      "weight": 0.1,
+      "params": {
+       "min_temp": 0.85,
+       "max_temp": 10
+      }
+     }
+    ],
+    "entry": {
+     "score_above": 0.196
+    },
+    "exit": {
+     "stop_atr": 3.7,
+     "take_profit_atr": 3.9,
+     "max_hold_hours": 36
+    }
+   },
+   "book": {
+    "capital": 10000,
+    "cash": 10000,
+    "equity": 10000,
+    "peak": 10000,
+    "maxDD": 0,
+    "positions": {},
+    "trades": [],
+    "curve": [],
+    "returns": [],
+    "lastT": null
+   },
+   "fresh": 0,
+   "waiting": 0
+  },
+  {
+   "slot": "A5",
+   "arm": "A",
+   "name": "Gen-3 · Lead-lag cross-venue & filtre spectral",
+   "originalId": "vault-chimera-crossvenue-spectral",
+   "source": "D1 registry",
+   "family": "stat_arb_leadlag",
+   "blueprint": {
+    "name": "Gen-3 · Lead-lag cross-venue & filtre spectral",
+    "thesis": "Divergence entre le mouvement de probabilité implicite (cote Polymarket liée) et la dynamique du perp et de son funding : on suit la cote quand le perp n'a pas encore réagi, seulement hors absorption systémique extrême, taille inversement proportionnelle à l'absorption.",
+    "universe": [
+     "ALL_HL"
+    ],
+    "side": "both",
+    "horizon_hours": 24,
+    "blocks": [
+     {
+      "type": "linear_ml_score",
+      "weight": 0.43,
+      "params": {
+       "intercept": 0,
+       "features": [
+        "pm_move",
+        "momentum",
+        "funding"
+       ],
+       "coefs": [
+        2.78,
+        -1.47,
+        0.12
+       ]
+      }
+     },
+     {
+      "type": "polymarket_edge",
+      "weight": 0.55,
+      "params": {
+       "min_move": 0.077
+      }
+     },
+     {
+      "type": "spectral_gate",
+      "weight": 0.1,
+      "params": {
+       "max_absorption": 0.8
+      }
+     },
+     {
+      "type": "volatility_regime",
+      "weight": 0.1,
+      "params": {
+       "lookback": 50,
+       "max_atr_pct": 0.052
+      }
+     }
+    ],
+    "entry": {
+     "score_above": 0.44
+    },
+    "exit": {
+     "stop_atr": 3,
+     "take_profit_atr": 3.8,
+     "max_hold_hours": 24
+    }
+   },
+   "book": {
+    "capital": 10000,
+    "cash": 10000,
+    "equity": 10000,
+    "peak": 10000,
+    "maxDD": 0,
+    "positions": {},
+    "trades": [],
+    "curve": [],
+    "returns": [],
+    "lastT": null
+   },
+   "fresh": 0,
+   "waiting": 0
+  },
+  {
+   "slot": "A6",
+   "arm": "A",
+   "name": "Hybride 1 · Crowding Fade calibré",
+   "originalId": "vault-h3-crowding-calibre",
+   "source": "D1 registry",
+   "family": "defensive_hedge",
+   "blueprint": {
+    "name": "Hybride 1 · Crowding Fade calibré",
+    "thesis": "Parent Funding-OI Crowding Fade (314 trades, survie 100 %) : score de crowding funding / momentum / ATR, filtre de régime de tendance longue et ratio objectif / stop ATR affiné.",
+    "universe": [
+     "BTC",
+     "ETH",
+     "SOL",
+     "XRP",
+     "DOGE",
+     "kPEPE",
+     "HYPE",
+     "LINK",
+     "AAVE",
+     "ENA",
+     "SUI",
+     "WLD",
+     "ADA",
+     "ZEC",
+     "TAO",
+     "HL_CRYPTO"
+    ],
+    "side": "short",
+    "horizon_hours": 48,
+    "blocks": [
+     {
+      "type": "linear_ml_score",
+      "weight": 0.48,
+      "params": {
+       "intercept": 0.24,
+       "features": [
+        "funding",
+        "momentum",
+        "atr_pct"
+       ],
+       "coefs": [
+        -1.3,
+        0.66,
+        0.38
+       ]
+      }
+     },
+     {
+      "type": "volatility_regime",
+      "weight": 0.3,
+      "params": {
+       "lookback": 50,
+       "max_atr_pct": 0.041
+      }
+     },
+     {
+      "type": "momentum",
+      "weight": 0.19,
+      "params": {
+       "lookback": 48
+      }
+     },
+     {
+      "type": "bollinger_zscore",
+      "weight": -0.04,
+      "params": {
+       "period": 20,
+       "z": 2
+      }
+     }
+    ],
+    "entry": {
+     "score_above": 0.3
+    },
+    "exit": {
+     "stop_atr": 2.7,
+     "take_profit_atr": 6,
+     "max_hold_hours": 96
+    }
+   },
+   "book": {
+    "capital": 10000,
+    "cash": 10000,
+    "equity": 10000,
+    "peak": 10000,
+    "maxDD": 0,
+    "positions": {},
+    "trades": [],
+    "curve": [],
+    "returns": [],
+    "lastT": null
+   },
+   "fresh": 0,
+   "waiting": 0
+  },
+  {
+   "slot": "B1",
+   "arm": "B",
+   "name": "Hybride 2 · Crowding-PM Fusion",
+   "originalId": "gen2-ectral-alibre-tq8n2i",
+   "source": "D1 registry",
+   "family": "stat_arb_leadlag",
+   "blueprint": {
+    "name": "Hybride 2 · Crowding-PM Fusion",
+    "thesis": "Fusion du signal de crowding (funding/momentum) et de l'edge Polymarket : on trade la divergence entre la probabilité implicite et la dynamique du perp, en filtrant les régimes de volatilité extrême et l'absorption spectrale.",
+    "universe": [
+     "BTC",
+     "ETH",
+     "SOL",
+     "XRP",
+     "DOGE",
+     "HYPE",
+     "ENA",
+     "WLD",
+     "ZEC",
+     "TAO",
+     "AAVE",
+     "kPEPE",
+     "HL_CRYPTO"
+    ],
+    "side": "both",
+    "horizon_hours": 48,
+    "blocks": [
+     {
+      "type": "linear_ml_score",
+      "weight": 0.5,
+      "params": {
+       "intercept": 0.1,
+       "features": [
+        "pm_move",
+        "funding",
+        "momentum",
+        "atr_pct"
+       ],
+       "coefs": [
+        2.5,
+        -1.2,
+        0.5,
+        0.3
+       ]
+      }
+     },
+     {
+      "type": "polymarket_edge",
+      "weight": 0.4,
+      "params": {
+       "min_move": 0.06
+      }
+     },
+     {
+      "type": "volatility_regime",
+      "weight": 0.2,
+      "params": {
+       "lookback": 50,
+       "max_atr_pct": 0.045
+      }
+     },
+     {
+      "type": "spectral_gate",
+      "weight": 0.1,
+      "params": {
+       "max_absorption": 0.85
+      }
+     }
+    ],
+    "entry": {
+     "score_above": 0.4
+    },
+    "exit": {
+     "stop_atr": 2.8,
+     "take_profit_atr": 5.5,
+     "max_hold_hours": 72
+    }
+   },
+   "book": {
+    "capital": 10000,
+    "cash": 10000,
+    "equity": 10000,
+    "peak": 10000,
+    "maxDD": 0,
+    "positions": {},
+    "trades": [],
+    "curve": [],
+    "returns": [],
+    "lastT": null
+   },
+   "fresh": 0,
+   "waiting": 0
+  },
+  {
+   "slot": "B2",
+   "arm": "B",
+   "name": "Hybride 4 · Funding-Compression & Edge Polymarket",
+   "originalId": "gen2-ession-ectral-tpxaq0",
+   "source": "D1 registry",
+   "family": "volatility_squeeze",
+   "blueprint": {
+    "name": "Hybride 4 · Funding-Compression & Edge Polymarket",
+    "thesis": "Combinaison de la sensibilité aux extrêmes de funding et de la compression de volatilité (Parent 1) avec le signal de divergence Polymarket/Perp (Parent 2) pour capturer les mouvements de probabilité avant la réaction du marché, en filtrant les régimes d'absorption excessive.",
+    "universe": [
+     "BTC",
+     "ETH",
+     "SOL",
+     "HYPE",
+     "XRP",
+     "DOGE",
+     "PM:0x1e5564c1a2|No",
+     "PM:0xacb33346b5|No",
+     "PM:0x5c2f3ac4fe|No",
+     "PM:0x94f606ee41|No"
+    ],
+    "side": "both",
+    "horizon_hours": 24,
+    "blocks": [
+     {
+      "type": "linear_ml_score",
+      "weight": 0.6,
+      "params": {
+       "intercept": 0.01,
+       "features": [
+        "funding",
+        "atr_pct",
+        "momentum",
+        "pm_move"
+       ],
+       "coefs": [
+        -0.4,
+        -0.3,
+        -0.7,
+        2.5
+       ]
+      }
+     },
+     {
+      "type": "polymarket_edge",
+      "weight": 0.4,
+      "params": {
+       "min_move": 0.06
+      }
+     },
+     {
+      "type": "volatility_regime",
+      "weight": 0.15,
+      "params": {
+       "lookback": 80,
+       "max_atr_pct": 0.015
+      }
+     },
+     {
+      "type": "atr_breakout",
+      "weight": 0.3,
+      "params": {
+       "period": 14,
+       "mult": 2.2
+      }
+     },
+     {
+      "type": "spectral_gate",
+      "weight": 0.1,
+      "params": {
+       "max_absorption": 0.85
+      }
+     }
+    ],
+    "entry": {
+     "score_above": 0.35
+    },
+    "exit": {
+     "stop_atr": 3.2,
+     "take_profit_atr": 3.8,
+     "max_hold_hours": 30
+    }
+   },
+   "book": {
+    "capital": 10000,
+    "cash": 10000,
+    "equity": 10000,
+    "peak": 10000,
+    "maxDD": 0,
+    "positions": {},
+    "trades": [],
+    "curve": [],
+    "returns": [],
+    "lastT": null
+   },
+   "fresh": 0,
+   "waiting": 0
+  },
+  {
+   "slot": "B3",
+   "arm": "B",
+   "name": "Hybride 2 · Polymarket Lead-Lag & Crowding Fade",
+   "originalId": "gen2-ectral-alibre-tq4uyd",
+   "source": "D1 registry",
+   "family": "stat_arb_leadlag",
+   "blueprint": {
+    "name": "Hybride 2 · Polymarket Lead-Lag & Crowding Fade",
+    "thesis": "Combinaison du signal de divergence Polymarket/Perp (lead-lag) et du fade de crowding funding : on suit le mouvement de probabilité implicite quand le perp n'a pas encore réagi, en filtrant les régimes de volatilité extrême et les crowding excessifs.",
+    "universe": [
+     "BTC",
+     "ETH",
+     "SOL",
+     "XRP",
+     "DOGE",
+     "HYPE",
+     "AAVE",
+     "ENA",
+     "ADA",
+     "ZEC",
+     "HL_CRYPTO"
+    ],
+    "side": "both",
+    "horizon_hours": 24,
+    "blocks": [
+     {
+      "type": "polymarket_edge",
+      "weight": 0.55,
+      "params": {
+       "min_move": 0.077
+      }
+     },
+     {
+      "type": "linear_ml_score",
+      "weight": 0.45,
+      "params": {
+       "intercept": 0.1,
+       "features": [
+        "pm_move",
+        "momentum",
+        "funding",
+        "atr_pct"
+       ],
+       "coefs": [
+        2.5,
+        -1.2,
+        -1,
+        0.3
+       ]
+      }
+     },
+     {
+      "type": "volatility_regime",
+      "weight": 0.2,
+      "params": {
+       "lookback": 50,
+       "max_atr_pct": 0.045
+      }
+     },
+     {
+      "type": "spectral_gate",
+      "weight": 0.1,
+      "params": {
+       "max_absorption": 0.85
+      }
+     }
+    ],
+    "entry": {
+     "score_above": 0.4
+    },
+    "exit": {
+     "stop_atr": 2.8,
+     "take_profit_atr": 5,
+     "max_hold_hours": 48
+    }
+   },
+   "book": {
+    "capital": 10000,
+    "cash": 10000,
+    "equity": 10000,
+    "peak": 10000,
+    "maxDD": 0,
+    "positions": {},
+    "trades": [],
+    "curve": [],
+    "returns": [],
+    "lastT": null
+   },
+   "fresh": 0,
+   "waiting": 0
+  },
+  {
+   "slot": "B4",
+   "arm": "B",
+   "name": "Hybride 4 · Funding-Edge & Spectral Gate",
+   "originalId": "gen2-ession-ectral-tq12ui",
+   "source": "D1 registry",
+   "family": "volatility_squeeze",
+   "blueprint": {
+    "name": "Hybride 4 · Funding-Edge & Spectral Gate",
+    "thesis": "Combinaison du signal de funding/volatilité (Parent 1) et de l'edge Polymarket (Parent 2) : on trade la divergence entre la probabilité implicite et le perp, filtrée par un régime de volatilité contrôlée et un veto spectral pour éviter les pièges de liquidité.",
+    "universe": [
+     "BTC",
+     "ETH",
+     "SOL",
+     "HYPE",
+     "ZEC",
+     "XMR",
+     "XRP",
+     "NEAR",
+     "INIT",
+     "XPL",
+     "ENA",
+     "STRK",
+     "PUMP",
+     "DOGE",
+     "UNI",
+     "AAVE",
+     "VVV",
+     "MON",
+     "TRUMP",
+     "LTC"
+    ],
+    "side": "both",
+    "horizon_hours": 24,
+    "blocks": [
+     {
+      "type": "linear_ml_score",
+      "weight": 0.6,
+      "params": {
+       "intercept": 0,
+       "features": [
+        "funding",
+        "atr_pct",
+        "momentum",
+        "pm_move"
+       ],
+       "coefs": [
+        -0.4,
+        -0.3,
+        -0.8,
+        2.5
+       ]
+      }
+     },
+     {
+      "type": "polymarket_edge",
+      "weight": 0.5,
+      "params": {
+       "min_move": 0.07
+      }
+     },
+     {
+      "type": "atr_breakout",
+      "weight": 0.4,
+      "params": {
+       "period": 14,
+       "mult": 2.5
+      }
+     },
+     {
+      "type": "volatility_regime",
+      "weight": 0.1,
+      "params": {
+       "lookback": 100,
+       "max_atr_pct": 0.015
+      }
+     },
+     {
+      "type": "spectral_gate",
+      "weight": 0.1,
+      "params": {
+       "max_absorption": 0.85
+      }
+     }
+    ],
+    "entry": {
+     "score_above": 0.35
+    },
+    "exit": {
+     "stop_atr": 3.2,
+     "take_profit_atr": 3.8,
+     "max_hold_hours": 36
+    }
+   },
+   "book": {
+    "capital": 10000,
+    "cash": 10000,
+    "equity": 10000,
+    "peak": 10000,
+    "maxDD": 0,
+    "positions": {},
+    "trades": [],
+    "curve": [],
+    "returns": [],
+    "lastT": null
+   },
+   "fresh": 0,
+   "waiting": 0
+  },
+  {
+   "slot": "B5",
+   "arm": "B",
+   "name": "Hybride 2 · PM-Edge & Crowding Fade",
+   "originalId": "gen2-ectral-alibre-tq6sei",
+   "source": "D1 registry",
+   "family": "stat_arb_leadlag",
+   "blueprint": {
+    "name": "Hybride 2 · PM-Edge & Crowding Fade",
+    "thesis": "Combinaison de l'avance informationnelle des cotes Polymarket (PM) sur les perps et du fade des crowding extrêmes (funding/momentum) : on suit la divergence PM-perp quand le marché n'est pas en absorption systémique, en filtrant les régimes de volatilité excessive.",
+    "universe": [
+     "BTC",
+     "ETH",
+     "SOL",
+     "XRP",
+     "DOGE",
+     "HYPE",
+     "LINK",
+     "AAVE",
+     "ENA",
+     "ZEC",
+     "TAO",
+     "WLD",
+     "HL_CRYPTO"
+    ],
+    "side": "both",
+    "horizon_hours": 48,
+    "blocks": [
+     {
+      "type": "polymarket_edge",
+      "weight": 0.55,
+      "params": {
+       "min_move": 0.077
+      }
+     },
+     {
+      "type": "linear_ml_score",
+      "weight": 0.45,
+      "params": {
+       "intercept": 0.1,
+       "features": [
+        "pm_move",
+        "funding",
+        "momentum",
+        "atr_pct"
+       ],
+       "coefs": [
+        2.5,
+        -1.2,
+        -0.8,
+        0.3
+       ]
+      }
+     },
+     {
+      "type": "spectral_gate",
+      "weight": 0.1,
+      "params": {
+       "max_absorption": 0.8
+      }
+     },
+     {
+      "type": "volatility_regime",
+      "weight": 0.1,
+      "params": {
+       "lookback": 50,
+       "max_atr_pct": 0.045
+      }
+     }
+    ],
+    "entry": {
+     "score_above": 0.4
+    },
+    "exit": {
+     "stop_atr": 2.8,
+     "take_profit_atr": 5,
+     "max_hold_hours": 48
+    }
+   },
+   "book": {
+    "capital": 10000,
+    "cash": 10000,
+    "equity": 10000,
+    "peak": 10000,
+    "maxDD": 0,
+    "positions": {},
+    "trades": [],
+    "curve": [],
+    "returns": [],
+    "lastT": null
+   },
+   "fresh": 0,
+   "waiting": 0
+  },
+  {
+   "slot": "B6",
+   "arm": "B",
+   "name": "Hybride 4 · Edge Polymarket & Compression ATR",
+   "originalId": "gen2-ession-ectral-tpz5ef",
+   "source": "D1 registry",
+   "family": "volatility_squeeze",
+   "blueprint": {
+    "name": "Hybride 4 · Edge Polymarket & Compression ATR",
+    "thesis": "Exploitation de la divergence entre le mouvement des probabilités Polymarket et la dynamique des perps, filtrée par un régime de volatilité compressée pour maximiser le signal-to-bruit et éviter les pièges d'absorption.",
+    "universe": [
+     "BTC",
+     "ETH",
+     "SOL",
+     "xyz:SP500",
+     "NVDA",
+     "xyz:GOLD",
+     "PM:0x1e5564c1a2|No",
+     "PM:0x5c2f3ac4fe|No",
+     "PM:0xacb33346b5|No",
+     "PM:0x94f606ee41|No"
+    ],
+    "side": "both",
+    "horizon_hours": 24,
+    "blocks": [
+     {
+      "type": "polymarket_edge",
+      "weight": 0.6,
+      "params": {
+       "min_move": 0.06
+      }
+     },
+     {
+      "type": "linear_ml_score",
+      "weight": 0.5,
+      "params": {
+       "intercept": 0,
+       "features": [
+        "pm_move",
+        "momentum",
+        "funding",
+        "atr_pct"
+       ],
+       "coefs": [
+        2.5,
+        -1.2,
+        0.1,
+        -0.3
+       ]
+      }
+     },
+     {
+      "type": "atr_breakout",
+      "weight": 0.4,
+      "params": {
+       "period": 14,
+       "mult": 2.2
+      }
+     },
+     {
+      "type": "volatility_regime",
+      "weight": 0.15,
+      "params": {
+       "lookback": 100,
+       "max_atr_pct": 0.015
+      }
+     },
+     {
+      "type": "spectral_gate",
+      "weight": 0.1,
+      "params": {
+       "max_absorption": 0.85
+      }
+     }
+    ],
+    "entry": {
+     "score_above": 0.35
+    },
+    "exit": {
+     "stop_atr": 3.2,
+     "take_profit_atr": 3.8,
+     "max_hold_hours": 36
+    }
+   },
+   "book": {
+    "capital": 10000,
+    "cash": 10000,
+    "equity": 10000,
+    "peak": 10000,
+    "maxDD": 0,
+    "positions": {},
+    "trades": [],
+    "curve": [],
+    "returns": [],
+    "lastT": null
+   },
+   "fresh": 0,
+   "waiting": 0
+  }
+ ]
+}
