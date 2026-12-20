@@ -6897,24 +6897,11 @@
     "since": "2026-12-03T15:10:45.040Z",
     "book": {
      "capital": 10000,
-     "cash": 10214.80424430479,
-     "equity": 10216.467237795925,
+     "cash": 10207.721186189143,
+     "equity": 10213.440578177719,
      "peak": 10580.084498571641,
      "maxDD": 0.03656591968716105,
      "positions": {
-      "NVDA": {
-       "dir": -1,
-       "qty": 8.405448883911836,
-       "entry": 139.338186,
-       "fee": 0.40991999999999995,
-       "exec0": 0.3514654396317889,
-       "stop": 140.08978750960546,
-       "tp": 138.38615742116644,
-       "bars": 3,
-       "t0": 1797783066876,
-       "equity0": 10239.33394536596,
-       "theme": "NVDA"
-      },
       "BTC": {
        "dir": 1,
        "qty": 0.025050206846617133,
@@ -9533,6 +9520,20 @@
        "tClose": 1797786661718,
        "fees": 0.8208439487120982,
        "exec": 0.7035803326313688
+      },
+      {
+       "T": "NVDA",
+       "side": "short",
+       "entry": 139.338186,
+       "exit": 140.13181444585834,
+       "pnl": -7.492978115647666,
+       "ret": -0.0007317837425391113,
+       "bars": 3,
+       "reason": "stop",
+       "tOpen": 1797783066876,
+       "tClose": 1797795325166,
+       "fees": 0.8221747811670681,
+       "exec": 0.7047207040528043
       }
      ],
      "curve": [
@@ -25253,6 +25254,10 @@
  },
  "log": [
   {
+   "at": "2026-12-20T19:35:25.166Z",
+   "msg": "tick rapide : 1 sortie(s) D2/D3 (Gen-3 · Lead-lag cross-venue & filtre spectral NVDA stop)"
+  },
+  {
    "at": "2026-12-20T18:10:54.068Z",
    "msg": "Hybrid PM-Edge & Funding-Compression Gen-5 entre en D2 (volatility_squeeze, paramètres gelés, 10000 $ virtuels)"
   },
@@ -25567,10 +25572,6 @@
   {
    "at": "2026-12-17T04:35:17.358Z",
    "msg": "tick rapide : 2 sortie(s) D2/D3 (Gen-3 · Lead-lag cross-venue & filtre spectral SOL objectif, Hybride 3 · Portage funding et compression · Gen-4 vacciné DOGE objectif)"
-  },
-  {
-   "at": "2026-12-17T02:10:42.786Z",
-   "msg": "Crypto cointegration spread reversion (Gen-1) éliminé en D1 : PF 0.883 < 1.15"
   }
  ],
  "regime": {
