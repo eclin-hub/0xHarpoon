@@ -1,5 +1,5 @@
 {
- "at": "2026-12-20T21:44:13.715Z",
+ "at": "2026-12-20T22:11:06.166Z",
  "collectedAt": null,
  "source": null,
  "status": "X coupé (CONFIG.x.enabled = false ; --with-x pour réactiver) → RSS et arXiv seuls",
@@ -7,8 +7,8 @@
  "notes": [
   "RSS CoinDesk : HTTP 429",
   "Blueprints : 4 post(s) ∞ en attente, aucun au seuil (max 54, seuils X 75 / arXiv 60)",
-  "Builders : repli de compilation — deepseek/deepseek-flash : HTTP 402 : {\"error\":{\"message\":\"Insufficient Balance (request_id: 6121e293-ffb2-45ac-b9d8-f61059ebc78c)\",\"type\":\"insufficient_balance_error\",\"param\":null,\"code\":\"insufficient_balance_error\"}} | deepseek/deepseek-chat : HTTP 402 : {\"error\":{\"message\":\"Insufficient Balance (request_id: d578eba1-377f-4372-b1e9-c4d00a129fc7)\",\"type\":\"insuffic",
-  "Builders : 1 noté(s) par openai/gpt-oss-120b, 1 sous 6/10, 0 compilé(s), 0 invalide(s) ; 0 en attente"
+  "Builders : repli de compilation — deepseek/deepseek-flash : HTTP 402 : {\"error\":{\"message\":\"Insufficient Balance (request_id: a9e013ab-7644-43f9-b9aa-6544f9d310c4)\",\"type\":\"insufficient_balance_error\",\"param\":null,\"code\":\"insufficient_balance_error\"}} | deepseek/deepseek-chat : HTTP 402 : {\"error\":{\"message\":\"Insufficient Balance (request_id: 71690ed7-1cfe-436b-a2cb-deac32a9ed75)\",\"type\":\"insuffic",
+  "Builders : 3 noté(s) par openai/gpt-oss-120b, 2 sous 6/10, 1 compilé(s), 0 invalide(s) ; 0 en attente"
  ],
  "stats": {
   "raw": 109,
@@ -630,7 +630,7 @@
   }
  },
  "builders": {
-  "at": "2026-12-20T21:44:13.715Z",
+  "at": "2026-12-20T22:11:06.166Z",
   "counts": {
    "x": 40,
    "substack": 40,
@@ -641,27 +641,27 @@
   },
   "filter": {
    "raw": 285,
-   "promo": 7,
+   "promo": 6,
    "short": 12,
-   "noMech": 215,
-   "dup": 50,
-   "kept": 1
+   "noMech": 216,
+   "dup": 48,
+   "kept": 3
   },
   "queued": 0,
   "notes": [
    "Blog quantitativo : HTTP 403",
    "Blog robotjames : HTTP 403",
    "Blog unexpectedcorrelations : HTTP 403",
-   "Blog tds-algotrading : HTTP 403",
-   "Blog tds-quantfin : HTTP 403",
    "Google News gn-fxtwitter : aucun résultat",
    "Google News gn-vxtwitter : aucun résultat",
+   "Blog tds-algotrading : HTTP 403",
+   "Blog tds-quantfin : HTTP 403",
    "Google News gn-reddit : aucun résultat"
   ],
   "compile": {
-   "scored": 1,
-   "rejected": 1,
-   "compiled": 0,
+   "scored": 3,
+   "rejected": 2,
+   "compiled": 1,
    "invalid": 0,
    "pending": 0,
    "pendingX": 0,
@@ -669,8 +669,38 @@
   }
  },
  "flash": {
-  "at": "2026-12-20T21:44:13.715Z",
+  "at": "2026-12-20T22:11:06.166Z",
   "items": [
+   {
+    "id": "gn:1he7y7s",
+    "fp": "ne2zu",
+    "t": "2026-12-20T22:06:00.000Z",
+    "title": "OpenAI delayed its IPO while Anthropic went public in a selloff.",
+    "src": "news",
+    "via": "Fortune",
+    "cat": "liquidations",
+    "url": "https://news.google.com/rss/articles/CBMipwFBVV95cUxNNk1EQ0RLSHZSNzZscnI1X1dlSzJvZnQxN2MtUTVwNHNzdERSQk5Yb2pKMXlPMG9pOVR4ZXFld2RDWEdIbFFGeDNzZGlaVjE2LUtVMU1Xd0N6XzNNTEVfaXBrSHZ5Q29rNTBKTjNBTWd5XzJqWmt4NEJDNnVkQmItem9Kc1hXM1lzWllURnF6aUVQUTVvc19xQnAwdVpadzBlZldqdWZGWQ?oc=5"
+   },
+   {
+    "id": "ghi:7137180922",
+    "fp": "1rvipkn",
+    "t": "2026-12-20T21:41:49.000Z",
+    "title": "research/data: prediction markets as strategy inputs; Kalshi release distributions (Fed, CPI, jobs, GDP) as a sizing input across markets (Fed FEDS 2026-010).",
+    "src": "github",
+    "via": "JohnGavin",
+    "cat": "taux",
+    "url": "https://github.com/JohnGavin/historical/issues/1215"
+   },
+   {
+    "id": "medium:1q4u0j4",
+    "fp": "olfom",
+    "t": "2026-12-20T21:41:18.000Z",
+    "title": "Why $14B+ in Crypto Perp Open Interest Clusters Around the Same Liquidation Levels (And How to….",
+    "src": "medium",
+    "via": "medium-quantfin",
+    "cat": "liquidations",
+    "url": "https://medium.com/@jamesadams2998/why-14b-in-crypto-perp-open-interest-clusters-around-the-same-liquidation-levels-and-how-to-16df2e98f715?source=rss------quantitative_finance-5"
+   },
    {
     "id": "gn:1jd2jsu",
     "fp": "cbt0a0",
@@ -680,6 +710,26 @@
     "via": "WSJ",
     "cat": "taux",
     "url": "https://news.google.com/rss/articles/CBMingFBVV95cUxQM0FpdFFJd3Q3UnNpY0dNUVdOYjZPUnpKVFNRNy1jUVZ4NGJudzFHT09rb3d5VXpmLXpROUhTV0xGSjhheEt1ZmFZQW9OUGlTQnp0S3pYMHk3Nk90a0ptdVFHNVJWOGZtQ25ueTdqVEZBc20ybGhzN3BVUU9pWFZMaGdPM2lyNUFsSVcyZ1RBc1J1d2s0TTZDZVdPclY2UQ?oc=5"
+   },
+   {
+    "id": "gn:bp3bc8",
+    "fp": "2upvzq",
+    "t": "2026-12-20T21:00:01.000Z",
+    "title": "Status alert: Day'Ron Sharpe headed to locker room Sunday.",
+    "src": "x",
+    "via": "google-news",
+    "cat": "quant",
+    "url": "https://news.google.com/rss/articles/CBMiYkFVX3lxTE1iLXZyWnVGMG5DNXRMT2tKRVVTbUhTOWNUbVA5N1BnelpsR2VJemxlcE5FZTdxRnhMcDFGMmdYZHhlVTZ4TF9UNXhPN2pOQWlXZjFxVWRIdnpYRV82LWlwX0FB?oc=5"
+   },
+   {
+    "id": "gn:1g0ib61",
+    "fp": "19l5la1",
+    "t": "2026-12-20T20:39:46.000Z",
+    "title": "ECB Rate Hike Fails to Sustain Euro Buying; EUR/USD Falls Back to 1.0691 as Rising US Yields Weigh",
+    "src": "news",
+    "via": "BigGo Finance",
+    "cat": "taux",
+    "url": "https://news.google.com/rss/articles/CBMidkFVX3lxTE9uOXhvQXRuREFGQmhrbTFJYlkxMlBZcTNGVzZOam9uQWJsS1k3TGE1am1Dc01lRjBpS1J1Q3Jfc1lSUGpPSTlXa1l5bm1iTTRCWHJvb3hLWnc5NUk3R3l0cG82OGdLV19iNVZ3VmtYMHRMQ2FBOFE?oc=5"
    },
    {
     "id": "hn:50981311",
@@ -720,6 +770,16 @@
     "via": "rvz",
     "cat": "régulation",
     "url": "https://news.ycombinator.com/item?id=50981150"
+   },
+   {
+    "id": "gn:ilghpk",
+    "fp": "1j4wpbr",
+    "t": "2026-12-20T20:16:10.000Z",
+    "title": "RBA Interest Rate Forecast: Inflation Could Delay Cuts as Growth Slows",
+    "src": "news",
+    "via": "FXEmpire",
+    "cat": "taux",
+    "url": "https://news.google.com/rss/articles/CBMivAFBVV95cUxPTHFIZEVGMEo0TnNuRG4yMjh2aVRtREFKeUJ4RmVHT3BlVmlIVTd6R2xPUDVNMjFleGxwT2oyQjF6LUVGOENlODhpVV9FMW5Pa0JsM2RjVjZBcndNeWlIY2dNTXlzMnc0T1B2eEMzbkE2RENrQlhjOGtfZFhQT29XRmhDNEZmRHJZWko5WFNYNExUN3ptN2tVeFFtQWxDY3oyRUxSZDhXQktVYUNZdDJ3T01NRHdfUDZVMlZ5dw?oc=5"
    },
    {
     "id": "gn:1gvj6dk",
@@ -792,6 +852,16 @@
     "url": "https://news.ycombinator.com/item?id=50980049"
    },
    {
+    "id": "gn:ekn55g",
+    "fp": "gwri85",
+    "t": "2026-12-20T18:22:17.000Z",
+    "title": "Bitcoin's Selloff May Not Be Over: Analyst Sees $40,000 as the Line to Watch",
+    "src": "news",
+    "via": "BigGo Finance",
+    "cat": "liquidations",
+    "url": "https://news.google.com/rss/articles/CBMidkFVX3lxTFA5bE5zQlZsWkhaN180bTZ3NkVxdVN1Um9SWG52bEVCQ254eE0xS0h2bkpMUXpmOXVrTmgxRTF0UUI2UnlvdTdSYWs3eG03azhwTFl2RFlMRTdaSDFDMUhsRjZuaTI1RzllN1k0N3ktZXRCTzUweEE?oc=5"
+   },
+   {
     "id": "gn:17807kb",
     "fp": "1v4iq51",
     "t": "2026-12-20T18:19:00.000Z",
@@ -860,6 +930,16 @@
     "via": "TheStreet",
     "cat": "taux",
     "url": "https://news.google.com/rss/articles/CBMibEFVX3lxTFBacUtrOXJlRzhTY1FHR3VBMVBkWFk1SmtiWjA3ZUhCZWdCRjlFU2NxQ3FfdDEwams4eFliTmdaUFJfckpGUXhiMkF4VGVUeFhFV2hBcTB2eENMQllBaEZLZW02Z0hFb01acFRDYg?oc=5"
+   },
+   {
+    "id": "gn:4t8iqj",
+    "fp": "17px2b8",
+    "t": "2026-12-20T16:44:19.000Z",
+    "title": "Hut 8 Is Down 55% From Its June High With $35.4 Billion of AI Leases Signed.",
+    "src": "news",
+    "via": "TIKR.com",
+    "cat": "liquidations",
+    "url": "https://news.google.com/rss/articles/CBMiwAFBVV95cUxOb0drX1VZS0RSaS1teEtkRFk3bXVLV0gtcTkzRS1HZjZHRUtaVzhpYnFiYk9NWVk3NGpKVjFBMkxUOGdsVXE2UVd0cUV1am1pZFctZ1dEb0FhZnNyZ25YQ1U0M1VabVdjOC1rekhabWw4ZFhvNEtPOWhPTzJVbUpuYnY0VGNTUTkxRGpDdTRtbkRNalZIVHcydmI0VW1JYW81d0hNWDg4ZldCRG9rZlpRdmV6Nm1GYUs2ZXNzUjU5bGY?oc=5"
    },
    {
     "id": "gn:1e4eshv",
@@ -990,95 +1070,15 @@
     "via": "JohnGavin",
     "cat": "régulation",
     "url": "https://github.com/JohnGavin/historical/issues/1216"
-   },
-   {
-    "id": "medium:f1ap17",
-    "fp": "12meoe0",
-    "t": "2026-12-20T15:05:39.000Z",
-    "title": "Should You Add to Value When It Looks Cheap?",
-    "src": "medium",
-    "via": "medium-quantfin",
-    "cat": "quant",
-    "url": "https://medium.com/@navnoorbawa/should-you-add-to-value-when-it-looks-cheap-cliff-asness-doubted-it-f633af22f23e?source=rss------quantitative_finance-5"
-   },
-   {
-    "id": "gn:qbkzyp",
-    "fp": "1v94394",
-    "t": "2026-12-20T15:04:10.000Z",
-    "title": "S&P500 Forecast: SPX slips ahead of the FOMC rate decision & Nvidia filing deadline",
-    "src": "news",
-    "via": "Forex.com",
-    "cat": "taux",
-    "url": "https://news.google.com/rss/articles/CBMizgFBVV95cUxQelNYcjNzOXdtZnhBVHJodThvMkY3Q204Q1hLYk5MVU5tRTVhSjY4bkJja0huSlY4aHBUMjZzeGZwWXI0Y2lPRmpkanpWUjdmUGRNUV9oVURHLUVIS2FLOEk4RVllaWNhS3RqMnhUTVZXZm1xN0JCY1BGTnJlbDRMMjNzYVFsdlFUZEhiVXpveU5lTlNDVnVpQ3ZHd2U4Xzg1ZV9XbDlyVkdhbzNQR0t0VERrbzQyNm9DY2xZLW15MWZpY0VoR0NkSzZhVTRKZw?oc=5"
-   },
-   {
-    "id": "ghi:7138156260",
-    "fp": "ocqj31",
-    "t": "2026-12-20T14:54:30.000Z",
-    "title": "A document that validates can still kill the run: trailing comma or comment read through documentPath.",
-    "src": "github",
-    "via": "seois011011-hue",
-    "cat": "quant",
-    "url": "https://github.com/BYTEX-TRADE/bytex/issues/2756"
-   },
-   {
-    "id": "gn:1afnf5k",
-    "fp": "1rmk607",
-    "t": "2026-12-20T14:53:00.000Z",
-    "title": "Senate confirms SEC and CFTC commissioners as crypto, prediction markets oversight looms",
-    "src": "news",
-    "via": "The Block",
-    "cat": "régulation",
-    "url": "https://news.google.com/rss/articles/CBMi1AFBVV95cUxPbUsxajBFd0pTdnFrTU1ETnRNTFFjRWk0OTFsNjBYQ3ZwQkpWa2I2b0RYRFBOenBnMzhScV93LXlqU0FRY1ZMV1BVTWczc2tDSjJvNEFIdkxxQ21pUzdtYTV6aDN5a3pHb1JWVmZtSTVPQldBeGNPc184R3dFdmptZlByczVIY0s5Z19waEUtNXFwbnJlTEkxUDRTZkVjT0xyUzhZaWZ5VlJwemRRN3E5RnFPUFhSbkJ6el9vaTB4OGZjV3RFaUV5MWhUcjNVVHNCUllHNQ?oc=5"
-   },
-   {
-    "id": "gn:1eqny6y",
-    "fp": "wbrdf0",
-    "t": "2026-12-20T14:48:18.000Z",
-    "title": "US Senate Approves CFPB Chief and SEC, CFTC Members",
-    "src": "news",
-    "via": "TradingView",
-    "cat": "régulation",
-    "url": "https://news.google.com/rss/articles/CBMiswFBVV95cUxOTlNfSXVXS2ZXX0o2TnV6cngzTWZGVllNTFp6Q0lFMXRXbjd6MGNQbURSTHdrNEs1dUlOdVk0Z0ZpR1BwTFhueS0wV1hRQ2FzWXR1emhPNnBSd2FzZEZfTUNHNWo1cGF1OVRadTNYT2t3UkxjdDdMQmdDeGRCMTZicVBaOGI3dGp3UmlKSElUSFdORjJscUF0d2xXOHE2cW5aXzZxdWltWC1pSnFOdnpLQU41Yw?oc=5"
-   },
-   {
-    "id": "ghi:7035647825",
-    "fp": "4zqplb",
-    "t": "2026-12-20T14:39:17.000Z",
-    "title": "Next session: start B16 (costs and capacity), then the state ADR for #61.",
-    "src": "github",
-    "via": "HadrienT",
-    "cat": "quant",
-    "url": "https://github.com/HadrienT/quant-backtest/issues/62"
-   },
-   {
-    "id": "gn:1uha38g",
-    "fp": "q9b5uc",
-    "t": "2026-12-20T14:32:52.000Z",
-    "title": "Weekly Summary: EU Sanctions Target Kyrgyzstan’s Crypto Market, Russia Revises Taxes",
-    "src": "news",
-    "via": "ForkLog",
-    "cat": "géopolitique",
-    "url": "https://news.google.com/rss/articles/CBMiqAFBVV95cUxQak1mbmluRzQyUWVrSlE5WDhGcnFOaTh5U00wWjlEdWMyMW96VmY2dzR5b2F4eHhGaE90U1hPcTR3T3hrSUlFV0dIT2IyalBhbGYyQXNUaEhFZTNCbTdHZ3JZYnB6dmJ6S1NzdE51ekNnR3FIdDZ4cGtUT3Y2ZlZ2dUYzVDBGaUh4eUFEbm4xNG9jNUliRzg4X0VXbFBDajNnd1Judk9wT3o?oc=5"
-   },
-   {
-    "id": "gn:xcvfh7",
-    "fp": "qwoyed",
-    "t": "2026-12-20T14:25:17.000Z",
-    "title": "US Dollar forecast: Overbought DXY eases after ECB hike and surprise BoE hold",
-    "src": "news",
-    "via": "www.stonex.com",
-    "cat": "taux",
-    "url": "https://news.google.com/rss/articles/CBMiwgFBVV95cUxOUkw5M0gtZ2N2Q2NrczF0S0xIcW1zbVAzb3RLNURVeVA4WnRlamJTWENlSnlVek4teU4waUFCODA0cWdPVWxhMS10TktlcUZldnVrOUxaUnZsV1phV2owMU1MbklkU0ptRURKc3d3THBSSjliaVB3SW5rVVlod0hHWHNyam5wY0cyNVM1Mk90YzB4STczckJsajhHbkhTaGduZS1ETjhPeXlxYVZpVGNCdHl3MlR2al9WRVVuUjFEYTB3UQ?oc=5"
    }
   ],
   "stats": {
    "read": 345,
-   "kept": 38,
-   "clickbait": 2,
-   "promo": 7,
-   "offTopic": 223,
-   "dup": 39
+   "kept": 42,
+   "clickbait": 4,
+   "promo": 6,
+   "offTopic": 221,
+   "dup": 36
   },
   "notes": []
  },
@@ -1086,6 +1086,61 @@
   "interestMin": 75,
   "interestMinArxiv": 60,
   "blueprints": [
+   {
+    "id": "bp-medium:1q4u0j4",
+    "name": "RoundNumberDrop",
+    "family": "defensive_hedge",
+    "status": "En attente D1",
+    "createdAt": "2026-12-20T22:11:06.166Z",
+    "interest": 70,
+    "testability": 7,
+    "model": "openai/gpt-oss-120b",
+    "source": {
+     "src": "medium",
+     "badge": "Medium / TDS · Quant",
+     "author": "Jamesadams",
+     "url": "https://medium.com/@jamesadams2998/why-14b-in-crypto-perp-open-interest-clusters-around-the-same-liquidation-levels-and-how-to-16df2e98f715?source=rss------quantitative_finance-5",
+     "postId": "medium:1q4u0j4",
+     "fingerprint": "eoice4",
+     "t": "2026-12-20T21:41:18.000Z",
+     "excerpt": "Why $14B+ in Crypto Perp Open Interest Clusters Around the Same Liquidation Levels (And How to…. Every few weeks the same story plays out. Price drifts toward a round number, then drops through it much faster than it approached. Within&#x2026; Continue reading on Medium »"
+    },
+    "blueprint": {
+     "name": "RoundNumberDrop",
+     "thesis": "Les prix des perp crypto franchissent souvent des niveaux ronds puis chutent rapidement, créant une opportunité de short.",
+     "universe": [
+      "ALL_HL"
+     ],
+     "side": "short",
+     "horizon_hours": 24,
+     "blocks": [
+      {
+       "type": "atr_breakout",
+       "weight": -0.8,
+       "params": {
+        "period": 20,
+        "mult": 2
+       }
+      },
+      {
+       "type": "volatility_regime",
+       "weight": 0.3,
+       "params": {
+        "lookback": 50,
+        "max_atr_pct": 0.05
+       }
+      }
+     ],
+     "entry": {
+      "score_above": 0.3
+     },
+     "exit": {
+      "stop_atr": 2,
+      "take_profit_atr": 4,
+      "max_hold_hours": 48
+     }
+    }
+   },
    {
     "id": "bp-medium:1ea4kd8",
     "name": "SP500 Calendar Spread Roll",
@@ -2440,7 +2495,7 @@
   "translator": "deepseek-flash → deepseek-chat → gpt-oss-120b → qwen3.8 (après le vote)"
  },
  "leagues": {
-  "at": "2026-12-20T21:44:13.715Z",
+  "at": "2026-12-20T22:11:06.166Z",
   "strategies": [
    {
     "id": "vault-h3-crowding-calibre",
@@ -3503,11 +3558,11 @@
   ]
  },
  "compile": {
-  "at": "2026-12-20T21:44:13.715Z",
+  "at": "2026-12-20T22:11:06.166Z",
   "quota": 6,
-  "made": 0,
+  "made": 1,
   "posts": 0,
-  "builders": 0,
+  "builders": 1,
   "x": {
    "compiled": 0,
    "pending": 0
@@ -3516,7 +3571,9 @@
    "posts": 0,
    "builders": 0
   },
-  "models": {},
+  "models": {
+   "openai/gpt-oss-120b": 1
+  },
   "errors": [],
   "available": {
    "posts": true,
@@ -3524,7 +3581,7 @@
   }
  },
  "regime": {
-  "at": "2026-12-20T21:44:13.715Z",
+  "at": "2026-12-20T22:11:06.166Z",
   "regime": "RANGE_COMPRESSION",
   "label": "Range, volatilité comprimée",
   "source": "règles",
@@ -3542,7 +3599,7 @@
     "t": "2026-12-23T13:30:00.000Z",
     "impact": "High",
     "critical": true,
-    "inMin": 3826
+    "inMin": 3799
    },
    "inWindow": [],
    "upcoming": [],
@@ -3627,7 +3684,7 @@
     "rvBase": 0.0074,
     "volRatio": 0.257,
     "trend": 1.1777,
-    "funding": -0.0001
+    "funding": 0
    },
    "BRENTOIL": {
     "bars": 720,
