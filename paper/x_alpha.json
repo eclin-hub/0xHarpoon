@@ -1,12 +1,14 @@
 {
- "at": "2026-12-20T03:10:46.504Z",
+ "at": "2026-12-20T04:10:47.979Z",
  "collectedAt": null,
  "source": null,
  "status": "X coupé (CONFIG.x.enabled = false ; --with-x pour réactiver) → RSS et arXiv seuls",
  "xEnabled": false,
  "notes": [
   "RSS CoinDesk : HTTP 429",
-  "Blueprints : 4 post(s) ∞ en attente, aucun au seuil (max 54, seuils X 75 / arXiv 60)"
+  "Blueprints : 4 post(s) ∞ en attente, aucun au seuil (max 54, seuils X 75 / arXiv 60)",
+  "Builders : repli de compilation — deepseek/deepseek-flash : HTTP 402 : {\"error\":{\"message\":\"Insufficient Balance (request_id: 681cae39-39c5-4a79-b6b7-09ba3523e9b1)\",\"type\":\"insufficient_balance_error\",\"param\":null,\"code\":\"insufficient_balance_error\"}} | deepseek/deepseek-chat : HTTP 402 : {\"error\":{\"message\":\"Insufficient Balance (request_id: 1c577a2b-8afc-4489-bed4-60b84e0b6159)\",\"type\":\"insuffic",
+  "Builders : 3 noté(s) par openai/gpt-oss-120b, 3 sous 6/10, 0 compilé(s), 0 invalide(s) ; 0 en attente"
  ],
  "stats": {
   "raw": 109,
@@ -26,13 +28,47 @@
   "arxiv": 14
  },
  "ssrn": {
-  "status": "cached",
+  "status": "ok",
   "topic": "funding",
-  "archive": false,
-  "topics": {},
-  "uniqueFetched": 0,
+  "archive": true,
+  "topics": {
+   "funding": 4
+  },
+  "uniqueFetched": 4,
   "recordCount": 61,
   "records": [
+   {
+    "id": "ssrn:10.2139/ssrn.1593089",
+    "title": "Optimal Trading of Arbitrage Opportunities with Market Impact",
+    "author": "Robert A. Jarrow",
+    "url": "https://doi.org/10.2139/ssrn.1593089",
+    "publishedAt": "2010",
+    "discoveredAt": "2026-12-20T04:10:47.979Z"
+   },
+   {
+    "id": "ssrn:10.2139/ssrn.1404905",
+    "title": "Review of Statistical Arbitrage, Cointegration, and Multivariate Ornstein-Uhlenbeck",
+    "author": "Attilio Meucci",
+    "url": "https://doi.org/10.2139/ssrn.1404905",
+    "publishedAt": "2009",
+    "discoveredAt": "2026-12-20T04:10:47.979Z"
+   },
+   {
+    "id": "ssrn:10.2139/ssrn.1505073",
+    "title": "Analytic Solutions for Optimal Statistical Arbitrage Trading",
+    "author": "William Karel Bertram",
+    "url": "https://doi.org/10.2139/ssrn.1505073",
+    "publishedAt": "2009",
+    "discoveredAt": "2026-12-20T04:10:47.979Z"
+   },
+   {
+    "id": "ssrn:10.2139/ssrn.143048",
+    "title": "A Note on Arbitrage Asset Pricing",
+    "author": "Manfred Steiner, Sebastian Schneider",
+    "url": "https://doi.org/10.2139/ssrn.143048",
+    "publishedAt": "1998",
+    "discoveredAt": "2026-12-20T04:10:47.979Z"
+   },
    {
     "id": "ssrn:10.2139/ssrn.1657014",
     "title": "Portfolio Optimization in Electricity Trading with Limited Liquidity",
@@ -290,14 +326,6 @@
     "discoveredAt": "2026-12-19T00:25:55.103Z"
    },
    {
-    "id": "ssrn:10.2139/ssrn.1593089",
-    "title": "Optimal Trading of Arbitrage Opportunities with Market Impact",
-    "author": "Robert A. Jarrow",
-    "url": "https://doi.org/10.2139/ssrn.1593089",
-    "publishedAt": "2010",
-    "discoveredAt": "2026-12-19T00:25:55.103Z"
-   },
-   {
     "id": "ssrn:10.2139/ssrn.1361699",
     "title": "Behavioral Economics and Asset Pricing",
     "author": "Haim Levy",
@@ -310,22 +338,6 @@
     "title": "Mean Reversion in Stock Prices in an Emerging Market: Sri Lankan Evidence",
     "author": "Lalith P. Samarakoon",
     "url": "https://doi.org/10.2139/ssrn.1395062",
-    "publishedAt": "2009",
-    "discoveredAt": "2026-12-19T00:25:55.103Z"
-   },
-   {
-    "id": "ssrn:10.2139/ssrn.1404905",
-    "title": "Review of Statistical Arbitrage, Cointegration, and Multivariate Ornstein-Uhlenbeck",
-    "author": "Attilio Meucci",
-    "url": "https://doi.org/10.2139/ssrn.1404905",
-    "publishedAt": "2009",
-    "discoveredAt": "2026-12-19T00:25:55.103Z"
-   },
-   {
-    "id": "ssrn:10.2139/ssrn.1505073",
-    "title": "Analytic Solutions for Optimal Statistical Arbitrage Trading",
-    "author": "William Karel Bertram",
-    "url": "https://doi.org/10.2139/ssrn.1505073",
     "publishedAt": "2009",
     "discoveredAt": "2026-12-19T00:25:55.103Z"
    },
@@ -506,14 +518,6 @@
     "discoveredAt": "2026-12-19T00:25:55.103Z"
    },
    {
-    "id": "ssrn:10.2139/ssrn.143048",
-    "title": "A Note on Arbitrage Asset Pricing",
-    "author": "Manfred Steiner, Sebastian Schneider",
-    "url": "https://doi.org/10.2139/ssrn.143048",
-    "publishedAt": "1998",
-    "discoveredAt": "2026-12-19T00:25:55.103Z"
-   },
-   {
     "id": "ssrn:10.2139/ssrn.92648",
     "title": "Momentum Trading by Institutions",
     "author": "Swaminathan G. Badrinath, Sunil Wahal",
@@ -591,7 +595,7 @@
   }
  },
  "builders": {
-  "at": "2026-12-20T03:10:46.504Z",
+  "at": "2026-12-20T04:10:47.979Z",
   "counts": {
    "x": 40,
    "substack": 40,
@@ -604,14 +608,14 @@
    "raw": 285,
    "promo": 7,
    "short": 12,
-   "noMech": 223,
-   "dup": 43,
-   "kept": 0
+   "noMech": 221,
+   "dup": 42,
+   "kept": 3
   },
   "queued": 0,
   "notes": [
-   "Blog quantitativo : HTTP 403",
    "Blog robotjames : HTTP 403",
+   "Blog quantitativo : HTTP 403",
    "Blog unexpectedcorrelations : HTTP 403",
    "Google News gn-fxtwitter : aucun résultat",
    "Google News gn-vxtwitter : aucun résultat",
@@ -620,17 +624,48 @@
    "Google News gn-reddit : aucun résultat"
   ],
   "compile": {
-   "scored": 0,
-   "rejected": 0,
+   "scored": 3,
+   "rejected": 3,
    "compiled": 0,
    "invalid": 0,
    "pending": 0,
-   "pendingX": 0
+   "pendingX": 0,
+   "model": "openai/gpt-oss-120b"
   }
  },
  "flash": {
-  "at": "2026-12-20T03:10:46.504Z",
+  "at": "2026-12-20T04:10:47.979Z",
   "items": [
+   {
+    "id": "ghi:7131601434",
+    "fp": "3qvu2q",
+    "t": "2026-12-20T03:45:27.000Z",
+    "title": "Benchmark: DeFi Bench.",
+    "src": "github",
+    "via": "Carusosa",
+    "cat": "régulation",
+    "url": "https://github.com/brianlzhou/benchmark-almanac/issues/712"
+   },
+   {
+    "id": "ghi:7097390005",
+    "fp": "124qhbg",
+    "t": "2026-12-20T03:25:59.000Z",
+    "title": "Support running a live execution client and SandboxExecutionClient on the same venue in one LiveNode.",
+    "src": "github",
+    "via": "imbolc",
+    "cat": "quant",
+    "url": "https://github.com/nautechsystems/nautilus_trader/issues/5961"
+   },
+   {
+    "id": "gn:1p5ixwx",
+    "fp": "16vzgpm",
+    "t": "2026-12-20T02:49:47.000Z",
+    "title": "Crude oil forecast: WTI threatens trend break amid 2027 surplus fears | Technical Tuesday",
+    "src": "news",
+    "via": "Forex.com",
+    "cat": "énergie",
+    "url": "https://news.google.com/rss/articles/CBMizgFBVV95cUxOWTlzdVRZM2dLdEp0LWFBX21BUk1tRTlpVzFpYWNBaWNGbE0yYXJVSDRTWTJPMTZJS3VrTWp2RlplWWdScUw5ZG1zQ0l2Zmh3b1hoQ3JaUjdEQTRzVG5BNHo1X3JzSWszaUEwalpMOHFhMHZjY3A3QTJiX2Q2eGs5QTdGbUduSUtYdmJGbVZIVzVfYUtqMkJZTVRlQm0xUk0yWmVFeERyX3FaYlI2MktZZTVkaEdFU2cxLTNLSjF5MVNkNXZOMmxZZUR1OG1nQQ?oc=5"
+   },
    {
     "id": "gn:xcvfh7",
     "fp": "qwoyed",
@@ -680,6 +715,16 @@
     "via": "Emaflick",
     "cat": "quant",
     "url": "https://github.com/blackswan-quants/statarb-multiple-testing/issues/35"
+   },
+   {
+    "id": "gn:c78lz",
+    "fp": "so1yvg",
+    "t": "2026-12-20T01:13:48.000Z",
+    "title": "Kalshi CEO Backs CFTC Rules as State Regulators Crack Down",
+    "src": "news",
+    "via": "Cryptonews.net",
+    "cat": "régulation",
+    "url": "https://news.google.com/rss/articles/CBMiVkFVX3lxTFBVa2xKSlNOS0EtcVFLb3RYZ0wxcWcxUkJRREMzaHhUZUs2ZWFqWl9kTDlXZkM0MzdXejQ1ZWs4T1p2MnVfdE51bUl3RGVDN2s2YThoUl9R?oc=5"
    },
    {
     "id": "gn:1lyu0bp",
@@ -760,6 +805,16 @@
     "via": "2vic1",
     "cat": "quant",
     "url": "https://github.com/BYTEX-TRADE/bytex/issues/2643"
+   },
+   {
+    "id": "gn:w1a5s4",
+    "fp": "7k1izi",
+    "t": "2026-12-19T22:45:30.000Z",
+    "title": "ENVB 8-K & SEC Filings - Yahoo Finance",
+    "src": "news",
+    "via": "Yahoo! Finance Canada",
+    "cat": "régulation",
+    "url": "https://news.google.com/rss/articles/CBMifEFVX3lxTFBnWDJ0RVo5aFFQd3NiZ2QtVk42djlMQVNNaU1MbGFnaDNkcTRNaFBBa3hZS05ISFZrNm53SS1PTzlRRXBTbHQ0cXNpV2ppTHJnd1VmRWpkMGU5NVVHQjVrUWZYQ3RieWVqLTF0OGJVU0VsWXhScnU2VTNOM1U?oc=5"
    },
    {
     "id": "gn:1ldduod",
@@ -850,6 +905,16 @@
     "via": "Balinares",
     "cat": "régulation",
     "url": "https://news.ycombinator.com/item?id=50970052"
+   },
+   {
+    "id": "gn:13f4qq6",
+    "fp": "1mem928",
+    "t": "2026-12-19T20:52:05.000Z",
+    "title": "Will Trump's lifeline be cut off?",
+    "src": "news",
+    "via": "Israel Hayom",
+    "cat": "géopolitique",
+    "url": "https://news.google.com/rss/articles/CBMisgFBVV95cUxPM21vMTFuaWljY2xaM3FkZHpJZkpNb1VxdDl6MGdkYTV5dHRlZTFVaFdOaVhQbXpHbGI0cGN4N0h6QUVBZkRGRGdpOGE5Yi1GbFI0ZEdJc2FnLVhLdUxCTUtzcXBpdlk0UEJVZ2N3Qms5c1NNSzBrOEpUVkUycnc3UGN5MmNmWC1XWWdaaWhWX1lDVjZtWlpqeEZKcnEzYnBpOWN4XzY3QUhFMXlVdkFGajJB?oc=5"
    },
    {
     "id": "medium:t6tyta",
@@ -952,6 +1017,16 @@
     "url": "https://news.google.com/rss/articles/CBMiWkFVX3lxTE96N3B3UlR6VmE5N1F6Y25LVDM1b2tod3BUYmczcGNwLWdqeDFvT2pLeS1nMDlwckI4b3pPeWNLY0luV0pYc0xlcHk2ZGpadnZqYXVTWnUyN3NqQQ?oc=5"
    },
    {
+    "id": "gn:1fhjzqk",
+    "fp": "np1rf7",
+    "t": "2026-12-19T18:01:37.000Z",
+    "title": "SEC Proposal Would Put Bitcoin at U.S.",
+    "src": "news",
+    "via": "PrimeXBT",
+    "cat": "régulation",
+    "url": "https://news.google.com/rss/articles/CBMilgFBVV95cUxPeHhxZ3YwU3ZMYjRhbDRZY3FOT01BTERGWlpLOC02SkhkdGpKbERieG95eng5dHJfek9pTXM3UDVRV1BmbWxoeDRuak0yU3dqNmpWYU5UOFBhSEhBVW9HRWdCODZCQjBvQmllN3BjUkdiRXYxbURBN211ZXljam5KUWVYNjJiVzVQQ013bk1fRHRobGpYemc?oc=5"
+   },
+   {
     "id": "hn:50967897",
     "fp": "1a9cvcl",
     "t": "2026-12-19T17:51:59.000Z",
@@ -960,87 +1035,19 @@
     "via": "toomuchtodo",
     "cat": "régulation",
     "url": "https://news.ycombinator.com/item?id=50967897"
-   },
-   {
-    "id": "hn:50967820",
-    "fp": "n0fjth",
-    "t": "2026-12-19T17:45:01.000Z",
-    "title": "Current AI systems are breaking cryptographic protocols [5], capable of finding zero days on demand, and spontaneously hacking government systems during training [0].",
-    "src": "hn",
-    "via": "Strilanc",
-    "cat": "géopolitique",
-    "url": "https://news.ycombinator.com/item?id=50967820"
-   },
-   {
-    "id": "gn:13ifhyi",
-    "fp": "ebztzq",
-    "t": "2026-12-19T17:39:45.000Z",
-    "title": "SEC Scraps Rule 611: Will US Stock Trading Become More Expensive?",
-    "src": "news",
-    "via": "Coinpaper",
-    "cat": "régulation",
-    "url": "https://news.google.com/rss/articles/CBMilgFBVV95cUxPN2FIZjg2VlI0ZXV6ZzZ0aS1ZQXYzMVlOMFM5N0V5UGRra1Z4N0d3eExGTDlhOTAtTEE3VnQ2QkVRcjdhbHZfazRKSlBOQmZWcHJkUzNVV1hLV2FpZjY1OVNMNFhiZnduUWR0WWxVYmdjSFZYZXhIODd4LU01YzRncjh1b0taQ2dWMmlPak13ZW40YzFKVGc?oc=5"
-   },
-   {
-    "id": "gn:1nv1hvp",
-    "fp": "1hwl5ko",
-    "t": "2026-12-19T17:38:52.000Z",
-    "title": "SEC Kills 21-Year-Old Stock Rule, Opening Door for Tokenized Shares",
-    "src": "news",
-    "via": "Bitcoin News",
-    "cat": "régulation",
-    "url": "https://news.google.com/rss/articles/CBMiowFBVV95cUxNMktsVmVyemJDWktLN0JOaHIyeF9WZUpmbXpQM0RmT3FmVl9CSE9ndFM3T01fRXVRNG5iYXdIN0drbUgtRXdUYXJiOXJmcTEzeHFWcnZkNktBd2hsY1JjUDF2ckhVNkM4RkZiRElXcjZfWkRrMm9nX19vbXQ4aWoyM1pHbG5pOHZzZmpPYm03T3lmSHhKZVgwQUItaHZVN0VSOFVz?oc=5"
-   },
-   {
-    "id": "gn:a545p9",
-    "fp": "1lqvlum",
-    "t": "2026-12-19T17:30:19.000Z",
-    "title": "Oil Price Forecast: Brent Surges 6% in a Week, but EIA Sees $77 in 2027",
-    "src": "news",
-    "via": "Coinpaper",
-    "cat": "énergie",
-    "url": "https://news.google.com/rss/articles/CBMimwFBVV95cUxNYmlZU1Z1OFZWXzhWek9lRXZlLVp5VDl5N0JqQUZzZ2xORGdnS04zSVJWaGExVEphX3dMQnB4NFlxLXhFUTlwS05LOFR0QTRPNHpXOGlrYTZ4Yjg3Zmt5bkdYYzJNMHh4WkJ1N3pBWHFfMkxpdEZiZkl5Y2REeE1tQ0ljWVZPWEVoZTBIOUlxR3V3aVFwMWNqZzZxSQ?oc=5"
-   },
-   {
-    "id": "ghi:7124986263",
-    "fp": "nofruw",
-    "t": "2026-12-19T17:27:02.000Z",
-    "title": "[Run report] Ubuntu 24.04.5 LTS x86_64, .NET 10.0.405",
-    "src": "github",
-    "via": "jfxb666",
-    "cat": "quant",
-    "url": "https://github.com/BYTEX-TRADE/bytex/issues/2628"
-   },
-   {
-    "id": "gn:1gr0kec",
-    "fp": "5rr71w",
-    "t": "2026-12-19T17:26:00.000Z",
-    "title": "SEC Plan Would Leave Bitcoin at U.S.",
-    "src": "news",
-    "via": "TradingView",
-    "cat": "régulation",
-    "url": "https://news.google.com/rss/articles/CBMi2AFBVV95cUxNY0pCX1RqQ0JiSVBSWFlsZEdkY3VqN2RDLWt6SGQ0TVNKN2JwV2NkS1l2NEZJUGNCdUdXZElIM2Q0cnB2QXVzYWsxTVZDcUV0VlJfRXgybGxWay1RZUxmZUpaaXh4c04wOWdjbGJtOVltR1hoLVZaNnZKczNtUVJYMldQU0hVeHlScXNKT0hQaHYxalkxamVxSXA5aTBhSHNPblhEYnJ6dy1sS1NDWGwwOE5jWG1EYzJhTFFJNXVUbTZqWWlpQjdMdnd1bHJXVHdFSnRQS2pIOGI?oc=5"
-   },
-   {
-    "id": "gn:1q99cfd",
-    "fp": "1ehyp7e",
-    "t": "2026-12-19T17:23:36.000Z",
-    "title": "Farrington: Ueda’s “Prudent” Rate Hike Prepares Markets for One More Boost in 2027",
-    "src": "substack",
-    "via": "Kathleen Hays Presents: Central Bank Central",
-    "cat": "taux",
-    "url": "https://news.google.com/rss/articles/CBMiekFVX3lxTE5IOFdCLTJQZWROWFNWM09aZEtUZmd0RFZEcUtxQVVKT1ZYQjhuWExVQ2cwMVFkaEFINDBNZzI5Q3EzMThtX0p0cjFFZVA4U1EySWVoV1NsSDZHT3R5QXVqTjNBekZva0ozZk9qVG02U0VEb0xlUGNkeGRB?oc=5"
    }
   ],
   "stats": {
-   "read": 345,
-   "kept": 40,
-   "clickbait": 3,
+   "read": 333,
+   "kept": 36,
+   "clickbait": 5,
    "promo": 7,
-   "offTopic": 225,
-   "dup": 37
+   "offTopic": 226,
+   "dup": 25
   },
-  "notes": []
+  "notes": [
+   "Flash rates : HTTP 429"
+  ]
  },
  "infinity": {
   "interestMin": 75,
@@ -2303,7 +2310,7 @@
   "translator": "deepseek-flash → deepseek-chat → gpt-oss-120b → qwen3.8 (après le vote)"
  },
  "leagues": {
-  "at": "2026-12-20T03:10:46.504Z",
+  "at": "2026-12-20T04:10:47.979Z",
   "strategies": [
    {
     "id": "bp-ghi:6715307407",
@@ -2313,7 +2320,7 @@
      "ALL_PM"
     ],
     "assets": 15,
-    "equity": 10123.72,
+    "equity": 10132.91,
     "capital": 10000,
     "trades": 87,
     "open": [
@@ -2322,17 +2329,17 @@
       "label": "Will Bitcoin dip to $40,000 by December 31, 2026? · Yes",
       "side": "long",
       "entry": 0.2325,
-      "mark": 0.2365,
-      "pnlPct": 0.0172,
-      "notional": 150.63,
+      "mark": 0.241,
+      "pnlPct": 0.0366,
+      "notional": 153.5,
       "stop": 0.0725,
       "tp": 0.4725,
       "since": "2026-12-19T18:11:01.408Z",
-      "bars": 9,
+      "bars": 10,
       "bet": "Oui",
       "question": "Will Bitcoin dip to $40,000 by December 31, 2026?",
       "betEntry": 0.2325,
-      "betMark": 0.2365,
+      "betMark": 0.241,
       "betStop": 0.0725,
       "betTp": 0.4725
      },
@@ -2341,17 +2348,17 @@
       "label": "Will Bitcoin reach $52,500 in December? · No",
       "side": "long",
       "entry": 0.72,
-      "mark": 0.715,
-      "pnlPct": -0.0069,
-      "notional": 451.81,
+      "mark": 0.725,
+      "pnlPct": 0.0069,
+      "notional": 458.12,
       "stop": 0.56,
       "tp": 0.95,
       "since": "2026-12-20T03:10:46.504Z",
-      "bars": 0,
+      "bars": 1,
       "bet": "Non",
       "question": "Will Bitcoin reach $52,500 in December?",
       "betEntry": 0.72,
-      "betMark": 0.715,
+      "betMark": 0.725,
       "betStop": 0.56,
       "betTp": 0.95
      }
@@ -2757,7 +2764,7 @@
      "ALL_HL"
     ],
     "assets": 25,
-    "equity": 10261.07,
+    "equity": 10247.48,
     "capital": 10000,
     "trades": 190,
     "open": [
@@ -2766,26 +2773,26 @@
       "label": "SOL",
       "side": "short",
       "entry": 60.1315,
-      "mark": 58.918,
-      "pnlPct": 0.0202,
-      "notional": 1139.63,
+      "mark": 59.3681,
+      "pnlPct": 0.0127,
+      "notional": 1148.33,
       "stop": 61.1049,
       "tp": 58.8984,
       "since": "2026-12-19T22:10:54.549Z",
-      "bars": 5
+      "bars": 6
      },
      {
       "asset": "BTC",
       "label": "BTC",
       "side": "short",
       "entry": 46773.9636,
-      "mark": 46217,
-      "pnlPct": 0.0119,
-      "notional": 1150.73,
+      "mark": 46413,
+      "pnlPct": 0.0077,
+      "notional": 1155.61,
       "stop": 47334.0231,
       "tp": 46064.555,
       "since": "2026-12-20T02:10:45.851Z",
-      "bars": 1
+      "bars": 2
      }
     ],
     "closed": [
@@ -2956,7 +2963,7 @@
      "ALL_PM"
     ],
     "assets": 30,
-    "equity": 10053.93,
+    "equity": 10049.3,
     "capital": 10000,
     "trades": 17,
     "open": [
@@ -2965,26 +2972,26 @@
       "label": "ETH",
       "side": "short",
       "entry": 1555.4332,
-      "mark": 1535.37,
-      "pnlPct": 0.0129,
-      "notional": 1480.65,
+      "mark": 1545.3,
+      "pnlPct": 0.0065,
+      "notional": 1490.23,
       "stop": 1582.0214,
       "tp": 1525.0468,
       "since": "2026-12-19T17:10:54.957Z",
-      "bars": 10
+      "bars": 11
      },
      {
       "asset": "TAO",
       "label": "TAO",
       "side": "short",
       "entry": 178.8063,
-      "mark": 175.68,
-      "pnlPct": 0.0175,
-      "notional": 1473.77,
+      "mark": 175.09,
+      "pnlPct": 0.0208,
+      "notional": 1468.82,
       "stop": 182.7342,
       "tp": 174.3173,
       "since": "2026-12-20T00:11:05.443Z",
-      "bars": 3
+      "bars": 4
      }
     ],
     "closed": [
@@ -3154,7 +3161,7 @@
      "HL_CRYPTO"
     ],
     "assets": 20,
-    "equity": 10109.27,
+    "equity": 10095.68,
     "capital": 10000,
     "trades": 35,
     "open": [
@@ -3163,13 +3170,13 @@
       "label": "XMR",
       "side": "short",
       "entry": 375.0874,
-      "mark": 373.84,
-      "pnlPct": 0.0033,
-      "notional": 1495.01,
+      "mark": 377.24,
+      "pnlPct": -0.0057,
+      "notional": 1508.61,
       "stop": 387.5604,
       "tp": 361.9402,
       "since": "2026-12-19T16:11:12.626Z",
-      "bars": 11
+      "bars": 12
      }
     ],
     "closed": [
@@ -3358,7 +3365,7 @@
      "INIT"
     ],
     "assets": 20,
-    "equity": 10444.37,
+    "equity": 10416.23,
     "capital": 10000,
     "trades": 43,
     "open": [
@@ -3367,39 +3374,39 @@
       "label": "SOL",
       "side": "short",
       "entry": 60.1315,
-      "mark": 58.918,
-      "pnlPct": 0.0202,
-      "notional": 1139.63,
+      "mark": 59.3681,
+      "pnlPct": 0.0127,
+      "notional": 1148.33,
       "stop": 60.9427,
       "tp": 58.509,
       "since": "2026-12-19T22:10:54.549Z",
-      "bars": 5
+      "bars": 6
      },
      {
       "asset": "BTC",
       "label": "BTC",
       "side": "short",
       "entry": 46773.9636,
-      "mark": 46217,
-      "pnlPct": 0.0119,
-      "notional": 1150.73,
+      "mark": 46413,
+      "pnlPct": 0.0077,
+      "notional": 1155.61,
       "stop": 47240.6798,
       "tp": 45840.5312,
       "since": "2026-12-20T02:10:45.851Z",
-      "bars": 1
+      "bars": 2
      },
      {
       "asset": "INIT",
       "label": "INIT",
       "side": "long",
       "entry": 0.2885,
-      "mark": 0.2884,
-      "pnlPct": -0.0003,
-      "notional": 733.73,
+      "mark": 0.2827,
+      "pnlPct": -0.0201,
+      "notional": 719.18,
       "stop": 0.2567,
       "tp": 0.3519,
       "since": "2026-12-20T03:10:46.504Z",
-      "bars": 0
+      "bars": 1
      }
     ],
     "closed": [
@@ -3564,7 +3571,7 @@
   ]
  },
  "compile": {
-  "at": "2026-12-20T03:10:46.504Z",
+  "at": "2026-12-20T04:10:47.979Z",
   "quota": 6,
   "made": 0,
   "posts": 0,
@@ -3585,22 +3592,22 @@
   }
  },
  "regime": {
-  "at": "2026-12-20T03:10:46.504Z",
+  "at": "2026-12-20T04:10:47.979Z",
   "regime": "TREND_RISK_ON",
   "label": "Tendance, appétit pour le risque",
   "source": "règles",
   "confidence": 50,
   "hard": false,
   "reasons": [
-   "tendance modérée 1.30",
-   "volatilité 0.65 × la normale"
+   "tendance modérée 1.29",
+   "volatilité 0.67 × la normale"
   ],
   "llm": null,
   "calendar": {
    "next": null,
    "inWindow": [],
    "upcoming": [],
-   "refreshedAt": "2026-12-20T03:10:46.504Z"
+   "refreshedAt": "2026-12-20T04:10:47.979Z"
   },
   "policy": {
    "families": [
@@ -3652,46 +3659,46 @@
   "metrics": {
    "BTC": {
     "bars": 720,
-    "ret4": -0.0185,
-    "ret24": -0.0121,
-    "ret72": 0.0608,
+    "ret4": -0.0108,
+    "ret24": -0.0126,
+    "ret72": 0.0586,
     "rv24": 0.0046,
     "rvBase": 0.0075,
-    "volRatio": 0.6219,
-    "trend": 0.9325,
+    "volRatio": 0.6183,
+    "trend": 0.8976,
     "funding": 0
    },
    "ETH": {
     "bars": 720,
-    "ret4": -0.0167,
-    "ret24": -0.0153,
-    "ret72": 0.1417,
-    "rv24": 0.0061,
+    "ret4": -0.009,
+    "ret24": -0.0071,
+    "ret72": 0.142,
+    "rv24": 0.0062,
     "rvBase": 0.0093,
-    "volRatio": 0.649,
-    "trend": 1.6716,
+    "volRatio": 0.6664,
+    "trend": 1.6752,
     "funding": 0
    },
    "NVDA": {
     "bars": 720,
-    "ret4": -0.0035,
-    "ret24": -0.0076,
-    "ret72": 0.1451,
+    "ret4": -0.0054,
+    "ret24": -0.0086,
+    "ret72": 0.1356,
     "rv24": 0.0016,
     "rvBase": 0.0074,
-    "volRatio": 0.2145,
-    "trend": 2.1487,
-    "funding": 0
+    "volRatio": 0.2184,
+    "trend": 2.0171,
+    "funding": -0.0001
    },
    "BRENTOIL": {
     "bars": 720,
-    "ret4": -0.001,
-    "ret24": 0,
-    "ret72": 0.038,
+    "ret4": -0.0005,
+    "ret24": -0.0003,
+    "ret72": 0.036,
     "rv24": 0.0003,
     "rvBase": 0.0029,
-    "volRatio": 0.1013,
-    "trend": 1.527,
+    "volRatio": 0.0955,
+    "trend": 1.4505,
     "funding": 0
    }
   },
