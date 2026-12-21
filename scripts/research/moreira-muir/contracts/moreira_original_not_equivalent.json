@@ -1,0 +1,31 @@
+{
+  "source": {
+    "status": "fictional_fixture",
+    "fictional": true,
+    "citation": "Intentionally counterfactual declaration test, not the original paper contract: original monthly factor is outside this daily-price schema"
+  },
+  "method": {
+    "signal": "prior_month_inverse_realized_variance_full_sample_equal_vol_unclipped",
+    "universe": [
+      "US_MKT_RF_EXCESS_FACTOR"
+    ],
+    "return_convention": "excess_return",
+    "signal_clock": "close",
+    "execution_clock": "monthly_factor",
+    "execution_lag_bars": null,
+    "training_cutoff": "2015-12-31"
+  },
+  "implementation": {
+    "signal": "prior_month_inverse_realized_variance_train_normalized_capped_0_1",
+    "universe": [
+      "US_MKT_RF_PLUS_RF_PROXY"
+    ],
+    "return_convention": "total_return",
+    "signal_clock": "close",
+    "execution_clock": "future_close",
+    "execution_lag_bars": 1,
+    "training_cutoff": "2015-12-31",
+    "max_signal_input_offset_bars": 0,
+    "evaluation_start": "2018-01-02"
+  }
+}

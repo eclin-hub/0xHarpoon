@@ -21,6 +21,8 @@ Open `http://localhost:8787`. The local server can fetch upstream market data; t
 
 ## How the research works
 
+The [SSRN replication docket](docs/research/SSRN_REPLICATION_DOCKET.md) records extracted rules, deviations from the papers, tested results, and blocked or pending replications. It is separate from strategy enrollment and league results. The [offline method-fit check](docs/research/SSRN_REPLICATION_DOCKET.md#check-whether-the-available-data-fit-a-declared-method) marks missing inputs as blocked rather than silently substituting a proxy.
+
 - **Research intake:** the D1 inbox catalogues papers and technical sources. SSRN metadata comes via Crossref and is deduplicated by DOI. A title, abstract, or AI proposal is not an implemented strategy or evidence of an edge.
 - **Strategy evaluation:** the league separates candidate screening from paper observation. Cost, exposure, and coverage affect which comparisons are interpretable. Paper results are simulated, not brokerage fills.
 - **Prospective 6 × 6 experiment:** the isolated challenger match starts six incumbent and six D1-qualified rules with $10,000 virtual capital each, at a common start. It uses shared price observations and reports missing coverage. It cannot place orders, promote a challenger, or write to the official D2/D3 books.

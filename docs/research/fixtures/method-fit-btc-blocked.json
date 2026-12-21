@@ -1,0 +1,113 @@
+{
+  "id": "synthetic-gao-inspired-method-receipt",
+  "method": {
+    "source": "Synthetic quote-resolved fixture inspired by Gao et al. (2018), Market Intraday Momentum; execution convention and capital are fixture assumptions, not published claims.",
+    "requirements": {
+      "instruments": {
+        "symbols": [
+          "SPY"
+        ],
+        "mapping": {
+          "SPY": "SPY ETF synthetic fixture"
+        }
+      },
+      "calendar": {
+        "from": "2000-01-03",
+        "through": "2013-12-31",
+        "barFrequency": "1min",
+        "rebalancing": "last_half_hour",
+        "windows": {
+          "opening": {
+            "size": 30,
+            "unit": "minutes"
+          }
+        },
+        "session": "NYSE regular | America/New_York"
+      },
+      "timing": {
+        "observedAt": "exchange timestamp",
+        "availableAt": "at minute close",
+        "decision": "before last half hour",
+        "execution": "first next executable quote"
+      },
+      "fields": {
+        "schema": {
+          "first_30min_return": "decimal",
+          "timestamp": "ISO8601",
+          "bid": "USD/share",
+          "ask": "USD/share"
+        }
+      },
+      "execution": {
+        "quoteModel": "top-of-book executable bid/ask",
+        "marketHours": "NYSE scheduled hours including early closes",
+        "funding": "not applicable",
+        "basis": "not applicable"
+      },
+      "account": {
+        "currency": "USD",
+        "capital": {
+          "amount": 100000,
+          "unit": "USD"
+        },
+        "leverage": 1,
+        "cost": "simulated bid/ask spread and 5 bp commission"
+      }
+    }
+  },
+  "dataset": {
+    "source": "Declared synthetic availability only, no underlying market observations",
+    "capabilities": {
+      "instruments": {
+        "symbols": [
+          "BTC-USD"
+        ],
+        "mapping": {
+          "BTC-USD": "spot BTC proxy"
+        }
+      },
+      "calendar": {
+        "from": "2000-01-03",
+        "through": "2013-12-31",
+        "barFrequency": "1min",
+        "rebalancing": "last_half_hour",
+        "windows": {
+          "opening": {
+            "size": 30,
+            "unit": "minutes"
+          }
+        },
+        "session": "NYSE regular | America/New_York"
+      },
+      "timing": {
+        "observedAt": "exchange timestamp",
+        "availableAt": "at minute close",
+        "decision": "before last half hour",
+        "execution": "first next executable quote"
+      },
+      "fields": {
+        "schema": {
+          "first_30min_return": "decimal",
+          "timestamp": "ISO8601",
+          "bid": "USD/share",
+          "ask": "USD/share"
+        }
+      },
+      "execution": {
+        "quoteModel": "top-of-book executable bid/ask",
+        "marketHours": "NYSE scheduled hours including early closes",
+        "funding": "not applicable",
+        "basis": "not applicable"
+      },
+      "account": {
+        "currency": "USD",
+        "capital": {
+          "amount": 100000,
+          "unit": "USD"
+        },
+        "leverage": 1,
+        "cost": "simulated bid/ask spread and 5 bp commission"
+      }
+    }
+  }
+}
