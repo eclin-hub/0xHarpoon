@@ -28,6 +28,8 @@ Open `http://localhost:8787`. The local server can fetch upstream market data; t
 
 ## Reproduce an audit
 
+Start with a [documented rejection case](docs/portfolio/liquidity-audit-case.md): a high paper profit factor and a separate failed liquidity replay, with their cohorts shown separately.
+
 The D2 synthetic battery takes a local league snapshot. Freeze the public input by commit rather than using a moving branch:
 
 ```sh
