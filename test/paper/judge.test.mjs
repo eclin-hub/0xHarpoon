@@ -26,9 +26,10 @@ test("juge : perte nette et régulière = à écarter même sous un an ; peu de 
   assert.equal(by.perd.v, "ecarter"); assert.equal(by.gagne.v, "tot"); assert.equal(by.neuve.v, "tot"); assert.equal(by.neuve.r, null); assert.equal(by.vieille.v, "arret");
   assert.equal(R.rows.at(-1).id, "vieille"); for (const r of R.rows) assert.ok(LeagueJudge.missing(r).length > 5);
 });
-test("études : après publication seulement, résultats en cours de vérification signalés, aucune ne tient", () => {
-  assert.equal(FundStudies.list.length, 11); assert.equal(FundStudies.list.filter((s) => s.verif).length, 4);
-  for (const s of FundStudies.list) { const f = JudgeData.fonds.find((x) => x.id === s.id); assert.ok(s.d > f.publie.slice(0, 7), s.id); assert.notEqual(LeagueJudge.judge(s, s.essais).verdict, "tient", s.id); }
+test("études : onze résumés, neuf aux données contestées, aucune ne tient, aucune série de prix publiée", () => {
+  assert.equal(FundStudies.list.length, 11); assert.equal(FundStudies.list.filter((s) => s.conteste).length, 9);
+  for (const s of FundStudies.list) { assert.notEqual(s.verdict, "tient"); assert.equal(Object.values(s).some((v) => Array.isArray(v)), false, s.id); }
+  assert.equal(JudgeData.refs, undefined);
 });
 test("pages : chaque page a un nom et une utilité, scripts chargés et publiés, pas de donnée privée", () => {
   const core = rd("public/core.js"), idx = rd("public/index.html"), snap = rd("scripts/snapshot.mjs"), c = vm.createContext({});

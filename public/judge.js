@@ -93,25 +93,19 @@ const LeagueJudge = (() => {
   return { panel: show, subject, judge, rows, labReal, missing, VERDICT, nb, sgn, chip, bar, want: null };
 })();
 
-/* ---------- séries du Fonds Alpha : après publication seulement ---------- */
+/* ---------- démonstrations fabriquées et résumés des études ---------- */
 const FundStudies = (() => {
-  const D = JudgeData, idx = (a, b) => (+b.slice(0, 4) - +a.slice(0, 4)) * 12 + (+b.slice(5, 7) - +a.slice(5, 7));
+  const D = JudgeData, C = D.calibration, idx = (a, b) => (+b.slice(0, 4) - +a.slice(0, 4)) * 12 + (+b.slice(5, 7) - +a.slice(5, 7));
   const plus = (m, k) => { const n = +m.slice(0, 4) * 12 + +m.slice(5, 7) - 1 + k; return Math.floor(n / 12) + "-" + String((n % 12) + 1).padStart(2, "0"); };
-  const refFor = (nom, d, n) => { const R = D.refs[nom]; if (!R) return null; const o = idx(R[0], d); return o < 0 || o + n > R[1].length ? null : R[1].slice(o, o + n); };
-  const list = D.fonds.map((f) => {
-    const k = Math.max(0, idx(f.serie[0], f.publie) + 1), s = { id: f.id, nom: f.nom, x: f.serie[1].slice(k), d: plus(f.serie[0], k), ref: f.ref, essais: f.essais, inconnus: f.essaisInconnus, connus: f.fraisConnus, verif: f.verif, fonds: true };
-    if (s.ref) { const n = Math.min(s.x.length, D.refs[s.ref][1].length - idx(D.refs[s.ref][0], s.d)); if (n >= s.x.length - 1 && n > 12) s.x = s.x.slice(0, n); s.r = refFor(s.ref, s.d, s.x.length); }
-    return s;
-  });
-  const C = D.calibration, demo = [
-    { id: "hasard", nom: "La trouvaille miracle", x: C.exemples.chance, d: plus("2026-12", -119), ref: "SPY", essais: 1, vrais: 200, connus: 0.01, demo: true },
-    { id: "talent", nom: "Un vrai gain caché", x: C.exemples.vrai, d: plus("2026-12", -239), ref: "SPY", essais: 1, connus: 0.01, demo: true }].map((s) => ({ ...s, r: refFor("SPY", s.d, s.x.length) }));
-  return { list, demo, idx, plus, refFor, C };
+  const demo = [
+    { id: "hasard", nom: "La trouvaille miracle", x: C.exemples.chance, essais: 1, vrais: 200, connus: 0.01, demo: true },
+    { id: "talent", nom: "Un vrai gain caché", x: C.exemples.vrai, essais: 1, connus: 0.01, demo: true }].map((s) => ({ ...s, r: D.bourse.slice(-s.x.length) }));
+  return { list: D.fonds, demo, idx, plus, C };
 })();
 
 App.views.juge = (() => {
-  const { nb, judge, chip, VERDICT } = LeagueJudge, { idx, plus, refFor, C } = FundStudies, z = {}, S = { list: [...FundStudies.demo], cur: null, exact: null, R: null };
-  const an = (m) => m.slice(5, 7) + "/" + m.slice(0, 4), el = Ch.el, REF = { PANIER: "un panier de vingt pays", "EXSA.DE": "la Bourse européenne", SPY: "la Bourse américaine" };
+  const { nb, judge, chip, VERDICT } = LeagueJudge, { idx, plus, C } = FundStudies, z = {}, S = { list: [...FundStudies.demo], cur: null, exact: null, R: null };
+  const an = (m) => m.slice(5, 7) + "/" + m.slice(0, 4), el = Ch.el;
   const trials = () => S.exact ?? Math.round(10 ** ((z.essais.value / 100) * 3)), cursor = (n) => Math.round((Math.log10(Math.max(1, n)) / 3) * 100);
   // lecture des chiffres collés : « date ; valeur » ou une valeur par ligne
   function read() {
@@ -132,7 +126,7 @@ App.views.juge = (() => {
       const M = new Map(); for (const [d, v] of g) { const k = d.slice(0, 7); M.set(k, (M.get(k) ?? 1) * (1 + v)); }
       const K = [...M.keys()]; if (K.length < 8) return { erreur: "Il faut au moins 8 mois de chiffres." };
       if (idx(K[0], K.at(-1)) + 1 !== K.length) return { erreur: `Il manque des mois entre ${an(K[0])} et ${an(K.at(-1))}. Ajoutez-les, avec 0 si rien n'a été gagné.` };
-      s.x = K.map((k) => M.get(k) - 1 - rf / 12); s.d = K[0]; s.ref = "SPY"; s.r = refFor("SPY", s.d, s.x.length);
+      s.x = K.map((k) => M.get(k) - 1 - rf / 12); s.d = K[0];
     } else { s.an = +z.pas.value; s.x = g.map((p) => p[1] - rf / s.an); if (s.x.length < 8) return { erreur: P.length ? "Il faut au moins 8 lignes." : "Collez vos chiffres, ou choisissez un fichier." }; }
     return Juge.ecart(s.x) < 1e-9 ? { erreur: "Tous les gains sont identiques : rien à juger." } : s;
   }
@@ -148,15 +142,15 @@ App.views.juge = (() => {
   function show() {
     const free = z.choix.value === "libre"; z.perso.hidden = !free; const n = trials(), f = +z.frais.value / 100;
     const s = (S.cur = free ? read() : S.list.find((q) => q.id === z.choix.value) || S.list[0]); z.oessais.textContent = nb(n, 0); z.ofrais.textContent = nb(f * 100, 2) + " pt";
-    z.notessais.textContent = free ? "Comptez toutes les variantes essayées, même abandonnées." : s.id === "hasard" ? "Annoncé par son inventeur : 1." : s.id === "talent" ? "Une seule, pour de vrai." : s.live ? `Compte connu : ${s.essais} stratégies au carnet.` : `Compte connu : ${s.essais}${s.inconnus ? ", sans ceux de l'auteur (inconnus)." : "."}`;
+    z.notessais.textContent = free ? "Comptez toutes les variantes essayées, même abandonnées." : s.id === "hasard" ? "Annoncé par son inventeur : 1." : s.id === "talent" ? "Une seule, pour de vrai." : s.live ? `Compte connu : ${s.essais} stratégies au carnet.` : "";
     z.alerte.hidden = !s.vrais; if (s.vrais) { const said = n >= s.vrais; z.alerte.firstChild.textContent = said ? "Une fois les 200 essais avoués, le verdict change. La courbe, elle, n'a pas bougé." : "Cette stratégie est un piège : c'est la meilleure de 200 suites de gains tirées au hasard. Mais personne ne l'a dit au juge."; z.alerte.lastChild.textContent = said ? "Revenir à 1 essai" : "Avouer les 200 essais"; }
-    z.verif.hidden = !s.verif;
+    
     const R = (S.R = s.erreur ? null : judge(s, n, f)); z.detail.hidden = !R;
     if (!R) { z.mot.textContent = "En attente"; z.mot.className = "jmot"; z.phrase.textContent = s.erreur || `Trop peu de paris distincts (${s.x.length}) pour calculer.`; return; }
     z.mot.textContent = { tient: "Elle tient", confirmer: "Bon début", indecis: "Pas prouvé", ecarter: "À écarter", tot: "Trop tôt" }[R.verdict]; z.mot.className = "jmot " + VERDICT[R.verdict][1];
     z.phrase.textContent = sentence(s, R) + (s.rates ? ` ${s.rates} ligne(s) illisible(s) ignorée(s).` : "");
     const T = { gain: ["Gagne-t-elle vraiment ?", `Preuve ${nb(R.t)}, il faut 2.`], chance: ["Mieux que la chance ?", `${nb(Math.min(99.9, R.deflate * 100))} % de confiance après ${nb(n, 0)} essai${n > 1 ? "s" : ""}, il faut 95 %.`],
-      marche: ["Mieux que la Bourse ?", R.alpha == null ? "Aucun indice comparable." : `${nb(R.alpha * 100)} % par an à risque égal, preuve ${nb(R.tAlpha)}, il faut 2.`],
+      marche: ["Mieux que la Bourse ?", R.alpha == null ? "Pas d'indice de comparaison ici." : `${nb(R.alpha * 100)} % par an à risque égal, preuve ${nb(R.tAlpha)}, il faut 2.`],
       frais: ["Résiste-t-elle à des frais doublés ?", s.connus || f ? `Gain par unité de risque : ${nb(R.sharpe, 2)} puis ${nb(R.sharpeStress, 2)}.` : "Indiquez des frais pour le savoir."], recul: ["Assez de recul ?", R.annees < 1 ? `${nb(R.annees * 365, 0)} jours, il faut 3 ans.` : `${nb(R.annees)} ans, il faut 3 ans.`] };
     z.portes.replaceChildren(...R.portes.map((p) => h("li", {}, h("b", { class: p.ok == null ? "muted" : p.ok ? "up" : "down" }, p.ok == null ? "Non mesuré" : p.ok ? "Oui" : "Non"), h("span", {}, T[p.id][0]), h("span", { class: "muted" }, T[p.id][1]))));
     draw();
@@ -172,11 +166,11 @@ App.views.juge = (() => {
       let yc = Y(c.at(-1)) + 4, ym = m && Y(m.at(-1)) + 4; if (m && Math.abs(yc - ym) < 17) { const k = yc <= ym ? -1 : 1, mid = (yc + ym) / 2; yc = mid + k * 8.5; ym = mid - k * 8.5; }
       z.courbe.replaceChildren(el("svg", { width: w, height: H, class: "jsvg", role: "img", "aria-label": "Évolution de 1 euro" }, el("line", { x1: 0, x2: w - 58, y1: Y(1), y2: Y(1), stroke: "var(--line-hi)" }), m ? [el("path", { d: P(m), fill: "none", stroke: "var(--muted)", "stroke-width": 1.5, "stroke-dasharray": "5 4" }), el("text", { x: w - 52, y: ym }, nb(m.at(-1), 2))] : null,
         el("path", { d: P(c), fill: "none", stroke: "var(--fg)", "stroke-width": 2.2 }), el("text", { class: "fort", x: w - 52, y: yc }, nb(c.at(-1), 2)), s.d ? [el("text", { x: 0, y: H - 2 }, an(s.d)), el("text", { x: w - 58, y: H - 2, "text-anchor": "end" }, an(plus(s.d, s.x.length - 1)))] : null));
-      z.legende.textContent = s.live ? `Capital de départ ramené à 1, frais comptés (${s.ops} opérations, ${s.x.length} paris distincts).` : "Ce que devient 1, au-dessus d'un placement sans risque." + (m ? ` En pointillé : ${REF[s.ref]}.` : ""); }
+      z.legende.textContent = s.live ? `Capital de départ ramené à 1, frais comptés (${s.ops} opérations, ${s.x.length} paris distincts).` : "Ce que devient 1, au-dessus d'un placement sans risque." + (m ? " En pointillé : une Bourse fabriquée pour l'exemple." : ""); }
   }
   function choose(id) { z.choix.value = id; const s = S.list.find((q) => q.id === id); S.exact = s ? s.essais : 1; z.essais.value = cursor(S.exact); z.frais.value = 0; show(); }
   function options() {
-    const G = [["Démonstration (fabriquée)", (s) => s.demo], ["Stratégies en jeu dans les ligues", (s) => s.live], ["Études du Fonds Alpha, après publication", (s) => s.fonds]], cur = z.choix.value;
+    const G = [["Démonstration (fabriquée)", (s) => s.demo], ["Stratégies en jeu dans les ligues", (s) => s.live]], cur = z.choix.value;
     z.choix.replaceChildren(h("option", { value: "libre" }, "Mes propres chiffres…"), ...G.map(([g, f]) => { const l = S.list.filter(f); return l.length ? el("optgroup", { label: g }, l.map((s) => h("option", { value: s.id }, s.nom))) : null; }).filter(Boolean));
     if (cur) z.choix.value = cur;
   }
@@ -184,7 +178,7 @@ App.views.juge = (() => {
   async function live() {
     const [lg, ld] = await Promise.all([Paper.get("leagues"), Paper.get("strategy_ledger")]); if (!lg) return;
     const n = ld?.strategies?.length || 1, L = (lg.entries || []).filter((e) => e.division === "D2" || e.division === "D3").map(LeagueJudge.subject).filter(Boolean).map((s) => ({ ...s, essais: n }));
-    S.list = [...FundStudies.demo, ...L, ...FundStudies.list]; options(); wanted();
+    S.list = [...FundStudies.demo, ...L]; options(); wanted();
   }
   function wanted() { const w = LeagueJudge.want; if (w && S.list.some((s) => s.id === w)) { LeagueJudge.want = null; choose(w); } }
   return {
@@ -198,12 +192,11 @@ App.views.juge = (() => {
       z.oessais = h("output", {}); z.ofrais = h("output", {}); z.notessais = h("small", {});
       z.perso = h("div", { class: "stack", hidden: "" }, field("Vos chiffres", z.texte, "Une ligne par période : date ; valeur. La date peut manquer."), field("Ou un fichier CSV", file), field("Ces chiffres sont", z.sorte), field("Fréquence, si les dates manquent", z.pas), field("Placement sans risque, % par an", z.sansrisque, "À retirer des gains. Mettez 0 si c'est déjà fait."), field("Frais déjà comptés, % par an", z.deja), field("Juger à partir du", z.depuis, "Date où la règle a été fixée. Vide : tout."));
       z.alerte = h("div", { class: "jalerte", hidden: "" }, h("span", {}), h("button", { type: "button", class: "btn", onclick: () => { S.exact = trials() >= 200 ? 1 : 200; z.essais.value = cursor(S.exact); show(); } }));
-      z.verif = h("p", { class: "jverif", hidden: "" }, "Résultat provisoire : des distributions fausses ont été trouvées dans les prix de ces fonds. Il sera recalculé.");
       z.mot = h("div", { class: "jmot", role: "status" }); z.phrase = h("p", { class: "lead" }); z.regle = h("div", {}); z.courbe = h("div", {}); z.legende = h("p", { class: "muted" }); z.portes = h("ul", { class: "jportes" }); z.detail = h("div", {}, z.regle, z.courbe, z.legende, z.portes);
       const F = C.faux, B = (t, v, m) => h("div", {}, h("span", {}, t), h("i", { class: m ? "m" : "", style: `width:${v}%` }), h("b", {}, nb(v) + " %"));
       box.append(h("section", { class: "panel" }, h("div", { class: "body juge" }, h("form", { class: "stack", onsubmit: (e) => e.preventDefault() }, field("Stratégie", z.choix), z.perso,
         h("label", {}, h("span", {}, "Idées essayées avant celle-ci", z.oessais), z.notessais, z.essais), h("label", {}, h("span", {}, "Frais oubliés à retirer", z.ofrais), h("small", {}, "En points par an, en plus de ceux déjà comptés."), z.frais)),
-        h("div", {}, z.alerte, z.verif, z.mot, z.phrase, z.detail))),
+        h("div", {}, z.alerte, z.mot, z.phrase, z.detail))),
         panel("Peut-on faire confiance au juge ?", { sub: `${nb(C.tirages, 0)} stratégies fabriquées par situation, dont la vraie valeur est connue`, noteText: "Ces taux valent pour des gains mensuels indépendants, avec des chocs plus fréquents que la normale ; de vrais marchés peuvent faire pire. Le juge croit les chiffres qu'on lui donne : il ne détecte ni une donnée du futur, ni des sociétés disparues oubliées, ni un nombre d'essais minimisé." },
           h("p", { class: "lead" }, `Si on lui dit la vérité, il se trompe au plus ${nb(Math.max(...F.map((f) => f.juge)))} fois sur 100. Si on lui cache 100 essais, il se trompe ${nb(F[3].menti, 0)} fois sur 100.`),
           h("div", { class: "grid g2" }, h("div", { class: "jbars" }, h("h3", {}, "Sans aucun talent : déclarée bonne par erreur"), F.map((f) => [B(f.N === 1 ? "1 essai" : `${f.N} essais avoués`, f.juge), f.N > 1 ? B(`${f.N} essais cachés`, f.menti, 1) : null])),
@@ -216,17 +209,17 @@ App.views.juge = (() => {
 })();
 
 App.views.fonds = (() => {
-  const { nb, chip, judge, bar } = LeagueJudge;
+  const { nb, chip, bar } = LeagueJudge;
   const IDEAS = [["Suivre la contrainte, pas la courbe", "Le vendeur qui n'a pas le choix laisse la trace la plus parlante. Notre propre épreuve ne tranche pas encore.", "faible à moyenne"], ["Un gain affiché n'est pas un gain encaissé", "Le rebond des 1 500 plus grandes actions américaines : +0,62 % par semaine avant frais, −1,04 % après.", "moyenne"], ["Perdre lentement et perdre d'un coup sont deux problèmes", "Réduire quand la Bourse s'agite a protégé en 2008, et fait rater le rebond de 2020.", "faible à moyenne"], ["Les signaux marchent peut-être mieux par temps calme", "En Chine, l'élan gagne 1,27 % par mois en marché calme et perd 1,33 % en marché agité.", "faible, à tester"], ["L'étiquette ment souvent", "Notre « élan » américain était surtout la Bourse, avec des frais en plus.", "forte pour nos tests"], ["Une moyenne nulle ne prouve pas l'absence d'effet", "Passer sous un seuil n'est pas disparaître : il faut tester la baisse elle-même.", "moyenne"], ["Presque personne ne dit qui perd", "Sans perdant identifié, rien n'explique pourquoi un gain durerait.", "forte"], ["Le texte annonce parfois ce que son tableau ne montre pas", "Cinq cas rouverts à la source, du Chili à l'Italie.", "forte sur ces cas"]];
   return {
     title: () => ["Fonds Alpha"], sub: "Projet de recherche voisin, en argent fictif. Chaque idée est figée avant d'être testée ; seule la période qui suit la publication du papier compte. Courbes mensuelles, frais déduits, au-dessus d'un placement sans risque.",
     init(box) {
-      const R = FundStudies.list.map((s) => ({ s, r: judge(s, s.essais) })).sort((a, b) => (b.r?.force ?? -9) - (a.r?.force ?? -9)), ok = R.filter((x) => x.r?.verdict === "tient").length, v = R.filter((x) => x.s.verif).length;
-      box.append(panel("Onze idées publiées, après leur publication", { sub: "touchez une étude pour l'ouvrir dans le juge" },
+      const R = FundStudies.list.map((s) => ({ s, r: s })).sort((a, b) => (b.r?.force ?? -9) - (a.r?.force ?? -9)), ok = R.filter((x) => x.r?.verdict === "tient").length, v = R.filter((x) => x.s.conteste).length;
+      box.append(panel("Onze idées publiées, après leur publication", { sub: "résumés arrêtés au 22 décembre 2026" },
         h("p", { class: "lead" }, ok ? `${ok} sur ${R.length} passe les cinq contrôles.` : `Aucune ne passe les cinq contrôles. La plus forte gagne ${nb(R[0].r.gain * 100)} % par an, ${R[0].r.verdict === "ecarter" ? "mais elle ne fait presque pas mieux que la Bourse à risque égal" : "sans que l'on puisse exclure la chance"}.`),
-        h("p", { class: "jverif" }, `${v} résultats sont provisoires : 23 distributions fausses ont été trouvées dans les prix de vingt fonds par pays. Ils seront recalculés. Les autres prix sont en cours de contrôle.`),
+        h("p", { class: "jverif" }, `${v} résultats sur ${R.length} sont historiques : les dividendes de leurs fichiers de prix sont contestés. L'effet n'est pas mesuré. Ils seront recalculés une fois les données réparées, quel que soit le résultat.`),
         h("div", { class: "scroll nolimit" }, h("table", {}, h("thead", {}, h("tr", {}, ["Étude", "Avis", "Recul", "Par an", "De plus que la Bourse", "Preuve : perte ← → gain"].map((t, i) => h("th", { scope: "col", class: i > 1 && i < 5 ? "num" : null }, t)))),
-          h("tbody", {}, R.map(({ s, r }) => h("tr", {}, h("td", { class: "wrap" }, h("a", { href: "#juge", onclick: () => { LeagueJudge.want = s.id; } }, s.nom), s.verif ? h("span", { class: "sub2 warn" }, "provisoire, prix en cours de vérification") : null), h("td", {}, chip(r.verdict)), h("td", { class: "num" }, nb(r.annees, 0) + " ans"), h("td", { class: "num " + cls(r.gain) }, LeagueJudge.sgn(r.gain * 100)), h("td", { class: "num " + cls(r.alpha ?? 0) }, r.alpha == null ? "—" : LeagueJudge.sgn(r.alpha * 100)), h("td", {}, bar(r)))))))),
+          h("tbody", {}, R.map(({ s, r }) => h("tr", {}, h("td", { class: "wrap" }, h("b", {}, s.nom), s.conteste ? h("span", { class: "sub2 warn" }, "historique, données contestées") : null), h("td", {}, chip(r.verdict)), h("td", { class: "num" }, nb(r.annees, 0) + " ans"), h("td", { class: "num " + cls(r.gain) }, LeagueJudge.sgn(r.gain * 100)), h("td", { class: "num " + cls(r.alpha ?? 0) }, r.alpha == null ? "—" : LeagueJudge.sgn(r.alpha * 100)), h("td", {}, bar(r)))))))),
         panel("Ce que les papiers nous ont appris", { sub: "sept mécanismes, une soixantaine de sources en cinq langues" }, h("div", { class: "jidees" }, IDEAS.map(([a, b, c]) => h("div", {}, h("h3", {}, a), h("p", {}, b), h("small", { class: "muted" }, "Confiance : " + c))))));
     },
     update() {},
