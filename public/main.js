@@ -20,7 +20,7 @@ function accept(S) {
   App.S = S; alerts(S);
   const errs = Object.keys(S.errors || {}); $("banner").hidden = !errs.length;
   if (errs.length) $("banner").textContent = "Source indisponible pour le moment : " + errs.join(", ") + ". Les dernières données connues restent affichées.";
-  const v = App.views[App.cur]; if (v && App.inited[App.cur]) App.keep(() => v.update(S));
+  const v = App.views[App.cur]; if (v && App.inited[App.cur]) { App.keep(() => v.update(S)); Brief.refresh(App.cur); }
   App.firstState = false; tick();
 }
 function tick() {

@@ -34,7 +34,7 @@ App.views.sonar = (() => {
     }
     for (const r of L.rungs) {
       const x = X(r.dist), node = el("g", { class: "sonar-rung", tabindex: "0", role: "img", "aria-label": `Seuil ${r.label} : bid ${fr(r.bid)}, ask ${fr(r.ask)}` },
-        el("line", { x1: x, x2: x, y1: Y(r.Hlo), y2: Y(r.Hhi), stroke: Ch.C.cyan, "stroke-width": 2, opacity: 0.7 }), el("circle", { cx: x, cy: Y(r.H), r: 3.4, fill: Ch.C.cyan, stroke: "#0a0d12" }));
+        el("line", { x1: x, x2: x, y1: Y(r.Hlo), y2: Y(r.Hhi), stroke: Ch.C.cyan, "stroke-width": 2, opacity: 0.7 }), el("circle", { cx: x, cy: Y(r.H), r: 3.4, fill: Ch.C.cyan, stroke: "var(--panel)" }));
       const rows = () => [el("b", {}, `Seuil ${r.label}`), el("div", {}, `bid ${fr(r.bid)} · ask ${fr(r.ask)} · spread ${fr(r.spr)}`), el("div", {}, `H = −ln q ${fr(r.H, 2)} · distance ${pc(r.dist)}`), r.title ? el("div", { class: "muted" }, r.title) : null];
       node.addEventListener("pointerenter", (ev) => Ch.showTip(ev, rows())); node.addEventListener("pointermove", (ev) => Ch.showTip(ev, rows())); node.addEventListener("pointerleave", Ch.hideTip);
       svg.append(node);

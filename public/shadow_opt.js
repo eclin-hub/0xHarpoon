@@ -22,8 +22,8 @@ App.views.shadowopt = (() => {
     const t0 = Math.min(...all.map((p) => p[0])), t1 = Math.max(...all.map((p) => p[0])), lo = Math.min(...all.map((p) => p[1])), hi = Math.max(...all.map((p) => p[1]));
     const X = (t) => 2 + ((t - t0) / (t1 - t0 || 1)) * (w - 4), Y = (v) => ht - 3 - ((v - lo) / (hi - lo || 1)) * (ht - 6);
     const svg = svgEl("svg", { viewBox: `0 0 ${w} ${ht}`, width: "100%", height: ht, role: "img", "aria-label": "Équité du jumeau (gris) et du challenger (cyan)", class: "chart" });
-    if (lo < 10000 && hi > 10000) svg.append(svgEl("line", { x1: 0, x2: w, y1: Y(10000), y2: Y(10000), stroke: "rgba(255,255,255,.18)", "stroke-dasharray": "3 4" }));
-    for (const [pts, col] of [[c.base, "rgba(190,200,215,.75)"], [c.opt, "#22e6ff"]]) if (pts.length > 1)
+    if (lo < 10000 && hi > 10000) svg.append(svgEl("line", { x1: 0, x2: w, y1: Y(10000), y2: Y(10000), stroke: "color-mix(in srgb, var(--fg) 18%, transparent)", "stroke-dasharray": "3 4" }));
+    for (const [pts, col] of [[c.base, "var(--muted)"], [c.opt, "var(--cyan)"]]) if (pts.length > 1)
       svg.append(svgEl("path", { d: pts.map((p, i) => (i ? "L" : "M") + X(p[0]).toFixed(1) + "," + Y(p[1]).toFixed(1)).join(" "), fill: "none", stroke: col, "stroke-width": 1.8, "stroke-linejoin": "round" }));
     return svg;
   }

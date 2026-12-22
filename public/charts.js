@@ -12,12 +12,12 @@ const Ch = (() => {
     for (const k of kids.flat(Infinity)) if (k != null && k !== false) e.append(k.nodeType ? k : document.createTextNode(String(k)));
     return e;
   }
-  const C = { up: "#3ecf8e", down: "#f2616d", cyan: "#4cc9f0", violet: "#9d8cff", amber: "#f2b84b", dim: "#5f6879", muted: "#8f99ab" };
+  const C = { up: "var(--mint)", down: "var(--rose)", cyan: "var(--cyan)", violet: "var(--violet)", amber: "var(--amber)", dim: "var(--dim)", muted: "var(--muted)" };
   // définitions partagées (halo, dégradé de jauge) : un seul bloc toujours rendu, pour que les vues masquées ne cassent pas les références
   const glowDefs = () => null;
   const blur = (id) => el("filter", { id, x: "-50%", y: "-50%", width: "200%", height: "200%" }, el("feGaussianBlur", { stdDeviation: "3", result: "b" }), el("feMerge", {}, el("feMergeNode", { in: "b" }), el("feMergeNode", { in: "SourceGraphic" })));
   document.body.append(el("svg", { width: 0, height: 0, "aria-hidden": "true", style: "position:absolute;width:0;height:0;overflow:hidden" }, el("defs", {}, blur("glow"), blur("glow2"),
-    el("linearGradient", { id: "gg", x1: "0", x2: "1" }, el("stop", { offset: "0", "stop-color": "#ff3d86" }), el("stop", { offset: "0.5", "stop-color": "#ffc247" }), el("stop", { offset: "1", "stop-color": "#2bffb0" })))));
+    el("linearGradient", { id: "gg", x1: "0", x2: "1" }, el("stop", { offset: "0", "stop-color": "var(--rose)" }), el("stop", { offset: "0.5", "stop-color": "var(--amber)" }), el("stop", { offset: "1", "stop-color": "var(--mint)" })))));
 
   /* ---- infobulle commune ---- */
   let tipEl;
@@ -41,12 +41,12 @@ const Ch = (() => {
       return el("g", {}, el("line", { x1: x0, y1: y0, x2: x1, y2: y1, stroke: C.dim, "stroke-width": 1.5 }), el("text", { x: tx, y: ty + 3, "text-anchor": "middle" }, v > 0 ? "+" + v * 100 : String(v * 100))); });
     const svg = el("svg", { class: "chart", viewBox: `0 0 ${w} ${h}`, role: "img", "aria-label": "Jauge de sentiment " + Math.round(value * 100) + " %" },
       glowDefs(),
-      el("path", { d: arc(Math.PI, 0), fill: "none", stroke: "rgba(255,255,255,0.07)", "stroke-width": sw, "stroke-linecap": "round" }),
+      el("path", { d: arc(Math.PI, 0), fill: "none", stroke: "color-mix(in srgb, var(--fg) 7%, transparent)", "stroke-width": sw, "stroke-linecap": "round" }),
       el("path", { d: arc(Math.PI, 0), fill: "none", stroke: "url(#gg)", "stroke-width": sw, "stroke-linecap": "round", opacity: 0.9 }),
       ticks,
       el("g", { class: "needle", style: "transition: transform .9s cubic-bezier(.2,.9,.2,1); transform-origin: " + cx + "px " + cy + "px" },
         el("line", { x1: cx, y1: cy, x2: nx, y2: ny, stroke: col, "stroke-width": 3, "stroke-linecap": "round" })),
-      el("circle", { cx, cy, r: sw * 0.55, fill: "#0a0d12", stroke: col, "stroke-width": 3 }));
+      el("circle", { cx, cy, r: sw * 0.55, fill: "var(--panel)", stroke: col, "stroke-width": 3 }));
     return svg;
   }
 
@@ -98,7 +98,7 @@ const Ch = (() => {
   /* ---- donut ---- */
   function donut(parts, { size = 150, thick = 16, center } = {}) {
     const tot = parts.reduce((s, p) => s + p.v, 0) || 1, r = size / 2 - thick, cx = size / 2; let a = -Math.PI / 2;
-    const svg = el("svg", { class: "chart", viewBox: `0 0 ${size} ${size}`, width: size, height: size, role: "img" }, glowDefs(), el("circle", { cx, cy: cx, r, fill: "none", stroke: "rgba(255,255,255,0.06)", "stroke-width": thick }));
+    const svg = el("svg", { class: "chart", viewBox: `0 0 ${size} ${size}`, width: size, height: size, role: "img" }, glowDefs(), el("circle", { cx, cy: cx, r, fill: "none", stroke: "color-mix(in srgb, var(--fg) 6%, transparent)", "stroke-width": thick }));
     for (const p of parts) {
       const da = (p.v / tot) * Math.PI * 2; if (da <= 0) continue;
       const big = da > Math.PI ? 1 : 0, x0 = cx + r * Math.cos(a), y0 = cx + r * Math.sin(a), x1 = cx + r * Math.cos(a + da - 0.001), y1 = cx + r * Math.sin(a + da - 0.001);
@@ -106,7 +106,7 @@ const Ch = (() => {
       path.addEventListener("pointerenter", () => path.setAttribute("stroke-width", thick + 4)); path.addEventListener("pointermove", (e) => showTip(e, [el("b", {}, p.label), p.fmt ? p.fmt(p.v) : String(p.v)]));
       path.addEventListener("pointerleave", () => { path.setAttribute("stroke-width", thick); hideTip(); }); svg.append(path); a += da;
     }
-    if (center) svg.append(el("text", { x: cx, y: cx + 4, "text-anchor": "middle", style: "font-size:13px;fill:#e8ecff;font-family:var(--font-display)" }, center));
+    if (center) svg.append(el("text", { x: cx, y: cx + 4, "text-anchor": "middle", style: "font-size:13px;fill:var(--fg);font-family:var(--font-display)" }, center));
     return svg;
   }
 
@@ -130,7 +130,7 @@ const Ch = (() => {
       }
     }
     const mx = m.l + ((mark - lo) / (hi - lo)) * (W - m.l - m.r);
-    svg.append(el("line", { x1: mx, x2: mx, y1: m.t, y2: H - m.b, stroke: C.amber, "stroke-width": 1.5, "stroke-dasharray": "5 4" }), el("text", { x: mx, y: H - 8, "text-anchor": "middle", style: "fill:#ffc247" }, "prix " + fmtPx(mark)));
+    svg.append(el("line", { x1: mx, x2: mx, y1: m.t, y2: H - m.b, stroke: C.amber, "stroke-width": 1.5, "stroke-dasharray": "5 4" }), el("text", { x: mx, y: H - 8, "text-anchor": "middle", style: "fill:var(--amber)" }, "prix " + fmtPx(mark)));
     for (const f of [0, 0.25, 0.75, 1]) svg.append(el("text", { x: m.l + f * (W - m.l - m.r), y: H - 8, "text-anchor": f === 0 ? "start" : f === 1 ? "end" : "middle" }, fmtPx(lo + (hi - lo) * f)));
     host.append(svg);
   }
@@ -147,7 +147,7 @@ const Ch = (() => {
     for (const v of [-1, -0.5, 0.5, 1]) svg.append(el("text", { x: m.l - 6, y: Y(v) + 3, "text-anchor": "end" }, yFmt(v)));
     for (const f of [-1, -0.5, 0.5, 1]) svg.append(el("text", { x: X(xm * f), y: H - 22, "text-anchor": "middle" }, xFmt(xm * f)));
     svg.append(el("text", { x: W / 2, y: H - 4, "text-anchor": "middle" }, xLabel), el("text", { x: m.l + 6, y: m.t + 10, "text-anchor": "start" }, "↑ " + yLabel));
-    svg.append(el("text", { x: W - m.r - 4, y: m.t + 12, "text-anchor": "end", style: "fill:#ffc247" }, "foule long des deux côtés"), el("text", { x: m.l + 4, y: H - m.b - 6, "text-anchor": "start", style: "fill:#ffc247" }, "foule short des deux côtés"));
+    svg.append(el("text", { x: W - m.r - 4, y: m.t + 12, "text-anchor": "end", style: "fill:var(--amber)" }, "foule long des deux côtés"), el("text", { x: m.l + 4, y: H - m.b - 6, "text-anchor": "start", style: "fill:var(--amber)" }, "foule short des deux côtés"));
     for (const p of pts) {
       const cx = X(Math.max(-xm, Math.min(xm, p.x))), cy = Y(p.y), r = 5 + Math.sqrt(p.r / rmax) * 14, col = p.y >= 0.2 ? C.up : p.y <= -0.2 ? C.down : C.muted;
       const c = el("circle", { cx, cy, r, fill: col, opacity: 0.55, stroke: col, "stroke-width": 1.5, style: "cursor:pointer; transition: opacity .15s" });

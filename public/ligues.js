@@ -117,10 +117,10 @@ const LeagueView = {
     if (!E.length) return [];
     const q = D.lg.d1Queue;
     return [h("div", { class: "kpis" },
-      kpi(["D3 · ensemble actif", Greek.omega("divisions")], `${n("D3")} / 3`, `champions${D.lg.meta?.champions?.length ? " · poids relatifs PSR × régime" : ""}`, n("D3") ? "up" : ""),
-      kpi("D2 · ligue live", `${n("D2")} / 6`, "paramètres gelés, vrais prix"),
-      kpi("D1 · labo", String(n("D1Q")), `qualifiée(s) en attente${q ? ` · ${q.admitted24h ?? 0} admise(s) sur 24 h` : ""}`),
-      kpi("Éliminées", String(n("OUT")), "depuis le début (registre complet : ledger)"))];
+      kpi(["Championnes (D3)", Greek.omega("divisions")], `${n("D3")} / 3`, `stratégies retenues${D.lg.meta?.champions?.length ? " · poids relatifs PSR × régime" : ""}`, n("D3") ? "up" : ""),
+      kpi("Sur vrais prix (D2)", `${n("D2")} / 6`, "réglages gelés, argent fictif"),
+      kpi("Reçues au laboratoire (D1)", String(n("D1Q")), `en attente d'une place${q ? ` · ${q.admitted24h ?? 0} admise(s) sur 24 h` : ""}`),
+      kpi("Éliminées", String(n("OUT")), "récemment ; le reste est au carnet complet"))];
   },
   // badges α / β d'une ligne de stratégie
   badges(e) { return [Greek.alpha(LeagueText.alphaFor(e) || "", {}), Greek.beta(LeagueText.beta(e) || "")].filter(Boolean); },

@@ -18,11 +18,11 @@ function chart(pts){
  const xs=pts.map(p=>p[0]),ys=pts.map(p=>p[1]),a=Math.min(...xs),b=Math.max(...xs),lo=Math.min(...ys,0),hi=Math.max(...ys,0);
  const x=t=>58+(t-a)*670/(b-a||1),y=v=>18+190*(hi-v)/(hi-lo||1);
  const d=pts.map(([t,v],i)=>(i?'L':'M')+x(t).toFixed(2)+','+y(v).toFixed(2)).join("");
- const color=ys.at(-1)<0?'#ff9e86':'#baf781';
+ const color=ys.at(-1)<0?'var(--r)':'var(--a)';
  return '<div class="scroll"><svg viewBox="0 0 744 246" role="img" aria-label="Rendement cumulé en pourcentage"><defs><linearGradient id="fill" x2="0" y2="1"><stop stop-color="'+color+'" stop-opacity=".24"/><stop offset="1" stop-color="'+color+'" stop-opacity=".01"/></linearGradient></defs>'+
- Array.from({length:5},(_,i)=>{const v=hi-i*(hi-lo)/4;return '<path d="M58 '+y(v)+'h670" stroke="#2b3843"/><text x="0" y="'+(y(v)+4)+'" fill="#9cb0bf" font-size="12">'+fmt(v,1)+' %</text>'}).join('')+
- '<path d="'+d+'L728 208H58Z" fill="url(#fill)"/><path d="M58 '+y(0)+'h670" stroke="#8595a3" stroke-dasharray="4 5"/><path d="'+d+'" stroke="'+color+'" stroke-width="2.3" fill="none"/>'+
- Array.from({length:5},(_,i)=>'<text fill="#9cb0bf" font-size="12" x="'+(42+i*166)+'" y="234">'+day(a+i*(b-a)/4)+'</text>').join("")+
+ Array.from({length:5},(_,i)=>{const v=hi-i*(hi-lo)/4;return '<path d="M58 '+y(v)+'h670" stroke="var(--line)"/><text x="0" y="'+(y(v)+4)+'" fill="var(--dim)" font-size="12">'+fmt(v,1)+' %</text>'}).join('')+
+ '<path d="'+d+'L728 208H58Z" fill="url(#fill)"/><path d="M58 '+y(0)+'h670" stroke="var(--dim)" stroke-dasharray="4 5"/><path d="'+d+'" stroke="'+color+'" stroke-width="2.3" fill="none"/>'+
+ Array.from({length:5},(_,i)=>'<text fill="var(--dim)" font-size="12" x="'+(42+i*166)+'" y="234">'+day(a+i*(b-a)/4)+'</text>').join("")+
  pts.map(([t,v])=>'<circle cx="'+x(t)+'" cy="'+y(v)+'" r="5" fill="transparent"><title>'+date(t)+' · '+fmt(v)+' %</title></circle>').join("")+'</svg></div>';
 }
 function selector(){

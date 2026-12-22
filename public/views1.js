@@ -164,7 +164,7 @@ App.views.sent = (() => {
         const head = h("button", { type: "button", class: "dbar", style: "grid-template-columns: 28px minmax(130px,1.1fr) minmax(150px,1.3fr) minmax(130px,1fr) minmax(130px,1fr) 104px;padding:12px 14px", "aria-expanded": String(open), onclick: () => { open ? ui.open.delete(key) : ui.open.add(key); App.refresh(); } },
           h("span", { class: "mono dim" }, i + 1),
           h("div", { class: "n" }, s.name, h("small", {}, s.group + (m ? ` · ${px(m.mark)} (${spct(m.chg, 1)})` : ""))),
-          h("div", {}, h("div", { class: "t", style: "position:relative;height:14px;background:rgba(255,255,255,.04);border-radius:7px" }, h("i", { style: `position:absolute;top:0;bottom:0;border-radius:7px;left:${s.score >= 0 ? 50 : 50 - Math.abs(s.score) * 50}%;width:${Math.abs(s.score) * 50}%;background:${colOf(s.score)};box-shadow:0 0 14px ${colOf(s.score)}` })), h("div", { class: "mono " + toneOf(s.score), style: "margin-top:4px" }, `${label(s.score)} ${spct(s.score)}`)),
+          h("div", {}, h("div", { class: "t", style: "position:relative;height:14px;background:color-mix(in srgb, var(--fg) 4%, transparent);border-radius:7px" }, h("i", { style: `position:absolute;top:0;bottom:0;border-radius:7px;left:${s.score >= 0 ? 50 : 50 - Math.abs(s.score) * 50}%;width:${Math.abs(s.score) * 50}%;background:${colOf(s.score)}` })), h("div", { class: "mono " + toneOf(s.score), style: "margin-top:4px" }, `${label(s.score)} ${spct(s.score)}`)),
           s.hl ? h("div", {}, h("div", { class: "mono", style: "font-size:.8rem" }, `${s.hl.nLong} long · ${s.hl.nShort} short`), split(s.hl.longN, s.hl.shortN, "var(--mint)", "var(--rose)"), h("div", { class: "dim", style: "font-size:.7rem" }, `Hyperliquid · ${usd(s.hl.longN)} / ${usd(s.hl.shortN)}`)) : h("div", { class: "dim" }, "Hyperliquid : aucune position"),
           s.pm ? h("div", {}, h("div", { class: "mono", style: "font-size:.8rem" }, `${s.pm.nBull} hauss. · ${s.pm.nBear} baiss.`), split(s.pm.bull, s.pm.bear, "var(--mint)", "var(--rose)"), h("div", { class: "dim", style: "font-size:.7rem" }, `Polymarket · ${usd(s.pm.bull)} / ${usd(s.pm.bear)}`)) : h("div", { class: "dim" }, "Polymarket : aucun pari"),
           h("div", { class: "chips", style: "flex-direction:column;align-items:flex-end" }, h("span", { class: "chip " + (s.agree === "aligned" ? "up" : s.agree === "diverge" ? "warn" : "neutral") }, s.agree === "aligned" ? "aligné" : s.agree === "diverge" ? "divergent" : "une source"),
@@ -172,7 +172,7 @@ App.views.sent = (() => {
         const body = open ? h("div", { style: "display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:16px;padding:6px 18px 16px" },
           s.hl ? h("div", {}, h("h3", { style: "margin-bottom:8px" }, "HL · plus gros longs"), wl(s.hl.longers, hlLink)) : null, s.hl ? h("div", {}, h("h3", { style: "margin-bottom:8px" }, "HL · plus gros shorts"), wl(s.hl.shorters, hlLink)) : null,
           s.pm ? h("div", {}, h("h3", { style: "margin-bottom:8px" }, "PM · paris haussiers"), pmEx(s.pm.bullW)) : null, s.pm ? h("div", {}, h("h3", { style: "margin-bottom:8px" }, "PM · paris baissiers"), pmEx(s.pm.bearW)) : null) : null;
-        return h("div", { style: "border:1px solid var(--line);border-radius:14px;background:rgba(5,8,22,.4)" }, head, body);
+        return h("div", { style: "border:1px solid var(--line);border-radius:14px;background:color-mix(in srgb, var(--fg) 4%, transparent)" }, head, body);
       }));
     },
   };

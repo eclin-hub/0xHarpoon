@@ -15,8 +15,8 @@ App.views.zephyr = (() => {
   const small = (t) => h("div", { class: "muted", style: "font-size:.76rem;margin-top:2px" }, t);
   // télémétrie D2 : refus d'entrée cumulés par motif (dernier cycle en infobulle) et barre d'échantillon vers 30 trades live
   function telem(t) {
-    const bar = h("div", { style: "height:4px;border-radius:2px;background:var(--line, #26303d);margin:4px 0 2px;max-width:220px", role: "progressbar", "aria-valuemin": "0", "aria-valuemax": String(t.progress.target), "aria-valuenow": String(t.progress.n), "aria-label": "Échantillon live" },
-      h("div", { style: `height:100%;width:${(t.progress.pct * 100).toFixed(1)}%;border-radius:2px;background:${t.progress.done ? "var(--up, #3ecf8e)" : "var(--cyan, #4cc9f0)"}` }));
+    const bar = h("div", { style: "height:4px;border-radius:2px;background:var(--line);margin:4px 0 2px;max-width:220px", role: "progressbar", "aria-valuemin": "0", "aria-valuemax": String(t.progress.target), "aria-valuenow": String(t.progress.n), "aria-label": "Échantillon live" },
+      h("div", { style: `height:100%;width:${(t.progress.pct * 100).toFixed(1)}%;border-radius:2px;background:${t.progress.done ? "var(--up)" : "var(--cyan)"}` }));
     return h("div", { style: "margin-top:6px" },
       small(`Filtres d'entrée D2 · ${t.total} refus sur ${t.cycles} cycle(s) depuis le ${t.since}`),
       h("div", { style: "display:flex;flex-wrap:wrap;gap:4px 10px;font-size:.74rem;margin-top:2px" }, ...t.rows.map((r) => h("span", { class: "mono", title: `dernier cycle : ${r.last}` }, h("span", { class: "muted" }, r.label + " "), r.n, h("span", { class: "muted" }, ` (${r.share})`)))),

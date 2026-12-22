@@ -18,7 +18,7 @@ App.views.cockpit = (() => {
   const z = {}, D = { lg: null, cv: null, sonar: null, at: 0, candles: {} };
   const ASSETS = [["BTC", "BTC", "Bitcoin"], ["ETH", "ETH", "Ether"], ["GOLD", "xyz:GOLD", "Or (Gold)"], ["OIL", "xyz:CL", "Pétrole (WTI)"], ["SPX", "xyz:SP500", "S&P 500"], ["NVDA", "xyz:NVDA", "Nvidia (NVDA)"]];
   const RANGES = [[3, "3 j"], [7, "7 j"], [14, "14 j"], [30, "30 j"]];
-  const LAYERS = [["news", "News & Rumeurs", "#f2b84b"], ["whales", "Baleines & Flux", "#9d8cff"], ["macro", "Macro & CFTC", "#f472b6"]];
+  const LAYERS = [["news", "News & Rumeurs", "var(--amber)"], ["whales", "Baleines & Flux", "var(--violet)"], ["macro", "Macro & CFTC", "var(--s6)"]];
   const COL = Object.fromEntries(LAYERS.map(([k, , c]) => [k, c])), LBL = Object.fromEntries(LAYERS.map(([k, l]) => [k, l]));
   ui.cockpit = { asset: "BTC", days: 7, sonar: false, ...(ui.cockpit || {}) };
   if (!ASSETS.some((a) => a[0] === ui.cockpit.asset)) ui.cockpit.asset = "BTC";
@@ -26,8 +26,8 @@ App.views.cockpit = (() => {
   ui.cockpit.layers = { news: true, whales: true, macro: true, ...(ui.cockpit.layers || {}) };
   const base = () => (App.PAGES ? "paper/" : App.SNAP ? null : "/api/paper/");
   const H = 3600e3, DAY = 86400e3;
-  const f2 = (x) => (x == null || !Number.isFinite(x) ? "—" : x.toFixed(2));
-  const sp = (x, d = 1) => (x == null || !Number.isFinite(x) ? "—" : (x > 0 ? "+" : x < 0 ? "−" : "") + Math.abs(x * 100).toFixed(d) + " %");
+  const f2 = (x) => (x == null || !Number.isFinite(x) ? "—" : x.toFixed(2).replace(".", ","));
+  const sp = (x, d = 1) => (x == null || !Number.isFinite(x) ? "—" : (x > 0 ? "+" : x < 0 ? "−" : "") + Math.abs(x * 100).toFixed(d).replace(".", ",") + " %");
   const hhmm = (t) => new Date(t).toLocaleString("fr-FR", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" });
   const dday = (t) => new Date(t).toLocaleDateString("fr-FR", { day: "2-digit", month: "short" });
   const PHASE = { PREDATOR_BLOOM: ["Prédateurs en essor", "down"], PREY_RECOVERY: ["Liquidité qui revient", "up"], PREDATOR_DECLINE: ["Prédateurs en repli", "cyan"], GRAZING: ["Pâturage (équilibre)", "neutral"] };
@@ -110,10 +110,10 @@ App.views.cockpit = (() => {
     const d3 = d3Entries(), m = d3.map((e) => e.d2?.metrics || {}), avg = (f) => (m.length ? m.reduce((a, x) => a + (f(x) ?? 0), 0) / m.length : null);
     const ret = avg((x) => x.totalReturn), pf = avg((x) => x.profitFactor);
     return h("div", { class: "ck-band" },
-      tile("Régime", "regime", rg?.regime ? h("span", { class: "chip " + (REGIME_TONE[rg.regime] || "neutral") }, rg.regime) : "—", rg?.at ? `posé le ${hhmm(Date.parse(rg.at))}` : base() ? "lecture de leagues.json…" : "visible en ligne"),
-      tile("Phase prédateur-proie", "phase", main ? (PHASE[main.phase]?.[0] || main.phase) : "—", [ph("BTC"), ph("ETH")].filter(Boolean).join(" · ") || "écologie des carnets non publiée", phTone),
+      tile("Marché", "regime", rg?.regime ? h("span", { title: rg.regime }, REGIME_LBL[rg.regime] || rg.regime) : "—", rg?.at ? `posé le ${hhmm(Date.parse(rg.at))}` : base() ? "lecture de leagues.json…" : "visible en ligne"),
+      tile("Carnets d'ordres", "phase", main ? (PHASE[main.phase]?.[0] || main.phase) : "—", [ph("BTC"), ph("ETH")].filter(Boolean).join(" · ") || "écologie des carnets non publiée", phTone),
       tile("Boussole des baleines", "gindex", g == null ? "—" : sp(g, 0), g == null ? "" : label(g), toneOf(g ?? 0)),
-      tile("Performance D3", "d3perf", ret == null ? "—" : sp(ret), d3.length ? `${d3.length} champion(s) · PF moyen ${f2(pf)}` : "aucun champion en D3", ret > 0 ? "up" : ret < 0 ? "down" : ""));
+      tile("Stratégies championnes", "d3perf", ret == null ? "—" : sp(ret), d3.length ? `${d3.length} champion(s) · PF moyen ${f2(pf)}` : "aucun champion en D3", ret > 0 ? "up" : ret < 0 ? "down" : ""));
   }
 
   /* ---------- catalyseurs et impact observé ---------- */
@@ -185,13 +185,13 @@ App.views.cockpit = (() => {
     for (const e of list.filter((x) => x.layer === "macro")) {
       const x = X(e.t), on = z.sel === e.id, cftc = e.kind === "cftc";
       svg.append(tipOn(el("g", { class: "ck-mk" + (on ? " on" : "") }, el("line", { x1: x, x2: x, y1: m.t, y2: HH - m.b, stroke: COL.macro, "stroke-dasharray": cftc ? "1 4" : "3 4", opacity: on ? 0.95 : 0.45 }),
-        el("rect", { x: x - 5, y: HH - m.b + 24, width: 10, height: 10, rx: cftc ? 5 : 2, fill: COL.macro, opacity: 0.9, stroke: on ? "#fff" : "none" })), e));
+        el("rect", { x: x - 5, y: HH - m.b + 24, width: 10, height: 10, rx: cftc ? 5 : 2, fill: COL.macro, opacity: 0.9, stroke: on ? "var(--fg)" : "none" })), e));
     }
     // SONAR : bascules confirmées de β̂ (repère vertical, triangle en haut du cadre)
     if (sonarOn()) for (const s of SonarCore.shifts(D.sonar, key, t0, t1)) {
       const x = X(s.t), col = s.dir < 0 ? Ch.C.down : Ch.C.up, y = m.t + 1, tri = s.dir < 0 ? `M${x - 5},${y} L${x + 5},${y} L${x},${y + 8} Z` : `M${x - 5},${y + 8} L${x + 5},${y + 8} L${x},${y} Z`;
       const node = el("g", { class: "ck-mk ck-sonar-mk", tabindex: "0", role: "img", "aria-label": `SONAR, ${hhmm(s.t)} : ${s.label}` },
-        el("line", { x1: x, x2: x, y1: m.t, y2: HH - m.b, stroke: col, "stroke-dasharray": "6 3", opacity: 0.55 }), el("path", { d: tri, fill: col, stroke: "#0a0d12" }));
+        el("line", { x1: x, x2: x, y1: m.t, y2: HH - m.b, stroke: col, "stroke-dasharray": "6 3", opacity: 0.55 }), el("path", { d: tri, fill: col, stroke: "var(--panel)" }));
       const rows = () => [el("b", {}, "Tension de queue SONAR"), el("div", {}, `${hhmm(s.t)} · bascule confirmée : ${s.label}`),
         el("div", {}, `β̂ ${f2(s.beta)} · z ${f2(s.z)} · NIS ${f2(s.nis)} · ${s.rungs ?? "—"} barreaux`), el("div", { class: "muted" }, "deux relevés concordants hors de la bande NIS 9 : changement de pente retenu")];
       node.addEventListener("pointerenter", (ev) => Ch.showTip(ev, rows())); node.addEventListener("pointermove", (ev) => Ch.showTip(ev, rows())); node.addEventListener("pointerleave", Ch.hideTip);
@@ -211,8 +211,8 @@ App.views.cockpit = (() => {
         const dir = room(side) >= 0 || room(-side) < room(side) ? side : -side, y0 = Y(p[1]) + dir * 11;   // pile retournée si elle sortirait du cadre
         pile.slice(0, 4).forEach((e, i) => {
           const y = y0 + dir * i * 10, on = z.sel === e.id, r = layer === "whales" ? Math.min(6.5, 3.2 + Math.log10(Math.abs(e.delta || 1e6) / 1e6 + 1) * 2.5) : Math.min(6, (e.hot ? 4.6 : 3.6) + 0.6 * others(e));
-          const shape = layer === "whales" ? el("path", { d: `M${x},${y - r} L${x + r},${y} L${x},${y + r} L${x - r},${y} Z`, fill: COL.whales, stroke: on ? "#fff" : "#0a0d12", "stroke-width": on ? 1.6 : 1 })
-            : el("circle", { cx: x, cy: y, r, fill: COL.news, stroke: on ? "#fff" : others(e) ? COL.news : "#0a0d12", "stroke-width": on ? 1.6 : others(e) ? 2.4 : 1, "stroke-opacity": others(e) && !on ? 0.45 : 1 });
+          const shape = layer === "whales" ? el("path", { d: `M${x},${y - r} L${x + r},${y} L${x},${y + r} L${x - r},${y} Z`, fill: COL.whales, stroke: on ? "var(--fg)" : "var(--panel)", "stroke-width": on ? 1.6 : 1 })
+            : el("circle", { cx: x, cy: y, r, fill: COL.news, stroke: on ? "var(--fg)" : others(e) ? COL.news : "var(--panel)", "stroke-width": on ? 1.6 : others(e) ? 2.4 : 1, "stroke-opacity": others(e) && !on ? 0.45 : 1 });
           svg.append(tipOn(el("g", { class: "ck-mk" + (on ? " on" : "") }, i === 0 ? el("line", { x1: x, x2: x, y1: Y(p[1]), y2: y0, stroke: COL[layer], opacity: 0.5, "pointer-events": "none" }) : null, shape), e));
         });
         if (pile.length > 4) { const edge = x > W - m.r - 24; svg.append(el("text", { x: edge ? x - 8 : x + 6, y: y0 + dir * 3 * 10 + 3, fill: COL[layer], "font-size": 9, "text-anchor": edge ? "end" : "start" }, "+" + (pile.length - 4))); }
@@ -291,9 +291,9 @@ App.views.cockpit = (() => {
     const S = App.S; z.seen = S?.updatedAt; z.drawn = Date.now();
     z.chartW = z.box.clientWidth ? z.box.clientWidth - 40 : z.chartW;
     const R = chart(S), [, , lbl] = asset();
-    z.box.replaceChildren(band(S),
-      panel(["Frise narrative", Greek.omega("chart")], { sub: `${lbl} · ${ui.cockpit.days} jours · heure de Paris · survolez ou cliquez un repère`, tools: tools() }, R.host, R.legend, R.c ? detail(R) : null),
-      R.c ? panel(["Fil des catalyseurs", Greek.omega("catalysts")], { sub: `${R.list.length} sur ${lbl} dans la fenêtre · variation du cours 4 h et 24 h après` }, feed(R)) : null);
+    z.box.replaceChildren(...[band(S),
+      panel(["Le cours et ce qui l'a fait bouger", Greek.omega("chart")], { sub: `${lbl} · ${ui.cockpit.days} jours · heure de Paris · survolez ou cliquez un repère`, tools: tools() }, R.host, R.legend, R.c ? detail(R) : null),
+      R.c ? panel(["Fil des catalyseurs", Greek.omega("catalysts")], { sub: `${R.list.length} sur ${lbl} dans la fenêtre · variation du cours 4 h et 24 h après` }, feed(R)) : null].filter(Boolean));
   }
   return {
     title: () => ["Cockpit"],

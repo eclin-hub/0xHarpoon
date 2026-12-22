@@ -107,8 +107,8 @@ App.views.funding = (() => {
 
 /* ---------- HISTORIQUE ---------- */
 App.views.histo = (() => {
-  const z = {}, PAL = ["#22e6ff", "#2bffb0", "#ff3d86", "#ffc247", "#9a6bff", "#ff8a3d", "#5fa8ff", "#e45bff"];
-  const mini = (v) => v == null ? h("span", { class: "dim" }, "–") : h("div", { style: "display:flex;align-items:center;gap:8px" }, h("div", { class: "gauge-mini", style: "position:relative;width:90px;height:8px;background:rgba(255,255,255,.06);border-radius:4px" }, h("i", { style: `position:absolute;top:0;bottom:0;border-radius:4px;left:${v >= 0 ? 50 : 50 - Math.abs(v) * 50}%;width:${Math.abs(v) * 50}%;background:${colOf(v)};box-shadow:0 0 8px ${colOf(v)}` })), h("span", { class: "mono " + toneOf(v) }, spct(v)));
+  const z = {}, PAL = ["var(--s1)", "var(--s2)", "var(--s3)", "var(--s4)", "var(--s5)", "var(--s6)", "var(--s7)", "var(--s8)"];
+  const mini = (v) => v == null ? h("span", { class: "dim" }, "–") : h("div", { style: "display:flex;align-items:center;gap:8px" }, h("div", { class: "gauge-mini", style: "position:relative;width:90px;height:8px;background:color-mix(in srgb, var(--fg) 6%, transparent);border-radius:4px" }, h("i", { style: `position:absolute;top:0;bottom:0;border-radius:4px;left:${v >= 0 ? 50 : 50 - Math.abs(v) * 50}%;width:${Math.abs(v) * 50}%;background:${colOf(v)}` })), h("span", { class: "mono " + toneOf(v) }, spct(v)));
   return {
     title: () => ["Historique & ", h("em", {}, "momentum")],
     sub: "Comment le sentiment évolue dans le temps, et si les meilleurs comptes pensent comme la foule. Un point est enregistré chaque minute et conservé après redémarrage.",
@@ -122,7 +122,7 @@ App.views.histo = (() => {
       z.chips.replaceChildren(h("button", { type: "button", "aria-pressed": String(ui.histTopics.includes("__g")), onclick: () => { tog("__g"); } }, "Indice global"), ...topics.slice(0, 10).map((t) => h("button", { type: "button", "aria-pressed": String(ui.histTopics.includes(t)), onclick: () => tog(t) }, S.sentiment.find((s) => s.topic === t).name.split(" ")[0])));
       function tog(t) { ui.histTopics = ui.histTopics.includes(t) ? ui.histTopics.filter((x) => x !== t) : [...ui.histTopics, t]; save(); App.refresh(); }
       const hs = S.history.filter((p) => Date.now() - p.t < ui.histRange * 3600e3), series = []; let i = 0;
-      if (ui.histTopics.includes("__g")) series.push({ name: "Indice global", color: "#ffffff", pts: hs.map((p) => [p.t, p.g]), w: 2.6, fill: true });
+      if (ui.histTopics.includes("__g")) series.push({ name: "Indice global", color: "var(--fg)", pts: hs.map((p) => [p.t, p.g]), w: 2.6, fill: true });
       for (const t of ui.histTopics.filter((x) => x !== "__g")) { const nm = S.sentiment.find((s) => s.topic === t)?.name || t; series.push({ name: nm, color: PAL[i++ % PAL.length], pts: hs.filter((p) => p.s[t] != null).map((p) => [p.t, p.s[t]]) }); }
       z.info.textContent = `${hs.length} points · depuis ${S.history.length ? new Date(S.history[0].t).toLocaleString("fr-FR", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" }) : "–"}`;
       Ch.line(z.chart, series.length ? series : [{ name: "—", color: "#fff", pts: [] }], { height: 320, auto: true, timeFmt: ui.histRange <= 24 ? undefined : (t) => new Date(t).toLocaleString("fr-FR", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" }) });

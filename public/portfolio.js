@@ -197,14 +197,14 @@ App.views.manuel = (() => {
     const t0 = Date.parse(book.createdAt), eqNow = MB.equityOf(book, marks);
     const manual = [...book.curve.filter(([t]) => t >= t0), [Date.now(), eqNow]];
     const eq = (bench?.eq || []).filter((p) => Date.parse(p.at) >= t0 - 3600e3);
-    const series = [{ name: "Mon Portefeuille (manuel)", color: "#ffd166", w: 2.8, pts: manual }];
+    const series = [{ name: "Mon Portefeuille (manuel)", color: "var(--fg)", w: 2.8, pts: manual }];
     if (eq.length > 1) series.push({ name: "Paper (consensus IA)", color: Ch.C.cyan, w: 2.2, pts: eq.map((p) => [Date.parse(p.at), p.equity]) });
     for (const e of (bench?.lg?.entries || []).filter((x) => (x.division === "D2" || x.division === "D3") && x.d2?.book?.curve?.length)) {
       const pts = e.d2.book.curve.filter(([t]) => t >= t0 - 3600e3);
       if (pts.length > 1) series.push({ name: `${e.name} (${e.division})`, color: null, w: 1.2, pts });
     }
     const btc = eq.map((p) => [Date.parse(p.at), p.bench?.BTC]).filter(([, v]) => v > 0);
-    const PAL = ["#a78bfa", "#2bffb0", "#ff5c7a", "#ff9d5c", "#7cd4ff", "#c38bff", "#9be564"];
+    const PAL = ["var(--s1)", "var(--s2)", "var(--s3)", "var(--s4)", "var(--s5)", "var(--s6)", "var(--s7)", "var(--s8)"];
     series.forEach((s, k) => { s.color ??= PAL[k % PAL.length]; });
     const ret = series.map((s) => ({ ...s, pts: MB.returnsOf(s.pts) }));
     const ct = MB.crashTable(series, btc);

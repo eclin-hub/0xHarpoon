@@ -4,6 +4,16 @@
    dans le dossier des LLM votants. Flux ∞ : stratégies et modèles partagés sur X, traduits en Blueprints JSON déclaratifs.
    Fichier lu : data/paper/x_alpha.json (serveur local : /api/paper/x_alpha.json, GitHub Pages : paper/x_alpha.json). */
 // Deux vues sur les mêmes fichiers : mode "x" (X Alpha, archives) et mode "ligues" (Ligues D1 → D3, espace Ligues & Labo).
+// filtres du laboratoire : verdict, famille, nom (gardés tant que la page est ouverte)
+const D1F = { ok: "", fam: "", q: "" };
+function D1Filter(table) {
+  const rows = [...table.querySelectorAll("tbody tr")], n = h("span", { class: "muted", role: "status" });
+  const apply = () => { let k = 0; for (const r of rows) { const ok = (!D1F.ok || r.dataset.ok === D1F.ok) && (!D1F.fam || r.dataset.fam === D1F.fam) && r.textContent.toLowerCase().includes(D1F.q.toLowerCase()); r.classList.toggle("off", !ok); k += ok; } n.textContent = `${k} sur ${rows.length}`; };
+  const sel = (key, label, opts) => h("label", {}, label, h("select", { onchange: (e) => { D1F[key] = e.target.value; apply(); } }, opts.map(([v, t]) => h("option", { value: v, selected: D1F[key] === v || null }, t))));
+  const bar = h("div", { class: "filters" }, sel("ok", "Examen", [["", "Tous"], ["1", "Reçues"], ["0", "Recalées"]]),
+    sel("fam", "Famille", [["", "Toutes"], ...Object.entries(FAMILY_LBL)]), h("label", {}, "Nom", h("input", { type: "search", value: D1F.q, oninput: (e) => { D1F.q = e.target.value; apply(); } })), n);
+  apply(); return h("div", { class: "nolimit" }, bar, table);
+}
 function makeXAlpha(mode) { return (() => {
   const z = {}, D = { at: 0, x: null, err: null };
   const base = () => (App.PAGES ? "paper/" : App.SNAP ? null : "/api/paper/");
@@ -14,7 +24,7 @@ function makeXAlpha(mode) { return (() => {
   const who = (src, author) => (src === "github" ? `${author} (GitHub)` : src === "reddit" ? `u/${author} (Reddit)` : src && src !== "x" ? `${author} (${SRC[src] || src})` : "@" + (author || "?"));
   // badge d'origine : X · Builder, Reddit · Quant, GitHub, arXiv (texte complet en infobulle)
   const srcBadge = (src, badge) => tag(src || "x", SRC[src] || src || "X", badge || null);
-  const f2 = (x) => (x == null || !Number.isFinite(x) ? "—" : x.toFixed(2));
+  const f2 = (x) => (x == null || !Number.isFinite(x) ? "—" : x.toFixed(2).replace(".", ","));
   const ttl = (iso) => {
     const ms = Date.parse(iso) - Date.now();
     if (!(ms > 0)) return h("span", { class: "chip down" }, "expiré");
@@ -24,8 +34,8 @@ function makeXAlpha(mode) { return (() => {
   // barre de biais : -1 (baissier, à gauche) → +1 (haussier, à droite)
   const biasBar = (b) => {
     const x = Math.max(-1, Math.min(1, b || 0)), w = Math.abs(x) * 50;
-    return h("div", { style: "position:relative;height:6px;border-radius:3px;background:var(--line,rgba(255,255,255,.08));margin:6px 0 2px", title: `biais net ${f2(x)}` },
-      h("div", { style: `position:absolute;top:0;bottom:0;${x >= 0 ? "left:50%" : `left:${50 - w}%`};width:${w}%;border-radius:3px;background:${x >= 0 ? "var(--up,#3ddc97)" : "var(--down,#ff5c7a)"}` }),
+    return h("div", { style: "position:relative;height:6px;border-radius:3px;background:var(--line);margin:6px 0 2px", title: `biais net ${f2(x)}` },
+      h("div", { style: `position:absolute;top:0;bottom:0;${x >= 0 ? "left:50%" : `left:${50 - w}%`};width:${w}%;border-radius:3px;background:${x >= 0 ? "var(--up)" : "var(--down)"}` }),
       h("div", { style: "position:absolute;left:50%;top:-2px;bottom:-2px;width:1px;background:currentColor;opacity:.35" }));
   };
 
@@ -143,10 +153,10 @@ function makeXAlpha(mode) { return (() => {
 
   /* ---------- 3-League Strategy Arena (data/paper/leagues.json, league_engine.mjs) ---------- */
   const DIV = { D1: "D1 · Labo synthétique", D2: "D2 · Ligue supérieure live", D3: "D3 · Ensemble actif" };
-  const pctv = (x, d = 1) => (x == null || !Number.isFinite(x) ? "—" : (x * 100).toFixed(d) + " %");
+  const pctv = (x, d = 1) => (x == null || !Number.isFinite(x) ? "—" : (x * 100).toFixed(d).replace(".", ",") + " %");
   const srcOf = (e) => (e.src === "mutation" ? `mutation (${(e.parentSrc || []).map((s) => SRC[s] || s).join(" + ")})` : e.badge || SRC[e.src] || e.src);
-  const gauge = (x, title) => h("div", { title, style: "width:90px;height:7px;border-radius:4px;background:var(--line,rgba(255,255,255,.08));overflow:hidden" },
-    h("div", { style: `width:${Math.round(Math.max(0, Math.min(1, x || 0)) * 100)}%;height:100%;background:${(x || 0) >= 1 ? "var(--up,#2bffb0)" : "var(--cyan,#22e6ff)"}` }));
+  const gauge = (x, title) => h("div", { title, style: "width:90px;height:7px;border-radius:4px;background:var(--line);overflow:hidden" },
+    h("div", { style: `width:${Math.round(Math.max(0, Math.min(1, x || 0)) * 100)}%;height:100%;background:${(x || 0) >= 1 ? "var(--up)" : "var(--cyan)"}` }));
   // extrait du post / dépôt d'origine, lien vers la source (tableau D1)
   const excerptLine = (e) => (e.excerpt ? h("span", { class: "sub2 clamp2", title: e.excerpt, style: "white-space:normal;max-width:46ch" },
     e.url ? h("a", { href: e.url, target: "_blank", rel: "noopener noreferrer", class: "muted" }, "« " + e.excerpt.slice(0, 140) + (e.excerpt.length > 140 ? "… »" : " »")) : "« " + e.excerpt.slice(0, 140) + " »") : null);
@@ -161,7 +171,7 @@ function makeXAlpha(mode) { return (() => {
     e.recalib?.length ? h("span", { class: "sub2 warn", title: e.recalib.map((r) => `${when(r.at)} : ${r.changes.join(", ")}`).join(" · ") }, `recalibrée ×${e.recalib.length} (${e.recalib.at(-1).changes.join(", ")})`)
       : e.diagnostic && (e.d2?.metrics?.trades ?? 0) === 0 ? h("span", { class: "sub2 warn" }, `0 trade : ${e.diagnostic.cause}`) : null);
   // Tiroir d'une stratégie D2 / D3 (x_alpha.json → leagues) : positions ouvertes et derniers trades clos
-  const spc = (x, d = 2) => (x == null || !Number.isFinite(x) ? "—" : (x > 0 ? "+" : "") + (x * 100).toFixed(d) + " %");
+  const spc = (x, d = 2) => (x == null || !Number.isFinite(x) ? "—" : (x > 0 ? "+" : "") + (x * 100).toFixed(d).replace(".", ",") + " %");
   const pxv = (x) => (x == null ? "—" : x >= 1000 ? x.toLocaleString("fr-FR", { maximumFractionDigits: 0 }) : x >= 1 ? x.toFixed(2) : x.toFixed(4));
   const sideTag = (sd) => h("span", { class: "chip " + (sd === "long" ? "up" : "down") }, sd === "long" ? "LONG" : "SHORT");
   // Polymarket : la colonne « Sens » devient le pari (OUI / NON / contre une issue), prix en probabilité de l'issue pariée,
@@ -212,8 +222,10 @@ function makeXAlpha(mode) { return (() => {
   // conteneur (ResizeObserver) : le graphique ne s'étire pas sur grand écran.
   // Couleur stable par stratégie (hachage de l'identifiant) : une arrivée ou un départ ne recolore pas les autres.
   const FAM = { trend_breakout: "tendance", mean_reversion: "retour à la moyenne", stat_arb_leadlag: "lead-lag", volatility_squeeze: "squeeze de vol.", defensive_hedge: "couverture" };
-  const PAL = ["#a78bfa", "#f5b942", "#2bffb0", "#ff5c7a", "#ff9d5c", "#7cd4ff", "#c38bff", "#9be564", "#f472b6", "#94a3b8"];
-  const colorOf = (id) => { let x = 0; for (const c of String(id)) x = (x * 31 + c.charCodeAt(0)) >>> 0; return PAL[x % PAL.length]; };
+  const PAL = ["var(--s1)", "var(--s2)", "var(--s3)", "var(--s4)", "var(--s5)", "var(--s6)", "var(--s7)", "var(--s8)"];
+  const colorOf = (id) => { let x = 0; for (const c of String(id)) x = (x * 31 + c.charCodeAt(0)) >>> 0; return x % PAL.length; };
+  // couleur déjà prise sur le graphique : la suivante libre, pour que deux courbes ne se confondent jamais
+  const colorsFor = (list) => { const used = new Set(), out = {}; for (const e of list) { let k = colorOf(e.id); for (let i = 0; i < PAL.length && used.has(k); i++) k = (k + 1) % PAL.length; used.add(k); out[e.id] = PAL[k]; } return out; };
   const WIN = [["24h", "24 h", 24 * 3600e3], ["7j", "7 jours", 7 * 86400e3], ["30j", "30 jours", 30 * 86400e3], ["tout", "Tout", Infinity]];
   let curveWin = "7j";
   // points d'une courbe dans la fenêtre [from, maintenant], rebasés à 0 % sur le premier point gardé
@@ -231,14 +243,14 @@ function makeXAlpha(mode) { return (() => {
       const out = c.length && c[0][0] <= t0 ? c : [[t0, 0], ...c];
       return out.length > 1 ? out : [...out, [Math.max(Date.now(), out[0][0] + 60e3), out[0][1]]];   // carnet neuf : segment plat à 0 %
     };
-    const host = h("div", { style: "height:260px" }), legend = h("div", { class: "legend", style: "margin-top:8px" }), seg = h("div", { class: "seg", role: "group", "aria-label": "Fenêtre du graphique" });
+    const COLS = colorsFor(live), host = h("div", { style: "height:260px" }), legend = h("div", { class: "legend", style: "margin-top:8px" }), seg = h("div", { class: "seg", role: "group", "aria-label": "Fenêtre du graphique" });
     let lastW = 0;
     const draw = () => {
       const span = WIN.find((w) => w[0] === curveWin)[2], now = Date.now();
       const all = live.map((e) => ({ e, pts: ptsOf(e) })), first = Math.min(...all.map((x) => x.pts[0][0])), from = Math.max(first, now - span);
       const series = all.sort((a, b) => (b.e.division === "D3") - (a.e.division === "D3") || a.e.name.localeCompare(b.e.name)).map(({ e, pts }) => {
         const w = windowPts(pts, from), n = e.d2.book.trades?.length ?? 0;
-        return { name: `${e.name} (${e.division}) · ${FAM[e.family] || e.family || "?"} · ${spc(w.at(-1)[1], 1)} · ${n} trade${n > 1 ? "s" : ""}`, color: colorOf(e.id), w: e.division === "D3" ? 2.2 : 1.5, opacity: 0.9, pts: w };
+        return { name: `${e.name} (${e.division}) · ${FAM[e.family] || e.family || "?"} · ${spc(w.at(-1)[1], 1)} · ${n} trade${n > 1 ? "s" : ""}`, color: COLS[e.id], w: e.division === "D3" ? 2.2 : 1.5, opacity: 0.9, pts: w };
       });
       const vs = series.flatMap((s) => s.pts.map((p) => p[1])), lo = Math.min(0, ...vs), hi = Math.max(0, ...vs), pad = Math.max(0.005, (hi - lo) * 0.15);
       const days = (now - from) / 86400e3;
@@ -259,7 +271,7 @@ function makeXAlpha(mode) { return (() => {
   // Arène : un panneau de synthèse (pipeline, courbes, règles), puis un panneau par division, 6 colonnes au plus
   function leagues() {
     const L = D.lg;
-    if (!L) return panel("3-League Strategy Arena", {}, empty("La compétition démarre dès que la bibliothèque ∞ contient un Blueprint."));
+    if (!L) return panel("Les trois divisions", {}, empty("La compétition démarre dès que la bibliothèque ∞ contient un Blueprint."));
     const E = L.entries || [], W = Object.fromEntries((L.meta?.champions || []).map((c) => [c.id, c]));
     // D1 : les qualifiées d'abord (où qu'elles soient montées depuis), puis les éliminées ; les plus récentes en tête
     const passed = (e) => e.division === "D1Q" || e.division === "D2" || e.division === "D3" || (e.division === "OUT" && e.d2);
@@ -271,7 +283,7 @@ function makeXAlpha(mode) { return (() => {
     const m2 = (e) => e.d2?.metrics || {};
     const prog = (x, ok) => h("div", { style: "display:flex;align-items:center;gap:8px;justify-content:flex-end" }, gauge(x, `progression ${pctv(x, 0)}`), ok);
     return h("div", { style: "display:flex;flex-direction:column;gap:var(--gap)" },
-      panel(["Arène des 3 ligues", Greek.omega("divisions")], { sub: "les Blueprints du Flux ∞ gravissent les divisions ; seuls les champions de D3 pèsent sur l'agent",
+      panel(["Les trois divisions", Greek.omega("divisions")], { sub: "les Blueprints du Flux ∞ gravissent les divisions ; seuls les champions de D3 pèsent sur l'agent",
         tools: h("div", {}, h("a", { href: "studio.html", style: "margin-right:16px" }, "Studio ↗"), h("a", { href: "ledger.html", target: "_blank", rel: "noopener", class: "muted", style: "font-size:.78rem;white-space:nowrap", title: "Toutes les stratégies testées depuis le début, éliminées comprises (nouvel onglet)" }, "Carnet complet des stratégies ↗")),
         noteText: "D1 → D2 : PF ≥ 1,15, DD ≤ 18 %, survie au stress ≥ 66 % (4 scénarios sur 5), ≥ 12 trades simulés ; D2 : 6 places, 3 au plus par famille. D2 → D3 : gain net par trade prouvé après coûts (on se tromperait au plus 5 fois sur 100, même en regardant à chaque cycle) sur au moins 30 trades avec coûts, corrélation < 0,60 avec D3. Relégation D2 : DD > 16 % à tout moment (20 % pour une stratégie purement Polymarket) ; PF < 1,0 seulement après 45 trades clos ou 7 jours (observation). Stratégie muette (0 trade en 24 h) : diagnostic et seuil d'entrée recalibré (2 fois au plus). Polymarket : un pari par marché, jamais de SHORT sur une issue (LONG sur l'issue opposée), stop à 16 points, pari ≤ 10 %. Exposition cumulée ≤ 25 % du capital par sous-jacent (BTC, ETH, Fed…), perps et paris confondus. D3 → D2 : perte nette prouvée ou DD > 8 % depuis l'entrée en D3." },
         pipeline(E), curves(E),
@@ -290,10 +302,10 @@ function makeXAlpha(mode) { return (() => {
         h("a", { href: "./prop-lab.html", style: "display:inline-flex;align-items:center;min-height:44px" }, "Ouvrir le Labo Prop Firms")),
       d2Match(), ssrnInbox(),
       panel("D1 · Labo synthétique", { sub: `5 scénarios de 500 h : GJR-GARCH, sauts, régimes, crise imposée · ${L.d1Queue?.cap ?? 8} nouveaux candidats / 24 h au plus${L.d1Queue ? ` (${L.d1Queue.admitted24h} admis, ${L.d1Queue.waiting} en attente)` : ""}`, tools: typeof LeagueView !== "undefined" ? LeagueView.omegas("pf", "maxdd", "stress") : null },
-        d1.length ? tbl(["Blueprint", "Trades", "PF", "Max DD", "Survie stress", "Verdict"], d1.map((e) => { const x = d1s(e), ok = passed(e);
-          return h("tr", { title: ok ? `réussite ${pctv(x.winRate, 0)} · PSR ${f2(x.psr)}` : e.outReason || "" }, nameCell(e, false, true),
+        d1.length ? D1Filter(tbl(["Blueprint", "Trades", "PF", "Max DD", "Survie stress", "Verdict"], d1.map((e) => { const x = d1s(e), ok = passed(e);
+          return h("tr", { "data-ok": ok ? "1" : "0", "data-fam": e.family || "", title: ok ? `réussite ${pctv(x.winRate, 0)} · PSR ${f2(x.psr)}` : e.outReason || "" }, nameCell(e, false, true),
             h("td", { class: "num" }, x.trades), h("td", { class: "num" + (ok ? " up" : "") }, f2(x.profitFactor)), h("td", { class: "num" }, pctv(x.maxDrawdown)), h("td", { class: "num" }, pctv(x.stressSurvivalRate, 0)),
-            h("td", { class: "num" }, ok ? qualChip(e) : prog(e.d1?.progress, h("span", { class: "chip down" }, "éliminé")))); }))
+            h("td", { class: "num" }, ok ? qualChip(e) : prog(e.d1?.progress, h("span", { class: "chip down" }, "éliminé")))); })))
           : empty("Aucun Blueprint évalué pour l'instant.")));
   }
 
@@ -380,7 +392,7 @@ function makeXAlpha(mode) { return (() => {
   function render() {
     if (!z.box) return;
     if (!base()) return z.box.replaceChildren(empty(`Instantané : la page ${mode === "ligues" ? "des ligues" : "X Alpha"} n'est visible que sur le site en ligne ou dans la version locale (node server.mjs).`));
-    if (mode === "ligues") return z.box.replaceChildren(...(typeof LeagueView !== "undefined" ? LeagueView.top(D) : []), regimeBand(D.x?.regime) || "", leagues());
+    if (mode === "ligues") return z.box.replaceChildren(...(typeof LeagueView !== "undefined" ? LeagueView.top(D) : []), typeof LeagueJudge !== "undefined" ? LeagueJudge.panel(D.lg) : "", regimeBand(D.x?.regime) || "", leagues());
     if (D.err) return z.box.replaceChildren(empty(D.err));
     if (!D.x) return z.box.replaceChildren(empty("Chargement…"));
     z.box.replaceChildren(head(), regimeBand(D.x?.regime) || "", infinity(), ssrnInbox() || "", flashTape(), explorer(),

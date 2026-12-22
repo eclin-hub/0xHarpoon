@@ -8,10 +8,11 @@ try { const s = JSON.parse(localStorage.getItem("wc-ui2") || "{}"); for (const k
 const save = () => { try { localStorage.setItem("wc-ui2", JSON.stringify({ ...ui, open: [] })); } catch {} };
 
 /* ---------- formats ---------- */
-const usd = (n, d = 1) => { const a = Math.abs(n), s = n < 0 ? "−" : ""; if (a >= 999500 && a < 1e6) return s + "$1.0 M"; return s + "$" + (a >= 1e12 ? (a / 1e12).toFixed(2) + " k Md" : a >= 1e9 ? (a / 1e9).toFixed(d) + " Md" : a >= 1e6 ? (a / 1e6).toFixed(d) + " M" : a >= 1e3 ? (a / 1e3).toFixed(a >= 1e5 ? 0 : d) + " k" : a.toFixed(0)); };
+const usd = (n, d = 1) => usdRaw(n, d).replace(".", ",").replace(/ /g, "\u00a0");
+const usdRaw = (n, d = 1) => { const a = Math.abs(n), s = n < 0 ? "−" : ""; if (a >= 999500 && a < 1e6) return s + "$1.0 M"; return s + "$" + (a >= 1e12 ? (a / 1e12).toFixed(2) + " k Md" : a >= 1e9 ? (a / 1e9).toFixed(d) + " Md" : a >= 1e6 ? (a / 1e6).toFixed(d) + " M" : a >= 1e3 ? (a / 1e3).toFixed(a >= 1e5 ? 0 : d) + " k" : a.toFixed(0)); };
 const signed = (n) => (n > 0 ? "+" : "") + usd(n);
-const pct = (x, d = 0) => (x * 100).toFixed(d) + " %";
-const spct = (x, d = 0) => (x > 0 ? "+" : x < 0 ? "−" : "") + Math.abs(x * 100).toFixed(d) + " %";
+const pct = (x, d = 0) => (x * 100).toFixed(d).replace(".", ",") + " %";
+const spct = (x, d = 0) => (x > 0 ? "+" : x < 0 ? "−" : "") + Math.abs(x * 100).toFixed(d).replace(".", ",") + " %";
 const sh = (a) => a.slice(0, 6) + "…" + a.slice(-4);
 const cls = (n) => (n > 0 ? "up" : n < 0 ? "down" : "muted");
 const px = (v) => (v >= 1000 ? v.toLocaleString("fr-FR", { maximumFractionDigits: 1 }) : v >= 1 ? v.toFixed(3) : String(+v.toPrecision(4)));
@@ -36,7 +37,7 @@ function dbar(name, sub, score, valueText, onclick, extra) {
   const w = Math.min(1, Math.abs(score)) * 50, c = score >= 0 ? "var(--mint)" : "var(--rose)";
   return h("button", { class: "dbar", type: "button", onclick, title: valueText },
     h("div", { class: "n" }, name, sub ? h("small", {}, sub) : null),
-    h("div", { class: "t" }, h("i", { style: `left:${score >= 0 ? 50 : 50 - w}%;width:${w}%;background:${c};box-shadow:0 0 14px ${c}` })),
+    h("div", { class: "t" }, h("i", { style: `left:${score >= 0 ? 50 : 50 - w}%;width:${w}%;background:${c}` })),
     h("div", { class: "mono " + toneOf(score) }, valueText), extra);
 }
 // Panneau : titre, sous-titre sur une ligne (texte complet au survol), outils à droite ; la note de méthode est un tiroir fermé.
@@ -56,6 +57,7 @@ function empty(msg) { return h("div", { class: "empty" }, msg); }
 // Bandeau du régime macro (regime_agent.mjs, publié dans metrics.json et x_alpha.json) : régime actif, prochain événement
 // critique du calendrier avec compte à rebours, familles de stratégies autorisées et coupées. Une ligne, pas un indicateur.
 const REGIME_TONE = { TREND_RISK_ON: "up", SQUEEZE_CROWDED: "warn", MACRO_EVENT_STRESS: "down", RANGE_COMPRESSION: "cyan", RISK_OFF_CRASH: "down" };
+const REGIME_LBL = { TREND_RISK_ON: "Tendance porteuse", SQUEEZE_CROWDED: "Positions entassées", MACRO_EVENT_STRESS: "Tension avant une annonce", RANGE_COMPRESSION: "Marché calme, sans direction", RISK_OFF_CRASH: "Fuite du risque" };
 const FAMILY_LBL = { trend_breakout: "Tendance", mean_reversion: "Retour à la moyenne", stat_arb_leadlag: "Arbitrage / lead-lag", volatility_squeeze: "Squeeze de volatilité", defensive_hedge: "Couverture" };
 function regimeBand(r) {
   if (!r?.regime) return null;
@@ -65,7 +67,7 @@ function regimeBand(r) {
     title: `${f.status}${f.weight !== 1 && f.weight !== 0 ? ` (× ${f.weight})` : ""}${f.cond ? ` · ${f.cond}` : ""}` }, (f.weight === 0 ? "✕ " : "") + (FAMILY_LBL[f.family] || f.family)));
   const why = [...(r.reasons || []), r.llm?.rationale ? `${r.llm.model} : ${r.llm.rationale}` : null].filter(Boolean).join(" · ");
   return h("div", { class: "regime-band", title: why },
-    h("span", { class: "l" }, "Régime macro"), h("span", { class: "chip " + (REGIME_TONE[r.regime] || "neutral") }, r.regime), h("span", { class: "muted" }, r.label || ""),
+    h("span", { class: "l" }, "Marché"), h("b", { title: r.regime }, REGIME_LBL[r.regime] || r.regime),
     r.risk?.minConviction ? h("span", { class: "chip down", title: "Nouvelles ouvertures : taille × " + r.risk.sizeMult + ", conviction minimale " + r.risk.minConviction }, `risque × ${r.risk.sizeMult} · conviction ≥ ${r.risk.minConviction}`) : null,
     h("span", { class: "sep" }), h("span", { class: "l" }, "Prochain événement"),
     ev ? h("span", { class: "mono" + (r.calendar?.inWindow?.length ? " down" : ""), title: new Date(ev.t).toLocaleString("fr-FR") }, `${ev.cur} ${ev.title} · ${left(ev.t)}`) : h("span", { class: "muted" }, "aucun événement critique cette semaine"),
@@ -148,16 +150,16 @@ function newsRow(n, { net } = {}) {
 const X = () => App.S?.x || {};
 
 /* ---------- routeur ---------- */
-/* ---------- navigation : 5 espaces (barre du haut) → sous-onglets (en haut de chaque espace) ----------
+/* ---------- navigation : colonne de gauche, 5 groupes, toutes les pages visibles ----------
    Chaque route reste une section #v-<id> ; sp = espace, arch = sous-onglet rangé dans « Archives & Expérimentations ».
    Les anciennes adresses (#xasset, #news, #calc…) sont redirigées par ALIAS : aucun lien existant ne casse. */
 const SPACES = [
-  { id: "cockpit", t: "Cockpit", k: "1" }, { id: "ligues", t: "Ligues & Labo", k: "2" }, { id: "baleines", t: "Baleines & Flux", k: "3", archT: "Détails" },
-  { id: "macro", t: "Macro & Marchés", k: "4" }, { id: "portefeuille", t: "Portefeuille & Allocation", k: "5" },
+  { id: "cockpit", t: "Aujourd'hui", k: "1" }, { id: "ligues", t: "Stratégies", k: "2", archT: "Expériences" }, { id: "baleines", t: "Baleines", k: "3" },
+  { id: "macro", t: "Macro et marchés", k: "4" }, { id: "portefeuille", t: "Portefeuille", k: "5" },
 ];
 const ROUTES = [
   { id: "cockpit", t: "Vue d'ensemble", sp: "cockpit" }, { id: "dirs", t: "Signaux", sp: "cockpit" }, { id: "sent", t: "Boussole", sp: "cockpit" },
-  { id: "ligues", t: "Ligues D1 → D3", sp: "ligues" }, { id: "shadowopt", t: "Shadow-Opt", sp: "ligues" }, { id: "zephyr", t: "Zéphyr", sp: "ligues" },
+  { id: "juge", t: "Le juge", sp: "ligues" }, { id: "ligues", t: "Ligues D1 → D3", sp: "ligues" }, { id: "fonds", t: "Fonds Alpha", sp: "ligues" }, { id: "shadowopt", t: "Shadow-Opt", sp: "ligues" }, { id: "zephyr", t: "Zéphyr", sp: "ligues" },
   { id: "chimera", t: "Chimera", sp: "ligues", arch: true }, { id: "labo", t: "Labo Alpha", sp: "ligues", arch: true }, { id: "xalpha", t: "X Alpha", sp: "ligues", arch: true },
   { id: "baleines", t: "Baleines & mouvements", sp: "baleines" }, { id: "flux", t: "Journal des flux", sp: "baleines" },
   { id: "hl", t: "Hyperliquid en détail", sp: "baleines", arch: true }, { id: "pm", t: "Polymarket en détail", sp: "baleines", arch: true },
@@ -167,6 +169,32 @@ const ROUTES = [
 // anciennes pages : intégrées à une autre (fold) ou retirées (paper : livre « Paper trading LLM » retiré le 11/12/2026 → Ligues & Labo)
 const ALIAS = { dash: "cockpit", funding: "xasset", histo: "sent", social: "flux", news: "flux", calc: "xasset", edge: "dirs", cot: "macro", opts: "xasset", liq: "xasset", odds: "cal", tape: "flux",
   portefeuille: "alloc", paper: "ligues" };
+// nom en clair, à quoi sert la page, nom interne (celui des fichiers et du code)
+const INFO = {
+  cockpit: ["Vue d'ensemble", "L'essentiel du jour en une minute, puis le cours de l'actif de votre choix avec ce qui l'a fait bouger."],
+  dirs: ["Signaux par actif", "Pour chaque actif, ce qui pousse à la hausse, ce qui pousse à la baisse, et la conclusion."],
+  sent: ["Humeur des baleines", "Les gros comptes parient-ils sur la hausse ou sur la baisse ?", "Boussole"],
+  juge: ["Le juge", "Une stratégie gagne : est-ce du talent ou de la chance ? Cinq contrôles répondent."],
+  ligues: ["Les ligues", "Les stratégies passent un examen au laboratoire, puis jouent en argent fictif sur de vrais prix. Peu survivent.", "Ligues D1 → D3"],
+  fonds: ["Études du Fonds Alpha", "Onze idées tirées de papiers de recherche, rejouées sur la période qui suit leur publication."],
+  shadowopt: ["Réglages à l'essai", "Changer les réglages d'une stratégie l'améliore-t-il vraiment ? Chaque version modifiée court contre l'originale.", "Shadow-Opt"],
+  zephyr: ["Paris météo", "Les cotes sur la température de demain, comparées aux prévisions des grands centres météo.", "Zephyr"],
+  chimera: ["Écarts entre plateformes", "Le même actif, coté à deux endroits : qui bouge en premier, et l'écart se referme-t-il ?", "Chimera"],
+  labo: ["Qui mène, qui suit", "Quels marchés bougent avant les autres, et ce que montrent les carnets d'ordres.", "Labo Alpha"],
+  xalpha: ["Idées trouvées en ligne", "Les stratégies repérées sur X, arXiv, GitHub et les blogs, traduites en règles testables.", "X Alpha"],
+  baleines: ["Classement", "Qui gagne le plus, ce que ces comptes détiennent et ce qu'ils viennent de faire."],
+  flux: ["Journal", "Tous les gros mouvements, du plus récent au plus ancien."],
+  hl: ["Hyperliquid", "Les comptes suivis sur Hyperliquid, avec leurs positions."],
+  pm: ["Polymarket", "Les comptes suivis sur Polymarket, avec leurs paris."],
+  macro: ["Liquidité et taux", "Y a-t-il plus ou moins d'argent disponible, à quel prix, et où sont placés les fonds ?"],
+  xasset: ["Prix et liquidations", "Ce qui monte, ce qui baisse, qui paie pour garder sa position et où un choc forcerait des ventes."],
+  cal: ["Calendrier et probabilités", "Les annonces qui peuvent faire bouger les prix, et ce que les parieurs jugent probable."],
+  globe: ["Géopolitique", "Les conflits, les séismes et l'actualité pays par pays, avec les actifs exposés."],
+  alloc: ["Répartition du capital", "Combien confier à chaque stratégie, et lesquelles gagnent une fois les frais payés.", "Allocation D3"],
+  manuel: ["Mon portefeuille", "Vos propres décisions en argent fictif, comparées aux stratégies automatiques."],
+};
+const EXTRA = [["ledger.html", "Carnet complet"], ["studio.html", "Studio"], ["prop-lab.html", "Prop firms"]];
+const nameOf = (id) => INFO[id]?.[0] || ROUTES.find((r) => r.id === id)?.t || id;
 const spaceOf = (id) => ROUTES.find((r) => r.id === id)?.sp || "cockpit";
 const lastIn = {};   // dernier sous-onglet visité par espace (mémoire de la session, rien n'est persisté)
 // intègre une vue dans une autre, sous un intertitre
@@ -179,37 +207,36 @@ function fold(parent, child, title, sub) {
   delete App.views[child];
 }
 
+function setTheme(t) { const e = document.documentElement; t ? (e.dataset.theme = t) : delete e.dataset.theme; try { t ? localStorage.setItem("wc-theme", t) : localStorage.removeItem("wc-theme"); } catch {} }
 function buildChrome() {
-  for (let i = ROUTES.length - 1; i >= 0; i--) if (!App.views[ROUTES[i].id]) ROUTES.splice(i, 1);   // sous-onglet sans vue chargée : masqué
-  const top = $("rail"); document.body.prepend(h("a", { class: "skip", href: "#stage" }, "Aller au contenu"));
-  const logo = h("a", { class: "logo", href: "#cockpit", title: "Cockpit" }, h("svg", { width: 26, height: 26, viewBox: "0 0 32 32", "aria-hidden": "true" },
-    h("circle", { cx: 16, cy: 16, r: 13, fill: "none", stroke: "#4cc9f0", "stroke-width": 1.6 }), h("path", { d: "M16 5l3.2 9.2L16 16l-3.2-1.8z", fill: "#f2616d" }), h("path", { d: "M16 27l-3.2-9.2L16 16l3.2 1.8z", fill: "#3ecf8e" }), h("circle", { cx: 16, cy: 16, r: 1.8, fill: "#0a0d12" })),
-    h("div", {}, h("b", {}, "0xHarpoon"), h("small", {}, "terminal quant")));
+  for (let i = ROUTES.length - 1; i >= 0; i--) if (!App.views[ROUTES[i].id]) ROUTES.splice(i, 1);   // page sans vue chargée : masquée
+  const top = $("rail"); document.body.prepend(h("a", { class: "skip", href: "#stage", onclick: (e) => { e.preventDefault(); $("stage").focus(); } }, "Aller au contenu"));
+  const logo = h("a", { class: "logo", href: "#cockpit" }, h("svg", { width: 26, height: 26, viewBox: "0 0 32 32", "aria-hidden": "true" },
+    h("circle", { cx: 16, cy: 16, r: 13, fill: "none", stroke: "currentColor", "stroke-width": 1.6 }), h("path", { d: "M16 5l3.2 9.2L16 16l-3.2-1.8z", fill: "var(--mark)" }), h("path", { d: "M16 27l-3.2-9.2L16 16l3.2 1.8z", fill: "currentColor" })), h("b", {}, "0xHarpoon"));
   const spin = h("svg", { viewBox: "0 0 24 24", "aria-hidden": "true", class: "spin" }, h("path", { d: "M20 12a8 8 0 11-2.6-5.9M20 4v5h-5" }));
-  const spaces = h("nav", { class: "spaces", "aria-label": "Espaces" }, ...SPACES.map((s) => h("button", { class: "space", type: "button", id: "sp-" + s.id, title: `${s.t} (touche ${s.k})`,
-    onclick: () => (location.hash = lastIn[s.id] || ROUTES.find((r) => r.sp === s.id).id) }, h("span", { class: "k" }, s.k), h("span", { class: "t" }, s.t),
-    s.id === "baleines" ? h("span", { class: "badge", id: "fluxBadge", hidden: "" }) : null)));
+  const menu = (on) => { top.classList.toggle("open", on); $("menuBtn").setAttribute("aria-expanded", String(on)); };
+  const link = (r) => h("a", { class: "nav", href: "#" + r.id, id: "nav-" + r.id, onclick: () => menu(false) }, nameOf(r.id), r.id === "flux" ? h("span", { class: "badge", id: "fluxBadge", hidden: "", title: "nouveaux mouvements" }) : null);
+  const groups = h("nav", { class: "groups", id: "groups", "aria-label": "Pages" }, ...SPACES.map((s) => {
+    const rs = ROUTES.filter((r) => r.sp === s.id), split = s.id === "ligues", main = split ? rs.filter((r) => !r.arch) : rs;
+    return h("div", { class: "grp", id: "sp-" + s.id, "data-k": s.k }, h("div", { class: "cap" }, s.t), ...main.map(link),
+      split ? h("details", { class: "more", id: "navMore" }, h("summary", {}, s.archT), ...rs.filter((r) => r.arch).map(link), ...EXTRA.map(([u, t]) => h("a", { class: "nav", href: u }, t)),
+        h("button", { class: "nav", type: "button", onclick: () => { menu(false); typeof Vault !== "undefined" && Vault.toggle(); } }, "Quant Vault")) : null);
+  }));
+  const cur = document.documentElement.dataset.theme || "";
   const status = h("div", { class: "status" },
     h("div", { class: "refresh-box" }, h("button", { class: "refresh", id: "refreshBtn", type: "button", onclick: () => App.requestRefresh && App.requestRefresh() }, spin, h("span", { id: "refreshLbl" }, "Actualiser")), h("div", { class: "refresh-age", id: "refreshAge" })),
     h("details", { class: "foot" }, h("summary", {}, h("span", { class: "dot", id: "dot" }), h("span", { id: "liveTxt" }, "connexion…")),
-      h("div", { class: "ages-pop" }, h("b", {}, "Fraîcheur des sources"), h("div", { id: "ages", style: "margin-top:6px;line-height:1.6" }))));
-  top.append(h("div", { class: "top-in" }, logo, spaces, status));
-  const tabs = h("nav", { class: "subtabs", id: "subtabs", "aria-label": "Sous-onglets" });
-  for (const s of SPACES) {
-    const rs = ROUTES.filter((r) => r.sp === s.id), main = rs.filter((r) => !r.arch), arch = rs.filter((r) => r.arch);
-    const btn = (r) => h("button", { class: "nav", type: "button", id: "nav-" + r.id, "data-sp": s.id, onclick: () => (location.hash = r.id) }, r.t);
-    tabs.append(...main.map(btn));
-    if (arch.length) tabs.append(h("span", { class: "arch-cap", "data-sp": s.id }, s.archT || "Archives & Expérimentations"), ...arch.map(btn),
-      ...(s.id === "ligues" ? [h("button", { class: "nav vault-tab", type: "button", "data-sp": s.id, onclick: () => typeof Vault !== "undefined" && Vault.toggle() }, "Quant Vault ↗")] : []));
-  }
-  top.append(tabs);
+      h("div", { class: "ages-pop" }, h("b", {}, "Fraîcheur des sources"), h("div", { id: "ages" }))),
+    h("label", { class: "theme" }, "Affichage ", h("select", { "aria-label": "Affichage clair ou sombre", onchange: (e) => setTheme(e.target.value) }, ...[["", "Automatique"], ["light", "Clair"], ["dark", "Sombre"]].map(([v, t]) => h("option", { value: v, selected: v === cur || null }, t)))));
+  top.append(h("div", { class: "top-in" }, logo, h("span", { class: "here", id: "here" }), h("button", { class: "menu-btn", id: "menuBtn", type: "button", "aria-expanded": "false", "aria-controls": "groups", onclick: () => menu(!top.classList.contains("open")) }, "Menu")), groups, status);
   document.body.append(h("div", { class: "toast", id: "toast", role: "status", "aria-live": "polite" }), h("div", { class: "modal", id: "modal", hidden: "", role: "dialog", "aria-modal": "true", "aria-labelledby": "modalT" }));
   const stage = $("stage");
   for (const r of ROUTES) stage.append(h("section", { class: "view", id: "v-" + r.id, hidden: "", "aria-labelledby": "h-" + r.id }));
-  // raccourcis 1 → 5 : changer d'espace (hors champs de saisie et hors Quant Vault)
+  // touches 1 → 5 : changer de groupe (hors champs de saisie et hors Quant Vault) ; Échap ferme le menu du téléphone
   document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape") return menu(false);
     if (e.ctrlKey || e.metaKey || e.altKey || /^(INPUT|TEXTAREA|SELECT)$/.test(e.target?.tagName || "") || e.target?.isContentEditable || document.documentElement.classList.contains("vault-open")) return;
-    const s = SPACES.find((x) => x.k === e.key); if (s) $("sp-" + s.id)?.click();
+    const s = SPACES.find((x) => x.k === e.key); if (s) location.hash = lastIn[s.id] || ROUTES.find((r) => r.sp === s.id).id;
   });
 }
 App.refresh = () => { if (!App.S) return; const v = App.views[App.cur]; if (v) { App.keep(() => v.update(App.S)); } };
@@ -219,20 +246,21 @@ function route() {
   const prev = App.cur; if (prev && prev !== id && App.views[prev]?.leave) App.views[prev].leave();
   if (typeof Greek !== "undefined") Greek.close();
   App.cur = id; const sp = spaceOf(id); lastIn[sp] = id;
-  for (const s of SPACES) { const b = $("sp-" + s.id); s.id === sp ? b.setAttribute("aria-current", "page") : b.removeAttribute("aria-current"); }
-  for (const el of $("subtabs").children) el.hidden = el.dataset.sp !== sp;
   for (const r of ROUTES) { $("v-" + r.id).hidden = r.id !== id; const n = $("nav-" + r.id); id === r.id ? n.setAttribute("aria-current", "page") : n.removeAttribute("aria-current"); }
-  // écran étroit : les barres défilent pour garder l'espace et le sous-onglet actifs visibles
-  const center = (bar, n, behavior) => { if (bar && n && bar.scrollWidth > bar.clientWidth) bar.scrollTo({ left: Math.max(0, n.offsetLeft - bar.offsetLeft - (bar.clientWidth - n.offsetWidth) / 2), behavior }); };
-  center(document.querySelector(".spaces"), $("sp-" + sp), prev ? "smooth" : "auto"); center($("subtabs"), $("nav-" + id), prev ? "smooth" : "auto");
+  if (ROUTES.find((r) => r.id === id).arch && sp === "ligues") $("navMore").open = true;
+  $("here").textContent = nameOf(id);
   const v = App.views[id], box = $("v-" + id);
   if (v && !App.inited[id]) {
-    box.append(h("div", { class: "pagehead" }, h("h1", { id: "h-" + id, tabindex: "-1" }, ...v.title()), v.sub ? h("p", {}, v.sub) : null));
+    const inf = INFO[id] || [], how = [v.sub, inf[2] ? `Nom interne : ${inf[2]}.` : null].filter(Boolean);
+    box.append(h("div", { class: "pagehead" }, h("h1", { id: "h-" + id, tabindex: "-1" }, nameOf(id), ...v.title().filter((x) => x?.classList?.contains("greek"))), inf[1] ? h("p", {}, inf[1]) : null));
+    if (typeof Brief !== "undefined") Brief.mount(id, box);
+    if (how.length) box.append(h("details", { class: "how" }, h("summary", {}, "Comment cette page est faite"), h("p", {}, how.join(" "))));
     v.init(box); App.inited[id] = true;
   }
   if (id === "flux") { App.seenEv = App.S?.events.length ? App.S.events[0].t : Date.now(); badge(0); }
+  if (typeof Brief !== "undefined") Brief.refresh(id);
   if (App.S && v) v.update(App.S); window.scrollTo(0, 0); if (App.routed) $("h-" + id)?.focus({ preventScroll: true }); App.routed = true;
-  document.title = "0xHarpoon · " + SPACES.find((s) => s.id === sp).t + " · " + ROUTES.find((x) => x.id === id).t;
+  document.title = nameOf(id) + " · 0xHarpoon";
 }
 function badge(n) { const b = $("fluxBadge"); if (!b) return; b.hidden = !n; b.textContent = n > 99 ? "99+" : n; }
 

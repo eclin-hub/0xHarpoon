@@ -4,17 +4,18 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Carnet des stratégies · 0xHarpoon</title>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Martian+Mono:wght@400;500&family=Unbounded:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400..700&display=swap">
+<script>try{const t=localStorage.getItem("wc-theme");if(t)document.documentElement.dataset.theme=t}catch{}</script>
 <link rel="stylesheet" href="app.css">
 </head>
 <body>
 <!-- Carnet permanent des stratégies (data/paper/strategy_ledger.json, league_engine.updateLedger) : toutes les stratégies
      testées depuis le début, éliminées comprises. Page autonome ouverte depuis X Alpha ; mêmes styles que le site (app.css). -->
-<div class="stage"><div class="stage-in" id="box">
+<div class="stage"><div class="stage-in" id="box" style="max-width:1440px">
   <div class="pagehead">
-    <h1>Carnet des <em>stratégies</em></h1>
-    <a href="index.html#xalpha" class="muted" style="font-size:.8rem;margin-left:auto">← X Alpha / 3-League Arena</a>
-    <p>Chaque Blueprint testé depuis le début : score au labo synthétique (D1), résultats live (D2, D3), dates de passage et motif de sortie. Rien n'est jamais effacé.</p>
+    <h1>Carnet complet</h1>
+    <a href="index.html#ligues" class="muted" style="font-size:.8rem;margin-left:auto">← Retour aux ligues</a>
+    <p>Toutes les stratégies testées depuis le début, perdantes comprises : note au laboratoire, résultat sur de vrais prix et raison de l'arrêt. Rien n'est effacé.</p>
   </div>
   <div class="empty" id="msg">Chargement…</div>
 </div></div>
@@ -27,8 +28,8 @@ const h = (tag, attrs = {}, ...kids) => {
   for (const k of kids.flat(Infinity)) if (k != null && k !== false) e.append(k instanceof Node ? k : String(k));
   return e;
 };
-const f2 = (x, d = 2) => (x == null || !Number.isFinite(x) ? "—" : x.toFixed(d));
-const pct = (x, d = 1) => (x == null || !Number.isFinite(x) ? "—" : (x * 100).toFixed(d) + " %");
+const f2 = (x, d = 2) => (x == null || !Number.isFinite(x) ? "—" : x.toFixed(d).replace(".", ","));
+const pct = (x, d = 1) => (x == null || !Number.isFinite(x) ? "—" : (x * 100).toFixed(d).replace(".", ",") + " %");
 const day = (iso) => (iso ? new Date(iso).toLocaleDateString("fr-FR", { day: "2-digit", month: "2-digit", year: "2-digit" }) : "—");
 const when = (iso) => (iso ? new Date(iso).toLocaleString("fr-FR", { day: "2-digit", month: "2-digit", year: "numeric", hour: "2-digit", minute: "2-digit" }) : null);
 
