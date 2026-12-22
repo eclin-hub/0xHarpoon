@@ -17894,38 +17894,11 @@
     "since": "2026-12-16T17:10:58.823Z",
     "book": {
      "capital": 10000,
-     "cash": 10274.726785519017,
-     "equity": 10326.75551525576,
+     "cash": 10333.201144924296,
+     "equity": 10333.201144924296,
      "peak": 10626.33038150205,
      "maxDD": 0.03197415841518203,
-     "positions": {
-      "SOL": {
-       "dir": 1,
-       "qty": 20.587525432457287,
-       "entry": 57.588271299999995,
-       "fee": 0.41495999999999994,
-       "exec0": 0.35557332800154445,
-       "stop": 56.8160991707047,
-       "tp": 59.13261555859058,
-       "bars": 11,
-       "t0": 1797930659560,
-       "equity0": 10352.35047493807,
-       "theme": "SOL"
-      },
-      "BTC": {
-       "dir": 1,
-       "qty": 0.026426984447515355,
-       "entry": 45521.6524,
-       "fee": 0.42105,
-       "exec0": 0.3607917624712331,
-       "stop": 44986.75390677449,
-       "tp": 46591.44938645102,
-       "bars": 0,
-       "t0": 1797970267126,
-       "equity0": 10288.705725159129,
-       "theme": "BTC"
-      }
-     },
+     "positions": {},
      "trades": [
       {
        "T": "BTC",
@@ -19074,6 +19047,34 @@
        "tClose": 1797971721291,
        "fees": 0.8331936135166254,
        "exec": 0.7141643669311164
+      },
+      {
+       "T": "SOL",
+       "side": "long",
+       "entry": 57.588271299999995,
+       "exit": 59.114875773923,
+       "pnl": 30.588088279241738,
+       "ret": 0.002954699838774993,
+       "bars": 11,
+       "reason": "objectif",
+       "tOpen": 1797930659560,
+       "tClose": 1797972329864,
+       "fees": 0.8409201529512675,
+       "exec": 0.7207915960115807
+      },
+      {
+       "T": "BTC",
+       "side": "long",
+       "entry": 45521.6524,
+       "exit": 46577.47195163509,
+       "pnl": 27.050261126038496,
+       "ret": 0.0026291218593114275,
+       "bars": 0,
+       "reason": "objectif",
+       "tOpen": 1797970267126,
+       "tClose": 1797972329864,
+       "fees": 0.8518657444046551,
+       "exec": 0.730173214968068
       }
      ],
      "curve": [
@@ -25677,10 +25678,10 @@
     "since": "2026-12-22T06:11:02.599Z",
     "book": {
      "capital": 10000,
-     "cash": 9990.926151610309,
-     "equity": 9961.666723893242,
+     "cash": 9938.935915741347,
+     "equity": 9945.949853660384,
      "peak": 10038.697454446898,
-     "maxDD": 0.007673379031811756,
+     "maxDD": 0.0092390074715748,
      "positions": {
       "xyz:CL": {
        "dir": -1,
@@ -25707,19 +25708,6 @@
        "t0": 1797955856904,
        "equity0": 10009.638846199183,
        "theme": "OIL"
-      },
-      "ZEC": {
-       "dir": -1,
-       "qty": 2.163653075850078,
-       "entry": 693.271956,
-       "fee": 0.525,
-       "exec0": 0.4501350405120943,
-       "stop": 716.8348530870184,
-       "tp": 646.1461618259634,
-       "bars": 0,
-       "t0": 1797970267126,
-       "equity0": 10038.697454446898,
-       "theme": "ZEC"
       }
      },
      "trades": [
@@ -25834,6 +25822,20 @@
        "tClose": 1797971721291,
        "fees": 1.0524634503840766,
        "exec": 0.902110307359144
+      },
+      {
+       "T": "ZEC",
+       "side": "short",
+       "entry": 693.271956,
+       "exit": 717.0499035429444,
+       "pnl": -52.515235868961966,
+       "ret": -0.005231279865466908,
+       "bars": 0,
+       "reason": "stop",
+       "tOpen": 1797970267126,
+       "tClose": 1797972329864,
+       "fees": 1.0680065302685429,
+       "exec": 0.9154296209395087
       }
      ],
      "curve": [
@@ -27266,6 +27268,10 @@
  },
  "log": [
   {
+   "at": "2026-12-22T20:45:29.864Z",
+   "msg": "tick rapide : 3 sortie(s) D2/D3 (Hybride 2 · Crowding-PM Fusion SOL objectif, Hybride 2 · Crowding-PM Fusion BTC objectif, RoundNumberDrop ZEC stop)"
+  },
+  {
    "at": "2026-12-22T20:35:21.291Z",
    "msg": "tick rapide : 11 sortie(s) D2/D3 (Hybride 1 · Crowding Fade calibré SOL stop, Hybride 1 · Crowding Fade calibré PUMP stop, Gen-3 · Lead-lag cross-venue & filtre spectral HYPE stop, Gen-3 · Lead-lag cross-venue & filtre spectral ETH st)"
   },
@@ -27580,10 +27586,6 @@
   {
    "at": "2026-12-19T00:55:37.221Z",
    "msg": "tick rapide : 1 sortie(s) D2/D3 (Hybride 1 · Crowding Fade calibré TRUMP stop)"
-  },
-  {
-   "at": "2026-12-19T00:35:21.171Z",
-   "msg": "tick rapide : 3 sortie(s) D2/D3 (Hybrid Funding‑Compression & PM Edge · Gen-4 vacciné ETH objectif, Hybride 3 · Portage funding et compression · Gen-4 vacciné ETH objectif, Hybride 3 · Portage funding et compression · Gen-4 vacciné S)"
   }
  ],
  "regime": {
