@@ -1,5 +1,5 @@
 {
- "at": "2026-12-22T11:11:06.534Z",
+ "at": "2026-12-22T12:10:49.908Z",
  "wakeLLM": true,
  "minScore": 2,
  "candidates": [
@@ -12,29 +12,29 @@
    "category": "commodities",
    "factor": "RATES_MACRO",
    "pocket": "core",
-   "score": 5.8541,
+   "score": 5.3541,
    "metrics": {
-    "mark": 27574,
-    "whales_vwap_entry": 27536.8591,
-    "dist_atr": -0.0609,
-    "atr14": 609.8646,
-    "atr_pct": 0.0221,
-    "funding_h": -0.0000198716,
-    "funding_apr": -0.1741,
+    "mark": 27538,
+    "whales_vwap_entry": 27536.8638,
+    "dist_atr": -0.0019,
+    "atr14": 611.1503,
+    "atr_pct": 0.0222,
+    "funding_h": -0.0000150574,
+    "funding_apr": -0.1319,
     "contrarian": false,
     "liq_wall_share": 0.0155,
-    "open_interest_usd": 723853076,
-    "n_triggers": 3,
-    "n_confirm": 4,
-    "whales_notional_usd": 87577790,
-    "avg_share_of_equity": 5.6213,
-    "trend_24h": -0.0142,
-    "trend_7d": 0.0565,
-    "range_pos_7d": 0.822,
+    "open_interest_usd": 722035213,
+    "n_triggers": 2,
+    "n_confirm": 5,
+    "whales_notional_usd": 87457900,
+    "avg_share_of_equity": 5.4744,
+    "trend_24h": -0.0145,
+    "trend_7d": 0.0551,
+    "range_pos_7d": 0.8071,
     "trend_regime": "up",
-    "book_imbalance": 0.1806,
-    "hurst": 0.4258,
-    "temp": 2.2987
+    "book_imbalance": -0.2213,
+    "hurst": 0.4191,
+    "temp": 2.517
    },
    "whales": [
     {
@@ -43,7 +43,7 @@
      "n": 0,
      "warmup": true,
      "trigger": false,
-     "share": 1.237,
+     "share": 1.2222,
      "entry": 27462.99
     },
     {
@@ -52,17 +52,8 @@
      "n": 0,
      "warmup": true,
      "trigger": true,
-     "share": 14.7065,
+     "share": 14.2604,
      "entry": 27619.28
-    },
-    {
-     "addr": "0xd901…d975",
-     "w": 1.0798,
-     "n": 1,
-     "warmup": true,
-     "trigger": false,
-     "share": 2.0657,
-     "entry": 27446.22
     },
     {
      "addr": "0x97f8…89d9",
@@ -70,8 +61,17 @@
      "n": 0,
      "warmup": true,
      "trigger": false,
-     "share": 14.1934,
+     "share": 13.7746,
      "entry": 27450.69
+    },
+    {
+     "addr": "0xd901…d975",
+     "w": 1.0798,
+     "n": 1,
+     "warmup": true,
+     "trigger": false,
+     "share": 1.9395,
+     "entry": 27446.22
     },
     {
      "addr": "0x0ddf…a902",
@@ -79,7 +79,7 @@
      "n": 1,
      "warmup": true,
      "trigger": false,
-     "share": 1.7912,
+     "share": 1.7817,
      "entry": 27740.77
     },
     {
@@ -88,26 +88,64 @@
      "n": 2,
      "warmup": true,
      "trigger": true,
-     "share": 3.3824,
-     "entry": 27590.82
+     "share": 3.4413,
+     "entry": 27589.82
     },
     {
      "addr": "0x5962…ddf8",
      "w": 1,
      "n": 0,
      "warmup": true,
-     "trigger": true,
-     "share": 1.9731,
+     "trigger": false,
+     "share": 1.9009,
      "entry": 27631.92
     }
    ]
+  },
+  {
+   "id": "leadlag|0x01a638aeb84b51711b9721965e780a7c0a000000000000000000000000000000|No",
+   "type": "leadlag",
+   "venue": "hl",
+   "coin": "BTC",
+   "side": "short",
+   "category": "crypto",
+   "factor": "CRYPTO_BETA",
+   "pocket": "core",
+   "score": 3,
+   "metrics": {
+    "pm_title": "Will the price of Bitcoin be above $46,000 on December 22?",
+    "pm_outcome": "No",
+    "pm_move": 0.13,
+    "pm_price_start": 0.645,
+    "pm_price": 0.775,
+    "window_min": 60,
+    "asset_move": -0.0053,
+    "reaction_needed": -0.0155,
+    "atr_pct": 0.0619,
+    "mark": 45353,
+    "trend_24h": 0.0075,
+    "trend_7d": -0.0005,
+    "range_pos_7d": 0.5744,
+    "trend_regime": "range",
+    "book_imbalance": -0.6486,
+    "hurst": 0.4006,
+    "temp": 1.123,
+    "trap_score": -0.5416
+   },
+   "pm": {
+    "cid": "0x01a638aeb84b51711b9721965e780a7c0a000000000000000000000000000000",
+    "outcome": "No",
+    "title": "Will the price of Bitcoin be above $46,000 on December 22?",
+    "endDate": "2026-12-22",
+    "url": "https://polymarket.com/event/bitcoin-above-on-december-22-2026"
+   }
   },
   {
    "id": "leadlag|0x01e5866768e25df611c682560a917a9543000000000000000000000000000000|No",
    "type": "leadlag",
    "venue": "hl",
    "coin": "ETH",
-   "side": "long",
+   "side": "short",
    "category": "crypto",
    "factor": "CRYPTO_BETA",
    "pocket": "core",
@@ -115,23 +153,23 @@
    "metrics": {
     "pm_title": "Will the price of Ethereum be above $1,500 on December 22?",
     "pm_outcome": "No",
-    "pm_move": -0.1,
-    "pm_price_start": 0.81,
-    "pm_price": 0.71,
+    "pm_move": 0.1,
+    "pm_price_start": 0.71,
+    "pm_price": 0.81,
     "window_min": 60,
-    "asset_move": 0.0073,
-    "reaction_needed": 0.0167,
-    "atr_pct": 0.0669,
-    "mark": 1477,
-    "trend_24h": -0.0081,
-    "trend_7d": 0.066,
-    "range_pos_7d": 0.6097,
+    "asset_move": -0.0034,
+    "reaction_needed": -0.0168,
+    "atr_pct": 0.0671,
+    "mark": 1472.02,
+    "trend_24h": -0.0134,
+    "trend_7d": 0.0624,
+    "range_pos_7d": 0.5912,
     "trend_regime": "up",
-    "book_imbalance": -0.0219,
-    "xv_bias": -0.5891,
-    "hurst": 0.4242,
-    "temp": 2.1612,
-    "trap_score": -0.2461
+    "book_imbalance": -0.1169,
+    "xv_bias": -1,
+    "hurst": 0.4078,
+    "temp": 1.5058,
+    "trap_score": -0.2184
    },
    "pm": {
     "cid": "0x01e5866768e25df611c682560a917a9543000000000000000000000000000000",
@@ -142,50 +180,11 @@
    }
   },
   {
-   "id": "leadlag|0x015872dd89b4c52d79d30ac3db03a37900000000000000000000000000000000|No",
-   "type": "leadlag",
-   "venue": "hl",
-   "coin": "xyz:NVDA",
-   "side": "short",
-   "category": "commodities",
-   "factor": "RATES_MACRO",
-   "pocket": "core",
-   "score": 3,
-   "metrics": {
-    "pm_title": "Will NVIDIA close above its Jensen-return close by March 31, 2027?",
-    "pm_outcome": "No",
-    "pm_move": 0.14,
-    "pm_price_start": 0.425,
-    "pm_price": 0.565,
-    "window_min": 60,
-    "asset_move": -0.0034,
-    "reaction_needed": -0.0156,
-    "atr_pct": 0.0625,
-    "mark": 134.65,
-    "trend_24h": -0.0702,
-    "trend_7d": 0.0884,
-    "range_pos_7d": 0.6099,
-    "trend_regime": "range",
-    "book_imbalance": -0.0451,
-    "xv_bias": 0.3333,
-    "hurst": 0.471,
-    "temp": 2.0119,
-    "trap_score": -0.0547
-   },
-   "pm": {
-    "cid": "0x015872dd89b4c52d79d30ac3db03a37900000000000000000000000000000000",
-    "outcome": "No",
-    "title": "Will NVIDIA close above its Jensen-return close by March 31, 2027?",
-    "endDate": "2027-04-01",
-    "url": "https://polymarket.com/event/nvidia-above-jensen-return-close-by"
-   }
-  },
-  {
    "id": "leadlag|0x01f455d4a8e21ff61f5a6e8dbae9665c79000000000000000000000000000000|No",
    "type": "leadlag",
    "venue": "hl",
    "coin": "BTC",
-   "side": "long",
+   "side": "short",
    "category": "crypto",
    "factor": "CRYPTO_BETA",
    "pocket": "core",
@@ -193,22 +192,22 @@
    "metrics": {
     "pm_title": "Will Bitcoin reach $46,000 on December 22?",
     "pm_outcome": "No",
-    "pm_move": -0.13,
-    "pm_price_start": 0.365,
-    "pm_price": 0.235,
+    "pm_move": 0.18,
+    "pm_price_start": 0.235,
+    "pm_price": 0.415,
     "window_min": 60,
-    "asset_move": 0.005,
-    "reaction_needed": 0.0154,
-    "atr_pct": 0.0616,
-    "mark": 45593,
-    "trend_24h": 0.0102,
-    "trend_7d": 0.0047,
-    "range_pos_7d": 0.626,
+    "asset_move": -0.0053,
+    "reaction_needed": -0.0155,
+    "atr_pct": 0.0619,
+    "mark": 45353,
+    "trend_24h": 0.0075,
+    "trend_7d": -0.0005,
+    "range_pos_7d": 0.5744,
     "trend_regime": "range",
-    "book_imbalance": -0.2802,
-    "hurst": 0.4011,
-    "temp": 1.6496,
-    "trap_score": -0.4239
+    "book_imbalance": -0.6486,
+    "hurst": 0.4006,
+    "temp": 1.123,
+    "trap_score": -0.5416
    },
    "pm": {
     "cid": "0x01f455d4a8e21ff61f5a6e8dbae9665c79000000000000000000000000000000",
@@ -219,95 +218,94 @@
    }
   },
   {
-   "id": "leadlag|0x01c0d0dbfc9408e8ceee34b793c2a5bd5d000000000000000000000000000000|Up",
+   "id": "leadlag|0x01d82bf7488cd849feaccdf08ee27d3c54000000000000000000000000000000|Yes",
    "type": "leadlag",
    "venue": "hl",
-   "coin": "ETH",
-   "side": "long",
+   "coin": "BTC",
+   "side": "short",
    "category": "crypto",
    "factor": "CRYPTO_BETA",
    "pocket": "core",
    "score": 3,
    "metrics": {
-    "pm_title": "Ethereum Up or Down - December 22, 4:00AM-8:00AM ET",
-    "pm_outcome": "Up",
-    "pm_move": 0.365,
-    "pm_price_start": 0.275,
-    "pm_price": 0.64,
+    "pm_title": "Will Bitcoin reach $47,000 on December 22?",
+    "pm_outcome": "Yes",
+    "pm_move": -0.11,
+    "pm_price_start": 0.295,
+    "pm_price": 0.185,
     "window_min": 60,
-    "asset_move": 0.0073,
-    "reaction_needed": 0.0167,
-    "atr_pct": 0.0669,
-    "mark": 1477,
-    "trend_24h": -0.0081,
-    "trend_7d": 0.066,
-    "range_pos_7d": 0.6097,
-    "trend_regime": "up",
-    "book_imbalance": -0.0219,
-    "xv_bias": -0.5891,
-    "hurst": 0.4242,
-    "temp": 2.1612,
-    "trap_score": -0.2461
+    "asset_move": -0.0053,
+    "reaction_needed": -0.0155,
+    "atr_pct": 0.0619,
+    "mark": 45353,
+    "trend_24h": 0.0075,
+    "trend_7d": -0.0005,
+    "range_pos_7d": 0.5744,
+    "trend_regime": "range",
+    "book_imbalance": -0.6486,
+    "hurst": 0.4006,
+    "temp": 1.123,
+    "trap_score": -0.5416
    },
    "pm": {
-    "cid": "0x01c0d0dbfc9408e8ceee34b793c2a5bd5d000000000000000000000000000000",
-    "outcome": "Up",
-    "title": "Ethereum Up or Down - December 22, 4:00AM-8:00AM ET",
-    "endDate": "2026-12-22",
-    "url": "https://polymarket.com/event/eth-updown-4h-1797930000"
+    "cid": "0x01d82bf7488cd849feaccdf08ee27d3c54000000000000000000000000000000",
+    "outcome": "Yes",
+    "title": "Will Bitcoin reach $47,000 on December 22?",
+    "endDate": "2026-12-23",
+    "url": "https://polymarket.com/event/what-price-will-bitcoin-hit-on-december-22-2026"
    }
   },
   {
-   "id": "pmmove|0x01174533f06c398e5b29b4be316005326d000000000000000000000000000000|No",
+   "id": "pmmove|0x01c2d9b9570cb43e197366d73874ef8ac1000000000000000000000000000000|Yes",
    "type": "pm_move",
    "venue": "pm",
    "pocket": "core",
-   "cid": "0x01174533f06c398e5b29b4be316005326d000000000000000000000000000000",
-   "token": "493427951847848914091377238159270178081748004350930948614687775202320842753",
-   "outcome": "No",
-   "title": "Will Bitcoin dip to $42,500 in December?",
+   "cid": "0x01c2d9b9570cb43e197366d73874ef8ac1000000000000000000000000000000",
+   "token": "796583854865055451011483809145603139154716451660077884664933572760727191552",
+   "outcome": "Yes",
+   "title": "Will the price of Bitcoin be above $44,000 on December 22?",
    "category": "crypto",
-   "score": 2.0083,
+   "score": 2.25,
    "metrics": {
-    "price": 0.5355,
-    "implied_prob": 0.5355,
-    "move_2h": 0.012,
-    "move_24h": 0.1205,
-    "liquidity_usd": 76657,
-    "volume_24h_usd": 62301,
-    "days_to_end": 9.7423,
-    "end": "2027-01-01T05:00:00Z",
-    "signal_outcome": "No",
-    "signal_price": 0.5355
+    "price": 0.87,
+    "implied_prob": 0.87,
+    "move_2h": -0.025,
+    "move_24h": 0.135,
+    "liquidity_usd": 34376,
+    "volume_24h_usd": 65171,
+    "days_to_end": 0.2008,
+    "end": "2026-12-22T17:00:00Z",
+    "signal_outcome": "Yes",
+    "signal_price": 0.87
    },
-   "endDate": "2027-01-01",
-   "url": "https://polymarket.com/event/what-price-will-bitcoin-hit-in-december-2026"
+   "endDate": "2026-12-22",
+   "url": "https://polymarket.com/event/bitcoin-above-on-december-22-2026"
   },
   {
-   "id": "pmmove|0x01b6d7316273dc8d1b6bdd7fa005f2bc7e000000000000000000000000000000|No",
+   "id": "pmmove|0x01a638aeb84b51711b9721965e780a7c0a000000000000000000000000000000|No",
    "type": "pm_move",
    "venue": "pm",
    "pocket": "core",
-   "cid": "0x01b6d7316273dc8d1b6bdd7fa005f2bc7e000000000000000000000000000000",
-   "token": "775364221243146249608172864034573508982286302396207486244038038567941832705",
+   "cid": "0x01a638aeb84b51711b9721965e780a7c0a000000000000000000000000000000",
+   "token": "746000669571064292302461773168377966089550221620756643201658899303009091585",
    "outcome": "No",
-   "title": "Will Bitcoin dip to $40,000 in December?",
+   "title": "Will the price of Bitcoin be above $46,000 on December 22?",
    "category": "crypto",
-   "score": 1.675,
+   "score": 1.8333,
    "metrics": {
-    "price": 0.783,
-    "implied_prob": 0.783,
-    "move_2h": 0.0115,
-    "move_24h": 0.1005,
-    "liquidity_usd": 73867,
-    "volume_24h_usd": 50836,
-    "days_to_end": 9.7423,
-    "end": "2027-01-01T05:00:00Z",
+    "price": 0.795,
+    "implied_prob": 0.795,
+    "move_2h": 0.055,
+    "move_24h": 0.11,
+    "liquidity_usd": 29886,
+    "volume_24h_usd": 55378,
+    "days_to_end": 0.2008,
+    "end": "2026-12-22T17:00:00Z",
     "signal_outcome": "No",
-    "signal_price": 0.783
+    "signal_price": 0.795
    },
-   "endDate": "2027-01-01",
-   "url": "https://polymarket.com/event/what-price-will-bitcoin-hit-in-december-2026"
+   "endDate": "2026-12-22",
+   "url": "https://polymarket.com/event/bitcoin-above-on-december-22-2026"
   },
   {
    "id": "pmmove|0x1e5564c1a2a6839cc2780a889437c63786a2c2ec5e95569b710ee659a3e8baa2|No",
@@ -319,18 +317,18 @@
    "outcome": "No",
    "title": "Will Bitcoin dip to $40,000 by December 31, 2026?",
    "category": "crypto",
-   "score": 1.5333,
+   "score": 1.2083,
    "metrics": {
-    "price": 0.7845,
-    "implied_prob": 0.7845,
-    "move_2h": 0.007,
-    "move_24h": 0.092,
-    "liquidity_usd": 104452,
-    "volume_24h_usd": 63057,
-    "days_to_end": 9.7423,
+    "price": 0.7645,
+    "implied_prob": 0.7645,
+    "move_2h": -0.002,
+    "move_24h": 0.0725,
+    "liquidity_usd": 106190,
+    "volume_24h_usd": 62251,
+    "days_to_end": 9.7008,
     "end": "2027-01-01T05:00:00Z",
-    "signal_outcome": "No",
-    "signal_price": 0.7845
+    "signal_outcome": "Yes",
+    "signal_price": 0.2355
    },
    "endDate": "2027-01-01",
    "url": "https://polymarket.com/event/what-price-will-bitcoin-hit-before-2027"
@@ -347,16 +345,16 @@
    "category": "crypto",
    "underlying": "xyz:NVDA",
    "kind": "above",
-   "score": 56.4543,
+   "score": 54.1575,
    "metrics": {
-    "price": 0.1375,
-    "implied_prob": 0.1375,
-    "p_pm": 0.8625,
+    "price": 0.1425,
+    "implied_prob": 0.1425,
+    "p_pm": 0.8575,
     "p_hl": 0,
-    "delta_p": 0.8625,
-    "z_score": 43.125,
-    "sigma": 0.7525,
-    "days_to_end": 64.534,
+    "delta_p": 0.8575,
+    "z_score": 42.875,
+    "sigma": 0.7397,
+    "days_to_end": 64.4925,
     "end": "2027-02-25T00:00:00.000Z",
     "confidence": 0.9
    }
@@ -364,15 +362,23 @@
  ],
  "rejected": [
   {
+   "id": "leadlag|0x01c0d0dbfc9408e8ceee34b793c2a5bd5d000000000000000000000000000000|Up",
+   "reason": "hors des 5 meilleurs"
+  },
+  {
    "id": "leadlag|0x0127d5d4a8ad86becd77b2b10e76b62fc2000000000000000000000000000000|Down",
    "reason": "hors des 5 meilleurs"
   },
   {
-   "id": "pmmove|0x013b5a466186f04d655c9e712cde41c01c000000000000000000000000000000|Yes",
+   "id": "leadlag|0x01d82bf7488cd849feaccdf08ee27d3c54000000000000000000000000000000|No",
+   "reason": "hors des 5 meilleurs"
+  },
+  {
+   "id": "pmmove|0x01b6d7316273dc8d1b6bdd7fa005f2bc7e000000000000000000000000000000|No",
    "reason": "Polymarket : marché hors du catalogue actif (liquidité inconnue)"
   },
   {
-   "id": "pmmove|0x013b5a466186f04d655c9e712cde41c01c000000000000000000000000000000|No",
+   "id": "pmmove|0x01b6d7316273dc8d1b6bdd7fa005f2bc7e000000000000000000000000000000|Yes",
    "reason": "Polymarket : marché hors du catalogue actif (liquidité inconnue)"
   },
   {
@@ -388,11 +394,19 @@
    "reason": "Polymarket : marché hors du catalogue actif (liquidité inconnue)"
   },
   {
+   "id": "pmmove|0x01c6d5c1e3a99c35427885037bbbf2e44b000000000000000000000000000000|Yes",
+   "reason": "Polymarket : marché hors du catalogue actif (liquidité inconnue)"
+  },
+  {
    "id": "pmmove|0xdce543a4c8ed2e37c69f87fc67b70246b523a86c24e0797e0f046462247524cf|Yes",
    "reason": "Polymarket : marché hors du catalogue actif (liquidité inconnue)"
   },
   {
    "id": "pmmove|0x03fe5d1a1c13463d6c27289bafc2f7a36d75d260bcefc90768977d182c005214|No",
+   "reason": "Polymarket : marché hors du catalogue actif (liquidité inconnue)"
+  },
+  {
+   "id": "pmmove|0x018ab8b20f0d265a39987d82aab26ee9ea000000000000000000000000000000|No",
    "reason": "Polymarket : marché hors du catalogue actif (liquidité inconnue)"
   },
   {
@@ -404,8 +418,8 @@
    "reason": "Polymarket : marché hors du catalogue actif (liquidité inconnue)"
   },
   {
-   "id": "pmmove|0x01c2d9b9570cb43e197366d73874ef8ac1000000000000000000000000000000|Yes",
-   "reason": "Polymarket : cote 0.905 hors [0.12 ; 0.88]"
+   "id": "pmmove|0x010efbb1aca9498dbcb99ef25a7bc67dea000000000000000000000000000000|No",
+   "reason": "Polymarket : marché hors du catalogue actif (liquidité inconnue)"
   },
   {
    "id": "pmmove|0x01e5866768e25df611c682560a917a9543000000000000000000000000000000|No",
@@ -420,10 +434,6 @@
    "reason": "Polymarket : marché hors du catalogue actif (liquidité inconnue)"
   },
   {
-   "id": "pmmove|0x01f6dc992bcd1887d6ca11e8deecc3daba000000000000000000000000000000|Yes",
-   "reason": "Polymarket : cote 0.992 hors [0.12 ; 0.88]"
-  },
-  {
    "id": "pmmove|0x0139e5372869088754318014f5fc79ba64000000000000000000000000000000|No",
    "reason": "Polymarket : marché hors du catalogue actif (liquidité inconnue)"
   },
@@ -436,6 +446,10 @@
    "reason": "Polymarket : marché hors du catalogue actif (liquidité inconnue)"
   },
   {
+   "id": "pmmove|0x01e6ece2fda5cde89389051d991eee5182000000000000000000000000000000|No",
+   "reason": "Polymarket : marché hors du catalogue actif (liquidité inconnue)"
+  },
+  {
    "id": "pmmove|0x018ae80769ccd308c712e6439455a2878f000000000000000000000000000000|Yes",
    "reason": "Polymarket : marché hors du catalogue actif (liquidité inconnue)"
   },
@@ -444,28 +458,40 @@
    "reason": "Polymarket : marché hors du catalogue actif (liquidité inconnue)"
   },
   {
+   "id": "pmmove|0x0186c9a1c52964a0b94e9acfcb72d9c52d000000000000000000000000000000|No",
+   "reason": "Polymarket : marché hors du catalogue actif (liquidité inconnue)"
+  },
+  {
    "id": "pmmove|0x01425c77de2c68cbc2e32db383156a3842000000000000000000000000000000|No",
    "reason": "Polymarket : marché hors du catalogue actif (liquidité inconnue)"
   },
   {
-   "id": "pmmove|0x01ac5586b105326cf0e02ef999026a8962000000000000000000000000000000|No",
+   "id": "pmmove|0x019297ce0410afe9b4ed50b39bf50fdf04000000000000000000000000000000|No",
    "reason": "Polymarket : marché hors du catalogue actif (liquidité inconnue)"
   },
   {
-   "id": "pmmove|0x01610668942e4492aa6616b9a58aaa7ec1000000000000000000000000000000|Yes",
+   "id": "pmmove|0x0186c9a1c52964a0b94e9acfcb72d9c52d000000000000000000000000000000|Yes",
    "reason": "Polymarket : marché hors du catalogue actif (liquidité inconnue)"
   },
   {
-   "id": "pmmove|0x01627048e6e955ceff8e5adab464d48b65000000000000000000000000000000|No",
+   "id": "pmmove|0x01f455d4a8e21ff61f5a6e8dbae9665c79000000000000000000000000000000|No",
    "reason": "Polymarket : marché hors du catalogue actif (liquidité inconnue)"
   },
   {
-   "id": "pmmove|0x01b20d06a1a1e2cfaad1da03efb777fab0000000000000000000000000000000|No",
+   "id": "pmmove|0x01d82bf7488cd849feaccdf08ee27d3c54000000000000000000000000000000|Yes",
    "reason": "Polymarket : marché hors du catalogue actif (liquidité inconnue)"
   },
   {
-   "id": "hl|BTC|short",
-   "reason": "convergence : 1 baleine qualifiée entrée en 4 h (minimum 2)"
+   "id": "pmmove|0x0127d5d4a8ad86becd77b2b10e76b62fc2000000000000000000000000000000|Down",
+   "reason": "Polymarket : marché hors du catalogue actif (liquidité inconnue)"
+  },
+  {
+   "id": "pmmove|0x01d82bf7488cd849feaccdf08ee27d3c54000000000000000000000000000000|No",
+   "reason": "Polymarket : marché hors du catalogue actif (liquidité inconnue)"
+  },
+  {
+   "id": "pmmove|0x01174533f06c398e5b29b4be316005326d000000000000000000000000000000|No",
+   "reason": "Polymarket : hors des 3 plus forts mouvements de cote"
   },
   {
    "id": "hl|xyz:SP500|short",
@@ -473,6 +499,10 @@
   },
   {
    "id": "hl|xyz:ANT|short",
+   "reason": "convergence : 1 baleine qualifiée entrée en 4 h (minimum 2)"
+  },
+  {
+   "id": "hl|ZEC|short",
    "reason": "convergence : 1 baleine qualifiée entrée en 4 h (minimum 2)"
   },
   {
@@ -498,6 +528,10 @@
   {
    "id": "pm|0xf6e7c89ec4b5d3c887ed9b70dfbcac9392e287367783ce475d32e8c16ed9f61c|No",
    "reason": "convergence : 1 baleine qualifiée entrée en 24 h (minimum 2)"
+  },
+  {
+   "id": "hl|BTC|short",
+   "reason": "fraîcheur : prix à 3.05 ATR de l'entrée des baleines (max 1.2)"
   }
  ]
 }
