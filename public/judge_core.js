@@ -36,6 +36,9 @@ const Juge = (() => {
       { id: "frais", ok: fraisConnus + frais > 0 ? sd > 0 && sd >= .5 * s : null }, { id: "recul", ok: annees >= 3 }];
     R.verdict = annees < 1 && force > -1.96 ? "tot" : R.gain <= 0 || (m && m.a * an < .005) ? "ecarter"
       : R.portes.every(p => p.ok) ? "tient" : R.portes.every(p => p.ok !== false) ? "confirmer" : "indecis";
+    // encore vivante ? cinq dernières années (ou seconde moitié si l'historique est plus court). Alerte seulement : le verdict et sa calibration ne changent pas
+    const q = Math.floor(Math.min(5, annees / 2) * n / annees), y = x.slice(-q);
+    if (annees >= 4 && q >= 12 && ecart(y) > 1e-12) { const t = Math.min(regression(y, null, 5).t, moy(y) / ecart(y) * Math.sqrt(q)); R.recent = { annees: q * annees / n, gain: moy(y) * an, t, eteinte: R.gain > 0 && t < 1 }; }
     return R;
   }
   return { juger, chance, cdf, inv, moy, ecart };

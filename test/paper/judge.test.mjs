@@ -40,3 +40,9 @@ test("pages : chaque page a un nom et une utilité, scripts chargés et publiés
   assert.doesNotMatch(rd("public/judge_data.js") + rd("public/judge.js") + rd("public/brief.js"), /C:\\|Users[\\/]|@gmail|claude\.ai/);
 });
 test("En bref : aucune donnée = aucune erreur", () => { for (const [k, f] of Object.entries(Brief.TEXT)) assert.doesNotThrow(() => f({}), k); });
+test("juge : une stratégie qui ne gagne plus depuis des années est signalée éteinte, sans changer le verdict", () => {
+  const w = (i) => Math.sin(i * 2.4) * 0.01, dead = Array.from({ length: 144 }, (_, i) => (i < 84 ? 0.02 : 0) + w(i)), alive = Array.from({ length: 144 }, (_, i) => 0.01 + w(i));
+  const a = Juge.juger(dead, { essais: 1, fraisConnus: 0.01 }), b = Juge.juger(alive, { essais: 1, fraisConnus: 0.01 });
+  assert.ok(a.t >= 2); assert.equal(a.recent.eteinte, true); assert.equal(b.recent.eteinte, false); assert.equal(Math.round(a.recent.annees), 5);
+  assert.equal(Juge.juger(alive.slice(0, 24), {}).recent, undefined);
+});

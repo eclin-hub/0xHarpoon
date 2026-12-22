@@ -98,8 +98,8 @@ const FundStudies = (() => {
   const D = JudgeData, C = D.calibration, idx = (a, b) => (+b.slice(0, 4) - +a.slice(0, 4)) * 12 + (+b.slice(5, 7) - +a.slice(5, 7));
   const plus = (m, k) => { const n = +m.slice(0, 4) * 12 + +m.slice(5, 7) - 1 + k; return Math.floor(n / 12) + "-" + String((n % 12) + 1).padStart(2, "0"); };
   const demo = [
-    { id: "hasard", nom: "La trouvaille miracle", x: C.exemples.chance, essais: 1, vrais: 200, connus: 0.01, demo: true },
-    { id: "talent", nom: "Un vrai gain caché", x: C.exemples.vrai, essais: 1, connus: 0.01, demo: true }].map((s) => ({ ...s, r: D.bourse.slice(-s.x.length) }));
+    { id: "hasard", nom: "Exemple : le faux miracle", x: C.exemples.chance, essais: 1, vrais: 200, connus: 0.01, demo: true },
+    { id: "talent", nom: "Exemple : le vrai gain caché", x: C.exemples.vrai, essais: 1, connus: 0.01, demo: true }].map((s) => ({ ...s, r: D.bourse.slice(-s.x.length) }));
   return { list: D.fonds, demo, idx, plus, C };
 })();
 
@@ -133,6 +133,7 @@ App.views.juge = (() => {
   function sentence(s, R) {
     const v = R.verdict, g = nb(Math.abs(R.gain * 100));
     if (s.live) { const t = s.x.reduce((a, b) => a + b, 0) * 100; return `${t < 0 ? "Elle perd" : "Elle gagne"} ${nb(Math.abs(t))} % du capital sur ses opérations closes, en ${nb(s.annees * 365, 0)} jours. ` + (v === "tot" ? "C'est trop court pour distinguer une règle d'un bon ou d'un mauvais moment." : v === "ecarter" ? "La perte dépasse déjà ce que la malchance explique d'ordinaire." : ""); }
+    if (v === "tient" && R.recent?.eteinte) return `Elle passe les cinq contrôles, mais elle semble éteinte : sur les ${nb(R.recent.annees, 0)} dernières années, son gain (${nb(R.recent.gain * 100)} % par an) ne se distingue plus de zéro.`;
     if (v === "tient") return `Elle passe les cinq contrôles : ${g} % par an au-dessus d'un placement sans risque, plus que ce que la chance donnerait.`;
     if (v === "confirmer") return "Aucun contrôle raté, mais il en manque : regardez les lignes « non mesuré ».";
     if (v === "tot") return "Moins d'un an de recul : on ne distingue pas encore une bonne règle d'une bonne période.";
@@ -174,6 +175,21 @@ App.views.juge = (() => {
     z.choix.replaceChildren(h("option", { value: "libre" }, "Mes propres chiffres…"), ...G.map(([g, f]) => { const l = S.list.filter(f); return l.length ? el("optgroup", { label: g }, l.map((s) => h("option", { value: s.id }, s.nom))) : null; }).filter(Boolean));
     if (cur) z.choix.value = cur;
   }
+  // la piste réelle la plus solide de la recherche du 22 décembre 2026 : chiffres de synthèse seulement, aucune série de prix
+  function realLead() {
+    const P = [["Oui", "Gagne-t-elle vraiment ?", "+3,5 % par an au-dessus d'un placement sans risque, frais des fonds déduits. Preuve 4,2, il faut 2."],
+      ["Non", "Mieux que la chance ?", "91,7 % de confiance après 199 essais, il faut 95 %."],
+      ["Oui", "Mieux que la Bourse ?", "3,0 % par an à risque égal, preuve 3,3, il faut 2."],
+      ["Oui", "Résiste-t-elle à des frais doublés ?", "Gain par unité de risque : 1,35 puis 0,76."],
+      ["Oui", "Assez de recul ?", "Près de 15 ans, de janvier 2012 à octobre 2026."],
+      ["Oui", "Encore vivante ?", "Depuis 2017 : +2,6 % par an, preuve 2,4. Mais rien gagné de 2017 à 2022."]];
+    return panel("La meilleure piste réelle : les obligations catastrophe", { sub: "sept fonds européens, à parts égales, données du 22 décembre 2026", noteText: "Règle écrite avant de lire les rendements de ces fonds, calcul de l'indice refait par une seconde IA. Le résultat n'est pas à l'aveugle : on savait que ce marché avait bien rapporté. Les fonds disparus manquent. Ce n'est pas un conseil d'investissement." },
+      h("p", { class: "lead" }, "Quatre contrôles sur cinq. Des assureurs paient pour se protéger des ouragans et des séismes. L'investisseur touche la prime, et perd une partie de sa mise si la catastrophe arrive."),
+      h("ul", { class: "jportes" }, P.map(([a, b, c]) => h("li", {}, h("b", { class: a === "Oui" ? "up" : "down" }, a), h("span", {}, b), h("span", { class: "muted" }, c)))),
+      h("p", { class: "jverif" }, "Le danger ne se voit pas dans la courbe : une catastrophe plus grave que celles de l'historique. Une perte unique de 30 points au pire moment ramènerait le gain à 1,4 % par an, sans preuve qu'il existe."),
+      h("p", {}, "L'indice du marché, plus long (2002 à 2025), passe les cinq contrôles, mais il échoue de peu à deux vérifications ajoutées : la période récente et la correction des prix lissés. On ne peut pas l'acheter tel quel."),
+      h("p", { class: "muted" }, "Écartés pendant la même recherche : l'arbitrage sur bitcoin et ether, qui passe les cinq contrôles mais ne gagne presque plus rien depuis 2022, et quatre primes d'actions mondiales, absorbées par les frais."));
+  }
   const field = (l, ctl, note) => h("label", {}, h("span", {}, l), note ? h("small", {}, note) : null, ctl), pick = (o) => o.map(([v, t]) => h("option", { value: v }, t));
   async function live() {
     const [lg, ld] = await Promise.all([Paper.get("leagues"), Paper.get("strategy_ledger")]); if (!lg) return;
@@ -194,7 +210,7 @@ App.views.juge = (() => {
       z.alerte = h("div", { class: "jalerte", hidden: "" }, h("span", {}), h("button", { type: "button", class: "btn", onclick: () => { S.exact = trials() >= 200 ? 1 : 200; z.essais.value = cursor(S.exact); show(); } }));
       z.mot = h("div", { class: "jmot", role: "status" }); z.phrase = h("p", { class: "lead" }); z.regle = h("div", {}); z.courbe = h("div", {}); z.legende = h("p", { class: "muted" }); z.portes = h("ul", { class: "jportes" }); z.detail = h("div", {}, z.regle, z.courbe, z.legende, z.portes);
       const F = C.faux, B = (t, v, m) => h("div", {}, h("span", {}, t), h("i", { class: m ? "m" : "", style: `width:${v}%` }), h("b", {}, nb(v) + " %"));
-      box.append(h("section", { class: "panel" }, h("div", { class: "body juge" }, h("form", { class: "stack", onsubmit: (e) => e.preventDefault() }, field("Stratégie", z.choix), z.perso,
+      box.append(realLead(), h("section", { class: "panel" }, h("div", { class: "body juge" }, h("form", { class: "stack", onsubmit: (e) => e.preventDefault() }, field("Stratégie", z.choix), z.perso,
         h("label", {}, h("span", {}, "Idées essayées avant celle-ci", z.oessais), z.notessais, z.essais), h("label", {}, h("span", {}, "Frais oubliés à retirer", z.ofrais), h("small", {}, "En points par an, en plus de ceux déjà comptés."), z.frais)),
         h("div", {}, z.alerte, z.mot, z.phrase, z.detail))),
         panel("Peut-on faire confiance au juge ?", { sub: `${nb(C.tirages, 0)} stratégies fabriquées par situation, dont la vraie valeur est connue`, noteText: "Ces taux valent pour des gains mensuels indépendants, avec des chocs plus fréquents que la normale ; de vrais marchés peuvent faire pire. Le juge croit les chiffres qu'on lui donne : il ne détecte ni une donnée du futur, ni des sociétés disparues oubliées, ni un nombre d'essais minimisé." },
