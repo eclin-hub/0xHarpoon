@@ -13,8 +13,13 @@ const ChimeraCore = (() => {
   const p2 = (x) => (num(x) == null ? "—" : (x * 100).toFixed(1).replace(".", ",") + " %");
   const sgn = (x, d = 1) => (num(x) == null ? "—" : (x > 0 ? "+" : "") + (x * 100).toFixed(d).replace(".", ",") + " pts");
 
+  // relevés antérieurs au correctif du parseur : « hit (LOW) » lu à l'envers, résultats d'entreprise pris pour un cours, semaine déjà passée
+  const misread = (a) => /revenue|guidance|\bguide\b/i.test(a?.q || "") || (/hit \(low\)/i.test(a?.q || "") && a.kind === "touch_up") || (/week of/i.test(a?.q || "") && a.T_days > 60);
   function model(data) {
-    const d = data && typeof data === "object" ? data : {};
+    const raw = data && typeof data === "object" ? data : {};
+    const keep = (l) => (Array.isArray(l) ? l.filter((a) => !misread(a)) : l), fixed = (Array.isArray(raw.top) ? raw.top : []).some(misread);
+    const d = fixed ? { ...raw, top: keep(raw.top), leadLag: keep(raw.leadLag) } : raw, dropped = fixed ? raw.top.length - d.top.length : 0;
+    if (fixed && raw.stats) d.stats = { ...raw.stats, signals: d.top.length };
     const sp = d.spectral && typeof d.spectral === "object" ? d.spectral : null;
     const abs = num(sp?.absorption);
     const reg = sp?.regime && REGIMES[sp.regime] ? { id: sp.regime, ...REGIMES[sp.regime] } : null;
@@ -33,12 +38,12 @@ const ChimeraCore = (() => {
     const dionysos = dionysosModel(d.dionysos), orpheus = orpheusModel(d.orpheus);
     return { at: d.at || null, empty: !gauge && !rows.length && !weights.length, regime: reg, gauge, rows, leads, weights, dionysos, orpheus,
       bayesRegime: d.bayes?.regime || null, stats, techBlock: !!sp?.blockTechShorts, techDivergence: num(sp?.techDivergence),
-      loadings: sp?.loadings && typeof sp.loadings === "object" ? Object.entries(sp.loadings).map(([k, v]) => ({ asset: k, f1: num(v?.f1), f2: num(v?.f2), block: v?.block || "" })) : [] };
+      dropped, loadings: sp?.loadings && typeof sp.loadings === "object" ? Object.entries(sp.loadings).map(([k, v]) => ({ asset: k, f1: num(v?.f1), f2: num(v?.f2), block: v?.block || "" })) : [] };
   }
   /* Project Dionysos : horloge thermodynamique, Hurst, pièges Lotka-Volterra, journal du Saboteur Red-Team */
   const TEMP = { FROZEN: ["Gelé", "cyan"], COLD: ["Froid", "cyan"], WARM: ["Tiède", "neutral"], HOT: ["Chaud", "warn"], CRITICAL_SURGE: ["Poussée critique", "down"] };
   const PHASE = { CRYSTALLINE: ["Cristallin", "up"], NOISE: ["Bruit", "neutral"], TRANSITION: ["Transition", "warn"], BALLISTIC: ["Balistique", "down"] };
-  const ATTACK = { entropy: "entropique", trap: "piège", longshot: "longshot", lag: "retard", phantom: "corrélation fantôme", hypnosis: "hypnose de foule" };
+  const ATTACK = { entropy: "entropique", trap: "piège", longshot: "longshot", lag: "retard", phantom: "corrélation fantôme", hypnosis: "concentration du discours" };
   const MAJORS = ["BTC", "ETH", "SOL", "HYPE", "XRP", "DOGE", "NVDA", "SOXL", "BRENTOIL"];
   function dionysosModel(x) {
     const d = x && typeof x === "object" ? x : {};
@@ -50,7 +55,7 @@ const ChimeraCore = (() => {
     const tr = d.traps && typeof d.traps === "object" ? d.traps : {};
     const traps = Object.entries(tr).filter(([, v]) => v && num(v.trap_score) != null).sort((a, b) => Math.abs(b[1].trap_score) - Math.abs(a[1].trap_score))
       .map(([coin, v]) => ({ coin, score: (v.trap_score > 0 ? "+" : "") + v.trap_score.toFixed(2).replace(".", ","), tone: v.trap_score >= 0.4 ? "up" : v.trap_score <= -0.4 ? "down" : "neutral",
-        label: v.trap_score >= 0.4 ? "piège à vendeurs (short squeeze)" : v.trap_score <= -0.4 ? "piège à acheteurs (cascade de longs)" : "calme", crowd: v.crowd || "—", dynamic: !!v.dynamic, phase: v.phase || null, alert: Math.abs(v.trap_score) >= 0.4 }));
+        label: v.trap_score >= 0.4 ? "piège à vendeurs (short squeeze)" : v.trap_score <= -0.4 ? "piège à acheteurs (cascade de longs)" : "calme", crowd: v.crowd || "—", dynamic: !!v.dynamic, phase: ({ PREDATOR_BLOOM: "pression en hausse", PREY_RECOVERY: "liquidité en reconstitution", PREDATOR_DECLINE: "pression en baisse", GRAZING: "équilibré" })[v.phase] || v.phase || null, alert: Math.abs(v.trap_score) >= 0.4 }));
     const rt = d.redTeam && typeof d.redTeam === "object" ? d.redTeam : {};
     const recent = (Array.isArray(rt.recent) ? rt.recent : []).filter(Boolean).slice(-12).reverse().map((r) => ({ id: String(r.id || "?"), verdict: r.verdict === "veto" ? "Veto" : r.verdict === "halve" ? "Taille ÷ 2" : "Passé",
       tone: r.verdict === "veto" ? "down" : r.verdict === "halve" ? "warn" : "neutral", hits: (Array.isArray(r.hits) ? r.hits : []).map((h) => ATTACK[h] || h).join(", ") || "aucune faille", at: r.at || null }));
@@ -67,7 +72,7 @@ const ChimeraCore = (() => {
       rich: b.rich ? `${String(b.rich.q || "").slice(0, 70)} (${p2(b.rich.p)})` : "—", cheap: b.cheap ? `${String(b.cheap.q || "").slice(0, 70)} (${p2(b.cheap.p)})` : "—", trade: String(b.trade || "") }));
     const hy = d.hypnosis && typeof d.hypnosis === "object" ? d.hypnosis : {};
     const crowd = Object.entries(hy).filter(([k, v]) => v && typeof v === "object" && k !== "_ALL").sort((a, b) => (b[1].hhiRatio ?? 0) - (a[1].hhiRatio ?? 0))
-      .map(([asset, v]) => ({ asset, state: v.state === "CROWD_HYPNOSIS" ? "Hypnose" : "Lucide", tone: v.state === "CROWD_HYPNOSIS" ? "down" : "up", posts: num(v.posts) ?? 0,
+      .map(([asset, v]) => ({ asset, state: v.state === "CROWD_HYPNOSIS" ? "Concentré" : "Diversifié", tone: v.state === "CROWD_HYPNOSIS" ? "down" : "up", posts: num(v.posts) ?? 0,
         hhi: num(v.hhiRatio) == null ? "—" : v.hhiRatio.toFixed(2).replace(".", ",") + "×", lzw: num(v.lzwDrop) == null ? "—" : (v.lzwDrop > 0 ? "−" : "+") + Math.abs(Math.round(v.lzwDrop * 100)) + " %",
         top: (Array.isArray(v.top) ? v.top : []).slice(0, 3).map((t) => (Array.isArray(t) ? t[0] : t)).join(" · ") }));
     const ac = d.acoustic && typeof d.acoustic === "object" ? d.acoustic : {};

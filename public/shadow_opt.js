@@ -21,7 +21,7 @@ App.views.shadowopt = (() => {
     if (all.length < 2) return h("div", { class: "muted", style: "font-size:.76rem;height:70px;display:flex;align-items:center" }, "Courbes d'équité : au moins deux heures de cycle.");
     const t0 = Math.min(...all.map((p) => p[0])), t1 = Math.max(...all.map((p) => p[0])), lo = Math.min(...all.map((p) => p[1])), hi = Math.max(...all.map((p) => p[1]));
     const X = (t) => 2 + ((t - t0) / (t1 - t0 || 1)) * (w - 4), Y = (v) => ht - 3 - ((v - lo) / (hi - lo || 1)) * (ht - 6);
-    const svg = svgEl("svg", { viewBox: `0 0 ${w} ${ht}`, width: "100%", height: ht, role: "img", "aria-label": "Équité du jumeau (gris) et du challenger (cyan)", class: "chart" });
+    const svg = svgEl("svg", { viewBox: `0 0 ${w} ${ht}`, width: "100%", height: ht, role: "img", "aria-label": "Équité de la référence (gris) et du challenger (cyan)", class: "chart" });
     if (lo < 10000 && hi > 10000) svg.append(svgEl("line", { x1: 0, x2: w, y1: Y(10000), y2: Y(10000), stroke: "color-mix(in srgb, var(--fg) 18%, transparent)", "stroke-dasharray": "3 4" }));
     for (const [pts, col] of [[c.base, "var(--muted)"], [c.opt, "var(--cyan)"]]) if (pts.length > 1)
       svg.append(svgEl("path", { d: pts.map((p, i) => (i ? "L" : "M") + X(p[0]).toFixed(1) + "," + Y(p[1]).toFixed(1)).join(" "), fill: "none", stroke: col, "stroke-width": 1.8, "stroke-linejoin": "round" }));
@@ -34,7 +34,7 @@ App.views.shadowopt = (() => {
         h("div", { class: "chips" }, h("span", { class: "chip " + r.sourceTone }, r.source), h("span", { class: "chip " + r.verdict.tone }, r.verdict.text))),
       h("div", { class: "chips", style: "margin:8px 0" }, r.diff.length ? r.diff.map((d) => h("span", { class: "chip neutral mono", title: d.block ? `bloc ${d.block}` : "" }, d.text)) : h("span", { class: "muted", style: "font-size:.78rem" }, "Paramètres identiques au parent : témoin de l'écart dû au seul hasard d'exécution.")),
       h("div", { class: "grid g2", style: "align-items:start" },
-        h("table", { class: "lab-qs shadow-tbl" }, h("thead", {}, h("tr", {}, h("th", { scope: "col" }, ""), h("th", { scope: "col", class: "r" }, "Jumeau"), h("th", { scope: "col", class: "r" }, "Challenger"), h("th", { scope: "col", class: "r" }, "Δ"))),
+        h("table", { class: "lab-qs shadow-tbl" }, h("thead", {}, h("tr", {}, h("th", { scope: "col" }, ""), h("th", { scope: "col", class: "r" }, "Référence"), h("th", { scope: "col", class: "r" }, "Challenger"), h("th", { scope: "col", class: "r" }, "Δ"))),
           h("tbody", {},
             row("Profit factor", r.base.pf, r.opt.pf, r.delta.pf, r.delta.pfTone),
             row("Rendement", r.base.ret, r.opt.ret, r.delta.ret, r.delta.retTone),
@@ -42,7 +42,7 @@ App.views.shadowopt = (() => {
             row("Trades", String(r.base.trades), String(r.opt.trades), "", ""),
             row("Réussite", r.base.win, r.opt.win, "", ""),
             row("Corrélation", "", "", r.delta.corr, "", r.delta.corrTitle))),
-        h("div", {}, curves(r.curves), small("gris : jumeau (paramètres du parent) · cyan : challenger · pointillé : 10 000 $"), small(r.selection))));
+        h("div", {}, curves(r.curves), small("gris : référence · cyan : challenger · pointillé : 10 000 $"), small(r.selection))));
   }
   function render() {
     const m = ShadowCore.pairsModel(D.data);
@@ -55,10 +55,10 @@ App.views.shadowopt = (() => {
   }
   return {
     title: () => ["Shadow-Opt ", h("em", {}, "vs Classique")],
-    sub: "Champion vs Challenger : chaque stratégie D2 / D3 et son clone optimisé, deux carnets neufs de 10 000 $ au même t₀, mêmes marchés, mêmes garde-fous. Rien ici ne touche aux classements ni aux promotions.",
+    sub: "Comparaison appariée : chaque stratégie D2 / D3 et son clone optimisé, deux carnets neufs de 10 000 $ au même t₀, mêmes marchés, mêmes garde-fous. Rien ici ne touche aux classements ni aux promotions.",
     init(box) {
       z.state = h("div", { style: "margin-bottom:10px" }); z.pairs = h("div", { class: "shadow-list" }); z.log = h("div", {});
-      box.append(z.state, z.pairs, panel("Méthode et journal", { sub: "plateau robuste, jamais un pic isolé", noteText: "Grille autour des paramètres du parent (criblage un à un à ±40 % sur le Labo, puis 5 niveaux × 3 axes les plus sensibles au protocole 35 graines). Cellule valide : protocole réussi, ≥ 30 trades hors Labo, PF hors Labo ≥ 1,10 × base. Challenger = centroïde du plus grand plateau d'au moins 4 cellules voisines ; sinon clone témoin aux paramètres du parent. Une seule grille par cycle horaire. Jumeau et challenger démarrent à 10 000 $ au même t₀, sans historique rétroactif." }, z.log));
+      box.append(z.state, z.pairs, panel("Méthode et journal", { sub: "plateau robuste, jamais un pic isolé", noteText: "Grille autour des paramètres du parent (criblage un à un à ±40 % sur le Labo, puis 5 niveaux × 3 axes les plus sensibles au protocole 35 graines). Cellule valide : protocole réussi, ≥ 30 trades hors Labo, PF hors Labo ≥ 1,10 × base. Challenger = centroïde du plus grand plateau d'au moins 4 cellules voisines ; sinon clone témoin aux paramètres du parent. Une seule grille par cycle horaire. Référence et challenger démarrent à 10 000 $ au même t₀, sans historique rétroactif." }, z.log));
       render(); load(true).then(render);
     },
     update() { load(false).then(render); },

@@ -57,7 +57,7 @@ test("Cockpit : calque « Tension de queue SONAR » désactivé par défaut, ré
   assert.match(ck, /SonarCore\.tracks\(D\.sonar, asset\(\)\[0\]\)/); assert.match(ck, /disabled: ok \? null : true/);
   assert.match(ck, /if \(sonarOn\(\)\) for \(const s of SonarCore\.shifts\(D\.sonar, key, t0, t1\)\)/);
   assert.match(ck, /Greek\.omega\("sonar_kalman"\)/);
-  for (const l of ["News & Rumeurs", "Baleines & Flux", "Macro & CFTC"]) assert.ok(ck.includes(l));   // les trois calques de catalyseurs restent
+  for (const l of ["Actualités", "Grands comptes & flux", "Macro & CFTC"]) assert.ok(ck.includes(l));   // les trois calques de catalyseurs restent
 });
 
 test("Ligues & Labo : bloc d'audit d'échelles intégré sous les ligues (pas de nouvel onglet), fichier publié, scripts chargés", () => {

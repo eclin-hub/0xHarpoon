@@ -211,7 +211,7 @@ test("panneau Dionysos : repli gracieux et rendu (températures, Hurst, pièges,
   assert.equal(m.traps[0].coin, "HYPE"); assert.equal(m.traps[0].score, "-0,72"); assert.equal(m.traps[0].tone, "down"); assert.equal(m.alerts, 1);
   assert.deepEqual([m.redTeam.total, m.redTeam.vetoes, m.redTeam.halved], [9, 2, 3]); assert.equal(m.redTeam.recent[0].hits, "piège, retard"); assert.equal(m.redTeam.recent[0].verdict, "Veto");
   const view = readFileSync(new URL("../../public/chimera.js", import.meta.url), "utf8");
-  assert.match(view, /Dionysos · Physique, Écologie & Red-Team/); assert.match(view, /dz\.thermo/);
+  assert.match(view, /Régime d'information et contrôle des ordres/); assert.match(view, /dz\.thermo/);
 });
 
 test("relevé L2 du panier principal : 9 carnets à chaque cycle, Lotka-Volterra dynamique sur tout le panier (plus seulement BTC / HYPE)", async () => {

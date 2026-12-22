@@ -60,7 +60,7 @@ function makeXAlpha(mode) { return (() => {
         kpi("Source", src, `collecte ${when(x.at)}`, x.source ? "" : "warn"),
         kpi("Signaux ε actifs", String(active.length), `${active.filter((e) => e.squeezeWarning).length} alerte(s) de squeeze`, active.some((e) => e.squeezeWarning) ? "down" : ""),
         kpi("Blueprints ∞", String(x.infinity?.blueprints?.length ?? 0), `${x.infinity?.pending ?? 0} en attente de traduction`),
-        kpi("Champions D3", String((D.lg?.entries || []).filter((e) => e.division === "D3").length) + " / 3", D.lg?.meta?.d3 != null ? `${pctv(D.lg.meta.d3, 0)} du poids des décisions` : "livre LLM retiré : champions seuls")),
+        kpi("Stratégies D3", String((D.lg?.entries || []).filter((e) => e.division === "D3").length) + " / 3", D.lg?.meta?.d3 != null ? `${pctv(D.lg.meta.d3, 0)} du poids des décisions` : "sélection systématique")),
       drawer("État de la collecte", h("p", { class: "muted", style: "margin:0 0 6px;font-size:.8rem" }, x.status),
         h("div", { class: "muted", style: "font-size:.78rem" }, `${s.raw ?? 0} éléments lus · ${s.spam ?? 0} spams · ${s.dup ?? 0} doublons · ${s.epsilon ?? 0} ε · ${s.infinity ?? 0} ∞`,
           x.free ? ` · sources gratuites : ${x.free.rss} articles RSS, ${x.free.arxiv} arXiv` : "", ` · traducteur ${x.infinity?.translator || "—"}`),
@@ -145,7 +145,7 @@ function makeXAlpha(mode) { return (() => {
         h("td", {}, h("span", { class: "chip " + (STATUS[x.status] || "neutral") }, x.status)), h("td", { class: "num" }, x.interest), h("td", { class: "muted" }, when(x.createdAt)));
       return [r, d];
     });
-    return panel("Flux ∞ : bibliothèque de stratégies", { sub: "threads quant X d'intérêt ≥ " + (inf.interestMin ?? 75) + "/100 et articles arXiv ≥ " + (inf.interestMinArxiv ?? inf.interestMin ?? 60) + "/100, traduits en Blueprints déclaratifs · clic pour le détail",
+    return panel("Bibliothèque de stratégies", { sub: "threads quant X d'intérêt ≥ " + (inf.interestMin ?? 75) + "/100 et articles arXiv ≥ " + (inf.interestMinArxiv ?? inf.interestMin ?? 60) + "/100, traduits en Blueprints déclaratifs · clic pour le détail",
       noteText: "Aucun code n'est exécuté : un Blueprint est un assemblage de blocs connus (momentum, RSI, z-score de Bollinger, cassure ATR, régime de volatilité, biais X, avance Polymarket, score linéaire) aux paramètres bornés. Statuts : En attente D1, En test (D1 réussie ou D2), Promu (D3), Éliminé." },
       rows.length ? tbl(["Blueprint", "Source", "Statut", "Intérêt", "Compilé"], rows) : empty("Aucun Blueprint pour l'instant."),
       inf.errors?.length ? h("div", { style: "margin-top:10px" }, drawer(`${inf.errors.length} traduction(s) en échec au dernier cycle`, h("ul", { class: "muted", style: "font-size:.76rem;margin:0 0 0 18px" }, inf.errors.map((e) => h("li", {}, e))))) : null);
@@ -213,7 +213,7 @@ function makeXAlpha(mode) { return (() => {
     return h("div", { style: "display:flex;gap:10px;flex-wrap:wrap;align-items:stretch" },
       box("D1", "Labo synthétique", String(count((e) => e.d1)), `${count((e) => e.division === "D1Q")} qualifié(s) · ${count((e) => e.division === "OUT" && !e.d2)} éliminé(s)`, srcs((e) => e.d1)), arrow(),
       box("D2", "Ligue live", `${count((e) => e.division === "D2")} / 6`, `${count((e) => e.division === "OUT" && e.d2)} relégué(s)`, srcs((e) => e.division === "D2")), arrow(),
-      box("D3", "Ensemble actif", `${count((e) => e.division === "D3")} / 3`, D.lg.meta?.llm != null ? `LLM ${pctv(D.lg.meta.llm, 0)} · champions ${pctv(D.lg.meta.d3 ?? 0, 0)}` : "champions seuls (livre LLM retiré)", srcs((e) => e.division === "D3")));
+      box("D3", "Ensemble actif", `${count((e) => e.division === "D3")} / 3`, D.lg.meta?.llm != null ? `LLM ${pctv(D.lg.meta.llm, 0)} · D3 ${pctv(D.lg.meta.d3 ?? 0, 0)}` : "stratégies D3 seules (livre LLM retiré)", srcs((e) => e.division === "D3")));
   }
 
   // Stratégies actives de D2 / D3 (sans le livre principal Paper), sur une fenêtre glissante : 24 h, 7 jours (défaut),
@@ -271,7 +271,7 @@ function makeXAlpha(mode) { return (() => {
   // Arène : un panneau de synthèse (pipeline, courbes, règles), puis un panneau par division, 6 colonnes au plus
   function leagues() {
     const L = D.lg;
-    if (!L) return panel("Les trois divisions", {}, empty("La compétition démarre dès que la bibliothèque ∞ contient un Blueprint."));
+    if (!L) return panel("Processus de sélection", {}, empty("La compétition démarre dès que la bibliothèque ∞ contient un Blueprint."));
     const E = L.entries || [], W = Object.fromEntries((L.meta?.champions || []).map((c) => [c.id, c]));
     // D1 : les qualifiées d'abord (où qu'elles soient montées depuis), puis les éliminées ; les plus récentes en tête
     const passed = (e) => e.division === "D1Q" || e.division === "D2" || e.division === "D3" || (e.division === "OUT" && e.d2);
@@ -283,17 +283,17 @@ function makeXAlpha(mode) { return (() => {
     const m2 = (e) => e.d2?.metrics || {};
     const prog = (x, ok) => h("div", { style: "display:flex;align-items:center;gap:8px;justify-content:flex-end" }, gauge(x, `progression ${pctv(x, 0)}`), ok);
     return h("div", { style: "display:flex;flex-direction:column;gap:var(--gap)" },
-      panel(["Les trois divisions", Greek.omega("divisions")], { sub: "les Blueprints du Flux ∞ gravissent les divisions ; seuls les champions de D3 pèsent sur l'agent",
-        tools: h("div", {}, h("a", { href: "studio.html", style: "margin-right:16px" }, "Studio ↗"), h("a", { href: "ledger.html", target: "_blank", rel: "noopener", class: "muted", style: "font-size:.78rem;white-space:nowrap", title: "Toutes les stratégies testées depuis le début, éliminées comprises (nouvel onglet)" }, "Carnet complet des stratégies ↗")),
+      panel(["Processus de sélection", Greek.omega("divisions")], { sub: "processus de sélection en trois étapes ; seules les stratégies D3 sont éligibles à l'allocation",
+        tools: h("div", {}, h("a", { href: "studio.html", style: "margin-right:16px" }, "Studio ↗"), h("a", { href: "ledger.html", target: "_blank", rel: "noopener", class: "muted", style: "font-size:.78rem;white-space:nowrap", title: "Toutes les stratégies testées depuis le début, éliminées comprises (nouvel onglet)" }, "Registre des stratégies ↗")),
         noteText: "D1 → D2 : PF ≥ 1,15, DD ≤ 18 %, survie au stress ≥ 66 % (4 scénarios sur 5), ≥ 12 trades simulés ; D2 : 6 places, 3 au plus par famille. D2 → D3 : gain net par trade prouvé après coûts (on se tromperait au plus 5 fois sur 100, même en regardant à chaque cycle) sur au moins 30 trades avec coûts, corrélation < 0,60 avec D3. Relégation D2 : DD > 16 % à tout moment (20 % pour une stratégie purement Polymarket) ; PF < 1,0 seulement après 45 trades clos ou 7 jours (observation). Stratégie muette (0 trade en 24 h) : diagnostic et seuil d'entrée recalibré (2 fois au plus). Polymarket : un pari par marché, jamais de SHORT sur une issue (LONG sur l'issue opposée), stop à 16 points, pari ≤ 10 %. Exposition cumulée ≤ 25 % du capital par sous-jacent (BTC, ETH, Fed…), perps et paris confondus. D3 → D2 : perte nette prouvée ou DD > 8 % depuis l'entrée en D3." },
         pipeline(E), curves(E),
         (L.log || []).length ? h("div", { style: "margin-top:12px" }, drawer(`Journal de la compétition (${L.log.length})`, h("ul", { class: "muted log", style: "font-size:.76rem;margin:0 0 0 18px" }, L.log.map((l) => h("li", {}, `${when(l.at)} — ${l.msg}`))))) : null),
-      panel(["D3 · Ensemble actif"], { sub: "champions mêlés au vote des LLM", tools: typeof LeagueView !== "undefined" ? LeagueView.omegas("psr", "maxdd") : null },
-        d3.length ? tbl(["Champion", "Trades", "PF", "Gain net / trade", "DD depuis D3", "Poids"], d3.flatMap((e) => withBook(h("tr", {}, nameCell(e, true),
+      panel(["D3 · Ensemble actif"], { sub: "stratégies éligibles à l'allocation", tools: typeof LeagueView !== "undefined" ? LeagueView.omegas("psr", "maxdd") : null },
+        d3.length ? tbl(["Stratégie", "Trades", "PF", "Gain net / trade", "DD depuis D3", "Poids"], d3.flatMap((e) => withBook(h("tr", {}, nameCell(e, true),
           h("td", { class: "num" }, m2(e).trades), h("td", { class: "num" }, f2(m2(e).profitFactor)), h("td", { class: "num" }, e.verdict?.meanNetBp != null ? `${e.verdict.meanNetBp >= 0 ? "+" : "−"}${Math.abs(e.verdict.meanNetBp).toFixed(1).replace(".", ",")} pb` : "—"),
           h("td", { class: "num" }, pctv(e.d3?.drawdown)), h("td", { class: "num", title: W[e.id] ? `PSR ${f2(W[e.id].psr)} × orthogonalité ${f2(W[e.id].orth)}` : "" }, pctv(W[e.id]?.weight, 1))), e)))
-          : empty("Aucun champion en D3 : le panel LLM garde 100 % du poids.")),
-      panel("D2 · Ligue live", { sub: "paramètres gelés, 10 000 $ virtuels, vrais prix horaires", tools: typeof LeagueView !== "undefined" ? LeagueView.omegas("pf", "psr", "maxdd", "pmcost") : null },
+          : empty("Aucune stratégie en D3.")),
+      panel("D2 · Simulation sur prix observés", { sub: "paramètres gelés, 10 000 $ virtuels, vrais prix horaires", tools: typeof LeagueView !== "undefined" ? LeagueView.omegas("pf", "psr", "maxdd", "pmcost") : null },
         d2.length ? tbl(["Stratégie", "Trades", "PF", "PSR", "Max DD", "Vers D3"], d2.flatMap((e) => withBook(h("tr", { title: `depuis ${when(e.d2.since)} · réussite ${pctv(m2(e).winRate, 0)} · rendement ${pctv(m2(e).totalReturn, 2)}${e.diagnostic ? ` · diagnostic : ${e.diagnostic.cause}` : ""} · clic : positions et trades` }, nameCell(e, true),
           h("td", { class: "num" }, m2(e).trades ?? 0), h("td", { class: "num" }, f2(m2(e).profitFactor)), h("td", { class: "num" }, f2(m2(e).psr)),
           h("td", { class: "num" }, pctv(m2(e).maxDrawdown)), h("td", { class: e.verdict?.tone || "muted", style: "font-size:.78rem" }, e.verdict?.text ?? "verdict au prochain cycle")), e)))
@@ -401,7 +401,7 @@ function makeXAlpha(mode) { return (() => {
 
   return mode === "ligues" ? {
     title: () => ["Ligues ", h("em", {}, "D1 → D3")],
-    sub: "Les stratégies gravissent trois divisions : labo synthétique, ligue live aux paramètres gelés, puis ensemble actif. Seuls les champions de D3 pèsent sur l'agent.",
+    sub: "Sélection en trois étapes : laboratoire synthétique, simulation sur prix observés à paramètres gelés, puis ensemble actif.",
     init(box) { z.box = h("div", { style: "display:flex;flex-direction:column;gap:22px" }); box.append(z.box); render(); load(); },
     update() { if (Date.now() - D.at > 60_000) load(); },
   } : {

@@ -3,8 +3,8 @@
    Fonctions pures (aucun DOM) : la vue (zephyr.js) les met en forme ; les tests les exécutent sous Node.
    Repli gracieux : fichier absent, vide ou partiel → sections vides, jamais d'exception. */
 const ZephyrCore = (() => {
-  const SCALES = { paper: { label: "10 000 $ Paper", capital: 10000 }, real: { label: "1 000 $ Réel", capital: 1000 } };
-  const DIV = { D2: ["D2 · live", "up"], D3: ["D3 · champion", "up"], D1Q: ["D1 qualifiée", "neutral"], OUT: ["Éliminée", "down"], D1: ["D1", "neutral"] };
+  const SCALES = { paper: { label: "10 000 $", capital: 10000 }, real: { label: "1 000 $", capital: 1000 } };
+  const DIV = { D2: ["D2 · live", "up"], D3: ["D3 · retenue", "up"], D1Q: ["D1 qualifiée", "neutral"], OUT: ["Éliminée", "down"], D1: ["D1", "neutral"] };
   const num = (x) => (typeof x === "number" && Number.isFinite(x) ? x : null);
   const fr = (x, d = 1) => x.toFixed(d).replace(".", ",");
   const pct = (x, d = 1) => (num(x) == null ? "—" : fr(x * 100, d) + " %");

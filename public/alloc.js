@@ -65,7 +65,7 @@ App.views.alloc = (() => {
     if (P.length < 2) return null;
     const C = AllocCore.correlation(P), rho = (r) => (r == null ? "—" : (r < 0 ? "−" : "") + Math.abs(r).toFixed(2).replace(".", ","));
     return panel("Corrélation des poches", { sub: `fenêtre glissante de ${C.window} jours communs`,
-      noteText: `Rendements journaliers (jour UTC) du livre de chaque champion, coefficient de Pearson sur les ${C.window} derniers jours que les deux livres ont en commun ; aucun chiffre en dessous de ${C.min} jours communs. Au-delà de 0,6, deux poches portent en grande partie le même risque.` },
+      noteText: `Rendements journaliers (jour UTC) du livre de chaque stratégie D3, coefficient de Pearson sur les ${C.window} derniers jours que les deux livres ont en commun ; aucun chiffre en dessous de ${C.min} jours communs. Au-delà de 0,6, deux poches portent en grande partie le même risque.` },
       h("div", { class: "scroll" }, h("table", {}, h("thead", {}, h("tr", {}, ["Paire de poches", "Jours communs", "Corrélation"].map((t, i) => h("th", { scope: "col", class: i ? "num" : null }, t)))),
         h("tbody", {}, C.pairs.map((p) => h("tr", {}, h("td", {}, h("b", {}, p.an), " × ", h("b", {}, p.bn), p.enough ? h("span", { class: "sub2" }, `${p.n} derniers jours communs, du ${p.from} au ${p.to}`) : null),
           h("td", { class: "num" }, String(p.common)),
@@ -92,17 +92,17 @@ App.views.alloc = (() => {
   function render() {
     if (!z.box) return;
     if (!base()) return z.box.replaceChildren(empty("Instantané : l'allocation lit les ligues publiées, visibles sur le site en ligne ou dans la version locale."));
-    if (!D.lg) return z.box.replaceChildren(empty(D.err ? `leagues.json indisponible (${D.err}).` : "Chargement des champions D3…"));
+    if (!D.lg) return z.box.replaceChildren(empty(D.err ? `leagues.json indisponible (${D.err}).` : "Chargement des stratégies D3…"));
     const P = AllocCore.pockets(D.lg);
-    if (!P.length) return z.box.replaceChildren(empty("Aucun champion en D3 : rien à allouer pour l'instant, tout reste en réserve."),
-      verdictPanel((D.lg.entries || []).filter((e) => e.division === "D2"), "Candidates D2 · gagnent-elles après coûts ?"));
+    if (!P.length) return z.box.replaceChildren(empty("Aucune stratégie en D3 : 100 % du capital fictif en réserve."),
+      verdictPanel((D.lg.entries || []).filter((e) => e.division === "D2"), "Stratégies D2 · performance nette de coûts"));
     const T = AllocCore.target(P, { capital: st.capital, overrides: st.overrides });
-    z.box.replaceChildren(targetPanel(T), driftPanel(T), verdictPanel(P.map((p) => p.entry), "Champions D3 · gagnent-ils après coûts ?"), corrPanel(P),
+    z.box.replaceChildren(targetPanel(T), driftPanel(T), verdictPanel(P.map((p) => p.entry), "Stratégies D3 · performance nette de coûts"), corrPanel(P),
       h("p", { class: "disclaimer" }, "Outil d'aide au dimensionnement à partir de livres virtuels : ce n'est pas un conseil en investissement. Les performances passées des stratégies ne préjugent pas de leurs performances futures."));
   }
   return {
     title: () => ["Allocation ", h("em", {}, "D3")],
-    sub: "Répartir un capital (5 000 € par défaut) entre les champions D3 pour que chacun pèse à peu près autant dans le risque, garder une réserve, et suivre quand rééquilibrer.",
+    sub: "Répartir un capital (5 000 € par défaut) entre les stratégies D3 à contribution au risque comparable, avec réserve de liquidité et seuils de rééquilibrage.",
     init(box) { z.box = h("div", { style: "display:flex;flex-direction:column;gap:var(--gap)" }); box.append(z.box); render(); load(); },
     update() { if (Date.now() - D.at > 5 * 60e3) load(); },
   };

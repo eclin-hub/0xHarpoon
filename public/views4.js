@@ -151,8 +151,8 @@ App.views.dirs = (() => {
   const z = {};
   return {
     title: () => ["Signaux", Greek.omega("dirs")],
-    sub: "Une conclusion par actif, construite en pesant tous les signaux disponibles : tendance, baleines, hedge funds, options, régime macro, funding. Chaque ligne montre ce qui pousse dans un sens et ce qui s'y oppose.",
-    init(box) { z.list = h("div", { class: "grid g2", style: "align-items:start" }); box.append(z.list, h("p", { class: "disclaimer" }, "Méthode : chaque signal est ramené entre −100 % et +100 %, puis pondéré (tendance et baleines pèsent le plus, funding le moins). Les points lumineux comptent les signaux qui vont dans le sens de la conclusion. C'est une lecture systématique de données publiques, pas un conseil d'investissement : elle peut se tromper, surtout quand les signaux se contredisent.")); },
+    sub: "Une conclusion par actif, construite en pesant tous les signaux disponibles : tendance, grands comptes, hedge funds, options, régime macro, funding. Chaque ligne montre ce qui pousse dans un sens et ce qui s'y oppose.",
+    init(box) { z.list = h("div", { class: "grid g2", style: "align-items:start" }); box.append(z.list, h("p", { class: "disclaimer" }, "Méthode : chaque signal est ramené entre −100 % et +100 %, puis pondéré (tendance et grands comptes pèsent le plus, funding le moins). Les points comptent les signaux qui vont dans le sens de la conclusion. C'est une lecture systématique de données publiques, pas un conseil d'investissement : elle peut se tromper, surtout quand les signaux se contredisent.")); },
     update(S) { z.list.replaceChildren(...(S.dirs?.length ? [...S.dirs].sort((a, b) => Math.abs(b.score) - Math.abs(a.score)).map((d) => dirCard(d)) : [empty("Calcul en cours…")])); },
   };
 })();

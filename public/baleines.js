@@ -19,7 +19,7 @@ App.views.baleines = (() => {
       t("Biais net Hyperliquid", "bias", spct(net), `long ${usd(L)} · short ${usd(Sh)} · ${accts.length} comptes`, net > 0.15 ? "up" : net < -0.15 ? "down" : ""),
       t("Mouvements ≥ 1 M$ (24 h)", "whalemove", String(ev24.length), ev24.length ? `flux net HL ${signed(netFlow)} (achats − ventes)` : "aucun gros mouvement des comptes suivis", netFlow > 0 ? "up" : netFlow < 0 ? "down" : ""),
       t("On-chain ≥ 1 M$ (24 h)", "onchain", oc.length ? usd(ocSum) : "—", oc.length ? `${oc.length} transfert(s) Whale Alert` : "aucun transfert relevé", ""),
-      t("Exposition Polymarket", "pmsmart", usd(pmExp), `${S.pm.whales.length} baleines suivies · ${(S.pm.crowded || []).length} marchés concentrés`, ""));
+      t("Exposition Polymarket", "pmsmart", usd(pmExp), `${S.pm.whales.length} comptes suivis · ${(S.pm.crowded || []).length} marchés concentrés`, ""));
   }
 
   // classement unifié : échantillon de référence HL (trié par PnL du mois) ou baleines Polymarket (PnL du mois)
@@ -42,7 +42,7 @@ App.views.baleines = (() => {
         { t: "Catégories", cell: (w) => h("div", { class: "chips" }, (w.cats || []).slice(0, 3).map((c) => h("span", { class: "chip neutral" }, c))) },
         { t: "Dernier mouvement", cell: (w) => lastCell(w.addr) }],
         S.pm.whales, { rowKey: (w) => "balp:" + w.addr, defaultSort: { k: "PnL mois", dir: "desc" }, detail: (w) => pmPositions(w.positions) });
-    return panel(["Classement smart money", Greek.omega(v === "hl" ? "hlsmart" : "pmsmart")], { sub: v === "hl" ? "échantillon de référence Hyperliquid, trié par PnL du mois" : "baleines Polymarket suivies (top 35 du mois par catégorie)", tools: segEl },
+    return panel(["Classement smart money", Greek.omega(v === "hl" ? "hlsmart" : "pmsmart")], { sub: v === "hl" ? "échantillon de référence Hyperliquid, trié par PnL du mois" : "comptes Polymarket suivis (top 35 du mois par catégorie)", tools: segEl },
       h("div", { class: "scroll limited" }, tbl));
   }
 
@@ -65,18 +65,18 @@ App.views.baleines = (() => {
     return h("div", { class: "grid g2" },
       panel(["Exposition par actif (Hyperliquid)", Greek.omega("bias")], { sub: "notionnel long (vert) contre short (rose) de l'échantillon" },
         ...S.hl.coins.slice(0, 12).map((c) => h("div", { class: "coinrow", title: `${c.nLong} comptes long · ${c.nShort} short` }, h("div", { class: "mono" }, coinName(c.coin)), h("div", { style: `width:${Math.max(8, (c.gross / maxG) * 100)}%` }, bias(c.longN, c.shortN)), h("div", { class: "mono " + cls(c.net), style: "text-align:right" }, signed(c.net))))),
-      panel(["Marchés où les baleines Polymarket se concentrent", Greek.omega("pmsmart")], { sub: "au moins 3 baleines, triés par montant" },
+      panel(["Concentration des comptes Polymarket", Greek.omega("pmsmart")], { sub: "au moins 3 comptes, triés par montant" },
         crowd.length ? h("div", { class: "scroll" }, h("table", { class: "compact" }, h("tbody", {}, crowd.map((m) => h("tr", {}, h("td", {}, mkLink("https://polymarket.com/event/" + m.slug, m.title)), h("td", { class: "num mono" }, m.whales + " bal."),
           h("td", {}, h("span", { class: "chip " + (/^(yes|up|over)/i.test(m.top) ? "up" : /^(no|down|under)/i.test(m.top) ? "down" : "neutral") }, m.top), " ", h("span", { class: "mono muted" }, pct(m.topShare))), h("td", { class: "num mono" }, usd(m.total)))))))
-          : empty("Aucun marché ne rassemble assez de baleines.")));
+          : empty("Aucun marché ne rassemble assez de comptes suivis.")));
   }
 
   return {
-    title: () => ["Baleines ", h("em", {}, "& mouvements")],
+    title: () => ["Grands comptes ", h("em", {}, "& mouvements")],
     sub: "Qui sont les comptes les plus rentables, ce qu'ils détiennent, et ce qu'ils viennent de faire : classement et fil des mouvements sur un même écran.",
     init(box) { z.box = h("div", { style: "display:flex;flex-direction:column;gap:var(--gap)" }); box.append(z.box); },
     update(S) {
-      if (!S?.hl) return z.box.replaceChildren(empty("Chargement des baleines…"));
+      if (!S?.hl) return z.box.replaceChildren(empty("Chargement des comptes…"));
       z.box.replaceChildren(band(S), h("div", { class: "bal-main" }, board(S), feed(S)), exposure(S));
     },
   };

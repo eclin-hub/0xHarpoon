@@ -75,7 +75,7 @@ const entry = (id, division, trades, extra = {}) => ({ id, name: id, division, d
 test("page Allocation : verdict publié lu tel quel, 4 colonnes, vue D2 tant que D3 est vide", async () => {
   const { root, writes } = await renderAlloc({ entries: [entry("Floue", "D2", series(3, 40, 10, 40, 4)), entry("Gagnante", "D2", series(1, 80, 40, 30, 10)), entry("Sortie", "OUT", series(6, 40, 50, 5, 4))] });
   const pnl = find(root, (n) => n.t === "panel")[0];
-  assert.match(text({ k: [pnl.a.title].flat() }), /Candidates D2/);
+  assert.match(text({ k: [pnl.a.title].flat() }), /Stratégies D2/);
   const heads = find(pnl, (n) => n.t === "th").map(text);
   assert.deepEqual(heads, ["Poche", "Gain net", "Coûts", "Verdict"]);
   const rows = find(pnl, (n) => n.t === "tr").slice(1).map((tr) => find(tr, (n) => n.t === "td"));
@@ -86,7 +86,7 @@ test("page Allocation : verdict publié lu tel quel, 4 colonnes, vue D2 tant que
   // avec des champions D3 : allocation, puis le même tableau pour les champions
   const d3 = await renderAlloc({ entries: [entry("Champion", "D3", series(1, 80, 40, 30, 10), { d2: { book: { capital: 10_000, trades: series(1, 80, 40, 30, 10), returns: [[T0, 0.001], [T0 + H, -0.001]] }, metrics: { maxDrawdown: 0.05 } } })] });
   const titles = find(d3.root, (n) => n.t === "panel").map((p) => text({ k: [p.a.title].flat() }));
-  assert.ok(titles.some((t) => /Champions D3 · gagnent-ils après coûts \?/.test(t)), titles.join(" | "));
+  assert.ok(titles.some((t) => /Stratégies D3 · performance nette de coûts/.test(t)), titles.join(" | "));
 });
 
 test("aucune copie navigateur des noyaux statistiques : la page n'en charge plus", () => {

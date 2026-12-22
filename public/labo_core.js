@@ -46,7 +46,7 @@ const LaboCore = (() => {
         expectancyPct: num(m.expectancyPct) == null ? null : sgn(m.expectancyPct * 100) + " %", maxDD: pct(m.maxDrawdown), ret: pct(m.totalReturn, 2),
         retTone: num(m.totalReturn) == null ? "" : m.totalReturn >= 0 ? "up" : "down",
         netBp: num(v?.meanNetBp),
-        status: e.division === "D3" ? "D3 · champion" : ready ? "prête pour D3" : v?.text || "verdict au prochain cycle", statusTone: e.division === "D3" ? "up" : ready ? "cyan" : v?.tone || "neutral" };
+        status: e.division === "D3" ? "D3 · retenue" : ready ? "prête pour D3" : v?.text || "verdict au prochain cycle", statusTone: e.division === "D3" ? "up" : ready ? "cyan" : v?.tone || "neutral" };
     }).sort((a, b) => (b.division === "D3") - (a.division === "D3") || (b.status === "prête pour D3") - (a.status === "prête pour D3") || (b.netBp ?? -1e9) - (a.netBp ?? -1e9));
   }
 
@@ -91,7 +91,7 @@ const LaboCore = (() => {
   ]);
 
   /* ---------- expériences en cours et pipeline ---------- */
-  const DIV = { D1: "Labo D1", D1Q: "D1Q · attente D2", D2: "D2 · ligue live", D3: "D3 · champion", OUT: "éliminée" };
+  const DIV = { D1: "Labo D1", D1Q: "D1Q · attente D2", D2: "D2 · ligue live", D3: "D3 · retenue", OUT: "éliminée" };
   function labModel({ leagues = null, xAlpha = null, crossVenue = null } = {}) {
     const E = Array.isArray(leagues?.entries) ? leagues.entries : [];
     const count = (d) => E.filter((e) => e?.division === d).length;
@@ -99,7 +99,7 @@ const LaboCore = (() => {
       { id: "local", label: "Recherche locale", sub: "ThinkPad + Colab · 35 graines", n: null },
       { id: "D1Q", label: "D1Q", sub: "qualifiées, attente D2", n: count("D1Q") },
       { id: "D2", label: "D2", sub: "ligue live, 6 places", n: count("D2") },
-      { id: "D3", label: "D3", sub: "champions au vote", n: count("D3") },
+      { id: "D3", label: "D3", sub: "stratégies retenues", n: count("D3") },
     ];
     const levyE = E.find((e) => e?.id === "vault-levy-path-leadlag") || E.find((e) => (e?.blueprint?.blocks || []).some((b) => b?.type === "levy_leadlag"));
     const p35 = levyE?.d1?.protocol35;

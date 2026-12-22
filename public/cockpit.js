@@ -18,7 +18,7 @@ App.views.cockpit = (() => {
   const z = {}, D = { lg: null, cv: null, sonar: null, at: 0, candles: {} };
   const ASSETS = [["BTC", "BTC", "Bitcoin"], ["ETH", "ETH", "Ether"], ["GOLD", "xyz:GOLD", "Or (Gold)"], ["OIL", "xyz:CL", "Pétrole (WTI)"], ["SPX", "xyz:SP500", "S&P 500"], ["NVDA", "xyz:NVDA", "Nvidia (NVDA)"]];
   const RANGES = [[3, "3 j"], [7, "7 j"], [14, "14 j"], [30, "30 j"]];
-  const LAYERS = [["news", "News & Rumeurs", "var(--amber)"], ["whales", "Baleines & Flux", "var(--violet)"], ["macro", "Macro & CFTC", "var(--s6)"]];
+  const LAYERS = [["news", "Actualités", "var(--amber)"], ["whales", "Grands comptes & flux", "var(--violet)"], ["macro", "Macro & CFTC", "var(--s6)"]];
   const COL = Object.fromEntries(LAYERS.map(([k, , c]) => [k, c])), LBL = Object.fromEntries(LAYERS.map(([k, l]) => [k, l]));
   ui.cockpit = { asset: "BTC", days: 7, sonar: false, ...(ui.cockpit || {}) };
   if (!ASSETS.some((a) => a[0] === ui.cockpit.asset)) ui.cockpit.asset = "BTC";
@@ -30,7 +30,7 @@ App.views.cockpit = (() => {
   const sp = (x, d = 1) => (x == null || !Number.isFinite(x) ? "—" : (x > 0 ? "+" : x < 0 ? "−" : "") + Math.abs(x * 100).toFixed(d).replace(".", ",") + " %");
   const hhmm = (t) => new Date(t).toLocaleString("fr-FR", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" });
   const dday = (t) => new Date(t).toLocaleDateString("fr-FR", { day: "2-digit", month: "short" });
-  const PHASE = { PREDATOR_BLOOM: ["Prédateurs en essor", "down"], PREY_RECOVERY: ["Liquidité qui revient", "up"], PREDATOR_DECLINE: ["Prédateurs en repli", "cyan"], GRAZING: ["Pâturage (équilibre)", "neutral"] };
+  const PHASE = { PREDATOR_BLOOM: ["Pression en hausse", "down"], PREY_RECOVERY: ["Liquidité en reconstitution", "up"], PREDATOR_DECLINE: ["Pression en baisse", "cyan"], GRAZING: ["Équilibré", "neutral"] };
   const asset = () => ASSETS.find((a) => a[0] === ui.cockpit.asset) || ASSETS[0];
 
   /* ---------- flux live (WebSocket Hyperliquid) ---------- */
@@ -112,8 +112,8 @@ App.views.cockpit = (() => {
     return h("div", { class: "ck-band" },
       tile("Marché", "regime", rg?.regime ? h("span", { title: rg.regime }, REGIME_LBL[rg.regime] || rg.regime) : "—", rg?.at ? `posé le ${hhmm(Date.parse(rg.at))}` : base() ? "lecture de leagues.json…" : "visible en ligne"),
       tile("Carnets d'ordres", "phase", main ? (PHASE[main.phase]?.[0] || main.phase) : "—", [ph("BTC"), ph("ETH")].filter(Boolean).join(" · ") || "écologie des carnets non publiée", phTone),
-      tile("Boussole des baleines", "gindex", g == null ? "—" : sp(g, 0), g == null ? "" : label(g), toneOf(g ?? 0)),
-      tile("Stratégies championnes", "d3perf", ret == null ? "—" : sp(ret), d3.length ? `${d3.length} champion(s) · PF moyen ${f2(pf)}` : "aucun champion en D3", ret > 0 ? "up" : ret < 0 ? "down" : ""));
+      tile("Positionnement des grands comptes", "gindex", g == null ? "—" : sp(g, 0), g == null ? "" : label(g), toneOf(g ?? 0)),
+      tile("Performance D3", "d3perf", ret == null ? "—" : sp(ret), d3.length ? `${d3.length} en D3 · PF moyen ${f2(pf)}` : "aucune stratégie retenue", ret > 0 ? "up" : ret < 0 ? "down" : ""));
   }
 
   /* ---------- catalyseurs et impact observé ---------- */
@@ -292,12 +292,12 @@ App.views.cockpit = (() => {
     z.chartW = z.box.clientWidth ? z.box.clientWidth - 40 : z.chartW;
     const R = chart(S), [, , lbl] = asset();
     z.box.replaceChildren(...[band(S),
-      panel(["Le cours et ce qui l'a fait bouger", Greek.omega("chart")], { sub: `${lbl} · ${ui.cockpit.days} jours · heure de Paris · survolez ou cliquez un repère`, tools: tools() }, R.host, R.legend, R.c ? detail(R) : null),
+      panel(["Cours et catalyseurs", Greek.omega("chart")], { sub: `${lbl} · ${ui.cockpit.days} jours · heure de Paris · survolez ou cliquez un repère`, tools: tools() }, R.host, R.legend, R.c ? detail(R) : null),
       R.c ? panel(["Fil des catalyseurs", Greek.omega("catalysts")], { sub: `${R.list.length} sur ${lbl} dans la fenêtre · variation du cours 4 h et 24 h après` }, feed(R)) : null].filter(Boolean));
   }
   return {
     title: () => ["Cockpit"],
-    sub: "Régime, phase du carnet, boussole des baleines et champions D3 ; la frise du cours avec les news, les baleines et la macro qui l'ont fait bouger.",
+    sub: "Régime de marché, état des carnets, positionnement et performance D3 ; cours annoté des actualités, des flux et des publications macroéconomiques.",
     init(box) {
       z.box = h("div", { class: "ck", style: "display:flex;flex-direction:column;gap:var(--gap)" }); box.append(z.box);
       let rt = 0; new ResizeObserver(() => { clearTimeout(rt); rt = setTimeout(() => { const w = z.box.clientWidth - 40; if (Math.abs(w - (z.chartW || 0)) > 24 && App.cur === "cockpit") render(); }, 150); }).observe(z.box);

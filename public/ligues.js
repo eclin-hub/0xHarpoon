@@ -21,7 +21,7 @@ const LeagueText = (() => {
       trap: "Le mouvement de 2 points qui n'est que du bruit sur un marché peu liquide : une seule mise de quelques milliers de dollars suffit à le provoquer, puis la cote revient." },
     "bp-ghi:6775465902": {
       mech: "Même intuition que l'arbitrage binaire : la somme des probabilités OUI + NON descend parfois sous 1, brièvement. La stratégie ne prend que les écarts suffisants (mouvement d'au moins 4 points), sur des cotes entre 5 % et 95 %, et sort vite (12 h au plus, objectif court).",
-      read: "Elle gagne sur les marchés liquides où une cote décroche de 4 points ou plus puis se recolle en quelques heures. Elle s'abstient quand le carnet de l'actif lié est en piège prédateur-proie (intensité élevée), où les cotes deviennent erratiques.",
+      read: "Elle gagne sur les marchés liquides où une cote décroche de 4 points ou plus puis se recolle en quelques heures. Elle s'abstient quand le carnet de l'actif lié est en situation de liquidité fragile (intensité élevée), où les cotes deviennent erratiques.",
       trap: "Un décrochage de 4 points peut être le début d'un vrai changement de probabilité (une nouvelle tombe) : la sortie à 12 h limite la perte, mais l'encaisse." },
     "vault-h3-crowding-calibre": {
       mech: "Vendre les cryptos où la foule est trop acheteuse : un funding élevé, un élan haussier fatigué et une volatilité qui monte signalent un positionnement encombré. Un score linéaire combine ces trois variables ; la stratégie ne prend que des positions vendeuses, et seulement quand la volatilité reste contenue.",
@@ -73,7 +73,7 @@ const LeagueText = (() => {
       case "volatility_regime": return `Porte de volatilité : n'entre que si l'ATR horaire reste sous ${pc(p.max_atr_pct ?? 0.05)} du prix (en points de probabilité pour une cote).`;
       case "hurst_gate": return `Porte de mémoire : exposant de Hurst (128 h) entre ${n2(p.min ?? 0)} et ${n2(p.max ?? 1)} ; sous 0,5, les mouvements ont tendance à s'inverser.`;
       case "entropy_gate": return `Porte d'information : température entre ${n2(p.min_temp ?? 0)} et ${n2(p.max_temp ?? 10)} (flux de nouvelles inhabituel, sans emballement).`;
-      case "trap_veto": return `Veto prédateur-proie : aucune entrée quand le piège de liquidation du carnet dépasse ${n2(p.threshold ?? 0.6)} en valeur absolue.`;
+      case "trap_veto": return `Veto de liquidité : aucune entrée quand le piège de liquidation du carnet dépasse ${n2(p.threshold ?? 0.6)} en valeur absolue.`;
       case "spectral_gate": return `Porte spectrale : aucune entrée quand l'absorption systémique dépasse ${pc(p.max_absorption ?? 0.72, 0)} (tous les actifs bougent ensemble).`;
       case "odds_band": return `Porte de cote : Polymarket seulement entre ${pc(p.min ?? 0.15, 0)} et ${pc(p.max ?? 0.85, 0)} de probabilité ; sans effet sur un perp.`;
       case "levy_leadlag": return `Lead-lag de Lévy : suit le flux de l'actif meneur sur ${p.lookback ?? 72} h, si le score de meneur dépasse ${n2(p.min_score ?? 0.1)}${part}.`;
@@ -117,10 +117,10 @@ const LeagueView = {
     if (!E.length) return [];
     const q = D.lg.d1Queue;
     return [h("div", { class: "kpis" },
-      kpi(["Championnes (D3)", Greek.omega("divisions")], `${n("D3")} / 3`, `stratégies retenues${D.lg.meta?.champions?.length ? " · poids relatifs PSR × régime" : ""}`, n("D3") ? "up" : ""),
-      kpi("Sur vrais prix (D2)", `${n("D2")} / 6`, "réglages gelés, argent fictif"),
-      kpi("Reçues au laboratoire (D1)", String(n("D1Q")), `en attente d'une place${q ? ` · ${q.admitted24h ?? 0} admise(s) sur 24 h` : ""}`),
-      kpi("Éliminées", String(n("OUT")), "récemment ; le reste est au carnet complet"))];
+      kpi(["Retenues (D3)", Greek.omega("divisions")], `${n("D3")} / 3`, `stratégies retenues${D.lg.meta?.champions?.length ? " · poids relatifs PSR × régime" : ""}`, n("D3") ? "up" : ""),
+      kpi("Simulation (D2)", `${n("D2")} / 6`, "réglages gelés, argent fictif"),
+      kpi("Laboratoire (D1)", String(n("D1Q")), `en attente d'une place${q ? ` · admissions sur 24 h : ${q.admitted24h ?? 0}` : ""}`),
+      kpi("Rejets récents", String(n("OUT")), "historique dans le registre"))];
   },
   // badges α / β d'une ligne de stratégie
   badges(e) { return [Greek.alpha(LeagueText.alphaFor(e) || "", {}), Greek.beta(LeagueText.beta(e) || "")].filter(Boolean); },

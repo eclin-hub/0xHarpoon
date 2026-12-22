@@ -291,3 +291,12 @@ test("jeton Non manquant (marché suivi par pm_history, issue Oui seule) : réso
   const many = Array.from({ length: 20 }, (_, i) => "0x" + String(i).padStart(64, "0"));
   assert.equal((await resolvePmTokens(many, {}, { fetchTokens: async () => [{ token: "1", outcome: "Yes" }, { token: "2", outcome: "No" }], max: 15, now: NOW2 })).calls, 15);
 });
+
+test("relevé mal lu (avant correctif du parseur) : lignes écartées de l'affichage et compteur recalculé", () => {
+  const ctx = { globalThis: {} }; vm.createContext(ctx);
+  vm.runInContext(readFileSync(new URL("../../public/chimera_core.js", import.meta.url), "utf8") + "\nglobalThis.ChimeraCore = ChimeraCore;", ctx);
+  const row = (q, kind, T_days) => ({ q, kind, T_days, pPM: 0.1, pHL: 0.2, dP: -0.1, side: "LONG Yes" });
+  const m = ctx.globalThis.ChimeraCore.model({ stats: { signals: 4 }, top: [row("Will NVIDIA (NVDA) hit (LOW) $88 in December?", "touch_up", 9), row("NVIDIA Q4 revenue above $121B?", "above", 64),
+    row("NVIDIA finish week of November 9 above $170?", "above", 322), row("Bitcoin above $80k?", "above", 9)] });
+  assert.equal(m.rows.length, 1); assert.equal(m.dropped, 3); assert.equal(m.stats.signals, 1);
+});

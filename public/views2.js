@@ -9,7 +9,7 @@ App.views.flux = (() => {
     && (!q || [e.name, e.addr, e.coin && coinName(e.coin), e.title, e.outcome].some((x) => x && String(x).toLowerCase().includes(q)));
   return {
     title: () => ["Journal ", h("em", {}, "des flux"), Greek.omega("journal")],
-    sub: "Chaque ouverture, renforcement, réduction ou fermeture de position des baleines suivies, les grosses transactions et les alertes urgentes. L'heure est celle où la collecte a vu le changement, pas celle de l'exécution.",
+    sub: "Chaque ouverture, renforcement, réduction ou fermeture de position des comptes suivis, les grosses transactions et les alertes urgentes. L'heure est celle où la collecte a vu le changement, pas celle de l'exécution.",
     init(box) {
       z.src = h("div", { class: "seg" }); z.min = h("div", { class: "seg" }); z.win = h("div", { class: "seg" }); z.stats = h("div", { class: "fstats" });
       z.assets = h("div", { class: "astrip" }); z.mkts = h("div", { class: "astrip" }); z.list = h("div", { class: "feed flist" }); z.pager = h("div", { class: "pager" }); z.count = h("span", { class: "muted", style: "font-size:.8rem" });
@@ -18,7 +18,7 @@ App.views.flux = (() => {
       z.notif = h("button", { class: "btn", type: "button", onclick: async () => { if (!("Notification" in window)) return; if (!ui.flux.notif) { const p = await Notification.requestPermission(); ui.flux.notif = p === "granted"; } else ui.flux.notif = false; save(); this.btns(); } }, "Notifications");
       z.alerts = h("div", { class: "nlist" });
       box.append(z.stats, panel("Alertes urgentes", { sub: "dépêches et publications marquées urgentes sur 12 h · heure de publication" }, z.alerts),
-        panel("Actifs les plus agités", { sub: "flux net des baleines Hyperliquid · clic pour voir qui est positionné", tools: z.win }, z.assets),
+        panel("Actifs les plus agités", { sub: "flux net des comptes Hyperliquid suivis · clic pour voir qui est positionné", tools: z.win }, z.assets),
         panel("Marchés Polymarket les plus agités", { sub: "clic pour voir qui est positionné" }, z.mkts),
         h("section", { class: "panel" }, h("div", { class: "head" }, h("h2", {}, "Tous les mouvements"), z.count, h("div", { class: "sp toolbar" }, z.sound, z.notif)), h("div", { class: "body" }, h("div", { class: "toolbar", style: "margin-bottom:12px" }, z.search, z.src, z.min), z.list, z.pager)));
     },
@@ -89,17 +89,17 @@ App.views.funding = (() => {
   const z = {};
   return {
     title: () => ["Funding & ", h("em", {}, "open interest")],
-    sub: "Qui paie pour garder sa position, combien d'argent est engagé, et où les baleines sont du même côté que la foule. Un funding extrême avec des baleines du même côté signale un trade encombré.",
-    init(box) { z.sc = h("div", {}); z.tbl = h("div", { class: "scroll limited" }); box.append(panel("Funding contre biais des baleines", { sub: "taille de bulle = open interest · clic pour ouvrir la fiche de l'actif", noteText: "Horizontal : funding annualisé (positif = les longs paient les shorts). Vertical : biais net des comptes de l'échantillon sur l'actif (+100 % = tous long)." }, z.sc), panel("Marchés", { sub: "triés par open interest" }, z.tbl)); },
+    sub: "Coût de portage, open interest et positionnement des grands comptes. Un funding extrême dans le même sens que ces comptes signale un positionnement encombré.",
+    init(box) { z.sc = h("div", {}); z.tbl = h("div", { class: "scroll limited" }); box.append(panel("Funding et positionnement des grands comptes", { sub: "taille de bulle = open interest · clic pour ouvrir la fiche de l'actif", noteText: "Horizontal : funding annualisé (positif = les longs paient les shorts). Vertical : biais net des comptes de l'échantillon sur l'actif (+100 % = tous long)." }, z.sc), panel("Marchés", { sub: "triés par open interest" }, z.tbl)); },
     update(S) {
       const cb = Object.fromEntries(S.hl.coins.map((c) => [c.coin, c])), mk = S.hl.markets.filter((m) => m.oi >= 5e6);
       const pts = S.hl.coins.filter((c) => S.hl.markets.find((m) => m.coin === c.coin) && c.gross >= 1e6).map((c) => { const m = S.hl.markets.find((x) => x.coin === c.coin), sk = (c.longN - c.shortN) / (c.gross || 1), f = fundingAnn(m);
-        return { x: f, y: sk, r: m.oi, label: coinName(c.coin).slice(0, 4), coin: c.coin, tip: [h("b", {}, coinName(c.coin)), `Funding : ${spct(f, 1)}/an`, `Baleines : ${spct(sk)} (${c.nLong} L / ${c.nShort} S)`, `OI : ${usd(m.oi)}`] }; });
-      Ch.scatter(z.sc, pts, { xLabel: "funding annualisé", yLabel: "biais des baleines", xFmt: (v) => spct(v), yFmt: (v) => spct(v), xMax: 0.4, onClick: (p) => Drawer.asset(p.coin) });
+        return { x: f, y: sk, r: m.oi, label: coinName(c.coin).slice(0, 4), coin: c.coin, tip: [h("b", {}, coinName(c.coin)), `Funding : ${spct(f, 1)}/an`, `Grands comptes : ${spct(sk)} (${c.nLong} L / ${c.nShort} S)`, `OI : ${usd(m.oi)}`] }; });
+      Ch.scatter(z.sc, pts, { xLabel: "funding annualisé", yLabel: "positionnement net des grands comptes", xFmt: (v) => spct(v), yFmt: (v) => spct(v), xMax: 0.4, onClick: (p) => Drawer.asset(p.coin) });
       const flag = (m, c) => { const f = fundingAnn(m), sk = c ? (c.longN - c.shortN) / (c.gross || 1) : 0; if (f > 0.25 && sk > 0.3) return ["warn", "longs encombrés"]; if (f < -0.25 && sk < -0.3) return ["warn", "shorts encombrés"]; if (f > 0.25) return ["neutral", "longs paient"]; if (f < -0.25) return ["neutral", "shorts paient"]; return null; };
       z.tbl.replaceChildren(sortableTable("fund", [{ t: "Actif", cell: (m) => h("span", {}, h("b", {}, coinName(m.coin)), h("span", { class: "sub2" }, px(m.mark))) }, { t: "24 h", cls: "r", sort: (m) => m.chg, cell: (m) => h("span", { class: "mono " + cls(m.chg) }, spct(m.chg, 1)) },
         { t: "Funding / an", cls: "r", sort: fundingAnn, cell: (m) => h("span", { class: "mono " + (Math.abs(fundingAnn(m)) > 0.25 ? "warn" : "") }, spct(fundingAnn(m), 1)) }, { t: "Open interest", cls: "r", sort: (m) => m.oi, cell: (m) => h("span", { class: "mono" }, usd(m.oi)) },
-        { t: "Baleines", sort: (m) => (cb[m.coin] ? (cb[m.coin].longN - cb[m.coin].shortN) / (cb[m.coin].gross || 1) : -2), cell: (m) => cb[m.coin] ? bias(cb[m.coin].longN, cb[m.coin].shortN) : h("span", { class: "dim" }, "–") },
+        { t: "Grands comptes", sort: (m) => (cb[m.coin] ? (cb[m.coin].longN - cb[m.coin].shortN) / (cb[m.coin].gross || 1) : -2), cell: (m) => cb[m.coin] ? bias(cb[m.coin].longN, cb[m.coin].shortN) : h("span", { class: "dim" }, "–") },
         { t: "Lecture", cell: (m) => { const f = flag(m, cb[m.coin]); return f ? h("span", { class: "chip " + f[0] }, f[1]) : null; } }], mk, { defaultSort: { k: "Open interest", dir: "desc" } }));
     },
   };
@@ -111,10 +111,10 @@ App.views.histo = (() => {
   const mini = (v) => v == null ? h("span", { class: "dim" }, "–") : h("div", { style: "display:flex;align-items:center;gap:8px" }, h("div", { class: "gauge-mini", style: "position:relative;width:90px;height:8px;background:color-mix(in srgb, var(--fg) 6%, transparent);border-radius:4px" }, h("i", { style: `position:absolute;top:0;bottom:0;border-radius:4px;left:${v >= 0 ? 50 : 50 - Math.abs(v) * 50}%;width:${Math.abs(v) * 50}%;background:${colOf(v)}` })), h("span", { class: "mono " + toneOf(v) }, spct(v)));
   return {
     title: () => ["Historique & ", h("em", {}, "momentum")],
-    sub: "Comment le sentiment évolue dans le temps, et si les meilleurs comptes pensent comme la foule. Un point est enregistré chaque minute et conservé après redémarrage.",
+    sub: "Comment le sentiment évolue dans le temps, et écart entre les 20 premiers comptes et le reste de l'échantillon. Un point est enregistré chaque minute et conservé après redémarrage.",
     init(box) {
       z.range = h("div", { class: "seg" }); z.chips = h("div", { class: "seg" }); z.chart = h("div", {}); z.vs = h("div", { class: "scroll" }); z.info = h("span", { class: "muted" });
-      box.append(h("div", { class: "toolbar" }, z.range, z.chips), panel("Score de sentiment", { sub: "", tools: z.info }, z.chart), panel("Meilleurs comptes contre la foule", { sub: "top 20 par ROI du mois contre les 80 autres" }, z.vs, h("p", { class: "disclaimer", style: "margin:10px 0 0" }, "Un écart marqué est intéressant : quand les meilleurs comptes sont plus baissiers (ou haussiers) que le reste de l'échantillon, c'est un signal de divergence à surveiller.")));
+      box.append(h("div", { class: "toolbar" }, z.range, z.chips), panel("Score de sentiment", { sub: "", tools: z.info }, z.chart), panel("20 premiers comptes et reste de l'échantillon", { sub: "top 20 par ROI du mois contre les 80 autres" }, z.vs, h("p", { class: "disclaimer", style: "margin:10px 0 0" }, "Un écart marqué est intéressant : quand les meilleurs comptes sont plus baissiers (ou haussiers) que le reste de l'échantillon, c'est un signal de divergence à surveiller.")));
     },
     update(S) {
       seg(z.range, [[1, "1 h"], [6, "6 h"], [24, "24 h"], [9999, "Tout"]], ui.histRange, (k) => (ui.histRange = k));

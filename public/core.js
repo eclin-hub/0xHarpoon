@@ -8,14 +8,14 @@ try { const s = JSON.parse(localStorage.getItem("wc-ui2") || "{}"); for (const k
 const save = () => { try { localStorage.setItem("wc-ui2", JSON.stringify({ ...ui, open: [] })); } catch {} };
 
 /* ---------- formats ---------- */
-const usd = (n, d = 1) => usdRaw(n, d).replace(".", ",").replace(/ /g, "\u00a0");
-const usdRaw = (n, d = 1) => { const a = Math.abs(n), s = n < 0 ? "−" : ""; if (a >= 999500 && a < 1e6) return s + "$1.0 M"; return s + "$" + (a >= 1e12 ? (a / 1e12).toFixed(2) + " k Md" : a >= 1e9 ? (a / 1e9).toFixed(d) + " Md" : a >= 1e6 ? (a / 1e6).toFixed(d) + " M" : a >= 1e3 ? (a / 1e3).toFixed(a >= 1e5 ? 0 : d) + " k" : a.toFixed(0)); };
+const usd = (n, d = 1) => usdRaw(n, d).replace(".", ",").replace(/ /g, "\u00a0");   // convention française : 119,5 M$
+const usdRaw = (n, d = 1) => { const a = Math.abs(n), s = n < 0 ? "−" : ""; if (a >= 999500 && a < 1e6) return s + "1.0 M$"; return s + (a >= 1e12 ? (a / 1e12).toFixed(2) + " k Md$" : a >= 1e9 ? (a / 1e9).toFixed(d) + " Md$" : a >= 1e6 ? (a / 1e6).toFixed(d) + " M$" : a >= 1e3 ? (a / 1e3).toFixed(a >= 1e5 ? 0 : d) + " k$" : a.toFixed(0) + " $"); };
 const signed = (n) => (n > 0 ? "+" : "") + usd(n);
 const pct = (x, d = 0) => (x * 100).toFixed(d).replace(".", ",") + " %";
 const spct = (x, d = 0) => (x > 0 ? "+" : x < 0 ? "−" : "") + Math.abs(x * 100).toFixed(d).replace(".", ",") + " %";
 const sh = (a) => a.slice(0, 6) + "…" + a.slice(-4);
 const cls = (n) => (n > 0 ? "up" : n < 0 ? "down" : "muted");
-const px = (v) => (v >= 1000 ? v.toLocaleString("fr-FR", { maximumFractionDigits: 1 }) : v >= 1 ? v.toFixed(3) : String(+v.toPrecision(4)));
+const px = (v) => (v >= 1000 ? v.toLocaleString("fr-FR", { maximumFractionDigits: 1 }) : v >= 1 ? v.toFixed(v >= 100 ? 2 : 3) : String(+v.toPrecision(4))).replace(".", ",");
 const coinName = (c) => c.replace("xyz:", "");
 const ago = (t) => { const s = Math.max(0, Math.round((Date.now() - t) / 1000)); return s < 60 ? s + " s" : s < 3600 ? Math.round(s / 60) + " min" : Math.round(s / 3600) + " h"; };
 const mkLink = (href, text, c) => h("a", { href, target: "_blank", rel: "noopener noreferrer", class: c, onclick: (e) => e.stopPropagation() }, text);
@@ -57,7 +57,7 @@ function empty(msg) { return h("div", { class: "empty" }, msg); }
 // Bandeau du régime macro (regime_agent.mjs, publié dans metrics.json et x_alpha.json) : régime actif, prochain événement
 // critique du calendrier avec compte à rebours, familles de stratégies autorisées et coupées. Une ligne, pas un indicateur.
 const REGIME_TONE = { TREND_RISK_ON: "up", SQUEEZE_CROWDED: "warn", MACRO_EVENT_STRESS: "down", RANGE_COMPRESSION: "cyan", RISK_OFF_CRASH: "down" };
-const REGIME_LBL = { TREND_RISK_ON: "Tendance porteuse", SQUEEZE_CROWDED: "Positions entassées", MACRO_EVENT_STRESS: "Tension avant une annonce", RANGE_COMPRESSION: "Marché calme, sans direction", RISK_OFF_CRASH: "Fuite du risque" };
+const REGIME_LBL = { TREND_RISK_ON: "Risk-on, tendance haussière", SQUEEZE_CROWDED: "Positionnement encombré", MACRO_EVENT_STRESS: "Risque d'événement macro", RANGE_COMPRESSION: "Range, volatilité comprimée", RISK_OFF_CRASH: "Risk-off" };
 const FAMILY_LBL = { trend_breakout: "Tendance", mean_reversion: "Retour à la moyenne", stat_arb_leadlag: "Arbitrage / lead-lag", volatility_squeeze: "Squeeze de volatilité", defensive_hedge: "Couverture" };
 function regimeBand(r) {
   if (!r?.regime) return null;
@@ -108,7 +108,7 @@ function buildSetups(S) {
     const dir = s.score > 0 ? 1 : -1, facts = [], flags = []; let pips = 1;
     if (s.agree === "aligned") { pips++; facts.push("Hyperliquid et Polymarket pointent dans le même sens."); } else if (s.agree === "diverge") flags.push("Hyperliquid et Polymarket divergent.");
     if (s.elite && s.elite.nLong + s.elite.nShort >= 4) {
-      if (Math.sign(s.elite.score) === dir && Math.abs(s.elite.score) >= 0.3) { pips++; facts.push(`Les 20 meilleurs comptes (ROI du mois) suivent : ${spct(s.elite.score)}.`); } else flags.push(`Les meilleurs comptes sont à ${spct(s.elite.score)} : pas de confirmation.`);
+      if (Math.sign(s.elite.score) === dir && Math.abs(s.elite.score) >= 0.3) { pips++; facts.push(`Les 20 premiers comptes (ROI du mois) confirment : ${spct(s.elite.score)}.`); } else flags.push(`Les meilleurs comptes sont à ${spct(s.elite.score)} : pas de confirmation.`);
     }
     if (m) {
       const f = fundingAnn(m);
@@ -154,14 +154,14 @@ const X = () => App.S?.x || {};
    Chaque route reste une section #v-<id> ; sp = espace, arch = sous-onglet rangé dans « Archives & Expérimentations ».
    Les anciennes adresses (#xasset, #news, #calc…) sont redirigées par ALIAS : aucun lien existant ne casse. */
 const SPACES = [
-  { id: "cockpit", t: "Aujourd'hui", k: "1" }, { id: "ligues", t: "Stratégies", k: "2", archT: "Expériences" }, { id: "baleines", t: "Baleines", k: "3" },
+  { id: "cockpit", t: "Synthèse", k: "1" }, { id: "ligues", t: "Stratégies", k: "2", archT: "Travaux exploratoires" }, { id: "baleines", t: "Flux et positions", k: "3" },
   { id: "macro", t: "Macro et marchés", k: "4" }, { id: "portefeuille", t: "Portefeuille", k: "5" },
 ];
 const ROUTES = [
   { id: "cockpit", t: "Vue d'ensemble", sp: "cockpit" }, { id: "dirs", t: "Signaux", sp: "cockpit" }, { id: "sent", t: "Boussole", sp: "cockpit" },
-  { id: "juge", t: "Le juge", sp: "ligues" }, { id: "ligues", t: "Ligues D1 → D3", sp: "ligues" }, { id: "fonds", t: "Fonds Alpha", sp: "ligues" }, { id: "shadowopt", t: "Shadow-Opt", sp: "ligues" }, { id: "zephyr", t: "Zéphyr", sp: "ligues" },
+  { id: "juge", t: "Validation statistique", sp: "ligues" }, { id: "ligues", t: "Ligues D1 → D3", sp: "ligues" }, { id: "fonds", t: "Fonds Alpha", sp: "ligues" }, { id: "shadowopt", t: "Shadow-Opt", sp: "ligues" }, { id: "zephyr", t: "Zéphyr", sp: "ligues" },
   { id: "chimera", t: "Chimera", sp: "ligues", arch: true }, { id: "labo", t: "Labo Alpha", sp: "ligues", arch: true }, { id: "xalpha", t: "X Alpha", sp: "ligues", arch: true },
-  { id: "baleines", t: "Baleines & mouvements", sp: "baleines" }, { id: "flux", t: "Journal des flux", sp: "baleines" },
+  { id: "baleines", t: "Grands comptes et mouvements", sp: "baleines" }, { id: "flux", t: "Journal des flux", sp: "baleines" },
   { id: "hl", t: "Hyperliquid en détail", sp: "baleines", arch: true }, { id: "pm", t: "Polymarket en détail", sp: "baleines", arch: true },
   { id: "macro", t: "Liquidité & Macro", sp: "macro" }, { id: "xasset", t: "Marchés, Funding & Liquidations", sp: "macro" }, { id: "cal", t: "Calendrier & Probabilités", sp: "macro" }, { id: "globe", t: "Géopolitique", sp: "macro" },
   { id: "alloc", t: "Allocation D3", sp: "portefeuille" }, { id: "manuel", t: "Mon Portefeuille", sp: "portefeuille" },
@@ -171,29 +171,29 @@ const ALIAS = { dash: "cockpit", funding: "xasset", histo: "sent", social: "flux
   portefeuille: "alloc", paper: "ligues" };
 // nom en clair, à quoi sert la page, nom interne (celui des fichiers et du code)
 const INFO = {
-  cockpit: ["Vue d'ensemble", "L'essentiel du jour en une minute, puis le cours de l'actif de votre choix avec ce qui l'a fait bouger."],
-  dirs: ["Signaux par actif", "Pour chaque actif, ce qui pousse à la hausse, ce qui pousse à la baisse, et la conclusion."],
-  sent: ["Humeur des baleines", "Les gros comptes parient-ils sur la hausse ou sur la baisse ?", "Boussole"],
-  juge: ["Le juge", "Une stratégie gagne : est-ce du talent ou de la chance ? Cinq contrôles répondent."],
-  ligues: ["Les ligues", "Les stratégies passent un examen au laboratoire, puis jouent en argent fictif sur de vrais prix. Peu survivent.", "Ligues D1 → D3"],
-  fonds: ["Études du Fonds Alpha", "Onze idées tirées de papiers de recherche, rejouées sur la période qui suit leur publication."],
-  shadowopt: ["Réglages à l'essai", "Changer les réglages d'une stratégie l'améliore-t-il vraiment ? Chaque version modifiée court contre l'originale.", "Shadow-Opt"],
-  zephyr: ["Paris météo", "Les cotes sur la température de demain, comparées aux prévisions des grands centres météo.", "Zephyr"],
-  chimera: ["Écarts entre plateformes", "Le même actif, coté à deux endroits : qui bouge en premier, et l'écart se referme-t-il ?", "Chimera"],
-  labo: ["Qui mène, qui suit", "Quels marchés bougent avant les autres, et ce que montrent les carnets d'ordres.", "Labo Alpha"],
-  xalpha: ["Idées trouvées en ligne", "Les stratégies repérées sur X, arXiv, GitHub et les blogs, traduites en règles testables.", "X Alpha"],
-  baleines: ["Classement", "Qui gagne le plus, ce que ces comptes détiennent et ce qu'ils viennent de faire."],
-  flux: ["Journal", "Tous les gros mouvements, du plus récent au plus ancien."],
-  hl: ["Hyperliquid", "Les comptes suivis sur Hyperliquid, avec leurs positions."],
-  pm: ["Polymarket", "Les comptes suivis sur Polymarket, avec leurs paris."],
-  macro: ["Liquidité et taux", "Y a-t-il plus ou moins d'argent disponible, à quel prix, et où sont placés les fonds ?"],
-  xasset: ["Prix et liquidations", "Ce qui monte, ce qui baisse, qui paie pour garder sa position et où un choc forcerait des ventes."],
-  cal: ["Calendrier et probabilités", "Les annonces qui peuvent faire bouger les prix, et ce que les parieurs jugent probable."],
-  globe: ["Géopolitique", "Les conflits, les séismes et l'actualité pays par pays, avec les actifs exposés."],
-  alloc: ["Répartition du capital", "Combien confier à chaque stratégie, et lesquelles gagnent une fois les frais payés.", "Allocation D3"],
-  manuel: ["Mon portefeuille", "Vos propres décisions en argent fictif, comparées aux stratégies automatiques."],
+  cockpit: ["Vue d'ensemble", "Recherche systématique multi-marchés : état des stratégies, positionnement et événements de marché. Capital fictif, aucun ordre réel."],
+  dirs: ["Signaux par actif", "Par actif : facteurs haussiers, facteurs baissiers et signal agrégé."],
+  sent: ["Positionnement des grands comptes", "Exposition nette, acheteuse ou vendeuse, des principaux comptes Hyperliquid et Polymarket.", "Boussole"],
+  juge: ["Validation statistique", "Significativité, tests multiples, alpha, coûts et longueur d'historique : cinq contrôles par stratégie."],
+  ligues: ["Suivi des stratégies", "Du laboratoire synthétique (D1) à la simulation sur prix observés (D2), puis à la sélection (D3). Paramètres gelés, capital fictif.", "Ligues D1 → D3"],
+  fonds: ["Études du Fonds Alpha", "Onze stratégies issues de la littérature académique, testées sur la période postérieure à leur publication."],
+  shadowopt: ["Sensibilité aux paramètres", "Comparaison appariée entre chaque stratégie et sa version reparamétrée, à partir de la même date et du même capital.", "Shadow-Opt"],
+  zephyr: ["Marchés météo", "Prix des contrats de température comparés aux prévisions d'ensemble des centres météorologiques.", "Zephyr"],
+  chimera: ["Écarts entre plateformes", "Écarts de valorisation et relations d'avance-retard entre Polymarket et Hyperliquid.", "Chimera"],
+  labo: ["Lead-lag et microstructure", "Relations d'avance-retard entre actifs et lecture des carnets d'ordres.", "Labo Alpha"],
+  xalpha: ["Veille de recherche", "Stratégies recensées sur arXiv, SSRN, GitHub, X et des blogs, traduites en règles testables.", "X Alpha"],
+  baleines: ["Principaux comptes", "Performance, positions et derniers mouvements des comptes suivis."],
+  flux: ["Journal des flux", "Mouvements significatifs, du plus récent au plus ancien."],
+  hl: ["Hyperliquid", "Comptes suivis sur Hyperliquid et exposition par actif."],
+  pm: ["Polymarket", "Comptes suivis sur Polymarket et exposition par marché."],
+  macro: ["Liquidité et taux", "Conditions de liquidité, courbe des taux, crédit et positionnement CFTC."],
+  xasset: ["Prix et liquidations", "Performance, corrélations, funding, options et niveaux de liquidation."],
+  cal: ["Calendrier et probabilités", "Calendrier macroéconomique et probabilités implicites des marchés prédictifs."],
+  globe: ["Géopolitique", "Foyers de tension, actualité par pays et actifs exposés."],
+  alloc: ["Allocation du capital", "Dimensionnement par stratégie et performance nette de coûts.", "Allocation D3"],
+  manuel: ["Portefeuille discrétionnaire", "Décisions manuelles en capital fictif, comparées aux stratégies systématiques."],
 };
-const EXTRA = [["ledger.html", "Carnet complet"], ["studio.html", "Studio"], ["prop-lab.html", "Prop firms"]];
+const EXTRA = [["ledger.html", "Registre des stratégies"], ["studio.html", "Studio"]];
 const nameOf = (id) => INFO[id]?.[0] || ROUTES.find((r) => r.id === id)?.t || id;
 const spaceOf = (id) => ROUTES.find((r) => r.id === id)?.sp || "cockpit";
 const lastIn = {};   // dernier sous-onglet visité par espace (mémoire de la session, rien n'est persisté)
@@ -251,10 +251,10 @@ function route() {
   $("here").textContent = nameOf(id);
   const v = App.views[id], box = $("v-" + id);
   if (v && !App.inited[id]) {
-    const inf = INFO[id] || [], how = [v.sub, inf[2] ? `Nom interne : ${inf[2]}.` : null].filter(Boolean);
+    const inf = INFO[id] || [], how = [v.sub, inf[2] ? `Nom interne du module : ${inf[2]}.` : null].filter(Boolean);
     box.append(h("div", { class: "pagehead" }, h("h1", { id: "h-" + id, tabindex: "-1" }, nameOf(id), ...v.title().filter((x) => x?.classList?.contains("greek"))), inf[1] ? h("p", {}, inf[1]) : null));
     if (typeof Brief !== "undefined") Brief.mount(id, box);
-    if (how.length) box.append(h("details", { class: "how" }, h("summary", {}, "Comment cette page est faite"), h("p", {}, how.join(" "))));
+    if (how.length) box.append(h("details", { class: "how" }, h("summary", {}, "Méthodologie"), h("p", {}, how.join(" "))));
     v.init(box); App.inited[id] = true;
   }
   if (id === "flux") { App.seenEv = App.S?.events.length ? App.S.events[0].t : Date.now(); badge(0); }

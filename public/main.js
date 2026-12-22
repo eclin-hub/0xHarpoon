@@ -12,7 +12,7 @@ function alerts(S) {
   const big = fresh.filter((e) => (e.src === "hl" ? e.notional >= 1e6 : e.notional >= 25000));
   if (big.length && ui.flux.sound) beep();
   if (big.length && ui.flux.notif && "Notification" in window && Notification.permission === "granted") {
-    const e = big[0]; try { new Notification(e.src === "hl" ? `${e.name || "Baleine"} · ${e.side.toUpperCase()} ${coinName(e.coin)}` : `${e.name || "Baleine"} · ${e.outcome}`, { body: e.src === "hl" ? `${KIND[e.kind]} ${usd(Math.abs(e.delta))}` : `${e.title} (${usd(Math.abs(e.delta))})` }); } catch {}
+    const e = big[0]; try { new Notification(e.src === "hl" ? `${e.name || "Compte"} · ${e.side.toUpperCase()} ${coinName(e.coin)}` : `${e.name || "Compte"} · ${e.outcome}`, { body: e.src === "hl" ? `${KIND[e.kind]} ${usd(Math.abs(e.delta))}` : `${e.title} (${usd(Math.abs(e.delta))})` }); } catch {}
   }
   if (App.cur !== "flux") badge(S.events.filter((e) => e.t > App.seenEv).length);
 }
@@ -28,8 +28,10 @@ function tick() {
   if (App.PAGES && typeof Live !== "undefined" && Live.state.posAt) { $("liveTxt").textContent = App.liveOk ? "direct" : "direct interrompu"; $("dot").classList.toggle("on", !!App.liveOk); }
   else $("liveTxt").textContent = App.SNAP ? (App.PAGES ? "en ligne" : "instantané") : "en direct";   // l'âge des données est affiché une seule fois, sous « Actualiser »
   const age = Math.round((Date.now() - S.updatedAt) / 1000), a = $("refreshAge");
-  const last = Math.max(App.checkedAt || 0, typeof Live !== "undefined" ? Live.state.posAt || 0 : 0, typeof Live !== "undefined" ? Live.state.mkAt || 0 : 0);
-  a.textContent = App.PAGES ? "actualisé il y a " + ago(last || S.updatedAt) : (App.SNAP ? "données d'il y a " : "mis à jour il y a ") + ago(S.updatedAt); a.classList.toggle("stale", App.PAGES ? Date.now() - (last || 0) > 180e3 : age > (App.SNAP ? 900 : 120));
+  const stamp = new Date(S.updatedAt), known = Number.isFinite(stamp.getTime()) && S.updatedAt != null;
+  a.textContent = known ? (App.PAGES ? "Analyses · " + stamp.toLocaleString("fr-FR",{day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit",timeZone:"UTC"}) + " UTC" : "Données · " + ago(S.updatedAt)) : "Horodatage indisponible";
+  a.title = known ? stamp.toISOString() : "";
+  a.classList.toggle("stale", !known || age > (App.PAGES ? 7200 : App.SNAP ? 900 : 120));
   if (App.PAGES && typeof Live !== "undefined") { const L = Live.state; $("ages").replaceChildren(...[["Prix (direct)", L.mkAt], ["Positions HL (direct)", L.posAt], ["Analyses GitHub", S.updatedAt], ["Dernière vérification", App.checkedAt]].filter((x) => x[1]).map(([l, t]) => h("div", {}, l + " : ", h("span", { class: "mono" }, ago(t))))); return; }
   $("ages").replaceChildren(...(App.SNAP ? [] : [["Positions HL", S.hl.posAt], ["Prix & funding", S.hl.mkAt], ["Polymarket", S.pm.posAt]].filter((x) => x[1]).map(([l, t]) => h("div", {}, l + " : ", h("span", { class: "mono" }, ago(t))))));
 }
@@ -92,12 +94,12 @@ App.requestRefresh = async () => {
 };
 
 // pages intégrées sous un intertitre (les anciennes adresses restent valides : ALIAS dans core.js)
-fold("cockpit", "dash", "Lecture des baleines", "Ce que font les comptes suivis en ce moment : jauge, lecture du moment et indice sur 24 h.");
-fold("dirs", "edge", ["Signaux d'edge", Greek.omega("edge")], "Les écarts de prix, de funding et de positionnement qui ont, par le passé, précédé un mouvement.");
-fold("sent", "histo", "Évolution et meilleurs comptes", "Le score dans le temps, et l'avis des 20 meilleurs comptes face aux autres.");
-fold("xasset", "funding", ["Funding et open interest", Greek.row(["Funding", "funding"], ["Open interest", "oi"])], "Qui paie pour garder sa position, et où les baleines sont du même côté que la foule.");
+fold("cockpit", "dash", "Positionnement des grands comptes", "Exposition actuelle des comptes suivis et évolution de l'indice sur 24 h.");
+fold("dirs", "edge", ["Anomalies de marché", Greek.omega("edge")], "Écarts de prix, de funding et de positionnement signalés pour analyse.");
+fold("sent", "histo", "Évolution et meilleurs comptes", "Historique du score et comparaison des 20 premiers comptes au reste de l'échantillon.");
+fold("xasset", "funding", ["Funding et open interest", Greek.row(["Funding", "funding"], ["Open interest", "oi"])], "Coût de portage des positions et comparaison du positionnement des grands comptes à celui du marché.");
 fold("xasset", "opts", ["Options (BTC et ETH)", Greek.row(["Max pain", "maxpain"], ["Put / call", "pcr"], ["DVOL", "dvol"], ["GEX", "gex"])], "Max pain, ratio put / call et volatilité implicite de Deribit, pour les deux seuls actifs dont le carnet d'options est relevé.");
-fold("xasset", "liq", ["Murs de liquidation", Greek.omega("liqwall")], "Où se trouvent les positions à effet de levier qui seraient liquidées si le prix y allait.");
+fold("xasset", "liq", ["Murs de liquidation", Greek.omega("liqwall")], "Niveaux de prix auxquels les positions à effet de levier seraient liquidées.");
 fold("cal", "odds", ["Probabilités des marchés prédictifs", Greek.omega("odds")], "La probabilité implicite que l'argent réel donne aux événements politiques, économiques et géopolitiques.");
 fold("ligues", "sonar", ["Audit d'échelles · SONAR v2", Greek.row(["Inclusion", "sonar_pairs"], ["Kou-Wang", "sonar_kou"], ["OU-Kalman · NIS", "sonar_kalman"])], "Familles multi-barrières actives de Polymarket (spread ≤ 0,04) : potentiel H = −ln q des barreaux face à l'enveloppe de Kou-Wang, paires dominées sans modèle et lecture du barreau externe. Lecture seule, aucun ordre.");
 fold("ligues", "capacity", ["Frontière de capacité (hors top 5)", Greek.row(["Impact √", "capacity_frontier"], ["Saut ex-ante", "jump_regime"], ["Hamilton", "hamilton_regime"], ["N_eff · CGM", "cluster_inference"])], "Perps crypto Hyperliquid classés après les cinq premiers volumes, assez profonds pour un ticket de 1 000 € : coût aller-retour (frais, spread, impact en racine carrée), saut horaire du centile 99 et ratio net ajusté des sauts. Lecture seule, aucun ordre.");

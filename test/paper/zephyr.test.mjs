@@ -357,7 +357,7 @@ function loadCore() {
   vm.runInContext(readFileSync(new URL("../../public/zephyr_core.js", import.meta.url), "utf8") + "\nglobalThis.ZephyrCore = ZephyrCore;", ctx);
   return ctx.globalThis.ZephyrCore;
 }
-test("onglet Zephyr : repli gracieux, sélecteur 1 000 $ Réel / 10 000 $ Paper, enregistré et publié", () => {
+test("onglet Zephyr : repli gracieux, sélecteur 1 000 $ / 10 000 $, enregistré et publié", () => {
   const C = loadCore();
   for (const d of [null, undefined, {}, "x", { markets: "?" }]) { const m = C.model(d); assert.equal(m.empty, true); assert.deepEqual([m.markets.length, m.signals.length, m.league.length], [0, 0, 0]); }
   const data = { at: "2026-12-03T12:00:00Z", markets: [{ key: "london|2026-12-04", city: "london", cityName: "London", name: "London City Airport", icao: "EGLC", date: "2026-12-04", unit: "C", tradable: true, leadDays: 1.1,
@@ -369,7 +369,7 @@ test("onglet Zephyr : repli gracieux, sélecteur 1 000 $ Réel / 10 000 $ Paper,
   assert.equal(real.signals[0].ticket, "15,00 $"); assert.equal(paper.signals[0].ticket, "54,90 $");
   assert.equal(real.signals[0].bet, "NON « 10°C »"); assert.equal(real.signals[0].edge, "+13,9 pts"); assert.equal(real.signals[0].where, "London · ven. 04/12");
   assert.equal(real.markets[0].ensemble, "10,9 °C"); assert.equal(real.markets[0].consensus, "11,8 °C"); assert.equal(real.markets[0].bins[0].edgeTone, "down");
-  assert.equal(real.league[0].division, "D2 · live"); assert.equal(real.scaleLabel, "1 000 $ Réel"); assert.equal(paper.scaleLabel, "10 000 $ Paper");
+  assert.equal(real.league[0].division, "D2 · live"); assert.equal(real.scaleLabel, "1 000 $"); assert.equal(paper.scaleLabel, "10 000 $");
   assert.equal(real.league[0].telemetry, null);                                                                // pas encore de télémétrie : rien d'affiché
   const tl = C.model({ ...data, league: [{ ...data.league[0], telemetry: { since: "2026-12-11T20:00:00Z", cycles: 3, rejects: { edge_insuffisant: 1200, spread_trop_large: 0, profondeur_L2: 45, hors_univers: 12, autre: 0 },
     last: { edge_insuffisant: 20 }, sample: { trades: 12, target: 30 } } }, { ...data.league[0], id: "z-out", division: "OUT", telemetry: { rejects: {} } }] }, "paper").league;

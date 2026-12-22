@@ -58,7 +58,7 @@ test("Cockpit : frise narrative à 6 actifs et 4 fenêtres, trois calques de cat
   assert.match(ck, /candleSnapshot/);
   for (const c of ["xyz:GOLD", "xyz:CL", "xyz:SP500", "xyz:NVDA"]) assert.ok(ck.includes(`"${c}"`), c);
   assert.match(ck, /\[30, "30 j"\]/); assert.match(ck, /h\("select"/);
-  for (const l of ["News & Rumeurs", "Baleines & Flux", "Macro & CFTC"]) assert.ok(ck.includes(l), l);
+  for (const l of ["Actualités", "Grands comptes & flux", "Macro & CFTC"]) assert.ok(ck.includes(l), l);
   assert.doesNotMatch(ck, /d3Trades|Trades D3/); assert.match(ck, /S\.catalysts/);
   assert.match(main, /fold\("cockpit", "dash"/);
 });
@@ -95,7 +95,7 @@ test("pages fusionnées : Liquidité & Macro (courbe, CFTC et taux sur un écran
   const core = rd("public/core.js"), main = rd("public/main.js"), v4 = rd("public/views4.js"), bal = rd("public/baleines.js"), idx = rd("public/index.html"), snap = rd("scripts/snapshot.mjs");
   assert.doesNotMatch(main, /fold\("macro", "cot"/); assert.doesNotMatch(v4, /App\.views\.cot\b/);
   for (const k of ["Lecture croisée", "Courbe et taux clés", "Positionnement des fonds (CFTC)", "Moteurs de la liquidité nette"]) assert.ok(v4.includes(k), k);
-  assert.match(core, /\{ id: "baleines", t: "Baleines & mouvements", sp: "baleines" \}/); assert.match(core, /\{ id: "hl", [^}]*arch: true \}/);
+  assert.match(core, /\{ id: "baleines", t: "Grands comptes et mouvements", sp: "baleines" \}/); assert.match(core, /\{ id: "hl", [^}]*arch: true \}/);
   assert.match(bal, /Classement smart money/); assert.match(bal, /Fil des mouvements/); assert.match(bal, /onchain/);
   assert.match(idx, /cockpit\.js[\s\S]*baleines\.js[\s\S]*main\.js/); assert.match(snap, /"cockpit\.js", "baleines\.js"/);
 });
@@ -136,7 +136,7 @@ test("lot 1 : config du livre retiré et fichiers historiques encore lisibles (M
   assert.equal(CONFIG.mainBook.enabled, false); assert.equal(CONFIG.mainBook.retiredAt, "2026-12-11");
   for (const f of ["portfolio_state.json", "equity_curve.jsonl", "trades_history.jsonl", "model_votes.jsonl", "metrics.json"]) assert.ok(PUBLIC_PAPER_FILES.includes(f), f);
   // libellés sans partage LLM / D3 (leagues.meta sans llm ni d3)
-  assert.match(rd("public/views6.js"), /champions seuls \(livre LLM retiré\)/);
+  assert.match(rd("public/views6.js"), /stratégies D3 seules \(livre LLM retiré\)/);
 });
 
 test("lot 3.1 : la frise publie les catalyseurs regroupés et liste les sources agrégées au clic", () => {

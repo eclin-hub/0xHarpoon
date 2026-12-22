@@ -8,7 +8,7 @@ App.views.dash = (() => {
   const z = {};
   return {
     title: () => ["Vue ", h("em", {}, "d'ensemble")],
-    sub: "Où sont positionnées les baleines en ce moment, en une lecture.",
+    sub: "Positionnement agrégé des comptes suivis.",
     init(box) {
       z.gauge = h("div", { class: "gauge-box" }); z.read = h("div", { class: "read" }); z.kpis = h("div", { class: "kpis" });
       z.line = h("div", {});
@@ -23,7 +23,7 @@ App.views.dash = (() => {
       const strongest = S.sentiment[0], aligned = S.sentiment.filter((s) => s.agree === "aligned" && Math.abs(s.score) >= 0.4);
       z.read.replaceChildren(
         h("div", { class: "muted", style: "font-size:.72rem" }, "Lecture du moment"),
-        h("h2", {}, "Les baleines sont " + ({ "Très haussier": "très haussières", Haussier: "haussières", Neutre: "partagées", Baissier: "baissières", "Très baissier": "très baissières" })[label(g)]),
+        h("h2", {}, "Positionnement net " + ({ "Très haussier": "très acheteur", Haussier: "acheteur", Neutre: "neutre", Baissier: "vendeur", "Très baissier": "très vendeur" })[label(g)]),
         h("p", {}, strongest ? `Conviction maximale sur ${strongest.name} : ${label(strongest.score).toLowerCase()} (${spct(strongest.score)}). ` : "", aligned.length ? `${aligned.length} actif${aligned.length > 1 ? "s" : ""} confirmé${aligned.length > 1 ? "s" : ""} par Hyperliquid et Polymarket.` : "Aucun actif confirmé par les deux plateformes."),
         h("div", { class: "chips" }, prev ? h("span", { class: "chip " + (g - prev.g > 0.03 ? "up" : g - prev.g < -0.03 ? "down" : "neutral") }, "1 h : " + (g - prev.g > 0 ? "+" : "") + ((g - prev.g) * 100).toFixed(0) + " pts") : null, reg ? h("a", { class: "chip " + (reg.score >= 0.25 ? "up" : reg.score <= -0.25 ? "down" : "neutral"), href: "#macro" }, "Macro : " + reg.label.toLowerCase()) : null,
           nextEv ? h("a", { class: "chip warn", href: "#cal" }, "À venir : " + nextEv.cur + " " + nextEv.title) : null));
@@ -113,8 +113,8 @@ App.views.pm = (() => {
     init(box) {
       z.cat = h("div", { class: "seg" }); z.per = h("div", { class: "seg" }); z.top = h("div", { class: "scroll limited" }); z.mkt = h("div", { class: "seg" }); z.crowd = h("div", { class: "scroll limited" });
       z.donut = h("div", { style: "display:flex;gap:22px;align-items:center;flex-wrap:wrap" }); z.cohort = h("div", { class: "scroll limited" });
-      box.append(h("div", { class: "grid g2" }, panel("Plus gros PnL en $", { tools: h("div", { class: "toolbar" }, z.cat, z.per) }, z.top), panel("Où est l'argent des baleines", { sub: "exposition par catégorie" }, z.donut)),
-        panel("Marchés où les baleines se concentrent", { sub: "au moins 3 baleines", tools: z.mkt }, z.crowd, h("p", { class: "disclaimer", style: "margin:10px 0 0" }, "Les positions quasi résolues (prix au-dessus de 97 % ou sous 3 %) sont ignorées. Catégories déduites des titres.")),
+      box.append(h("div", { class: "grid g2" }, panel("Plus gros PnL en $", { tools: h("div", { class: "toolbar" }, z.cat, z.per) }, z.top), panel("Exposition des comptes suivis", { sub: "exposition par catégorie" }, z.donut)),
+        panel("Concentration par marché", { sub: "au moins 3 comptes", tools: z.mkt }, z.crowd, h("p", { class: "disclaimer", style: "margin:10px 0 0" }, "Les positions quasi résolues (prix au-dessus de 97 % ou sous 3 %) sont ignorées. Catégories déduites des titres.")),
         panel("Échantillon suivi", { sub: "top 35 du mois dans chaque catégorie" }, z.cohort));
     },
     update(S) {
@@ -131,9 +131,9 @@ App.views.pm = (() => {
       seg(z.mkt, MKT_CATS, ui.pmMktCat, (k) => (ui.pmMktCat = k));
       const crowd = (pm.crowded || []).filter((m) => ui.pmMktCat === "all" || m.category === ui.pmMktCat);
       z.crowd.replaceChildren(crowd.length ? sortableTable("pmcr", [{ t: "Marché", cell: (m) => h("span", {}, mkLink("https://polymarket.com/event/" + m.slug, m.title), " ", h("span", { class: "chip neutral" }, m.category)) },
-        { t: "Baleines", cls: "r", sort: (m) => m.whales, cell: (m) => h("span", { class: "mono" }, m.whales) },
-        { t: "Côté majoritaire", sort: (m) => m.topShare, cell: (m) => h("span", {}, h("span", { class: "chip " + (/^(yes|up|over)/i.test(m.top) ? "up" : /^(no|down|under)/i.test(m.top) ? "down" : "neutral") }, m.top), " ", h("span", { class: "mono" }, pct(m.topShare) + " des paris")) },
-        { t: "Total", cls: "r", sort: (m) => m.total, cell: (m) => h("span", { class: "mono" }, usd(m.total)) }], crowd, { defaultSort: { k: "Total", dir: "desc" } }) : empty("Aucun marché ne rassemble assez de baleines dans cette catégorie."));
+        { t: "Comptes", cls: "r", sort: (m) => m.whales, cell: (m) => h("span", { class: "mono" }, m.whales) },
+        { t: "Côté majoritaire", sort: (m) => m.topShare, cell: (m) => h("span", {}, h("span", { class: "chip " + (/^(yes|up|over)/i.test(m.top) ? "up" : /^(no|down|under)/i.test(m.top) ? "down" : "neutral") }, m.top), " ", h("span", { class: "mono" }, pct(m.topShare) + " des positions")) },
+        { t: "Total", cls: "r", sort: (m) => m.total, cell: (m) => h("span", { class: "mono" }, usd(m.total)) }], crowd, { defaultSort: { k: "Total", dir: "desc" } }) : empty("Aucun marché ne rassemble assez de comptes suivis dans cette catégorie."));
       z.cohort.replaceChildren(sortableTable("pmco", [{ t: "Compte", cell: (w) => who(w, pmLink) }, { t: "Catégories", cell: (w) => h("div", { class: "chips" }, w.cats.map((c) => h("span", { class: "chip neutral" }, c))) },
         { t: "PnL mois", cls: "r", sort: (w) => w.pnlMonth, cell: (w) => h("span", { class: "mono " + cls(w.pnlMonth) }, signed(w.pnlMonth)) }, { t: "Exposition", cls: "r", sort: (w) => w.total, cell: (w) => h("span", { class: "mono" }, usd(w.total)) },
         { t: "Positions actives", cls: "r", sort: (w) => w.nActive ?? w.nPositions, cell: (w) => { const act = w.nActive ?? w.nPositions, dust = w.nPositions - act; return h("span", { class: "mono", title: dust ? `${dust} positions sans valeur (paris perdus pas encore soldés)` : "" }, act, dust ? h("span", { class: "dim" }, " +" + dust) : null, w.error ? h("span", { class: "chip warn", style: "margin-left:6px" }, "relevé en attente") : w.stale ? h("span", { class: "chip neutral", style: "margin-left:6px" }, "dernier relevé") : null); } }], pm.whales,
@@ -146,7 +146,7 @@ App.views.pm = (() => {
 App.views.sent = (() => {
   const z = {};
   return {
-    title: () => ["Boussole ", h("em", {}, "des baleines"), Greek.omega("gindex")],
+    title: () => ["Positionnement ", h("em", {}, "des grands comptes"), Greek.omega("gindex")],
     sub: "Pour chaque actif présent sur les deux plateformes : qui est long, qui est short, qui parie à la hausse ou à la baisse, et si les deux sources racontent la même histoire.",
     init(box) {
       z.grp = h("div", { class: "seg" }); z.cards = h("div", { style: "display:flex;flex-direction:column;gap:12px" });

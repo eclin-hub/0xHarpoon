@@ -35,7 +35,7 @@ App.views.globe = (() => {
       h("p", { class: "muted", style: "margin:0 0 12px" }, c.note),
       sides.length ? h("div", { class: "sides" }, sides.map((sd, i) => h("div", { class: "sidebox", style: `--c:${SIDE_COL[i]}` }, h("b", {}, sd.name), h("div", { class: "chips" }, sd.iso.map((iso) => cchip(iso))), sd.support.length ? [h("div", { class: "dim", style: "font-size:.72rem;margin-top:6px" }, "Soutiens"), h("div", { class: "chips" }, sd.support.map((iso) => cchip(iso)))] : h("div", { class: "dim", style: "font-size:.72rem;margin-top:6px" }, "Pas de soutien extérieur majeur déclaré")))) : h("div", { class: "chips", style: "margin-bottom:14px" }, c.iso.map((iso) => cchip(iso))),
       h("h3", { style: "margin:14px 0 8px" }, "Dernières infos"), c.news?.length ? h("div", { class: "nlist" }, c.news.map((n) => newsRow(n))) : h("div", { class: "muted" }, "Pas d'info récente."),
-      h("h3", { style: "margin:16px 0 8px" }, "Ce que parient les marchés"), oddsList([...new Map(c.iso.flatMap(relatedOdds).map((e) => [e.id, e])).values()].slice(0, 6)));
+      h("h3", { style: "margin:16px 0 8px" }, "Probabilités de marché"), oddsList([...new Map(c.iso.flatMap(relatedOdds).map((e) => [e.id, e])).values()].slice(0, 6)));
   }
   function openCountry(iso) { const f = g?.select(iso) || { iso2: iso, nameFr: nameOf(iso) }; if (!g?.world()?.byIso[iso]) { const p = g?.pt(iso); if (p) g.flyTo(p[0], p[1], 2); } showCountry(f); }
   function showCountry(f) {
@@ -54,7 +54,7 @@ App.views.globe = (() => {
       geo && (geo.allies.length || geo.rivals.length) ? h("div", { class: "rel" }, geo.allies.length ? h("div", {}, h("div", { class: "dim lbl" }, "Alliés et partenaires proches"), h("div", { class: "chips" }, geo.allies.map((a) => cchip(a, "up")))) : null, geo.rivals.length ? h("div", {}, h("div", { class: "dim lbl" }, "Rivaux et adversaires"), h("div", { class: "chips" }, geo.rivals.map((r) => cchip(r, "down")))) : null) : !geo ? h("p", { class: "dim", style: "font-size:.8rem" }, "Pas de fiche géopolitique détaillée pour ce pays.") : null,
       wb ? h("div", { class: "kpis", style: "grid-template-columns:repeat(2,1fr);gap:8px;margin:12px 0" }, stat("PIB", wb.gdp, (v) => usd(v)), stat("Croissance", wb.gdpGrowth, (v) => spct(v / 100, 1)), stat("Inflation", wb.inflation, (v) => v.toFixed(1) + " %"), stat("Chômage", wb.unemployment, (v) => v.toFixed(1) + " %"), stat("Dette publique", wb.debt, (v) => v.toFixed(0) + " % du PIB")) : null,
       confl.length ? h("div", { style: "margin-bottom:12px" }, h("h3", { style: "margin-bottom:8px" }, "Foyers de tension liés"), h("div", { class: "chips" }, confl.map((c) => h("button", { class: "btn hot", type: "button", onclick: () => { g?.selectPoint(c); showConflict(c); } }, c.name)))) : null,
-      h("h3", { style: "margin-bottom:8px" }, "Dernières infos"), newsBox, h("h3", { style: "margin:16px 0 8px" }, "Ce que parient les marchés"), oddsList(relatedOdds(iso)));
+      h("h3", { style: "margin-bottom:8px" }, "Dernières infos"), newsBox, h("h3", { style: "margin:16px 0 8px" }, "Probabilités de marché"), oddsList(relatedOdds(iso)));
   }
   function showBloc(id) {
     const b = GEO.BLOCS.find((x) => x.id === id); if (!b) return; sel = { type: "bloc", id }; g?.overlay({ rel: null, arcs: [] }); g?.clearSel();
@@ -64,7 +64,7 @@ App.views.globe = (() => {
   }
   return {
     title: () => ["Géopolitique", Greek.omega("globe")],
-    sub: "Foyers de tension, camps et soutiens, blocs et alliances, rôle économique de chaque pays. Cliquez un pays pour voir ses alliés et rivaux (liens verts et roses), son poids économique, son actualité et ce que parient les marchés.",
+    sub: "Foyers de tension, camps et soutiens, blocs et alliances, rôle économique de chaque pays. Cliquez un pays pour voir ses alliés et rivaux (liens verts et roses), son poids économique, son actualité et les probabilités de marché.",
     init(box) {
       z.globe = h("div", { class: "globe-host" }); z.side = h("div", { class: "globe-side" }); z.blocs = h("div", { class: "seg blocseg" }); z.cards = h("div", { class: "bloccards" });
       const lay = (k, lab) => h("button", { class: "btn on", type: "button", onclick: (e) => { const on = !e.currentTarget.classList.contains("on"); e.currentTarget.classList.toggle("on", on); g?.layers({ [k]: on }); } }, lab);

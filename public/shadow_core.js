@@ -29,7 +29,7 @@ const ShadowCore = (() => {
     const n = Math.min(b?.trades ?? 0, o?.trades ?? 0);
     if (n < 5) return { text: `trop tôt (${n} trade${n > 1 ? "s" : ""} au moins d'un côté)`, tone: "neutral" };
     const up = (pr?.dReturn ?? 0) > 0 && (pr?.dPF ?? 0) > 0, down = (pr?.dReturn ?? 0) < 0 && (pr?.dPF ?? 0) < 0;
-    return up ? { text: "challenger devant", tone: "up" } : down ? { text: "jumeau devant", tone: "down" } : { text: "partagé", tone: "warn" };
+    return up ? { text: "challenger devant", tone: "up" } : down ? { text: "référence devant", tone: "down" } : { text: "équivalent", tone: "warn" };
   }
   function pairsModel(data, { now = Date.now() } = {}) {
     const P = Array.isArray(data?.pairs) ? data.pairs : [];
@@ -44,7 +44,7 @@ const ShadowCore = (() => {
         status: p.status === "live" ? "en cours" : `gelée${p.frozenReason ? ` · ${p.frozenReason}` : ""}`, source: src.label, sourceTone: src.tone,
         t0: day(p.t0), hours, diff: diffText(p.diff, p.base?.blueprint), selection: sel, base: arm(b), opt: arm(o),
         delta: { pf: sgn(pr.dPF), pfTone: num(pr.dPF) == null ? "" : pr.dPF >= 0 ? "up" : "down", ret: pts(pr.dReturn, 2), retTone: num(pr.dReturn) == null ? "" : pr.dReturn >= 0 ? "up" : "down",
-          dd: pts(pr.dMaxDD), ddTone: num(pr.dMaxDD) == null ? "" : pr.dMaxDD <= 0 ? "up" : "down", corr: fr(pr.corr), corrTitle: num(pr.corr) == null ? "corrélation : moins de 10 heures communes" : "corrélation des rendements horaires jumeau / challenger" },
+          dd: pts(pr.dMaxDD), ddTone: num(pr.dMaxDD) == null ? "" : pr.dMaxDD <= 0 ? "up" : "down", corr: fr(pr.corr), corrTitle: num(pr.corr) == null ? "corrélation : moins de 10 heures communes" : "corrélation des rendements horaires référence / challenger" },
         verdict: verdict(pr, b, o), curves: { base: thin(p.base?.book?.curve), opt: thin(p.opt?.book?.curve) } };
     }).sort((x, y) => (y.live - x.live) || (y.division === "D3") - (x.division === "D3") || (x.source === "témoin") - (y.source === "témoin"));
     const live = rows.filter((r) => r.live);

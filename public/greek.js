@@ -5,7 +5,7 @@
    ailleurs, à Échap et à chaque changement d'onglet (route() appelle Greek.close()). Rien n'est mémorisé : toutes les bulles sont
    fermées à l'ouverture de la page. Textes Ω et α : greek_text.js (GreekText) ; β est construit par la vue à partir du Blueprint. */
 const Greek = (() => {
-  const SYM = { omega: "Ω", alpha: "α", beta: "β" }, KIND = { omega: "Indicateur", alpha: "Intention", beta: "Paramètres" };
+  const SYM = { omega: "i", alpha: "α", beta: "β" }, KIND = { omega: "Indicateur", alpha: "Intention", beta: "Paramètres" };
   let pop = null, owner = null;
   function close() { if (!pop) return; pop.remove(); pop = null; if (owner) { owner.setAttribute("aria-expanded", "false"); owner.classList.remove("on"); } owner = null; }
   function place(btn) {

@@ -3,13 +3,20 @@
 const Ch = (() => {
   const NS = "http://www.w3.org/2000/svg";
   const SVG_TAGS = new Set(["svg", "g", "path", "line", "rect", "circle", "text", "defs", "linearGradient", "stop", "filter", "feGaussianBlur", "feMerge", "feMergeNode", "title", "polyline", "clipPath"]);
+  // convention unique : virgule décimale et signe moins typographique. Ne touche que les nombres isolés ou suivis d'une unité française (espace puis %, pt…).
+  const UNIT = "(?=[ \\u00a0](?:%|pts?\\b|pb\\b|<|M\\$|Md\\$|k\\$|\\$)|×)";
+  const DEC = new RegExp("(\\d)\\.(\\d+)" + UNIT, "g"), NEG = new RegExp("(^|[ (:·\\u00a0])-(?=\\d)", "g");
+  // « Gen-4 vacciné » est un nom interne du générateur : affiché comme variante.
+  const numFr = (x) => numFr0(x.replace(/Gen-(\d+) vacciné/g, "variante G$1").replace(/(\bPF )(\d+)\.(\d)/g, "$1$2,$3"));
+  const LAB = /^((?:[A-Za-z:]+|prévu|préc\.|↑|↓) )?([+−-]?\d+)\.(\d+)(%?)$/;   // « BTC -0.21 », « prévu 0.2% »
+  const numFr0 = (s) => LAB.test(s) ? s.replace(LAB, "$1$2,$3$4").replace(/%$/, "\u00a0%").replace(/(^| )-/, "$1−") : (/^[+−-]?\d+(?:\.\d+)?$/.test(s) ? s.replace(".", ",").replace(/^-/, "−") : /\d/.test(s) ? s.replace(DEC, "$1,$2").replace(NEG, "$1−") : s);
   function el(tag, attrs, ...kids) {
     const e = SVG_TAGS.has(tag) ? document.createElementNS(NS, tag) : document.createElement(tag);
     for (const [k, v] of Object.entries(attrs || {})) {
       if (v == null || v === false) continue;
       if (k.startsWith("on")) e.addEventListener(k.slice(2), v); else if (k === "class") e.setAttribute("class", v); else e.setAttribute(k, v === true ? "" : v);
     }
-    for (const k of kids.flat(Infinity)) if (k != null && k !== false) e.append(k.nodeType ? k : document.createTextNode(String(k)));
+    for (const k of kids.flat(Infinity)) if (k != null && k !== false) e.append(k.nodeType ? k : document.createTextNode(numFr(String(k))));
     return e;
   }
   const C = { up: "var(--mint)", down: "var(--rose)", cyan: "var(--cyan)", violet: "var(--violet)", amber: "var(--amber)", dim: "var(--dim)", muted: "var(--muted)" };
@@ -147,7 +154,7 @@ const Ch = (() => {
     for (const v of [-1, -0.5, 0.5, 1]) svg.append(el("text", { x: m.l - 6, y: Y(v) + 3, "text-anchor": "end" }, yFmt(v)));
     for (const f of [-1, -0.5, 0.5, 1]) svg.append(el("text", { x: X(xm * f), y: H - 22, "text-anchor": "middle" }, xFmt(xm * f)));
     svg.append(el("text", { x: W / 2, y: H - 4, "text-anchor": "middle" }, xLabel), el("text", { x: m.l + 6, y: m.t + 10, "text-anchor": "start" }, "↑ " + yLabel));
-    svg.append(el("text", { x: W - m.r - 4, y: m.t + 12, "text-anchor": "end", style: "fill:var(--amber)" }, "foule long des deux côtés"), el("text", { x: m.l + 4, y: H - m.b - 6, "text-anchor": "start", style: "fill:var(--amber)" }, "foule short des deux côtés"));
+    svg.append(el("text", { x: W - m.r - 4, y: m.t + 12, "text-anchor": "end", style: "fill:var(--amber)" }, "acheteurs des deux côtés"), el("text", { x: m.l + 4, y: H - m.b - 6, "text-anchor": "start", style: "fill:var(--amber)" }, "vendeurs des deux côtés"));
     for (const p of pts) {
       const cx = X(Math.max(-xm, Math.min(xm, p.x))), cy = Y(p.y), r = 5 + Math.sqrt(p.r / rmax) * 14, col = p.y >= 0.2 ? C.up : p.y <= -0.2 ? C.down : C.muted;
       const c = el("circle", { cx, cy, r, fill: col, opacity: 0.55, stroke: col, "stroke-width": 1.5, style: "cursor:pointer; transition: opacity .15s" });

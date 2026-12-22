@@ -115,7 +115,7 @@ test("panneau Orpheus : repli gracieux et rendu (bugs, foule, acoustique)", () =
     hypnosis: { BTC: { state: "CROWD_HYPNOSIS", posts: 30, hhiRatio: 3.12, lzwDrop: 0.41, top: [["moon", 30]] }, ETH: { state: "LUCID", posts: 40, hhiRatio: 0.9, lzwDrop: -0.05, top: [] } },
     acoustic: { ETH: { spatial: { purity: 0.2, period: null }, mechanical: false }, BTC: { spatial: { purity: 0.81, period: 4 }, mechanical: true } } }));
   assert.equal(m.bugs[0].type, "Inversion de strike"); assert.equal(m.bugs[0].gap, "5,0 pts"); assert.equal(m.bugs[0].cost, "0,950");
-  assert.equal(m.crowd[0].state, "Hypnose"); assert.equal(m.crowd[0].lzw, "−41 %"); assert.equal(m.hypnotized, 1);
+  assert.equal(m.crowd[0].state, "Concentré"); assert.equal(m.crowd[0].lzw, "−41 %"); assert.equal(m.hypnotized, 1);
   assert.equal(m.acoustic[0].coin, "BTC"); assert.equal(m.acoustic[0].spatial, "81 %");
-  assert.match(readFileSync(new URL("../../public/chimera.js", import.meta.url), "utf8"), /Orpheus · Acoustique, Lexique & Convexité/);
+  assert.match(readFileSync(new URL("../../public/chimera.js", import.meta.url), "utf8"), /Carnet, discours et cohérence des prix/);
 });
