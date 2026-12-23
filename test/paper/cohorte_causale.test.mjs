@@ -7,7 +7,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { createHash } from "node:crypto";
 import { normalizeResolution, fetchResolutionProof } from "../../lib/pm.mjs";
-import { VERSION, HISTORY, MAX_LAG, initD2Challengers, stepD2Challengers, halfSpreads, d2ChallengersView } from "../../lib/paper/d2_challengers.mjs";
+import { VERSION, HISTORY, MAX_LAG, initD2Challengers, stepD2Challengers, d2ChallengerAssets, halfSpreads, d2ChallengersView } from "../../lib/paper/d2_challengers.mjs";
 import { journalLines, newLines, saveCohort, fixedSizeNet, spreadCheck, cohortScores, warmupBars } from "../../lib/paper/cohort_ledger.mjs";
 import { newBook, stepBook, checkStops, settleBook, SIM } from "../../lib/paper/blueprint_eval.mjs";
 import { explicitPayout } from "../../lib/paper/quotes.mjs";
@@ -245,4 +245,33 @@ test("spreads observés : causaux, jamais estimés ; portés par le trade ; éca
   const s = t({ marks: { [K]: 0.1 }, spreads: { [K]: 0.03 } }); assert.deepEqual([s.spreadIn, s.spreadOut], [0.02, 0.03]);
   assert.deepEqual([t({ marks: { [K]: 0.1 } }).spreadOut, t({ resolutions: won(true), spreads: { [K]: 0.03 } }).spreadOut], [null, 0]);
   assert.deepEqual(spreadCheck([{ qty: 100, exec: 1, spreadIn: 0.02, spreadOut: 0.03 }, { qty: 1, exec: 1, spreadIn: null, spreadOut: 0 }]), { known: 1, unknown: 1, assumedUsd: 1, observedUsd: 5, gapUsd: 4 });
+});
+
+/* ---------- contre-expertise de f74a843 ---------- */
+test("résolution prouvée : cinq comptes réglés, le sixième, sans position, n'entre jamais ; un marché sans preuve reste ouvert", () => {
+  const c = opened(); B(c)[5].book = newBook(10_000); const T2 = NOW + 2 * H;
+  const n = step(c, mk(T2, T2), T2, { resolutions: proven(rawRes(true), T2), marks: { [K]: 0.1 } });
+  assert.ok(B(n).slice(0, 5).every((a) => a.book.trades.length === 1 && a.book.trades[0].exit === 1));
+  assert.deepEqual(n.resolved, { [CID]: { t: T2, winner: "yes", sha256: sha(rawRes(true)) } });
+  let x = n; for (let h = 3; h < 8; h++) x = step(x, mk(NOW + h * H, NOW + h * H), NOW + h * H, { marks: { [K]: 0.4 } });   // cotes fraîches, preuve non relue
+  assert.deepEqual([B(x)[5].book.trades.length, Object.keys(B(x)[5].book.positions).length, B(x)[5].obs?.[K]], [0, 0, B(n)[5].obs?.[K]]);
+  assert.ok(!d2ChallengerAssets(x).includes(K) && d2ChallengerAssets(c).includes(K));
+  assert.deepEqual(journalLines(x).filter((l) => l.type === "proof").map((l) => l.sha256), [sha(rawRes(true))]);
+  // témoin : même marché, mêmes cotes, aucune preuve ou preuve invalide → le sixième entre, rien au registre
+  const good = proven(rawRes(true), T2)[CID];
+  for (const r of [null, { [CID]: { ...good, evidence: undefined } }, { [CID]: { ...good, evidence: { ...good.evidence, sha256: sha("x") } } }, proven(rawRes(true, { closed: false }), T2), { ["0x" + "6".repeat(64)]: good }]) {
+    const w = step(c, mk(T2, T2), T2, { resolutions: r }); assert.ok(B(w)[5].book.positions[K]); assert.equal(w.resolved, undefined);
+  }
+});
+test("registre : première preuve gardée, relecture sans conflit de journal, preuve contraire sans effet", () => {
+  const c = opened(), T2 = NOW + 2 * H, held = structuredClone(B(c)[5].book), n = step(c, null, T2, { resolutions: proven(rawRes(true), T2) });
+  B(n)[5].book = held; const before = journalLines(n, T2);   // position restée ouverte
+  const lie = step(n, null, T2 + H, { resolutions: proven(rawRes(false), T2 + H), marks: { [K]: 0.01 } });
+  assert.ok(B(lie)[5].book.positions[K] && !B(lie)[5].book.trades.length); assert.deepEqual(lie.resolved, n.resolved);
+  const again = step(n, null, T2 + H, { resolutions: proven(rawRes(true), T2 + H) });
+  assert.equal(B(again)[5].book.trades[0].exit, 1); assert.deepEqual(newLines(before, journalLines(again, T2 + H)).map((l) => [l.type, l.slot]), [["settlement", "B6"]]);
+});
+test("journal : doublon à l'intérieur d'un lot écrit une fois ; contenu différent : conflit", () => {
+  assert.deepEqual(newLines([], [{ id: "a", at: 1, pnl: 1 }, { id: "a", at: 2, pnl: 1 }]), [{ id: "a", at: 1, pnl: 1 }]);
+  assert.throws(() => newLines([], [{ id: "a", at: 1, pnl: 1 }, { id: "a", at: 1, pnl: 2 }]), /conflit sur a/);
 });

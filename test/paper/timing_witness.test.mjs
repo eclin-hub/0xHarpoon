@@ -47,3 +47,18 @@ test("bilan de la cohorte : même p que le témoin seul, corrigé du nombre de c
   assert.deepEqual([b.timing.status, b.timing.pAdj, b.timing.n], ["insuffisant", null, 0]);
   const none = cohortScores(c, at).accounts[0]; assert.deepEqual([none.timing.status, none.timing.from], ["insuffisant", null]); assert.deepEqual([none.net, none.net2x], [a.net, a.net2x]);
 });
+test("relevés manquants : deux cotes pour 400 h → insuffisant, p null (contre-expertise de f74a843)", () => {
+  const now = T0 + 5 * 60e3, trades = Array.from({ length: 30 }, (_, i) => tr(0, { tOpen: now + i * H + 5 * 60e3 }));
+  for (const kind of [undefined, "pm"]) {
+    const r = timingWitness(trades, { X: { t: [now - 1, now + 31 * H - 60e3], c: [100, 110], kind } }, { since: now, until: now + N * H, hold: 3 });
+    assert.deepEqual([r.status, r.p, r.n, r.skipped], ["insuffisant", null, 0, 30]);
+  }
+});
+test("une heure manquée tolérée ; panne de 5 h : trades et décalages qui la touchent écartés, même si le stop aurait coupé avant", () => {
+  const cut = (s, a, n) => { const keep = s.t.map((_, h) => h < a || h >= a + n); return { ...s, t: s.t.filter((_, h) => keep[h]), c: s.c.filter((_, h) => keep[h]) }; }, s = ser((h) => 100 + (h % 7)), o = { ...P, hold: 5, cfg };
+  const full = timingWitness([tr(100)], { X: s }, o), one = timingWitness([tr(100)], { X: cut(s, 200, 1) }, o), five = timingWitness([tr(100)], { X: cut(s, 200, 5) }, o);
+  assert.deepEqual([full.shifts, full.stale, one.shifts, one.stale], [N - 95, 0, N - 95, 0]);
+  assert.deepEqual([five.stale, five.shifts], [4 + 5, N - 95 - 9]);   // 4 heures inconnues, plus les 5 heures d'entrée qui y mènent
+  assert.equal(timingWitness([tr(100, { stop: 99.99 }), tr(198, { stop: 99.99 })], { X: cut(s, 200, 5) }, o).skipped, 1);
+  assert.equal(timingWitness([tr(100)], { X: cut(s, 200, 40) }, o).n, 0);   // moins de 95 % d'heures connues : actif écarté
+});

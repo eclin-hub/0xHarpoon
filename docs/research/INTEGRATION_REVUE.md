@@ -42,4 +42,21 @@ Limites :
 - L'empreinte de l'exportateur Python n'est pas recalculée ; seuls son format et ses conflits sont contrôlés.
 - `chronology_ready` dit que les dates sont précises, pas que l'idée est vraie ou testable.
 - La sortie peut être écrite dans le dépôt hors de `data/` : choisir un dossier extérieur. `.gitignore` couvre les deux noms de fichiers.
-- Le résultat dépend de l'ordre des lignes dans un cas de conflit croisé : corrigé dans `review/video-intake-order`.
+
+Corrigé dans `review/video-intake-order` (intégré à `review/cohort-global-resolution`) : une ligne pouvait être admise ou refusée
+selon l'ordre du fichier quand un conflit d'identifiant croisait un conflit d'idée. Les conflits se jugent maintenant fichier lu.
+
+## Contre-expertise de f74a843 (`review/cohort-global-resolution`)
+
+| Constat | Correction | Test |
+|---|---|---|
+| Marché résolu et prouvé, rouvert par un compte qui ne le tenait pas | registre `resolved` commun aux douze comptes ; après règlement, le marché disparaît des marques, des barres, des signaux et de l'univers | cinq comptes réglés à 1, le sixième n'entre jamais, même sur des cotes postérieures ; sans preuve valide, il entre |
+| Témoin temporel « mesuré » sur deux cotes pour 400 h | cote de l'heure ou de l'heure d'avant, sinon inconnue ; actif écarté sous 95 % d'heures connues ; un décalage ne compte que si tous ses prix sont connus | cas exact : `insuffisant`, p null |
+| Doublon écrit deux fois dans un même lot du journal | une seule ligne ; contenu différent : conflit | cas exact |
+
+Une seconde preuve qui contredit la première ne règle rien : la position reste ouverte, décision humaine.
+
+**Prix à payer** : le témoin parlera rarement. Dans le calibrage (700 h, 1 000 mondes par cas), sans trou il garde 5,2 % de faux
+positifs pour 5 % annoncés et 82,8 % de puissance ; avec une seule panne commune de 6 h, il refuse tous les mondes. Sur l'état
+public du 23/12, la plus longue panne des 14 derniers jours vaut 9,6 h pour la série de perp médiane, et 22 % des heures
+Polymarket sont inconnues. Il restera donc « insuffisant » tant que les relevés horaires ne sont pas continus.

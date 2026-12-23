@@ -39,7 +39,7 @@ test("champs nouveaux publiés par le moteur", () => {
   assert.ok(view.history.length && view.accounts.every((a) => a.warmup.bars > 1 && Number.isInteger(a.scoredTrades)));
 });
 // Écart connu, laissé à l'équipe de l'interface : `todo` le garde visible sans masquer les autres résultats.
-for (const f of ["history", "warmup", "scoredTrades"]) test(`l'interface lit ${f}`, { todo: "interface à compléter, voir docs/research/INTEGRATION_REVUE.md" }, () => assert.match(code, new RegExp(`\\.${f}\\b`)));
+for (const f of ["history", "warmup", "scoredTrades"]) test(`l'interface lit ${f}`, { todo: "interface à compléter, voir docs/research/INTEGRATION_REVUE.md" }, () => assert.ok(code.includes("." + f), `d2Match() ne lit pas ${f}`));
 
 test("v1 gelée : la cohorte n'écrit que ses quatre fichiers, la ligue reste identique", async () => {
   const base = mkdtempSync(join(tmpdir(), "harpoon-integration-")), d = join(base, "paper");
