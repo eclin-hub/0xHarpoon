@@ -3,8 +3,11 @@
 //   node scripts/agentic_lab.mjs verify    chaîne intacte, décisions identiques au rejeu
 //   node scripts/agentic_lab.mjs report    témoins, coûts simples et doublés, verdict
 //   node scripts/agentic_lab.mjs receipt   reçu public : empreinte de tête et couverture, sans donnée
+//   node scripts/agentic_lab.mjs brief     paquet de dépêches scellé du créneau en cours, à lire par l'agent (hypothèse n° 2)
+//   node scripts/agentic_lab.mjs decide <score> <confiance> "<raison>"   décision de l'agent, une par créneau, 30 min au plus
+//   node scripts/agentic_lab.mjs publish   résumé public sans donnée privée, sur la branche agentic-public
 // Journal hors de Git : ~/.harpoon-lab/agentic (ou HARPOON_LAB_DIR).
-import { readFile } from "node:fs/promises";
+import { readFile, writeFile } from "node:fs/promises";
 import { execFile } from "node:child_process";
 import { promisify } from "node:util";
 import { homedir } from "node:os";
@@ -13,6 +16,8 @@ import { fetchJson, fetchText } from "../lib/util.mjs";
 import { rss } from "../lib/news.mjs";
 import { fredAvailable } from "../lib/bitemporal.mjs";
 import { sha256, canon, readLog, append, withLock } from "../lib/research/sealed_log.mjs";
+import { packOf, refusal, agentSchedule, evaluateAgent, targetOf } from "../lib/research/agentic_sentiment.mjs";
+import { publicStatus } from "../lib/research/agentic_public.mjs";
 import { H, MIN, slotOf, schedule, evaluate, validDays } from "../lib/research/agentic_lab.mjs";
 const ROOT = path.resolve(import.meta.dirname, ".."), DIR = process.env.HARPOON_LAB_DIR || path.join(homedir(), ".harpoon-lab", "agentic"), FILE = path.join(DIR, "journal.jsonl");
 const COINS = ["BTC", "ETH"], SERIES = ["DGS2", "DGS10", "DFII10", "VIXCLS"], sh = promisify(execFile), num = Number;
@@ -57,27 +62,63 @@ async function collect(ticks) {
 }
 const specFile = JSON.parse(await readFile(path.join(ROOT, "docs/research/agentic_h1.json"), "utf8"));
 const specOf = (recs) => { const r = recs.find((x) => x.type === "registration" && x.spec.id === specFile.id); if (r && r.specHash !== sha256(canon(specFile))) throw new Error("hypothèse modifiée après enregistrement : nouvel identifiant exigé"); return r ? { ...r.spec, startAt: r.startAt } : null; };
+const agentFile = JSON.parse(await readFile(path.join(ROOT, "docs/research/agentic_h2.json"), "utf8"));
+const agentSpecOf = (recs) => { const r = recs.find((x) => x.type === "registration" && x.spec.id === agentFile.id); if (r && r.specHash !== sha256(canon(agentFile))) throw new Error("hypothèse n° 2 modifiée après enregistrement"); return r ? { ...r.spec, startAt: r.startAt } : null; };
+const STATE_URL = "https://eclin-hub.github.io/0xHarpoon/state.json";
 const view = (d) => ({ slot: d.slot, target: d.target, why: d.why, z: d.z });
 function verify(log) {
   const spec = specOf(log.records), mine = spec ? schedule(ticksOf(log.records), spec) : [], said = log.records.filter((r) => r.type === "decision" && r.hypothesis === spec?.id);
-  const diff = mine.filter((d, i) => canon(view(d)) !== canon(said[i] ? view(said[i]) : null)).length + Math.max(0, said.length - mine.length);
-  return { spec, chain: "intacte", torn: !!log.torn, records: log.seq, head: log.head, decisions: said.length, decisionsDifferentes: diff };
+  const h2 = agentSpecOf(log.records), packs = log.records.filter((r) => r.type === "pack"), agent = log.records.filter((r) => r.type === "agent_decision"), bad = agent.filter((d, i) => !h2 || refusal(d, packs, agent.slice(0, i), h2) || d.target !== targetOf(d.score, h2)).length;
+  const diff = bad + mine.filter((d, i) => canon(view(d)) !== canon(said[i] ? view(said[i]) : null)).length + Math.max(0, said.length - mine.length);
+  return { spec, chain: "intacte", torn: !!log.torn, records: log.seq, head: log.head, decisions: said.length, decisionsAgent: agent.length, decisionsDifferentes: diff };
 }
 const cmd = process.argv[2] || "tick";
 if (cmd === "tick") await withLock(FILE, async () => {
   let log = await readLog(FILE);
   if (!specOf(log.records)) { const now = Date.now(); log = await append(FILE, [{ type: "registration", at: now, spec: specFile, specHash: sha256(canon(specFile)), startAt: slotOf(now, specFile) + specFile.slotHours * H }]); }
+  if (!agentSpecOf(log.records)) { const now = Date.now(); log = await append(FILE, [{ type: "registration", at: now, spec: agentFile, specHash: sha256(canon(agentFile)), startAt: slotOf(now, agentFile) + agentFile.slotHours * H }]); }
   const spec = specOf(log.records), before = ticksOf(log.records);
   if (before.length && Date.now() - before.at(-1).receivedAt < 4 * MIN) return console.log(JSON.stringify({ skipped: "relevé de moins de 4 min", seq: log.seq }));
   log = await append(FILE, [await collect(before)]);
   const ticks = ticksOf(log.records), t = ticks.at(-1), d = schedule(ticks, spec).at(-1);
   if (d?.i === ticks.length - 1) log = await append(FILE, [{ type: "decision", hypothesis: spec.id, at: Date.now(), tick: t.hash, ...view(d), sources: { marché: t.market[spec.asset].status, macro: "lue, non utilisée", algos: `${t.house.status}, non utilisée`, x: "manquante", cohorte: "manquante" }, model: null }]);
-  console.log(JSON.stringify({ seq: log.seq, head: log.head.slice(0, 16), durationMs: t.receivedAt - t.startedAt, market: Object.fromEntries(COINS.map((c) => [c, t.market[c].status])), newCandles: t.candles.BTC.length, fundings: t.fundings.BTC.length, macro: [t.macro.fed.status, t.macro.fred.status], house: t.house.status, decision: d?.i === ticks.length - 1 ? view(d) : null, startAt: new Date(spec.startAt).toISOString() }));
+  const h2 = agentSpecOf(log.records), slot = slotOf(Date.now(), h2), due = slot >= h2.startAt && Date.now() - slot < h2.maxDelayMin * MIN && !log.records.some((r) => r.type === "agent_decision" && r.slot === slot);
+  console.log(JSON.stringify({ agentAttendu: due, seq: log.seq, head: log.head.slice(0, 16), durationMs: t.receivedAt - t.startedAt, market: Object.fromEntries(COINS.map((c) => [c, t.market[c].status])), newCandles: t.candles.BTC.length, fundings: t.fundings.BTC.length, macro: [t.macro.fed.status, t.macro.fred.status], house: t.house.status, decision: d?.i === ticks.length - 1 ? view(d) : null, startAt: new Date(spec.startAt).toISOString() }));
 });
+else if (cmd === "brief") await withLock(FILE, async () => {
+  let log = await readLog(FILE); const h2 = agentSpecOf(log.records), slot = slotOf(Date.now(), h2);
+  if (slot < h2.startAt) return console.log(JSON.stringify({ rien: "premier créneau", startAt: new Date(h2.startAt).toISOString() }));
+  if (Date.now() - slot > h2.maxDelayMin * MIN) return console.log(JSON.stringify({ rien: "créneau passé : maintien" }));
+  let p = log.records.find((r) => r.type === "pack" && r.slot === slot);
+  if (!p) { const s = await fetchJson(STATE_URL + "?t=" + Date.now(), { timeout: 20000 }, 2), receivedAt = Date.now(); log = await append(FILE, [{ type: "pack", hypothesis: h2.id, slot, receivedAt, pack: packOf(s, receivedAt, h2) }]); p = log.records.at(-1); }
+  console.log(JSON.stringify({ créneau: new Date(slot).toISOString(), paquet: p.hash.slice(0, 16), état: p.pack.status, dépêches: p.pack.items.length })); console.log(h2.prompt);
+  for (const x of p.pack.items) console.log(`${new Date(x.publishedAt).toISOString().slice(11, 16)} [${x.src}] ${x.title}`);
+});
+else if (cmd === "decide") await withLock(FILE, async () => {
+  const log = await readLog(FILE), h2 = agentSpecOf(log.records), at = Date.now(), slot = slotOf(at, h2), packs = log.records.filter((r) => r.type === "pack"), p = packs.find((x) => x.slot === slot);
+  const d = { type: "agent_decision", hypothesis: h2.id, slot, at, pack: p?.hash ?? null, score: Number(process.argv[3]), confidence: Number(process.argv[4]), rationale: String(process.argv[5] ?? "").slice(0, 300), model: "claude-opus-5-6, relève T3, assisté", promptHash: sha256(h2.prompt) };
+  const no = refusal(d, packs, log.records.filter((r) => r.type === "agent_decision"), h2); if (no) throw new Error("décision refusée : " + no);
+  await append(FILE, [{ ...d, target: targetOf(d.score, h2) }]); console.log(JSON.stringify({ slot: new Date(slot).toISOString(), cible: targetOf(d.score, h2) }));
+});
+else if (cmd === "publish") {
+  const log = await readLog(FILE), v = verify(log); if (v.decisionsDifferentes) throw new Error("journal à contrôler : rien n'est publié");
+  const ticks = ticksOf(log.records), h2 = agentSpecOf(log.records), body = JSON.stringify(publicStatus({ log, ticks, spec: v.spec, h1: evaluate(ticks, v.spec), h1Schedule: schedule(ticks, v.spec), agentSpec: h2, h2: evaluateAgent(ticks, log.records, h2, v.spec), days: validDays(ticks, v.spec) }), null, 1) + "\n";
+  if (/0x[0-9a-f]{40}/i.test(body)) throw new Error("adresse dans le résumé public");
+  if (process.argv[3]) { await writeFile(process.argv[3], body); console.log("écrit", process.argv[3]); }
+  else {
+    // branche à un seul fichier, ajout de commits, jamais de force : un refus laisse la version précédente en ligne
+    let ID = {}; const git = async (args, input) => { const c = sh("git", args, { cwd: ROOT, timeout: 60000, env: { ...process.env, ...ID } }); if (input !== undefined) c.child.stdin.end(input); return (await c).stdout.trim(); };
+    const mail = await git(["log", "-1", "--format=%ae", "origin/main"]); ID = { GIT_AUTHOR_NAME: "0xHarpoon lab", GIT_COMMITTER_NAME: "0xHarpoon lab", GIT_AUTHOR_EMAIL: mail, GIT_COMMITTER_EMAIL: mail };
+    await git(["fetch", "-q", "--no-write-fetch-head", "origin", "+refs/heads/agentic-public:refs/remotes/origin/agentic-public"]).catch(() => null);
+    const parent = await git(["rev-parse", "-q", "--verify", "refs/remotes/origin/agentic-public"]).catch(() => null), blob = await git(["hash-object", "-w", "--stdin"], body), tree = await git(["mktree"], `100644 blob ${blob}\tagentic-status.json\n`);
+    const commit = await git(["commit-tree", tree, ...(parent ? ["-p", parent] : []), "-m", "Relevé public " + new Date().toISOString().slice(0, 16) + "Z"]);
+    await git(["push", "-q", "origin", `${commit}:refs/heads/agentic-public`]); console.log(JSON.stringify({ publié: commit.slice(0, 8), octets: body.length }));
+  }
+}
 else {
   const log = await readLog(FILE), v = verify(log), ticks = ticksOf(log.records); if (!v.spec) throw new Error("aucune hypothèse enregistrée");
   if (cmd === "verify") console.log(JSON.stringify({ ...v, spec: v.spec.id }));
-  else if (cmd === "report") console.log(JSON.stringify(evaluate(ticks, v.spec), null, 1));
+  else if (cmd === "report") console.log(JSON.stringify([evaluate(ticks, v.spec), agentSpecOf(log.records) && evaluateAgent(ticks, log.records, agentSpecOf(log.records), v.spec)], null, 1));
   else if (cmd === "receipt") console.log(JSON.stringify({ at: new Date().toISOString(), hypothesis: v.spec.id, specHash: sha256(canon(specFile)), startAt: new Date(v.spec.startAt).toISOString(), seq: log.seq, head: log.head, ticks: ticks.length, from: new Date(ticks[0].receivedAt).toISOString(), to: new Date(ticks.at(-1).receivedAt).toISOString(), decisions: v.decisions, validDays: validDays(ticks, v.spec).length, marketOk: ticks.filter((t) => t.market.BTC.status === "ok").length, modelCalls: 0 }));
   else throw new Error("commande inconnue");
   if (v.decisionsDifferentes) { console.error("décisions du journal différentes du rejeu"); process.exitCode = 1; }
