@@ -1,7 +1,7 @@
 import { replay } from "./agentic-engine.js";
 import { fusionExperiment } from "./agentic-fusion.js";
 const $=id=>document.getElementById(id);
-let loaded=null,result=null;
+let loaded=null,result=null,bundled=false;
 const money=x=>Number.isFinite(x)?x.toLocaleString("fr-FR",{maximumFractionDigits:2}):"Inconnu";
 const pct=x=>Number.isFinite(x)?(100*x).toFixed(2)+" %":"Inconnu";
 const node=(tag,text,klass)=>{const e=document.createElement(tag);e.textContent=text;if(klass)e.className=klass;return e};
@@ -19,7 +19,7 @@ function proof(d){
  const det=node("details",""), sum=node("summary","Preuves & prompt");det.append(sum);
  det.append(node("p","SHA-256 du prompt : "+String(d?.model?.promptSha256??"absent")));
  for(const e of (Array.isArray(d?.evidence)?d.evidence:[])){
-   det.append(node("p",String(e?.id??"preuve")+" · "+String(e?.digest??"")+" · SHA-256 "+String(e?.sha256??"absent")));
+   det.append(node("p",String(e?.id??"preuve")+" · "+String(e?.digest??"")+" · SHA-256 "+String(e?.sha256??"absent")+" · "+String(e?.hashScope??"empreinte déclarée")));
    try{const u=new URL(e.url);if(u.protocol==="https:"){const a=node("a","Source déclarée");a.href=u.href;a.rel="noopener noreferrer";a.target="_blank";det.append(a);}}catch{}
  }
  if(typeof d?.prompt==="string")det.append(node("p",d.prompt));return det;
@@ -35,14 +35,24 @@ function perform(){
  rows("metrics",r.runs.map(x=>[x.name+(x.bankrupt?" · INSOLVABLE":""),money(x.end),pct(x.netReturn),pct(x.maxDrawdown),x.turnover.toFixed(2)+"×",money(x.fees),money(x.funding)]));
  rows("log",r.records.map(x=>[String(x.id)+" · "+(x.decision?.model?.id??"inconnu")+" / "+(x.decision?.model?.version??"inconnu"),[x.decision?.observedAt,x.decision?.decisionAt,x.executionAt].filter(Boolean).join(" → "),String(x.decision?.target??"—")+" / "+String(x.decision?.confidence??"—"),x.status,x.reason+" · "+String(x.decision?.rationale??""),proof(x.decision)]));
  $("comparable").textContent=r.comparability;
- if(Array.isArray(loaded.provenanceNotes)&&loaded.label?.startsWith("Décisions réellement"))$("provenance").replaceChildren(...loaded.provenanceNotes.map(x=>node("li",x)));else $("provenance").replaceChildren();$("limits").replaceChildren(...r.limits.map(x=>node("li",x)));
+ if(Array.isArray(loaded.provenanceNotes)&&bundled)$("provenance").replaceChildren(...loaded.provenanceNotes.map(x=>node("li",x)));else $("provenance").replaceChildren();$("limits").replaceChildren(...r.limits.map(x=>node("li",x)));
  chart(r);$("results").hidden=false;$("decisions").hidden=false;$("export").disabled=false;
  }catch(e){$("error").textContent=e.message;}
 }
 $("run").addEventListener("click",perform);
-$("import").addEventListener("change",async e=>{try{const f=e.target.files[0];if(!f)return;if(f.size>20e6)throw Error("Fichier trop volumineux");loaded=JSON.parse(await f.text());loaded.label="Trace importée : origine et décisions non authentifiées";perform();}catch(e){$("error").textContent=e.message;}});
-async function demo(){try{const r=await fetch("./agentic-demo.json");if(!r.ok)throw Error("Démonstration indisponible");loaded=await r.json();$("fee").value=loaded.feeBps??7;$("age").value=loaded.maxAgeHours??48;perform();}catch(e){$("error").textContent=e.message;}}
-$("demo").addEventListener("click",demo);
+$("import").addEventListener("change",async e=>{try{const f=e.target.files[0];if(!f)return;if(f.size>20e6)throw Error("Fichier trop volumineux");loaded=JSON.parse(await f.text());bundled=false;loaded.label="Trace importée : origine et décisions non authentifiées";perform();}catch(e){$("error").textContent=e.message;}});
+async function demo(file="./agentic-demo.json"){try{const r=await fetch(file);if(!r.ok)throw Error("Démonstration indisponible");loaded=await r.json();bundled=true;$("fee").value=loaded.feeBps??7;$("age").value=loaded.maxAgeHours??48;perform();}catch(e){$("error").textContent=e.message;}}
+$("demo").addEventListener("click",()=>demo());
+$("claudeDemo").addEventListener("click",()=>demo("./agentic-claude-demo.json"));
+$("modelComparison").addEventListener("click",async()=>{
+ try {
+  const traces=await Promise.all(["./agentic-demo.json","./agentic-claude-demo.json"].map(async f=>{const r=await fetch(f);if(!r.ok)throw Error("Trace indisponible");return r.json()}));
+  const options={capital:Number($("capital").value),feeBps:Number($("fee").value),maxAgeMs:48*3600000};
+  const [dot,claude]=traces.map(t=>replay(t.tape,t.decisions,options));
+  rows("comparisonRows",[["OpenAI Dot",dot.runs[0]],["Claude Opus 5.6 Medium (T3)",claude.runs[0]],...dot.runs.slice(1).map(x=>[x.name,x])].map(([label,x])=>[label,money(x.end),pct(x.netReturn),pct(x.maxDrawdown),money(x.fees),x.trades]));
+  $("compareModels").hidden=false;
+ }catch(e){$("error").textContent=e.message;}
+});
 $("export").addEventListener("click",()=>{if(!result)return;const u=URL.createObjectURL(new Blob([JSON.stringify({input:loaded,result},null,2)],{type:"application/json"})),a=document.createElement("a");a.href=u;a.download="agentic-replay.json";a.click();setTimeout(()=>URL.revokeObjectURL(u),1000);});
 demo();
 

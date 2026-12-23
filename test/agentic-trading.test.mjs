@@ -60,3 +60,18 @@ test("entry point, site copy and module dependencies exist; no order/network cal
  assert.match(rd("public/agentic-trading.html"),/type="module" src="agentic-trading.js"/);assert.match(rd("public/agentic-trading.css"),/@media\(max-width:620px\)/);
  assert.doesNotMatch(rd("public/agentic-engine.js"),/fetch\(|WebSocket|localStorage|writeFile/);
 });
+
+test("authentic Claude T3 second trace, eight exact prompt hashes and same-accounting comparison",()=>{
+ const c=JSON.parse(readFileSync(new URL("../public/agentic-claude-demo.json",import.meta.url),"utf8"));
+ assert.deepEqual(c.tape,demo.tape);assert.equal(c.decisions.length,8);
+ assert.deepEqual(c.decisions.map(d=>d.target),[.3,0,.35,.25,.25,.4,.25,0]);
+ assert.deepEqual(c.decisions.map(d=>d.confidence),[.56,.55,.57,.53,.54,.60,.53,.57]);
+ for(const [i,d] of c.decisions.entries()){assert.equal(sh(d.prompt),d.model.promptSha256);assert.equal(d.evidence[0].sha256,d.model.promptSha256);assert.equal(d.observedAt,demo.decisions[i].observedAt);assert.equal(d.decisionAt,demo.decisions[i].decisionAt);assert.equal(d.rationale,d.responseNormalized.rationale);}
+ const r=run(c.tape,c.decisions);assert.deepEqual(r.counts,{executed:8,held:0,rejected:0,superseded:0,unfilled:0});
+ near(r.runs[0].end,9867.625526064212);near(r.runs[0].fees,10.99539595776716);near(r.runs[0].maxDrawdown,.018194027780696342);
+ assert.equal(r.runs[0].executions.length,8);assert.ok(r.runs[0].executions[4].fees>0); // repeated target is not a free rebalance
+ assert.deepEqual(r.runs.slice(1),run().runs.slice(1));
+ assert.match(c.decisions[7].rationale,/6 baisses[\s\S]*5 baisses/);assert.match(c.provenanceNotes.join(" "),/descriptive/);
+ const page=readFileSync(new URL("../public/agentic-trading.html",import.meta.url),"utf8"),snap=readFileSync(new URL("../scripts/snapshot.mjs",import.meta.url),"utf8");
+ assert.match(page,/id="claudeDemo"/);assert.match(page,/id="modelComparison"/);assert.match(snap,/"agentic-claude-demo.json"/);
+});
