@@ -78,7 +78,7 @@ test("moteur : entrée au mid + s/2, sortie au mid − s/2, sans frais ; spread 
   assert.equal(b.positions[KEY].spr, 0.04);                                                         // spread du moment suivi
   stepBook(b, BP, market, () => 62, market[KEY].t[62], SIM);                                        // 0,30 : stop touché
   const tr = b.trades.at(-1);
-  assert.equal(tr.reason, "stop"); close(tr.exit, pos.stop - 0.05 / 2);                             // stop, moins le demi-spread de la barre
+  assert.equal(tr.reason, "stop"); close(tr.exit, 0.3 - 0.05 / 2);                                  // gap sous le stop : cote observée, moins le demi-spread de la barre
   close(tr.pnl, pos.qty * (tr.exit - pos.entry));
   // sans spread observé : Roll, au moins un tick (cote lisse → 1 tick)
   const m2 = { [KEY]: pmSeries(up) }, b2 = newBook(10_000);
@@ -104,15 +104,15 @@ test("contrat mince : ouverture refusée au-delà de 4 points (book.thin), mais 
   assert.ok(b2.positions[KEY]); assert.equal(b2.thin ?? 0, 0); assert.equal(b2.positions[KEY].spr, 0.09);
   stepBook(b2, BP, mk, () => 62, NOW + 2 * H, SIM);
   assert.equal(b2.positions[KEY], undefined); assert.equal(b2.trades.at(-1).reason, "stop");
-  close(b2.trades.at(-1).exit, Math.max(0.01, b2.trades.at(-1).entry - 0.16 - 0.045));
+  close(b2.trades.at(-1).exit, 0.2 - 0.045);                                                          // cote observée (0,20), sous le stop
   // sortie sur signal contraire avec un spread au plafond : jamais refusée non plus
   const down = [...up, ...Array.from({ length: 15 }, (_, k) => 0.55 - 0.004 * (k + 1))], mk3 = { [KEY]: pmSeries(down, down.map((_, i) => (i <= 60 ? 0.02 : 0.1))) }, b3 = newBook(10_000);
   stepBook(b3, BP, mk3, () => 60, NOW, SIM);
   for (let i = 61; i < down.length && b3.positions[KEY]; i++) stepBook(b3, BP, mk3, () => i, NOW + (i - 60) * H, SIM);
   assert.equal(b3.positions[KEY], undefined); assert.equal(b3.trades.at(-1).reason, "signal contraire"); assert.equal(b3.thin ?? 0, 0);
-  // tick rapide : stop au dernier spread connu de la position
+  // tick rapide : cote observée (0,30, déjà sous le stop de 0,34) moins le demi-spread au dernier spread connu de la position
   const b4 = newBook(10_000); b4.positions[KEY] = { dir: 1, qty: 100, entry: 0.5, fee: 0, stop: 0.34, tp: null, bars: 1, t0: NOW, equity0: 10_000, pm: true, spr: 0.04 };
-  close(checkStops(b4, { [KEY]: 0.3 }, NOW)[0].exit, 0.32);
+  close(checkStops(b4, { [KEY]: 0.3 }, NOW)[0].exit, 0.28);
 });
 
 test("D1 synthétique : spread de PMPROXY à part (1 à 4 points, plus large en crise), autres séries inchangées", () => {
@@ -199,7 +199,7 @@ test("ligue : calibrationV 3, note du nouveau coût, livres D2/D3 conservés ; p
 test("coûts journalisés par trade : frais (entrée + sortie) et exécution (demi-spread PM / glissement perp) ; position héritée sans exec", async () => {
   const { closeAll, enforceCaps } = await import("../../lib/paper/blueprint_eval.mjs");
   // Polymarket, ouverture réelle par stepBook (même marché que le test « moteur ») : demi-spread de 1,5 point à l'entrée,
-  // stop exécuté au stop moins le demi-spread de 2,5 points de la barre de sortie, sans frais
+  // stop franchi par un gap : exécuté à la cote observée (0,30) moins le demi-spread de 2,5 points de la barre, sans frais
   const market = { [KEY]: pmSeries([...up, 0.56, 0.3], [...up.map(() => 0.03), 0.04, 0.05]) }, b = newBook(10_000);
   stepBook(b, BP, market, () => 60, market[KEY].t[60], SIM);
   const pos = b.positions[KEY], q = pos.qty;
@@ -207,7 +207,7 @@ test("coûts journalisés par trade : frais (entrée + sortie) et exécution (de
   stepBook(b, BP, market, () => 61, market[KEY].t[61], SIM); stepBook(b, BP, market, () => 62, market[KEY].t[62], SIM);
   const tr = b.trades.at(-1);
   assert.equal(tr.reason, "stop"); close(tr.exec, q * 0.015 + q * 0.025, 1e-9); assert.equal(tr.fees, 0);
-  close(tr.pnl, q * ((pos.stop - pos.entry) + 0.015) - tr.exec, 1e-9);                         // net = brut au mid − exécution
+  close(tr.pnl, q * ((0.3 - pos.entry) + 0.015) - tr.exec, 1e-9);                        // net = brut au mid − exécution
   // perp : glissement relatif des deux côtés, frais taker des deux côtés ; réduction partielle au prorata
   const px = 100, perp = { t: [NOW], c: [110], h: [110], l: [110] }, c = newBook(10_000), qty = 10, entry = px * (1 + SIM.slippage);
   c.positions.X = { dir: 1, qty, entry, fee: qty * entry * SIM.fee, exec0: qty * (entry - px), stop: 50, tp: null, bars: 1, t0: NOW - H, equity0: 10_000 };

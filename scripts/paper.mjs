@@ -281,8 +281,9 @@ if (!noNet && process.env.D2_CHALLENGERS_ENABLED !== "false") try {
   const prior = await store.readJson(FILES.d2Arena);
   const own = prior?.status === "observing" ? prior : initD2Challengers(leagues, { now });
   const series = live?.series || {};
-  const marks = marksFor([...new Set([...Object.keys(series), ...d2ChallengerAssets(own, catalog)])], extra.markets, asHistory(pmHist, history));
-  const next = stepD2Challengers(own, live, { now, regime, catalog, marks,
+  const mk = [...new Set([...Object.keys(series), ...d2ChallengerAssets(own, catalog)])], hist = asHistory(pmHist, history);
+  const marks = marksFor(mk, extra.markets, hist, { now }), values = marksFor(mk, extra.markets, hist, { now, maxAgeH: Infinity });
+  const next = stepD2Challengers(own, live, { now, regime, catalog, marks, values,
     traps: Object.fromEntries(Object.entries(eco).map(([c, x]) => [keyOfCoin(c), x.trap_score])) });
   d2ArenaPublic = d2ChallengersView(next);
   d2Arena = next;

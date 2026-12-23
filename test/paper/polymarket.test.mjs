@@ -40,11 +40,11 @@ test("D2 : position Polymarket entrée vers 0,69 ; un repli à 0,60 ne la coupe 
   // repli à 0,60 puis 0,58 : toujours ouverte (l'ancien stop ATR, 2 × 0,005, aurait coupé à 0,68)
   for (const i of [61, 62, 63]) stepBook(b, BP, market, () => i, market[KEY].t[i], SIM);
   assert.ok(b.positions[KEY] || b.trades.every((t) => t.reason !== "stop"), "pas de stop sur le repli");
-  // tick rapide au prix courant : 0,60 ne déclenche rien, 0,52 déclenche le stop à 0,53
+  // tick rapide au prix courant : 0,60 ne déclenche rien, 0,52 déclenche le stop de 0,53, exécuté à 0,52
   const b2 = newBook(10_000); b2.positions[KEY] = { ...pos, bars: 0 };
   assert.deepEqual(checkStops(b2, { [KEY]: 0.6 }, NOW), []);
   const out = checkStops(b2, { [KEY]: 0.52 }, NOW);
-  assert.equal(out[0].reason, "stop"); assert.ok(Math.abs(out[0].exit - (pos.stop - pos.spr / 2)) < 1e-9);   // au stop, moins un demi-spread
+  assert.equal(out[0].reason, "stop"); assert.ok(Math.abs(out[0].exit - (0.52 - pos.spr / 2)) < 1e-9);   // à la cote observée (déjà sous le stop), moins un demi-spread
   // carnet ouvert sous l'ancienne règle (15 %) : ramené à 10 % pour Polymarket, 15 % pour un perp
   const b3 = newBook(10_000);
   b3.positions[KEY] = { dir: 1, qty: 1500 / 0.69, entry: 0.69, fee: 0, stop: 0.68, tp: null, bars: 1, t0: NOW, equity0: 10_000 };
