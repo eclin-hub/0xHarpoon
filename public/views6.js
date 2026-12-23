@@ -7,6 +7,7 @@
 // filtres du laboratoire : verdict, famille, nom (gardés tant que la page est ouverte)
 const D1F = { ok: "", fam: "", q: "" };
 function D1Filter(table) {
+  table.querySelector("table").dataset.noFold = "1"; // les filtres doivent voir toutes les lignes, pas seulement la première page
   const rows = [...table.querySelectorAll("tbody tr")], n = h("span", { class: "muted", role: "status" });
   const apply = () => { let k = 0; for (const r of rows) { const ok = (!D1F.ok || r.dataset.ok === D1F.ok) && (!D1F.fam || r.dataset.fam === D1F.fam) && r.textContent.toLowerCase().includes(D1F.q.toLowerCase()); r.classList.toggle("off", !ok); k += ok; } n.textContent = `${k} sur ${rows.length}`; };
   const sel = (key, label, opts) => labelled(label, choice(opts, { value: D1F[key], label, onchange: (v) => { D1F[key] = v; apply(); } }));
@@ -110,7 +111,7 @@ function makeXAlpha(mode) { return (() => {
   function d2Match() {
     const a = D.arena;
     const sub = "Paper uniquement : deux équipes, six comptes neufs chacune. Les carnets de la D2 officielle ne changent pas.";
-    if (!a || a.status !== "observing") return panel("D2 · Match 6 contre 6", { sub }, empty(a
+    if (!a || a.status !== "observing") return panel("D2 · Match 6 contre 6", { id: "league-match", sub }, empty(a
       ? `Sélection en cours : ${a.available?.a ?? 0}/6 titulaires et ${a.available?.b ?? 0}/6 challengers admissibles. Aucun score avant six de chaque côté.`
       : "En attente du premier cycle du match."));
     const rows = Array.isArray(a.accounts) ? a.accounts : [];
@@ -127,7 +128,7 @@ function makeXAlpha(mode) { return (() => {
           h("td", { class: "num" }, row.marketFrames > 0 ? pctv(row.maxDrawdown, 2) : "—"),
           h("td", { class: "num" }, `${row.marketFrames}/${row.marketFrames + row.waitingFrames}`)))));
     });
-    return panel("D2 · Match 6 contre 6", { sub, noteText: "Même départ, mêmes données disponibles et même simulateur de coûts. Pas d’historique repris ni de promotion automatique. Les résultats restent provisoires ; les prix manquants peuvent laisser certains comptes en attente." },
+    return panel("D2 · Match 6 contre 6", { id: "league-match", sub, noteText: "Même départ, mêmes données disponibles et même simulateur de coûts. Pas d’historique repris ni de promotion automatique. Les résultats restent provisoires ; les prix manquants peuvent laisser certains comptes en attente." },
       h("p", { class: "muted" }, `Départ commun : ${when(a.since)} · ${a.capital.toLocaleString("fr-FR")} $ virtuels par stratégie.`), ...arms);
   }
   function infinity() {
@@ -195,7 +196,7 @@ function makeXAlpha(mode) { return (() => {
         : h("p", { class: "muted", style: "margin:0;font-size:.8rem" }, "Aucun trade clos pour l'instant."));
   }
   // ligne cliquable + tiroir juste en dessous
-  const withBook = (tr, e, n = 6) => {
+  const withBook = (tr, e, n = tr.children.length) => {
     const d = h("tr", { class: "detail", hidden: "" }, h("td", { colspan: n, style: "white-space:normal;max-width:none" }, bookDetail(e)));
     tr.classList.add("row"); tr.style.cursor = "pointer"; tr.setAttribute("tabindex", "0"); tr.setAttribute("aria-expanded", "false");
     const toggle = () => { d.hidden = !d.hidden; tr.setAttribute("aria-expanded", String(!d.hidden)); };
@@ -288,20 +289,20 @@ function makeXAlpha(mode) { return (() => {
         noteText: "D1 → D2 : PF ≥ 1,15, DD ≤ 18 %, survie au stress ≥ 66 % (4 scénarios sur 5), ≥ 12 trades simulés ; D2 : 6 places, 3 au plus par famille. D2 → D3 : gain net par trade prouvé après coûts (on se tromperait au plus 5 fois sur 100, même en regardant à chaque cycle) sur au moins 30 trades avec coûts, corrélation < 0,60 avec D3. Relégation D2 : DD > 16 % à tout moment (20 % pour une stratégie purement Polymarket) ; PF < 1,0 seulement après 45 trades clos ou 7 jours (observation). Stratégie muette (0 trade en 24 h) : diagnostic et seuil d'entrée recalibré (2 fois au plus). Polymarket : un pari par marché, jamais de SHORT sur une issue (LONG sur l'issue opposée), stop à 16 points, pari ≤ 10 %. Exposition cumulée ≤ 25 % du capital par sous-jacent (BTC, ETH, Fed…), perps et paris confondus. D3 → D2 : perte nette prouvée ou DD > 8 % depuis l'entrée en D3." },
         pipeline(E), curves(E),
         (L.log || []).length ? h("div", { style: "margin-top:12px" }, drawer(`Journal de la compétition (${L.log.length})`, h("ul", { class: "muted log", style: "font-size:.76rem;margin:0 0 0 18px" }, L.log.map((l) => h("li", {}, `${when(l.at)} — ${l.msg}`))))) : null),
-      panel(["D3 · Ensemble actif"], { sub: "stratégies éligibles à l'allocation", tools: typeof LeagueView !== "undefined" ? LeagueView.omegas("psr", "maxdd") : null },
+      panel(["D3 · Ensemble actif"], { id: "league-d3", sub: "stratégies éligibles à l'allocation", tools: typeof LeagueView !== "undefined" ? LeagueView.omegas("psr", "maxdd") : null },
         d3.length ? tbl(["Stratégie", "Trades", "PF", "Gain net / trade", "DD depuis D3", "Poids"], d3.flatMap((e) => withBook(h("tr", {}, nameCell(e, true),
           h("td", { class: "num" }, m2(e).trades), h("td", { class: "num" }, f2(m2(e).profitFactor)), h("td", { class: "num" }, e.verdict?.meanNetBp != null ? `${e.verdict.meanNetBp >= 0 ? "+" : "−"}${Math.abs(e.verdict.meanNetBp).toFixed(1).replace(".", ",")} pb` : "—"),
           h("td", { class: "num" }, pctv(e.d3?.drawdown)), h("td", { class: "num", title: W[e.id] ? `PSR ${f2(W[e.id].psr)} × orthogonalité ${f2(W[e.id].orth)}` : "" }, pctv(W[e.id]?.weight, 1))), e)))
           : empty("Aucune stratégie en D3.")),
-      panel("D2 · Simulation sur prix observés", { sub: "paramètres gelés, 10 000 $ virtuels, vrais prix horaires", tools: typeof LeagueView !== "undefined" ? LeagueView.omegas("pf", "psr", "maxdd", "pmcost") : null },
-        d2.length ? tbl(["Stratégie", "Trades", "PF", "PSR", "Max DD", "Vers D3"], d2.flatMap((e) => withBook(h("tr", { title: `depuis ${when(e.d2.since)} · réussite ${pctv(m2(e).winRate, 0)} · rendement ${pctv(m2(e).totalReturn, 2)}${e.diagnostic ? ` · diagnostic : ${e.diagnostic.cause}` : ""} · clic : positions et trades` }, nameCell(e, true),
+      panel("D2 · Simulation sur prix observés", { id: "league-d2", sub: "paramètres gelés, 10 000 $ virtuels, vrais prix horaires", tools: typeof LeagueView !== "undefined" ? LeagueView.omegas("pf", "psr", "maxdd", "pmcost") : null },
+        d2.length ? tbl(["Stratégie", "Trades", "PF", "PSR", "Max DD", "Rendement net", "Vers D3"], d2.flatMap((e) => withBook(h("tr", { title: `depuis ${when(e.d2.since)} · réussite ${pctv(m2(e).winRate, 0)} · rendement ${pctv(m2(e).totalReturn, 2)}${e.diagnostic ? ` · diagnostic : ${e.diagnostic.cause}` : ""} · clic : positions et trades` }, nameCell(e, true),
           h("td", { class: "num" }, m2(e).trades ?? 0), h("td", { class: "num" }, f2(m2(e).profitFactor)), h("td", { class: "num" }, f2(m2(e).psr)),
-          h("td", { class: "num" }, pctv(m2(e).maxDrawdown)), h("td", { class: e.verdict?.tone || "muted", style: "font-size:.78rem" }, e.verdict?.text ?? "verdict au prochain cycle")), e)))
+          h("td", { class: "num" }, pctv(m2(e).maxDrawdown)), h("td", { class: "num " + cls(m2(e).totalReturn) }, pctv(m2(e).totalReturn, 2)), h("td", { class: e.verdict?.tone || "muted", style: "font-size:.78rem" }, e.verdict?.text ?? "verdict au prochain cycle")), e)))
           : empty("Aucune stratégie en D2.")),
       panel("Labo Prop Firms", { sub: "Spécialisation séparée de D1/D2 : contraintes, couvertures, références et résultats en simulation." },
         h("a", { href: "./prop-lab.html", style: "display:inline-flex;align-items:center;min-height:44px" }, "Ouvrir le Labo Prop Firms")),
       d2Match(), ssrnInbox(),
-      panel("D1 · Labo synthétique", { sub: `5 scénarios de 500 h : GJR-GARCH, sauts, régimes, crise imposée · ${L.d1Queue?.cap ?? 8} nouveaux candidats / 24 h au plus${L.d1Queue ? ` (${L.d1Queue.admitted24h} admis, ${L.d1Queue.waiting} en attente)` : ""}`, tools: typeof LeagueView !== "undefined" ? LeagueView.omegas("pf", "maxdd", "stress") : null },
+      panel("D1 · Labo synthétique", { id: "league-d1", sub: `5 scénarios de 500 h : GJR-GARCH, sauts, régimes, crise imposée · ${L.d1Queue?.cap ?? 8} nouveaux candidats / 24 h au plus${L.d1Queue ? ` (${L.d1Queue.admitted24h} admis, ${L.d1Queue.waiting} en attente)` : ""}`, tools: typeof LeagueView !== "undefined" ? LeagueView.omegas("pf", "maxdd", "stress") : null },
         d1.length ? D1Filter(tbl(["Blueprint", "Trades", "PF", "Max DD", "Survie stress", "Verdict"], d1.map((e) => { const x = d1s(e), ok = passed(e);
           return h("tr", { "data-ok": ok ? "1" : "0", "data-fam": e.family || "", title: ok ? `réussite ${pctv(x.winRate, 0)} · PSR ${f2(x.psr)}` : e.outReason || "" }, nameCell(e, false, true),
             h("td", { class: "num" }, x.trades), h("td", { class: "num" + (ok ? " up" : "") }, f2(x.profitFactor)), h("td", { class: "num" }, pctv(x.maxDrawdown)), h("td", { class: "num" }, pctv(x.stressSurvivalRate, 0)),

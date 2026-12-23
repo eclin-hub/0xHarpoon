@@ -59,9 +59,9 @@ function dbar(name, sub, score, valueText, onclick, extra) {
     h("div", { class: "mono " + toneOf(score) }, valueText), extra);
 }
 // Panneau : titre, sous-titre sur une ligne (texte complet au survol), outils à droite ; la note de méthode est un tiroir fermé.
-function panel(title, { sub, tools, noteText } = {}, ...body) {
+function panel(title, { sub, tools, noteText, id } = {}, ...body) {
   const head = h("div", { class: "head" }, h("h2", {}, title), sub ? h("span", { class: "muted", title: typeof sub === "string" ? sub : null }, sub) : null, tools ? h("div", { class: "sp" }, tools) : null);
-  return h("section", { class: "panel" }, head, h("div", { class: "body" }, body),
+  return h("section", { class: "panel", id: id || null }, head, h("div", { class: "body" }, body),
     noteText ? h("details", { class: "note" }, h("summary", {}, "Méthode et précisions"), h("div", {}, noteText)) : null);
 }
 // Badges communs à toutes les pages : sens, division, flux, source, statut
@@ -168,28 +168,41 @@ function newsRow(n, { net } = {}) {
 const X = () => App.S?.x || {};
 
 /* ---------- routeur ---------- */
-/* ---------- navigation : 3 onglets, toutes les pages visibles en pastilles sous l'onglet ----------
-   Chaque route reste une section #v-<id> ; sp = onglet, s = libellé court de la pastille, arch = travaux exploratoires (rangés après).
-   Les anciennes adresses (#xasset, #news, #calc…) sont redirigées par ALIAS, puis la page descend jusqu'au bloc visé. */
+/* ---------- navigation : cinq espaces métier, raccourcis et codes de route historiques ---------- */
 const SPACES = [
-  { id: "cockpit", t: "Vue d'ensemble", k: "1", ic: "M4 13h6V4H4zM14 20h6V4h-6zM4 20h6v-3H4z" },
-  { id: "baleines", t: "Signaux", k: "2", ic: "M3 12h4l3-8 4 16 3-8h4" },
-  { id: "ligues", t: "Stratégies", k: "3", ic: "M4 20V10M10 20V4M16 20v-7M21 20H3" },
+  { id: "cockpit", t: "Cockpit", short: "Cockpit", k: "1", ic: "M4 13h6V4H4zM14 20h6V4h-6zM4 20h6v-3H4z" },
+  { id: "ligues", t: "Ligues & Labo", short: "Ligues", k: "2", ic: "M4 20V10M10 20V4M16 20v-7M21 20H3" },
+  { id: "baleines", t: "Baleines & Flux", short: "Flux", k: "3", ic: "M3 12h4l3-8 4 16 3-8h4" },
+  { id: "macro", t: "Macro & Marchés", short: "Macro", k: "4", ic: "M3 18h18M4 15l5-5 4 3 6-7M15 6h4v4" },
+  { id: "portefeuille", t: "Portefeuille", short: "Alloc.", k: "5", ic: "M4 7h16v13H4zM8 7V4h8v3M4 12h16M10 12v3h4v-3" },
 ];
 const ROUTES = [
-  { id: "cockpit", t: "Vue d'ensemble", s: "Synthèse", sp: "cockpit" }, { id: "sent", t: "Boussole", s: "Positionnement", sp: "cockpit" },
-  { id: "macro", t: "Liquidité & Macro", s: "Taux et macro", sp: "cockpit" }, { id: "xasset", t: "Marchés, Funding & Liquidations", s: "Prix et funding", sp: "cockpit" },
-  { id: "cal", t: "Calendrier & Probabilités", s: "Calendrier", sp: "cockpit" }, { id: "globe", t: "Géopolitique", s: "Géopolitique", sp: "cockpit" },
-  { id: "dirs", t: "Signaux", s: "Par actif", sp: "baleines" }, { id: "baleines", t: "Grands comptes et mouvements", s: "Comptes", sp: "baleines" }, { id: "flux", t: "Journal des flux", s: "Flux", sp: "baleines" },
-  { id: "hl", t: "Hyperliquid en détail", s: "Hyperliquid", sp: "baleines" }, { id: "pm", t: "Polymarket en détail", s: "Polymarket", sp: "baleines" }, { id: "zephyr", t: "Zéphyr", s: "Météo", sp: "baleines" },
-  { id: "chimera", t: "Chimera", s: "Écarts", sp: "baleines", arch: true }, { id: "labo", t: "Labo Alpha", s: "Microstructure", sp: "baleines", arch: true },
-  { id: "ligues", t: "Ligues D1 → D3", s: "Suivi", sp: "ligues" }, { id: "juge", t: "Validation statistique", s: "Validation", sp: "ligues" }, { id: "alloc", t: "Allocation D3", s: "Allocation", sp: "ligues" },
-  { id: "manuel", t: "Mon Portefeuille", s: "Portefeuille", sp: "ligues" }, { id: "fonds", t: "Fonds Alpha", s: "Fonds Alpha", sp: "ligues" }, { id: "shadowopt", t: "Shadow-Opt", s: "Paramètres", sp: "ligues" },
-  { id: "xalpha", t: "X Alpha", s: "Veille", sp: "ligues", arch: true },
+  { id: "cockpit", t: "Vue d'ensemble", s: "Synthèse", sp: "cockpit" }, { id: "dirs", t: "Signaux", s: "Signaux par actif", sp: "cockpit" }, { id: "sent", t: "Boussole", s: "Boussole · positionnement", sp: "cockpit" },
+  { id: "ligues", t: "Ligues D1 → D3", s: "Ligues D1 → D3", sp: "ligues" }, { id: "juge", t: "Validation statistique", s: "Validation", sp: "ligues" }, { id: "fonds", t: "Fonds Alpha", s: "Fonds Alpha", sp: "ligues" }, { id: "shadowopt", t: "Shadow-Opt", s: "Shadow-Opt", sp: "ligues" }, { id: "zephyr", t: "Zéphyr", s: "Zéphyr · météo", sp: "ligues" },
+  { id: "chimera", t: "Chimera", s: "Chimera · écarts", sp: "ligues", arch: true }, { id: "labo", t: "Labo Alpha", s: "Labo · microstructure", sp: "ligues", arch: true }, { id: "xalpha", t: "X Alpha", s: "X Alpha · veille", sp: "ligues", arch: true },
+  { id: "baleines", t: "Grands comptes et mouvements", s: "Grands comptes", sp: "baleines" }, { id: "flux", t: "Journal des flux", s: "Journal des flux", sp: "baleines" }, { id: "hl", t: "Hyperliquid en détail", s: "Hyperliquid", sp: "baleines" }, { id: "pm", t: "Polymarket en détail", s: "Polymarket", sp: "baleines" },
+  { id: "macro", t: "Liquidité & Macro", s: "Liquidité et taux", sp: "macro" }, { id: "xasset", t: "Marchés, Funding & Liquidations", s: "Prix et funding", sp: "macro" }, { id: "cal", t: "Calendrier & Probabilités", s: "Calendrier", sp: "macro" }, { id: "globe", t: "Géopolitique", s: "Géopolitique", sp: "macro" },
+  { id: "alloc", t: "Allocation D3", s: "Allocation D3", sp: "portefeuille" }, { id: "manuel", t: "Mon Portefeuille", s: "Mon portefeuille", sp: "portefeuille" },
 ];
+// Les raccourcis sont des ancres partageables ; le livre et les divisions restent inchangés.
+const LEAGUE_JUMPS = { "ligues-d1": "league-d1", "ligues-d2": "league-d2", "ligues-d3": "league-d3", "ligues-match": "league-match" };
+let pendingSection = null;
+function scrollTarget(target, focus = false) {
+  if (!target) return;
+  const sticky = window.innerWidth > 760 ? ($("subnav")?.offsetHeight || 0) : 0;
+  if (focus) { const heading = target.querySelector("h2,summary") || target; heading.tabIndex = -1; heading.focus({ preventScroll: true }); }
+  window.scrollTo({ top: Math.max(0, target.getBoundingClientRect().top + window.scrollY - ($("rail")?.offsetHeight || 0) - sticky - 12), behavior: "auto" });
+}
+function finishPendingSection() {
+  if (!pendingSection || App.cur !== "ligues") return;
+  const target = $(pendingSection);
+  if (!target) return;     // attendre l'arrivée du carnet, sans en inventer
+  pendingSection = null;
+  scrollTarget(target, true);
+}
 // anciennes pages : intégrées à une autre (fold) ou retirées (paper : livre « Paper trading LLM » retiré le 11/12/2026 → Ligues & Labo)
 const ALIAS = { dash: "cockpit", funding: "xasset", histo: "sent", social: "flux", news: "flux", calc: "xasset", edge: "dirs", cot: "macro", opts: "xasset", liq: "xasset", odds: "cal", tape: "flux",
-  portefeuille: "alloc", paper: "ligues" };
+  portefeuille: "alloc", paper: "ligues", ...Object.fromEntries(Object.keys(LEAGUE_JUMPS).map((id) => [id, "ligues"])) };
 // nom en clair, à quoi sert la page, nom interne (celui des fichiers et du code)
 const INFO = {
   cockpit: ["Vue d'ensemble", "Recherche systématique multi-marchés : état des stratégies, positionnement et événements de marché. Capital fictif, aucun ordre réel."],
@@ -235,22 +248,35 @@ function buildChrome() {
     h("circle", { cx: 16, cy: 16, r: 13, fill: "none", stroke: "currentColor", "stroke-width": 1.6 }), h("path", { d: "M16 5l3.2 9.2L16 16l-3.2-1.8z", fill: "var(--accent)" }), h("path", { d: "M16 27l-3.2-9.2L16 16l3.2 1.8z", fill: "currentColor" })), h("b", {}, "0xHarpoon"));
   const icon = (d) => h("svg", { viewBox: "0 0 24 24", "aria-hidden": "true" }, h("path", { d }));
   // onglets : en haut sur ordinateur, barre fixe en bas sur téléphone (app.css) ; un onglet rouvre la dernière page vue
-  const tabs = h("nav", { class: "tabs", id: "tabs", "aria-label": "Navigation principale" }, ...SPACES.map((s) => h("a", { class: "tab", id: "sp-" + s.id, href: "#" + ROUTES.find((r) => r.sp === s.id).id, title: `Touche ${s.k}` }, icon(s.ic), h("span", {}, s.t))));
+  const tabs = h("nav", { class: "tabs", id: "tabs", "aria-label": "Navigation principale" }, ...SPACES.map((s) => h("a", { class: "tab", id: "sp-" + s.id, href: "#" + ROUTES.find((r) => r.sp === s.id).id, title: `${s.t} · touche ${s.k}`, "aria-label": s.t }, icon(s.ic), h("span", { class: "tab-name" }, s.t), h("span", { class: "tab-short", "aria-hidden": "true" }, s.short))));
   const badgeP = h("span", { class: "paper", title: "Argent fictif : aucun ordre réel n'est transmis" }, "PAPER");
   top.append(logo, tabs, h("div", { class: "topend" }, badgeP, h("div", { class: "refresh-age", id: "refreshAge" }),
     h("div", { class: "refresh-box" }, h("button", { class: "refresh", id: "refreshBtn", type: "button", onclick: () => App.requestRefresh && App.requestRefresh() }, icon("M20 12a8 8 0 11-2.6-5.9M20 4v5h-5"), h("span", { id: "refreshLbl" }, "Actualiser")))));
-  // pages de l'onglet : toutes visibles, à la ligne si besoin
-  const link = (r) => h("a", { class: "pill", href: "#" + r.id, id: "nav-" + r.id, title: nameOf(r.id) }, r.s, r.id === "flux" ? h("span", { class: "badge", id: "fluxBadge", hidden: "", title: "nouveaux mouvements" }) : null);
-  const sub = h("div", { class: "subnav", id: "subnav" }, ...SPACES.map((s) => { const rs = ROUTES.filter((r) => r.sp === s.id);
-    return h("nav", { class: "pills", id: "pages-" + s.id, "aria-label": "Pages : " + s.t, hidden: "" }, ...rs.map(link), ...(s.id === "ligues" ? [...EXTRA.map(([u, t]) => h("a", { class: "pill", href: u }, t, h("span", { class: "ext", "aria-hidden": "true" }, "↗"))),
-      h("button", { class: "pill", id: "vaultPill", type: "button", onclick: () => typeof Vault !== "undefined" && Vault.toggle() }, "Quant Vault")] : [])); }));
+  // Pages par espace : accès direct aux divisions et séparation explicite des expériences.
+  const link = (r) => h("a", { class: "pill", href: "#" + r.id, id: "nav-" + r.id, title: r.t }, r.s, r.id === "flux" ? h("span", { class: "badge", id: "fluxBadge", hidden: "", title: "nouveaux mouvements" }) : null);
+  const jump = (id, label) => h("a", { class: "pill jump-pill", id: "jump-" + id, href: "#" + id, onclick: (e) => {
+    if (location.hash === "#" + id) { e.preventDefault(); pendingSection = LEAGUE_JUMPS[id]; finishPendingSection(); }
+  } }, label);
+  const sub = h("div", { class: "subnav", id: "subnav" }, ...SPACES.map((s) => {
+    const rs = ROUTES.filter((r) => r.sp === s.id), main = rs.filter((r) => !r.arch), arch = rs.filter((r) => r.arch);
+    return h("div", { id: "pages-" + s.id, hidden: "" },
+      h("nav", { class: "pills", "aria-label": "Pages : " + s.t }, ...main.map(link),
+        ...(s.id === "ligues" ? [h("span", { class: "nav-group" }, "Recherche"),
+          ...EXTRA.map(([u, t]) => h("a", { class: "pill", href: u }, t, h("span", { class: "ext", "aria-hidden": "true" }, "↗"))),
+          h("button", { class: "pill", id: "vaultPill", type: "button", onclick: () => typeof Vault !== "undefined" && Vault.toggle() }, "Quant Vault")] : []),
+        ...(arch.length ? [h("span", { class: "nav-group" }, "Expériences"), ...arch.map(link)] : [])),
+      s.id === "ligues" ? h("nav", { class: "league-jumps", "aria-label": "Accès direct aux divisions" },
+        h("span", { class: "nav-group" }, "Accès direct"), jump("ligues-d1", "D1 · Labo"), jump("ligues-d2", "D2 · Simulation"), jump("ligues-d3", "D3 · Sélection"), jump("ligues-match", "Match 6×6 · séparé")) : null);
+  }), h("button", { class: "erratum-link", type: "button", onclick: () => {
+    const correction = $("erratum"); correction.open = true; scrollTarget(correction, true);
+  } }, "⚠ Simulation : erratum Polymarket du 23/12 · lire la correction"));
   const stage = $("stage"); stage.prepend(sub);
   document.body.append(h("div", { class: "toast", id: "toast", role: "status", "aria-live": "polite" }), h("div", { class: "modal", id: "modal", hidden: "", role: "dialog", "aria-modal": "true", "aria-labelledby": "modalT" }));
   for (const r of ROUTES) stage.append(h("section", { class: "view", id: "v-" + r.id, hidden: "", "aria-labelledby": "h-" + r.id }));
   // état des sources : toujours visible en bas de page
   stage.append(h("footer", { class: "status" }, h("span", { class: "live" }, h("span", { class: "dot", id: "dot" }), h("span", { id: "liveTxt" }, "connexion…")), h("b", {}, "Fraîcheur des sources"), h("div", { id: "ages" }), h("span", {}, "Capital fictif, aucun ordre réel.")));
   stage.append(h("details", { class: "how", id: "erratum" }, h("summary", {}, "Correction du 23 décembre 2026 : contrats Polymarket mal lus"), h("p", {}, "Jusqu'au 23 décembre 2026, le robot, en argent fictif, lisait mal certains contrats Polymarket. “hit (LOW)” était pris pour une hausse, sur NVIDIA et aussi sur d'autres actifs comme l'or, l'argent ou le pétrole. Un chiffre d'affaires de NVIDIA était pris pour un cours. Sans date officielle, des contrats terminés pouvaient être reportés d'un an, et un contrat du type “December 21-27” était lu comme finissant le premier jour. Des signaux et des propositions d'achat ou de vente affichés avant cette date étaient donc faux. Les relevés et opérations passés sont conservés tels quels. Aucune opération retrouvée dans les ligues archivées ne portait directement sur les contrats “hit (LOW)” ou sur le chiffre d'affaires, mais au moins deux opérations fictives sur NVIDIA, les 15 et 22 décembre, ont été ouvertes à partir d'un signal lu à l'envers. L'effet complet sur les ligues, et l'effet sur le livre principal retiré le 11 décembre, n'ont pas été mesurés.")));
-  // touches 1 à 3 : changer d'onglet (hors champs de saisie et hors Quant Vault)
+  // touches 1 à 5 : changer d'onglet (hors champs de saisie et hors Quant Vault)
   document.addEventListener("keydown", (e) => {
     if (e.ctrlKey || e.metaKey || e.altKey || /^(INPUT|TEXTAREA|SELECT)$/.test(e.target?.tagName || "") || e.target?.isContentEditable || document.documentElement.classList.contains("vault-open")) return;
     const s = SPACES.find((x) => x.k === e.key); if (s) location.hash = lastIn[s.id] || ROUTES.find((r) => r.sp === s.id).id;
@@ -263,20 +289,28 @@ function route() {
   const prev = App.cur; if (prev && prev !== id && App.views[prev]?.leave) App.views[prev].leave();
   if (typeof Greek !== "undefined") Greek.close();
   App.cur = id; const sp = spaceOf(id); lastIn[sp] = id;
+  pendingSection = LEAGUE_JUMPS[raw] || null;
+  for (const jump of Object.keys(LEAGUE_JUMPS)) { const a = $("jump-" + jump); if (a) raw === jump ? a.setAttribute("aria-current", "location") : a.removeAttribute("aria-current"); }
   for (const r of ROUTES) { $("v-" + r.id).hidden = r.id !== id; const n = $("nav-" + r.id); id === r.id ? n.setAttribute("aria-current", "page") : n.removeAttribute("aria-current"); }
   for (const s of SPACES) { const on = s.id === sp, t = $("sp-" + s.id); $("pages-" + s.id).hidden = !on; on ? t.setAttribute("aria-current", "true") : t.removeAttribute("aria-current"); if (on) t.href = "#" + id; }
   const v = App.views[id], box = $("v-" + id);
   if (v && !App.inited[id]) {
     const inf = INFO[id] || [], how = [v.sub, inf[2] ? `Nom interne du module : ${inf[2]}.` : null].filter(Boolean);
     box.append(h("div", { class: "pagehead" }, h("h1", { id: "h-" + id, tabindex: "-1" }, nameOf(id), ...v.title().filter((x) => x?.classList?.contains("greek"))), inf[1] ? h("p", {}, inf[1]) : null));
-    if (typeof Brief !== "undefined") Brief.mount(id, box);
+    if (typeof Brief !== "undefined" && id !== "cockpit") Brief.mount(id, box);
     if (how.length) box.append(h("details", { class: "how" }, h("summary", {}, "Méthodologie"), h("p", {}, how.join(" "))));
     v.init(box); App.inited[id] = true;
+    if (id === "cockpit" && typeof Brief !== "undefined") {
+      Brief.mount(id, box);   // priorité à la frise des cours, puis la synthèse de recherche
+      const summary = box.querySelector(".brief"), folded = $("sub-dash");
+      if (summary && folded?.parentNode === box) box.insertBefore(summary, folded);
+    }
   }
   if (id === "flux") { App.seenEv = App.S?.events.length ? App.S.events[0].t : Date.now(); badge(0); }
   if (typeof Brief !== "undefined") Brief.refresh(id);
   if (App.S && v) v.update(App.S); window.scrollTo(0, 0);
-  if (raw !== want) requestAnimationFrame(() => $("sub-" + raw)?.scrollIntoView({ block: "start", behavior: "auto" }));   // ancienne adresse : descendre jusqu'au bloc qui a repris la page
+  if (pendingSection) requestAnimationFrame(finishPendingSection);
+  else if (raw !== want) requestAnimationFrame(() => scrollTarget($("sub-" + raw)));   // ancienne adresse : bloc repris
   if (App.routed) $("h-" + id)?.focus({ preventScroll: true }); App.routed = true;
   document.title = nameOf(id) + " · 0xHarpoon";
 }
@@ -288,14 +322,14 @@ function badge(n) { const b = $("fluxBadge"); if (!b) return; b.hidden = !n; b.t
    page sur une ligne (clic pour le déplier). L'état « Voir plus » survit aux rafraîchissements en direct. */
 const Tidy = (() => {
   const NUM = /^[−+\-]?\s?[$€]?\s?[−+\-]?\d[\d\s\u202f\u00a0.,]*\s?(%|×|x|k|M|Md|\$|R|¢|pts?|h|j|min|s|bp|pb)?(\s?·.*)?$|^—$|^–$/;
-  const LIMIT = 10, expanded = new Set();
+  const LIMIT = 15, expanded = new Set();
   // colonnes gardées à l'écran, par en-tête de tableau ; les autres passent dans le détail de la ligne (clic) ou « Toutes les colonnes »
   const KEEP = {
     "#|Compte|PnL mois|ROI mois|Capital|Biais|Plus grosses positions|Dernier mouvement": [1, 2, 4, 5], "Compte|Capital|PnL mois|ROI mois|Biais|Plus grosses positions": [0, 1, 2, 4], "#|Compte|PnL $|ROI|Capital|Volume": [1, 2, 3, 4], "#|Compte|PnL $|Volume": [1, 2, 3],
     "Événement|Scénario principal|Probabilité|24 h|Volume 24 h": [0, 1, 2, 3], "Actif|Température|T|τ 24 h|Hurst H|Phase": [0, 1, 5], "Heure|Compte|Marché ou actif|Sens|Prix|Montant": [0, 2, 3, 5],
     "Stratégie|Statut|Historique|Rendement excédentaire|Alpha annualisé|Statistique z (−4 à +4)": [0, 1, 3, 5], "Stratégie|Statut|Opérations|Rendement net|Statistique z (−4 à +4)|Commentaire": [0, 1, 3, 4],
     "Stratégie|Trades|Réussite|PF|Sortino|Calmar / RF|PSR|Espérance / trade|Max DD|Rendement|Verdict après coûts": [0, 1, 9, 10], "Actif|Micro − mid|Écart|Niveau 1|5 niveaux (1/k)|Pente de liquidité|MPS|Lecture": [0, 1, 6, 7],
-    "Actif|Sens / pari|Entrée → sortie|PnL réalisé|Motif|Clôture": [0, 1, 3, 4], "Actif|Sens / pari|Entrée|Dernier prix|PnL latent|Taille virtuelle": [0, 1, 4, 5], "Stratégie|Trades|PF|PSR|Max DD|Vers D3": [0, 1, 2, 5],
+    "Actif|Sens / pari|Entrée → sortie|PnL réalisé|Motif|Clôture": [0, 1, 3, 4], "Actif|Sens / pari|Entrée|Dernier prix|PnL latent|Taille virtuelle": [0, 1, 4, 5], "Stratégie|Trades|PF|PSR|Max DD|Rendement net|Vers D3": [0, 4, 5],
     "Actif|Volume 24 h|Participation|Coût A/R|dont impact|Saut p99|Ratio net / saut|Saut ex-ante|Asym. signée|Funding": [0, 1, 3, 6], "Stratégie|Source|Trades|Rendement net|Max DD|Barres disponibles": [0, 2, 3, 4], "Blueprint|Trades|PF|Max DD|Survie stress|Verdict": [0, 1, 2, 5],
     "Marché|Net||4 sem.|Centile 3 ans": [0, 1, 2, 4], "Indicateur|Dernier|1 mois|1 an|Tendance": [0, 1, 2, 4], "Série|Dernier|1 mois|1 an|Tendance": [0, 1, 2, 4], "Taux|Dernier|1 mois|1 an|": [0, 1, 2, 4],
     "Portefeuille|Rendement|Drawdown max|Phases BTC|En baisse (moy.)|Pire phase": [0, 1, 2, 5], "Compte|Catégories|PnL mois|Exposition|Positions actives": [0, 2, 3], "Actif|Top 20|Foule|Écart|Lecture": [0, 1, 3, 4], "Blueprint|Source|Statut|Intérêt|Compilé": [0, 2, 3],
@@ -308,20 +342,30 @@ const Tidy = (() => {
     "#|Compte|PnL mois|ROI mois|Capital|Biais|Plus grosses positions|Dernier mouvement": 4, "Compte|Capital|PnL mois|ROI mois|Biais|Plus grosses positions": 1, "#|Compte|PnL $|ROI|Capital|Volume": 4, "Événement|Scénario principal|Probabilité|24 h|Volume 24 h": 3,
     "Stratégie|Statut|Historique|Rendement excédentaire|Alpha annualisé|Statistique z (−4 à +4)": 5, "Stratégie|Statut|Opérations|Rendement net|Statistique z (−4 à +4)|Commentaire": 4, "Heure|Compte|Marché ou actif|Sens|Prix|Montant": 0,
     "Stratégie|Trades|Réussite|PF|Sortino|Calmar / RF|PSR|Espérance / trade|Max DD|Rendement|Verdict après coûts": 1, "Actif|Micro − mid|Écart|Niveau 1|5 niveaux (1/k)|Pente de liquidité|MPS|Lecture": 1, "Actif|Sens / pari|Entrée → sortie|PnL réalisé|Motif|Clôture": 4,
-    "Actif|Sens / pari|Entrée|Dernier prix|PnL latent|Taille virtuelle": 5, "Stratégie|Trades|PF|PSR|Max DD|Vers D3": 1, "Stratégie|Source|Trades|Rendement net|Max DD|Barres disponibles": 2, "Blueprint|Trades|PF|Max DD|Survie stress|Verdict": 1,
+    "Actif|Sens / pari|Entrée|Dernier prix|PnL latent|Taille virtuelle": 5, "Stratégie|Trades|PF|PSR|Max DD|Rendement net|Vers D3": 2, "Stratégie|Source|Trades|Rendement net|Max DD|Barres disponibles": 2, "Blueprint|Trades|PF|Max DD|Survie stress|Verdict": 1,
     "Marché|Net||4 sem.|Centile 3 ans": 2, "Série|Dernier|1 mois|1 an|Tendance": 2, "Portefeuille|Rendement|Drawdown max|Phases BTC|En baisse (moy.)|Pire phase": 5, "Actif|Top 20|Foule|Écart|Lecture": 1, "Échéance|Vol. implicite|Écart put − call|Puts / calls|Max pain|Open interest": 5,
     "Indicateur|Dernier|1 mois|1 an|Tendance": 4, "Actif|24 h|Funding / an|Open interest|Grands comptes|Lecture": 3, "Contrat|Stratégie|P météo|Ask|Edge|Profondeur|Ticket": 1, "Sujet|Vues hier|vs moyenne|45 jours": 1, "Marché|Comptes|Côté majoritaire|Total": 1, "Poche|Gain net|Coûts|Verdict": 2, "Heure||Catalyseur|+4 h|+24 h": 3,
     "Actif|Volume 24 h|Participation|Coût A/R|dont impact|Saut p99|Ratio net / saut|Saut ex-ante|Asym. signée|Funding": 1,
   };
-  const wide = new Set(), rowOpen = new Set(), clean = (t) => t.replace(/\s*[▲▼]\s*$/, "").replace(/^Ticket \(.*/, "Ticket").trim();
+  // Tables de décision : toutes les métriques par défaut sur ordinateur ; mode compact sur téléphone.
+  const expert = /^(Stratégie|Blueprint)\|/;
+  const wide = new Map(), desktop = window.matchMedia("(min-width: 1024px)"), rowOpen = new Set(), clean = (t) => t.replace(/\s*[▲▼]\s*$/, "").replace(/^Ticket \(.*/, "Ticket").trim();
   const heads = (t) => [...(t.tHead?.rows[0]?.cells || [])].map((c) => clean(c.textContent));
+  function setColumns(t) {
+    const key = t.dataset.compactKey;
+    const on = wide.has(key) ? wide.get(key) : t.dataset.expert === "1" && desktop.matches;
+    t.classList.toggle("allcols", on);
+    if (t._columnsBtn) { t._columnsBtn.setAttribute("aria-pressed", String(on)); t._columnsBtn.textContent = on ? "Colonnes essentielles" : "Toutes les colonnes"; }
+  }
+  desktop.addEventListener("change", () => document.querySelectorAll('table[data-compact="1"]').forEach(setColumns));
   function compact(t, key) {
     if (!t.dataset.compact) {
       const H = heads(t), keep = KEEP[H.join("|")]; t.dataset.compact = keep ? "1" : "0"; if (!keep) return;
       H.forEach((_, i) => keep.includes(i) || t.classList.add("hc" + (i + 1)));
       const nar = NARROW[H.join("|")]; if (nar != null) t.classList.add("nc" + (nar + 1)); if (keep.length === H.length) t.classList.add("full");
-      t.classList.add("compactable"); if (wide.has(key)) t.classList.add("allcols");
-      const btn = h("button", { type: "button", class: "linkbtn", "aria-pressed": String(wide.has(key)), onclick: () => { const on = t.classList.toggle("allcols"); on ? wide.add(key) : wide.delete(key); btn.setAttribute("aria-pressed", String(on)); btn.textContent = on ? "Colonnes essentielles" : "Toutes les colonnes"; } }, wide.has(key) ? "Colonnes essentielles" : "Toutes les colonnes");
+      t.classList.add("compactable"); t.dataset.compactKey = key; t.dataset.expert = expert.test(H.join("|")) ? "1" : "0";
+      const btn = h("button", { type: "button", class: "linkbtn", onclick: () => { wide.set(key, !t.classList.contains("allcols")); setColumns(t); } });
+      t._columnsBtn = btn; setColumns(t);
       const bar = h("div", { class: "xbar" }, h("span", {}, "Cliquez une ligne pour le détail"), btn); bar._t = t; (t.closest(".scroll") || t).after(bar);
       const act = (e) => { if (e.target.closest("a, button, input, summary")) return; const tr = e.target.closest("tr[data-x]"); if (!tr) return; if (e.type === "keydown") { if (e.key !== "Enter" && e.key !== " ") return; e.preventDefault(); }
         const k = key + tr.cells[0].textContent; tr.nextElementSibling?.classList.contains("xrow") ? (tr.nextElementSibling.remove(), rowOpen.delete(k), tr.setAttribute("aria-expanded", "false")) : (rowOpen.add(k), openRow(t, tr)); };
@@ -355,7 +399,7 @@ const Tidy = (() => {
       if (cells.length && cells.filter(isNum).length / cells.length >= 0.7) { head[c]?.classList.add("num"); rows.forEach((r) => r.cells[c]?.colSpan === 1 && r.cells[c].classList.add("num")); }
     }
     for (const r of rows) for (const td of r.cells) { const s = td.textContent.trim(); if (s.length > 34 && !td.title) td.title = s; }
-    if (rows.length > LIMIT + 5 && !expanded.has(key)) {
+    if (t.dataset.noFold !== "1" && rows.length > LIMIT + 5 && !expanded.has(key)) {
       rows.slice(LIMIT).forEach((r) => { r.classList.add("tidy-hidden"); const n = r.nextElementSibling; if (n?.classList.contains("detail")) n.classList.add("tidy-hidden"); });
       const host = t.closest(".scroll") || t;
       const more = h("button", { type: "button", class: "more-btn", onclick: (e) => { expanded.add(key); t.querySelectorAll(".tidy-hidden").forEach((x) => x.classList.remove("tidy-hidden")); e.currentTarget.remove(); } }, `Voir plus (${rows.length - LIMIT})`); more._t = t; host.after(more);
@@ -378,6 +422,6 @@ const Tidy = (() => {
     if (p && !p.dataset.tidy) { p.dataset.tidy = "1"; p.title = "Cliquer pour lire la présentation complète"; p.onclick = () => p.classList.toggle("open"); }
   }
   let pending = false;
-  const schedule = () => { if (pending) return; pending = true; requestAnimationFrame(() => { pending = false; run(document.querySelector(".view:not([hidden])")); }); };
+  const schedule = () => { if (pending) return; pending = true; requestAnimationFrame(() => { pending = false; run(document.querySelector(".view:not([hidden])")); finishPendingSection(); }); };
   return { run, start() { new MutationObserver(schedule).observe($("stage"), { childList: true, subtree: true }); schedule(); } };
 })();

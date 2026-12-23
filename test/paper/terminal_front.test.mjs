@@ -6,14 +6,19 @@ import vm from "node:vm";
 
 const rd = (f) => readFileSync(new URL("../../" + f, import.meta.url), "utf8");
 
-test("navigation : 3 espaces, chaque sous-onglet rattaché à un espace, anciennes adresses redirigées vers une route existante", () => {
+test("navigation : 5 espaces, chaque sous-onglet rattaché à un espace, anciennes adresses redirigées vers une route existante", () => {
   const core = rd("public/core.js");
   const ctx = vm.createContext({});
-  vm.runInContext(core.match(/const SPACES = \[[\s\S]*?\];/)[0] + core.match(/const ROUTES = \[[\s\S]*?\];/)[0] + core.match(/const ALIAS = \{[\s\S]*?\};/)[0]
-    + "\nglobalThis.out = { SPACES, ROUTES, ALIAS };", ctx);
-  const { SPACES, ROUTES, ALIAS } = ctx.out;
-  assert.deepEqual([...SPACES.map((s) => s.id)], ["cockpit", "baleines", "ligues"]);
+  vm.runInContext(core.match(/const SPACES = \[[\s\S]*?\];/)[0] + core.match(/const ROUTES = \[[\s\S]*?\];/)[0] + core.match(/const LEAGUE_JUMPS = \{[\s\S]*?\};/)[0] + core.match(/const ALIAS = \{[\s\S]*?\};/)[0]
+    + "\nglobalThis.out = { SPACES, ROUTES, ALIAS, LEAGUE_JUMPS };", ctx);
+  const { SPACES, ROUTES, ALIAS, LEAGUE_JUMPS } = ctx.out;
+  assert.deepEqual([...SPACES.map((s) => s.id)], ["cockpit", "ligues", "baleines", "macro", "portefeuille"]);
+  assert.deepEqual([...SPACES.map((s) => s.k)], ["1", "2", "3", "4", "5"]);
+  assert.deepEqual([...ROUTES.map((r) => r.id)].sort(), ["cockpit", "dirs", "sent", "ligues", "juge", "fonds", "shadowopt", "zephyr", "chimera", "labo", "xalpha", "baleines", "flux", "hl", "pm", "macro", "xasset", "cal", "globe", "alloc", "manuel"].sort());
   for (const r of ROUTES) assert.ok(SPACES.some((s) => s.id === r.sp), r.id);
+  for (const [hash, section] of Object.entries(LEAGUE_JUMPS)) { assert.equal(ALIAS[hash], "ligues"); assert.ok(rd("public/views6.js").includes(`id: "${section}"`), section); }
+  assert.equal(ROUTES.find((r) => r.id === "macro").sp, "macro");
+  assert.equal(ROUTES.find((r) => r.id === "alloc").sp, "portefeuille");
   for (const s of SPACES) assert.ok(ROUTES.some((r) => r.sp === s.id && !r.arch), s.id);
   const ids = new Set(ROUTES.map((r) => r.id));
   for (const [k, v] of Object.entries(ALIAS)) { assert.ok(ids.has(v), `${k} → ${v}`); assert.ok(!ids.has(k), k); }
@@ -24,7 +29,7 @@ test("navigation : 3 espaces, chaque sous-onglet rattaché à un espace, ancienn
 test("lot 1 : Paper trading LLM retiré — plus de sous-onglet ni de vue, ancienne ancre #paper → Ligues & Labo, workflows sans vote IA", () => {
   const core = rd("public/core.js"), idx = rd("public/index.html"), snap = rd("scripts/snapshot.mjs"), paper = rd("scripts/paper.mjs");
   const ctx = vm.createContext({});
-  vm.runInContext(core.match(/const ROUTES = \[[\s\S]*?\];/)[0] + core.match(/const ALIAS = \{[\s\S]*?\};/)[0] + "\nglobalThis.out = { ROUTES, ALIAS };", ctx);
+  vm.runInContext(core.match(/const ROUTES = \[[\s\S]*?\];/)[0] + core.match(/const LEAGUE_JUMPS = \{[\s\S]*?\};/)[0] + core.match(/const ALIAS = \{[\s\S]*?\};/)[0] + "\nglobalThis.out = { ROUTES, ALIAS };", ctx);
   assert.ok(!ctx.out.ROUTES.some((r) => r.id === "paper")); assert.equal(ctx.out.ALIAS.paper, "ligues");
   assert.ok(["chimera", "labo", "xalpha"].every((id) => ctx.out.ROUTES.some((r) => r.id === id && r.arch)));   // les autres archives restent
   assert.doesNotMatch(idx + snap, /views5\.js/);
@@ -95,7 +100,7 @@ test("pages fusionnées : Liquidité & Macro (courbe, CFTC et taux sur un écran
   const core = rd("public/core.js"), main = rd("public/main.js"), v4 = rd("public/views4.js"), bal = rd("public/baleines.js"), idx = rd("public/index.html"), snap = rd("scripts/snapshot.mjs");
   assert.doesNotMatch(main, /fold\("macro", "cot"/); assert.doesNotMatch(v4, /App\.views\.cot\b/);
   for (const k of ["Lecture croisée", "Courbe et taux clés", "Positionnement des fonds (CFTC)", "Moteurs de la liquidité nette"]) assert.ok(v4.includes(k), k);
-  assert.match(core, /\{ id: "baleines", t: "Grands comptes et mouvements", s: "Comptes", sp: "baleines" \}/); assert.match(core, /\{ id: "hl", [^}]*sp: "baleines" \}/);
+  assert.match(core, /\{ id: "baleines", t: "Grands comptes et mouvements", s: "Grands comptes", sp: "baleines" \}/); assert.match(core, /\{ id: "hl", [^}]*sp: "baleines" \}/);
   assert.match(bal, /Classement smart money/); assert.match(bal, /Fil des mouvements/); assert.match(bal, /onchain/);
   assert.match(idx, /cockpit\.js[\s\S]*baleines\.js[\s\S]*main\.js/); assert.match(snap, /"cockpit\.js", "baleines\.js"/);
 });
@@ -199,4 +204,16 @@ test("impact des catalyseurs : aucune variation affichée avant la fin du délai
   assert.equal(impact(c, at - 5 * 60e3).base, 121);              // dernière clôture terminée, pas le cours du jour
   assert.ok(Math.abs(impact(c, d0 - DAY + H).r24 - 0.1) < 1e-12);  // délai écoulé : 110 → 121
   assert.match(ck, /asof: at, pts: s2\.map\(\(v, i\) => \[Math\.floor\(at \/ DAY\) \* DAY/);
+});
+
+test("la synthèse du calendrier distingue indisponibilité, collecte ancienne et absence réelle d'événement majeur", () => {
+  const ctx = vm.createContext({});
+  vm.runInContext(rd("public/brief.js") + "\nglobalThis.text = Brief.TEXT;", ctx);
+  const event = (s) => ctx.text.cal(s)[0];
+  const now = Date.now(), c = { at: now, events: [] };
+  assert.match(event({}), /indisponible/);
+  assert.match(event({ x: { calendar: { ...c, at: now - 7 * 3600e3 } } }), /ancien/);
+  assert.match(event({ x: { calendar: c }, errors: { "x.calendar": "timeout" } }), /indisponible/);
+  assert.match(event({ x: { calendar: c } }), /Aucune publication majeure restante/);
+  assert.match(event({ x: { calendar: { at: now, events: [{ title: "Test", cur: "USD", t: now + 60e3, impact: "High" }] } } }), /Test \(USD\)/);
 });
