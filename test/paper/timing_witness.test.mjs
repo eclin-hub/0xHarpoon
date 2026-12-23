@@ -1,8 +1,9 @@
 // Témoin temporel : arithmétique exacte, invariances, refus d'un échantillon court, calibrage sur des mondes sans signal.
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { timingWitness, witnessStart, WITNESS_CFG } from "../../lib/paper/timing_witness.mjs";
-import { cohortScores, warmupBars } from "../../lib/paper/cohort_ledger.mjs";
+import { readFile } from "node:fs/promises";
+import { timingWitness, witnessStart, fillSeries, WITNESS_CFG } from "../../lib/paper/timing_witness.mjs";
+import { cohortScores, warmupBars, witnessSeries, saveCohort } from "../../lib/paper/cohort_ledger.mjs";
 import { rejectRate, world } from "../../scripts/research_witness_calibration.mjs";
 
 const H = 3600e3, T0 = Date.UTC(2026, 11, 24), N = 400, cfg = { ...WITNESS_CFG, minTrades: 1 };
@@ -61,4 +62,28 @@ test("une heure manquée tolérée ; panne de 5 h : trades et décalages qui la 
   assert.deepEqual([five.stale, five.shifts], [4 + 5, N - 95 - 9]);   // 4 heures inconnues, plus les 5 heures d'entrée qui y mènent
   assert.equal(timingWitness([tr(100, { stop: 99.99 }), tr(198, { stop: 99.99 })], { X: cut(s, 200, 5) }, o).skipped, 1);
   assert.equal(timingWitness([tr(100)], { X: cut(s, 200, 40) }, o).n, 0);   // moins de 95 % d'heures connues : actif écarté
+});
+test("heures manquées comblées par l'ouverture de la bougie ; relevés jamais remplacés ; futur ignoré", () => {
+  const k = (h, o) => ({ t: T0 + h * H, o, h: 99, l: 0.5, c: 77 }), tape = { t: [T0 + 600e3, T0 + 2 * H + 600e3], c: [10, 12] }, s = fillSeries(tape, [k(0, 1), k(1, 11), k(2, 1), k(3, 13), k(4, 14)], T0 + 3.5 * H);
+  assert.deepEqual([s.c, s.filled], [[10, 11, 12, 13], 2]); assert.deepEqual(s.t.map((t) => Math.floor((t - T0) / H)), [0, 1, 2, 3]);
+  assert.deepEqual(tape.c, [10, 12]); assert.deepEqual(fillSeries(null, null, T0), { t: [], c: [], filled: 0 });
+});
+test("panne des relevés : témoin refusé sur les relevés, mesuré sur les bougies ; tick rapide : dernier témoin gardé", async () => {
+  const w = world(11, { edge: 0.3, holes: 2 }), whole = world(11, { edge: 0.3, holes: 2, fill: true }), bp = { blocks: [], exit: { max_hold_hours: w.hold } }, need = warmupBars(bp);
+  const acc = (slot, trades) => ({ slot, originalId: slot, blueprint: bp, book: { capital: 1e4, trades } }), tr = w.trades.map((x) => ({ ...x, obs: need, qty: 1, exit: x.entry, pnl: 1, fees: 0, exec: 0 }));
+  const c = { version: 2, status: "observing", since: w.since, capital: 1e4, accounts: [acc("A1", tr), acc("A2", [{ ...tr[0], T: "RARE" }]), acc("A3", tr.map((x) => ({ ...x, T: "PM:0x1|Yes" })))] };
+  const asked = [], get = async (T, days) => { asked.push([T, days]); if (T === "A3") throw new Error("503"); const s = whole.series[T]; return s.t.map((t, i) => ({ t, o: s.c[i] })); };
+  assert.equal(cohortScores(c, { now: w.until, series: w.series }).accounts[0].timing.status, "insuffisant");
+  const r = await witnessSeries(c, w.series, get, w.until);
+  assert.deepEqual(asked.map((x) => x[0]).sort(), ["A0", "A1", "A2", "A3"]); assert.ok(asked.every((x) => x[1] === 31));   // 700 h ; ni compte trop court, ni Polymarket
+  assert.equal(r.problems.length, 1); assert.equal(r.series.A3, w.series.A3); assert.ok(r.series.A0.filled > 0 && w.series.A0.filled === undefined);
+  const ok = await witnessSeries(c, w.series, async (T) => whole.series[T].t.map((t, i) => ({ t, o: whole.series[T].c[i] })), w.until), files = {}, F = { cohortJournal: "j", d2Arena: "s", cohortScores: "b", d2ArenaPublic: "v" };
+  const store = { readJsonl: async () => [], appendJsonl: async () => {}, readJson: async (f) => files[f] ?? null, writeJson: async (f, x) => { files[f] = structuredClone(x); } };
+  await saveCohort(store, F, c, {}, w.until, ok.series); const t = files.b.accounts[0].timing; assert.equal(t.status, "mesuré"); assert.ok(t.p < 0.05);
+  await saveCohort(store, F, c, {}, w.until + H / 4); assert.deepEqual(files.b.accounts[0].timing, t); assert.equal(files.b.at, new Date(w.until + H / 4).toISOString());
+  await saveCohort(store, F, { ...c, since: c.since + 1 }, {}, w.until + H / 4); assert.equal(files.b.accounts[0].timing.status, "insuffisant");   // autre cohorte : rien repris
+});
+test("cycle horaire : les noms qu'il emploie pour lire les bougies sont bien importés", async () => {
+  const src = (await readFile(new URL("../../scripts/paper.mjs", import.meta.url), "utf8")), imports = [...src.matchAll(/^import \{([^}]*)\}/gm)].flatMap((m) => m[1].split(",").map((x) => x.trim()));
+  for (const n of ["COIN", "fetchOhlc", "witnessSeries", "saveCohort"]) assert.ok(imports.includes(n), n);
 });

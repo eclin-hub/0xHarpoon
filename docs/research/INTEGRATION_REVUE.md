@@ -60,3 +60,21 @@ Une seconde preuve qui contredit la première ne règle rien : la position reste
 positifs pour 5 % annoncés et 82,8 % de puissance ; avec une seule panne commune de 6 h, il refuse tous les mondes. Sur l'état
 public du 23/12, la plus longue panne des 14 derniers jours vaut 9,6 h pour la série de perp médiane, et 22 % des heures
 Polymarket sont inconnues. Il restera donc « insuffisant » tant que les relevés horaires ne sont pas continus.
+
+### Heures manquées comblées (`review/witness-public-candles`)
+
+Pour les perps, les heures sans relevé viennent de l'ouverture de la bougie horaire publique Hyperliquid ; nos relevés restent
+partout ailleurs, donc à chaque entrée réelle. Couverture des 14 derniers jours : 63 perps sur 64 sans aucune heure manquante,
+contre 4 avec nos relevés seuls ; 0,01 % de nos 18 259 relevés sortent de la bougie de leur heure (à 0,1 % près).
+
+| Calibrage, seuil 5 %, 2 × 1 500 mondes, dix pannes de 6 h | p ≤ 5 % |
+|---|---|
+| Sans signal | 5,0 % et 5,1 % |
+| Sans signal, tendance commune | 4,6 % et 5,3 % |
+| Sans signal, objectif serré | 5,5 % et 5,9 % (5,3 % et 5,6 % sans panne) |
+| Signal 0,1 écart-type par heure | 79 % et 78 % |
+
+Rejeté : remplacer tous les relevés par des clôtures de bougies. L'entrée rejouée glisse d'une heure au plus et les faux positifs
+montent à 6,2–7,5 % quand l'objectif est serré. Polymarket garde ses seuls relevés : son témoin restera souvent « insuffisant ».
+Les bougies ne sont demandées qu'au cycle horaire, pour les comptes d'au moins 30 trades propres. Le tick rapide garde le dernier
+témoin avec son heure (`timing.at`).

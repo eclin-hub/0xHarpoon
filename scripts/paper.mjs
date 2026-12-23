@@ -30,7 +30,7 @@ import { LLMRouter, metaWeights, mixDecisions, META, DEFAULT_PROVIDERS, discover
 import { evaluateMacroRegime, emptyRegimeCache, regimeContext, withRegime, STRESS, REGIME_CFG } from "../lib/paper/regime_agent.mjs";
 import { fetchCalendar } from "../lib/alt.mjs";
 import { emptyLeagues, admitBlueprints, maybeMutate, defaultMutator, updateLiveMarket, stepLeagues, championSignals, libraryStatus, TICKER_OF, updateLedger,
-  migrateUniverses, leagueAssets, leagueView, rescueRelegated, rollPmUniverses, applyEarlyRelegations, setLiveImbalance } from "../lib/paper/league_engine.mjs";
+  COIN, migrateUniverses, leagueAssets, leagueView, rescueRelegated, rollPmUniverses, applyEarlyRelegations, setLiveImbalance } from "../lib/paper/league_engine.mjs";
 import { buildCatalog, isPmKey } from "../lib/paper/universe.mjs";
 import { wakeReasons, decide, underlyingMoves } from "../lib/paper/decision.mjs";
 import { executeDecisions } from "../lib/paper/execute.mjs";
@@ -52,7 +52,7 @@ import { refreshPmCatalog } from "../lib/paper/pm_catalog.mjs";
 import { emptyShadow as emptyShadowOpt, seedPilot, spawnNext, refreshQueue, stepShadow } from "../lib/paper/shadow_opt.mjs";
 import { availableParallelism } from "node:os";
 import { marksFor, runFastTick } from "../lib/paper/fast_tick.mjs";
-import { saveCohort } from "../lib/paper/cohort_ledger.mjs";
+import { saveCohort, witnessSeries } from "../lib/paper/cohort_ledger.mjs";
 import { staleHeld, cidOfKey } from "../lib/paper/quotes.mjs";
 import { VERSION as D2_COHORT_V, MAX_LAG as D2_MAX_LAG, initD2Challengers, stepD2Challengers, d2ChallengerAssets, halfSpreads, d2ChallengersView } from "../lib/paper/d2_challengers.mjs";
 import { withMarketContext } from "../lib/paper/market_context.mjs";
@@ -540,7 +540,9 @@ if (!dry) {
   await store.writeJson(FILES.leagues, leagues);
   if (shadowOpt) await store.writeJson(FILES.shadowOpt, shadowOpt);
   if (d2Arena) try {
-    await saveCohort(store, FILES, d2Arena, d2ArenaPublic, now, live?.series);
+    const w = await witnessSeries(d2Arena, live?.series, (T, days) => fetchOhlc(COIN[T] ?? T, "1h", days), now);   // jamais bloquant
+    for (const p of w.problems) console.warn(p);
+    await saveCohort(store, FILES, d2Arena, d2ArenaPublic, now, w.series);
   } catch (e) { console.warn("Match D2 : sauvegarde incomplète", e.message || e); }
   await store.writeJson(FILES.leagueMarket, live);
   if (ledger) await store.writeJson(FILES.ledger, ledger);
