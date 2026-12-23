@@ -1,4 +1,4 @@
-/* 0xHarpoon : thème sombre unique. Trois onglets, pastilles de pages, une synthèse puis les cartes.
+/* 0xHarpoon : thème sombre unique. Cinq espaces métier, pastilles de pages, une synthèse puis les cartes.
    Toutes les couleurs viennent des variables ci-dessous. Vert et rouge : données financières seulement (gain, perte, acheteur, vendeur).
    Bleu : interface et sélection. Ambre : avertissement. Aucune police n'est chargée depuis un site extérieur. */
 :root {
@@ -714,3 +714,66 @@ table.hc1:not(.allcols) tr[data-x] > td:nth-child(2), table.hc1:not(.allcols) tr
   .lab-qs { font-size: 12.5px; } .lab-qs td .chip { padding: 0; border: 0; background: none; text-align: left; font-size: 11.5px; font-weight: 500; color: var(--muted); } .lab-qs td.r:last-child { white-space: normal; text-align: left; } .filters { gap: 12px; } .filters .fld, .filters label { flex: 1 1 100%; } .status { flex-direction: column; align-items: flex-start; }
 }
 @media (max-width: 560px) { .jportes li { grid-template-columns: 90px minmax(0, 1fr); } .jportes li > :last-child { grid-column: 2; } .jbars div { grid-template-columns: 124px minmax(0, 1fr) 58px; gap: 8px; } .hero { grid-template-columns: minmax(0, 1fr); } }
+
+/* ---- Terminal de recherche : repères visuels et accès directs, sans changement du moteur ---- */
+:root {
+  --bg: #080F1A; --bg-2: #0B1422; --panel: #101D2D; --panel-2: #17283D;
+  --line: #23364B; --line-hi: #3A546C;
+  --fg: #E5EDF8; --muted: #A5B5C9; --dim: #849AB2;
+  --cyan: #66D3F4; --violet: #B5A7EF; --on: #080F1A;
+  --s1: #66D3F4; --s3: #B5A7EF;
+}
+body { background: radial-gradient(800px 400px at 85% 0, rgb(44 62 108 / 16%), transparent 75%), var(--bg); background-attachment: fixed; }
+.topbar { background: var(--bg-2); gap: 16px; }
+.topbar .logo { flex: none; }
+.topbar .logo svg { color: var(--accent); filter: drop-shadow(0 0 5px rgb(102 211 244 / 19%)); }
+.topbar .tabs { flex: 1 1 auto; min-width: 0; overflow-x: auto; overflow-y: hidden; scrollbar-width: thin; }
+.tab { flex: none; padding: 0 10px; white-space: nowrap; }
+.tab-short { display: none; }
+.tab[aria-current] { color: var(--accent); background: color-mix(in srgb, var(--accent) 8%, transparent); }
+.topend { flex: none; }
+.stage-in { max-width: 1440px; }
+.subnav { padding: 8px 0 10px; min-width: 0; }
+.nav-group { align-self: center; color: var(--muted); font: 500 11px/1.3 var(--font-mono); text-transform: uppercase; letter-spacing: .03em; padding: 0 7px; border-left: 1px solid var(--line-hi); }
+.league-jumps { display: flex; flex-wrap: wrap; align-items: center; gap: 5px; margin-top: 7px; }
+.league-jumps .pill { min-height: 28px; border-radius: 6px; border-color: var(--line-hi); color: var(--accent); }
+.league-jumps .pill[aria-current] { background: var(--panel-2); border-color: var(--accent); }
+.archive-nav { width: 100%; color: var(--muted); font-size: 12px; }
+.archive-nav > summary { cursor: pointer; min-height: 32px; }
+.archive-links { display: flex; flex-wrap: wrap; gap: 5px; padding: 4px 0; }
+@media (max-width: 760px) { .archive-nav > summary, .archive-links .pill { min-height: 44px; } }
+.erratum-link { display: inline-flex; align-items: center; margin-top: 7px; min-height: 28px; max-width: 100%; padding: 4px 9px; color: var(--amber); border: 1px solid color-mix(in srgb, var(--amber) 40%, var(--line)); background: color-mix(in srgb, var(--amber) 7%, var(--bg)); border-radius: 5px; text-align: left; font-size: 12px; }
+.erratum-link:hover { text-decoration: underline; }
+.view > .panel, .ck > .panel { border-top-color: var(--line-hi); }
+.kpi .l, .ck-tile .l { letter-spacing: .04em; }
+#v-cockpit > .brief { border-top: 1px solid var(--line-hi); padding-top: 10px; }
+#v-cockpit > .brief > h2 { display: block; font-size: 15px; }
+#v-cockpit .ck > .panel { border-color: var(--line-hi); }
+.fund-suspended .historical { color: var(--muted); font-style: italic; }
+.fund-suspended .historical .jaxe { filter: grayscale(1); opacity: .7; }
+.fund-suspended td { background: color-mix(in srgb, var(--panel) 70%, var(--bg)); }
+.fund-suspended .sub2 { display: block; }
+@media (min-width: 761px) {
+  .subnav { position: sticky; top: calc(52px + env(safe-area-inset-top, 0px)); z-index: 35; background: var(--bg); border-bottom: 1px solid var(--line); }
+  .subnav .pill { border-radius: 6px; }
+}
+@media (min-width: 761px) and (max-width: 1040px) {
+  .topbar { gap: 8px; }
+  .tab { padding: 0 7px; }
+  .topend { gap: 6px; }
+  .tab-name { display: none; }
+  .tab-short { display: inline; }
+}
+@media (max-width: 760px) {
+  .topbar { gap: 10px; }
+  .topbar .tabs { overflow: visible; grid-template-columns: repeat(6, minmax(0, 1fr)); }
+  .tab { min-width: 0; padding: 0 3px; white-space: normal; }
+  .tab-name { display: none; }
+  .tab-short { display: inline; }
+  .subnav { padding-top: 0; }
+  .subnav .nav-group { grid-column: 1 / -1; border: 0; padding: 4px 0 0; }
+  .league-jumps .nav-group { flex-basis: 100%; }
+  .league-jumps .pill, .erratum-link { min-height: 44px; }
+  .erratum-link { width: 100%; }
+}
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }

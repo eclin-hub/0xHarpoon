@@ -2,7 +2,7 @@
 
 Multi-market research terminal with paper-trading experiments and after-cost strategy diagnostics. Built to make research decisions inspectable, not to promise returns.
 
-[Open the terminal](https://eclin-hub.github.io/0xHarpoon/) · [Experiment ledger](https://eclin-hub.github.io/0xHarpoon/ledger.html) · [Prop Firms Lab](https://eclin-hub.github.io/0xHarpoon/prop-lab.html)
+[Open the terminal](https://eclin-hub.github.io/0xHarpoon/) · [Agentic paper page](https://eclin-hub.github.io/0xHarpoon/agentic-trading.html) · [Experiment ledger](https://eclin-hub.github.io/0xHarpoon/ledger.html) · [Prop Firms Lab](https://eclin-hub.github.io/0xHarpoon/prop-lab.html)
 
 ![Research inputs enter a rule and cost model, then pass through replay and comparison before a research decision.](docs/portfolio/research-loop.svg)
 
