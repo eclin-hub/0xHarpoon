@@ -1,23 +1,29 @@
 <!doctype html>
 <html lang="fr">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="theme-color" content="#080F1A">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="theme-color" content="#0B1422">
 <title>Trading agentique · 0xHarpoon</title>
 <link rel="stylesheet" href="agentic-live.css">
 </head>
 <body>
-<header><a class="home" href="index.html">← 0xHarpoon</a><nav aria-label="Pages liées"><a href="index.html#ligues">Ligues</a><a href="agentic-essais.html">Essais fictifs</a></nav><span class="paper">PAPER</span></header>
+<header><a class="home" href="index.html" aria-label="Retour au terminal 0xHarpoon">‹ 0xHarpoon</a><h1>Trading agentique</h1><span class="paper" title="Argent fictif, aucun ordre réel">PAPER</span></header>
 <main>
-  <div class="intro"><h1>Trading agentique</h1><p>Un agent lit les dépêches et choisit une seule position sur BTC, toutes les 4 heures. Argent fictif, vrais prix, aucun ordre réel.</p></div>
-  <p id="state" class="state" role="status">Lecture du dernier relevé…</p>
-  <section class="hero" aria-labelledby="h-pos"><div><h2 id="h-pos">Position visée</h2><p class="big" id="target">—</p><p id="why" class="muted"></p></div><dl id="facts"></dl></section>
-  <section aria-labelledby="h-dec"><h2 id="h-dec">Dernières décisions</h2><div class="tabs" role="group" aria-label="Stratégie affichée" id="who"></div><ol id="decisions" class="decisions"></ol><p id="rule" class="muted small"></p></section>
-  <section id="s-src" aria-labelledby="h-src"><h2 id="h-src">Sentiment et sources</h2><div id="sentiment" class="kpis"></div><ul id="sources" class="sources"></ul></section>
-  <section aria-labelledby="h-cmp"><h2 id="h-cmp">Comparaison</h2><p id="cmpNote" class="muted"></p><div id="compare"></div><p id="house" class="muted"></p></section>
-  <section aria-labelledby="h-col"><h2 id="h-col">Collecte réelle</h2><div id="collector" class="kpis"></div><p id="colNote" class="muted small"></p></section>
-  <section class="aside" aria-labelledby="h-fic"><h2 id="h-fic">Essais sur données fictives</h2><p>Rejeux de méthode avec des cours inventés. Ils sont séparés de cette page et ne disent rien du marché.</p><a class="button" href="agentic-essais.html">Ouvrir les essais fictifs</a></section>
+  <section class="now" aria-label="Situation actuelle">
+    <p class="act"><b id="target">Lecture…</b> <span id="why"></span></p>
+    <dl id="facts"></dl>
+    <p id="state" class="state" role="status"></p>
+  </section>
+  <section class="cmp" aria-labelledby="h-cmp"><h2 id="h-cmp" class="vh">Toutes les variantes</h2>
+    <table id="board"><thead><tr><th scope="col">Variante</th><th scope="col">Net %</th><th scope="col">Écart taux</th><th scope="col">Écart passif</th><th scope="col">Facteurs</th><th scope="col">État</th></tr></thead></table>
+  </section>
+  <div class="tabs" role="tablist" aria-label="Détails">
+    <button role="tab" id="t-decisions" aria-controls="p-decisions">Décisions</button><button role="tab" id="t-sources" aria-controls="p-sources">Sources</button><button role="tab" id="t-comparatif" aria-controls="p-comparatif">Comparatif</button>
+  </div>
+  <section role="tabpanel" id="p-decisions" aria-labelledby="t-decisions" tabindex="0"><div class="who" role="group" aria-label="Variante affichée" id="who"></div><ol id="decisions" class="decisions"></ol><details><summary>Règle et comptage</summary><p id="rule"></p></details></section>
+  <section role="tabpanel" id="p-sources" aria-labelledby="t-sources" tabindex="0" hidden><div id="sentiment" class="kpis"></div><div id="sources"></div><details><summary>Santé de la collecte</summary><div id="collector" class="kpis"></div><p id="colNote"></p></details></section>
+  <section role="tabpanel" id="p-comparatif" aria-labelledby="t-comparatif" tabindex="0" hidden><div id="params"></div><div id="compare"></div><p id="house"></p><details><summary>Comment lire le tableau</summary><p>Net : gain ou perte après frais, écart de prix et financement. Écart taux : net moins le bon du Trésor américain à 3 mois sur les mêmes jours calendaires ; sur données fictives, net moins des liquidités à 0 %. Écart passif : net moins un achat simple. Une couleur donne le signe, pas une preuve. ND : trop peu de données ou référence manquante.</p></details><a class="button" href="agentic-essais.html">Essais sur données fictives</a></section>
 </main>
-<footer>Capital fictif, aucun ordre réel. Rien ici ne montre un avantage ni ne prédit un gain.</footer>
+<footer>Capital fictif, aucun ordre réel. Aucun avantage n'est démontré.</footer>
 <script type="module" src="agentic-live.js"></script>
 </body>
 </html>

@@ -777,3 +777,38 @@ body { background: radial-gradient(800px 400px at 85% 0, rgb(44 62 108 / 16%), t
   .erratum-link { width: 100%; }
 }
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+
+/* ---- Navigation compacte : menu des pages, raccourcis de sections, téléphone resserré d'environ 15 % ---- */
+.quickbar { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.sections { display: flex; gap: 2px; min-width: 0; overflow-x: auto; scrollbar-width: none; margin-top: 6px; } .sections::-webkit-scrollbar { display: none; }
+.sections button { flex: none; min-height: 30px; padding: 4px 9px; border: 0; border-bottom: 2px solid transparent; border-radius: 0; background: none; color: var(--muted); font: 500 12px/1.3 var(--font-body); cursor: pointer; white-space: nowrap; }
+.sections button:hover { color: var(--fg); } .sections button[aria-current] { color: var(--accent); border-bottom-color: var(--accent); } .sections button:focus-visible { outline-offset: -2px; }
+.pagemenu { display: none; } .stage-in > .erratum-link { align-self: flex-start; margin-top: -8px; }
+.unclip { display: none; }
+@media (max-width: 760px) {
+  :root { --gap: 10px; }
+  body { font-size: 12.5px; line-height: 1.45; }
+  .topbar { height: calc(46px + env(safe-area-inset-top, 0px)); } .logo { font-size: 14px; } .logo svg { width: 18px; height: 18px; }
+  .stage { padding: 0 12px calc(72px + env(safe-area-inset-bottom, 0px)); }
+  .tabs { height: calc(52px + env(safe-area-inset-bottom, 0px)); } .toast { bottom: calc(64px + env(safe-area-inset-bottom, 0px)); }
+  .subnav { position: sticky; top: calc(46px + env(safe-area-inset-top, 0px)); z-index: 35; margin: 0 -12px; padding: 0 12px; background: var(--bg-2); border-bottom: 1px solid var(--line); }
+  .subnav > [id^="pages-"] { display: none; }
+  .quickbar { gap: 4px; } .sections { margin: 0; flex: 1; } .sections button { min-height: 44px; font-size: 12px; padding: 4px 8px; }
+  .pagemenu { display: block; flex: none; max-width: 48vw; }
+  .pagemenu > summary { min-height: 44px; padding: 0 12px 0 0; color: var(--fg); font-size: 13px; font-weight: 600; cursor: pointer; list-style: none; border-right: 1px solid var(--line-hi); } .pagemenu > summary::-webkit-details-marker { display: none; }
+  .pagemenu > summary span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .stage details.pagemenu:not(.foldcard) > summary::before { content: none; } .pagemenu > summary::after { content: ""; flex: none; width: 6px; height: 6px; margin: -3px 2px 0 9px; border: solid var(--accent); border-width: 0 2px 2px 0; transform: rotate(45deg); } .pagemenu[open] > summary::after { margin-top: 3px; transform: rotate(225deg); }
+  .pagemenu-in { position: absolute; left: 0; right: 0; top: 100%; max-height: calc(100dvh - 46px - 44px - 52px - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px)); overflow-y: auto; overscroll-behavior: contain; padding: 4px 12px 12px; background: var(--bg-2); border-bottom: 1px solid var(--line-hi); box-shadow: 0 16px 32px rgb(0 0 0 / 45%); }
+  .pagemenu nav { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 12px; padding: 6px 0; border-top: 1px solid var(--line); } .pagemenu nav:first-child { border-top: 0; }
+  .pagemenu nav b { grid-column: 1 / -1; padding: 4px 0 2px; color: var(--muted); font-size: 11px; font-weight: 600; }
+  .pagemenu nav a, .pagemenu nav button { display: flex; align-items: center; min-height: 44px; padding: 0; border: 0; background: none; color: var(--fg); font: 500 13px/1.25 var(--font-body); text-align: left; } .pagemenu nav a[aria-current] { color: var(--accent); } .pagemenu nav a.retired { color: var(--muted); }
+  .stage-in > .erratum-link { width: 100%; margin: 0; padding: 4px 8px; font-size: 11px; }
+  .pagehead { margin-top: 0; } .pagehead h1 { font-size: 17px; } .pagehead p { font-size: 12px; margin-top: 2px; } .how { margin-top: -10px; } details > summary, details.note > summary, .how > summary { font-size: 12px; }
+  .panel > .head { padding: 11px 12px 0; gap: 3px 8px; } .panel > .head h2 { flex: 0 1 auto; min-width: 0; font-size: 13.5px; } .panel > .head > .muted { font-size: 11.5px !important; } .panel > .body { padding: 9px 12px 12px; } details.note { padding: 0 12px; }
+  .brief > p { padding: 10px 12px; font-size: 12.5px; } .brief > dl { padding: 2px 12px; } .brief dl > div { padding: 7px 0; } .lead { font-size: 12.5px; margin-bottom: 10px; } .banner { font-size: 12px; padding: 9px 12px; }
+  .kpis, .ck-band, .mx-band, .panel .kpis { gap: 8px; } .kpi, .ck-tile, .panel .kpi, .stage .kpi { padding: 9px 10px; } .kpi .v, .stage .kpi .v, .ck-tile .v { font-size: 16.5px; margin-top: 3px; } .kpi .v.txt, .stage .kpi .v.txt, .ck-tile .v.txt { font-size: 13.5px; } .panel .kpi .v { font-size: 15px; } .kpi .s, .ck-tile .s { font-size: 11px; margin-top: 2px; }
+  table, tbody th { font-size: 12px; } .stage table th, th, td, table.compact td { padding: 6px 5px; } .pill, .btn, .seg button, .more-btn { font-size: 12px; padding: 4px 10px; } .view.sub { margin-top: 6px; padding-top: 12px; } .sechead h2 { font-size: 14.5px !important; } .sechead p { font-size: 12px; }
+  .panel.clip { position: relative; } .panel.clip > .body { max-height: 420px; overflow: hidden; -webkit-mask-image: linear-gradient(#000 78%, transparent); mask-image: linear-gradient(#000 78%, transparent); }
+  .panel.clip > .unclip { display: flex; align-items: center; justify-content: center; width: 100%; min-height: 44px; border: 0; border-top: 1px solid var(--line); background: none; color: var(--accent); font: 600 12.5px/1.3 var(--font-body); cursor: pointer; }
+}
+@media (max-width: 760px) and (pointer: coarse) { .seg button, .pill, .btn { min-height: 44px; } }

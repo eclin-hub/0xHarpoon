@@ -189,9 +189,9 @@ const LEAGUE_JUMPS = { "ligues-d1": "league-d1", "ligues-d2": "league-d2", "ligu
 let pendingSection = null;
 function scrollTarget(target, focus = false) {
   if (!target) return;
-  const sticky = window.innerWidth > 760 ? ($("subnav")?.offsetHeight || 0) : 0;
+  const sticky = $("subnav")?.offsetHeight || 0;
   if (focus) { const heading = target.querySelector("h2,summary") || target; heading.tabIndex = -1; heading.focus({ preventScroll: true }); }
-  window.scrollTo({ top: Math.max(0, target.getBoundingClientRect().top + window.scrollY - ($("rail")?.offsetHeight || 0) - sticky - 12), behavior: "auto" });
+  window.scrollTo({ top: Math.max(0, target.getBoundingClientRect().top + window.scrollY - ($("rail")?.offsetHeight || 0) - sticky - 12), behavior: "instant" });
 }
 function finishPendingSection() {
   if (!pendingSection || App.cur !== "ligues") return;
@@ -271,10 +271,22 @@ function buildChrome() {
       s.id === "ligues" ? h("nav", { class: "league-jumps", "aria-label": "Accès direct aux divisions" },
         h("span", { class: "nav-group" }, "Accès direct"), jump("ligues-d1", "D1 · Labo"), jump("ligues-d2", "D2 · Simulation"), jump("ligues-d3", "D3 · Sélection"),
         h("details", { class: "archive-nav", id: "archive-nav" }, h("summary", {}, "Expériences retirées de l’accueil"), h("nav", { class: "archive-links", "aria-label": "Expériences retirées de l’accueil" }, ...retired.map(link)))) : null);
-  }), h("button", { class: "erratum-link", type: "button", onclick: () => {
+  }));
+  // Téléphone : un menu déroulant liste toutes les pages, groupées par espace. Partout : raccourcis vers les blocs de la page ouverte.
+  const menu = h("details", { class: "pagemenu", id: "pageMenu" }, h("summary", { "aria-label": "Choisir une page" }, h("span", { id: "pageMenuT" }, "Pages")),
+    h("div", { class: "pagemenu-in" }, ...SPACES.map((s) => h("nav", { "aria-label": s.t }, h("b", {}, s.t),
+      ...ROUTES.filter((r) => r.sp === s.id && !r.archiveOnly).map((r) => h("a", { href: "#" + r.id, "data-page": r.id }, r.s)),
+      ...(s.id === "ligues" ? [...EXTRA.map(([u, t]) => h("a", { href: u }, t)), h("button", { type: "button", onclick: () => { $("pageMenu").open = false; typeof Vault !== "undefined" && Vault.toggle(); } }, "Quant Vault"),
+        ...ROUTES.filter((r) => r.archiveOnly).map((r) => h("a", { href: "#" + r.id, "data-page": r.id, class: "retired" }, r.s))] : []))),
+      h("nav", { "aria-label": "Trading agentique" }, h("b", {}, "Trading agentique"), h("a", { href: "agentic-trading.html" }, "Décisions, sources et comparatif"))));
+  menu.addEventListener("click", (e) => { if (e.target.closest("a")) menu.open = false; });
+  menu.addEventListener("keydown", (e) => { if (e.key === "Escape" && menu.open) { menu.open = false; menu.querySelector("summary").focus(); e.stopPropagation(); } });
+  document.addEventListener("click", (e) => { if (menu.open && !menu.contains(e.target)) menu.open = false; });
+  sub.append(h("div", { class: "quickbar" }, menu, h("nav", { class: "sections", id: "sections", "aria-label": "Sections de cette page", hidden: "" })));
+  const erratum = h("button", { class: "erratum-link", type: "button", onclick: () => {
     const correction = $("erratum"); correction.open = true; scrollTarget(correction, true);
-  } }, "⚠ Simulation : erratum Polymarket du 23/12 · lire la correction"));
-  const stage = $("stage"); stage.prepend(sub);
+  } }, "⚠ Simulation : erratum Polymarket du 23/12 · lire la correction");
+  const stage = $("stage"); stage.prepend(sub, erratum);
   document.body.append(h("div", { class: "toast", id: "toast", role: "status", "aria-live": "polite" }), h("div", { class: "modal", id: "modal", hidden: "", role: "dialog", "aria-modal": "true", "aria-labelledby": "modalT" }));
   for (const r of ROUTES) stage.append(h("section", { class: "view", id: "v-" + r.id, hidden: "", "aria-labelledby": "h-" + r.id }));
   // état des sources : toujours visible en bas de page
@@ -287,7 +299,7 @@ function buildChrome() {
   });
 }
 App.refresh = () => { if (!App.S) return; const v = App.views[App.cur]; if (v) { App.keep(() => v.update(App.S)); } };
-App.keep = (fn) => { const y = window.scrollY; fn(); window.scrollTo(0, y); };
+App.keep = (fn) => { const y = window.scrollY; fn(); window.scrollTo({ top: y, behavior: "instant" }); };
 function route() {
   const raw = location.hash.slice(1), want = ALIAS[raw] || raw, id = ROUTES.some((r) => r.id === want && App.views[r.id]) ? want : "cockpit";
   const prev = App.cur; if (prev && prev !== id && App.views[prev]?.leave) App.views[prev].leave();
@@ -319,6 +331,8 @@ function route() {
   else if (raw !== want) requestAnimationFrame(() => scrollTarget($("sub-" + raw)));   // ancienne adresse : bloc repris
   if (App.routed) $("h-" + id)?.focus({ preventScroll: true }); App.routed = true;
   document.title = nameOf(id) + " · 0xHarpoon";
+  $("pageMenuT").textContent = ROUTES.find((r) => r.id === id).s; $("pageMenu").open = false;
+  document.querySelectorAll("#pageMenu [data-page]").forEach((a) => (a.dataset.page === id ? a.setAttribute("aria-current", "page") : a.removeAttribute("aria-current")));
 }
 function badge(n) { const b = $("fluxBadge"); if (!b) return; b.hidden = !n; b.textContent = n > 99 ? "99+" : n; }
 
@@ -326,6 +340,37 @@ function badge(n) { const b = $("fluxBadge"); if (!b) return; b.hidden = !n; b.t
    Après chaque rendu : colonnes numériques alignées à droite (chiffres tabulaires), cellules longues coupées sur une ligne
    avec le texte complet en infobulle, tableaux réduits aux colonnes essentielles (le reste au clic), tableaux et listes au-delà de 15 entrées repliés derrière « Voir plus », sous-titre de
    page sur une ligne (clic pour le déplier). L'état « Voir plus » survit aux rafraîchissements en direct. */
+/* ---------- raccourcis vers les blocs de la page ; sur téléphone, un bloc long est replié avec « Tout afficher » ---------- */
+const Sections = (() => {
+  const narrow = window.matchMedia("(max-width: 760px)"), opened = new Set(), FOLD = 420; let last = "";
+  const title = (t) => { const c = t.cloneNode(true); c.querySelectorAll("button, .greek").forEach((x) => x.remove()); return c.textContent.trim().replace(/\s+/g, " "); };
+  const label = (t) => { const s = title(t).split(/ [:(]|, /)[0]; return s.length > 34 ? s.slice(0, 33).trimEnd() + "…" : s; };
+  const open = (p, key) => { opened.add(key); p.classList.remove("clip"); p.querySelector(":scope > .unclip")?.remove(); };
+  function fold(v) {
+    for (const p of v.querySelectorAll(".panel")) {
+      const body = p.querySelector(":scope > .body"), t = p.querySelector(":scope > .head h2"); if (!body || !t || p.parentElement.closest(".panel")) continue;
+      const key = v.id + "|" + title(t), long = narrow.matches && !opened.has(key) && body.scrollHeight > FOLD * 1.6;
+      if (long === p.classList.contains("clip")) continue;
+      if (!long) { p.classList.remove("clip"); p.querySelector(":scope > .unclip")?.remove(); continue; }
+      p.classList.add("clip"); body.after(h("button", { class: "unclip", type: "button", "aria-label": "Tout afficher : " + title(t), onclick: () => { open(p, key); t.tabIndex = -1; t.focus({ preventScroll: true }); } }, "Tout afficher"));
+      body.addEventListener("focusin", () => p.classList.contains("clip") && open(p, key));   // au clavier, rien ne reste caché
+    }
+  }
+  function run(v) {
+    const bar = $("sections"); if (!v || !bar) return; fold(v);
+    const L = [...v.querySelectorAll(".panel > .head h2, .sechead h2")].filter((t) => t.getClientRects().length && title(t)), key = v.id + "|" + L.map(label).join("|");
+    if (key === last && L.every((t, i) => bar.children[i]?._t === t)) return;
+    last = key; bar.hidden = L.length < 3;
+    bar.replaceChildren(...L.map((t) => { const b = h("button", { type: "button", title: title(t), onclick: () => { const p = t.closest(".panel") || t.closest(".view.sub") || t; if (p.classList.contains("clip")) open(p, v.id + "|" + title(t)); scrollTarget(p, true); mark(b); } }, label(t)); b._t = t; return b; })); bar.scrollLeft = 0; spy();
+  }
+  const mark = (b) => { for (const x of $("sections").children) x === b ? x.setAttribute("aria-current", "location") : x.removeAttribute("aria-current"); };
+  let wait = false;
+  function spy() { wait = false; const bar = $("sections"); if (!bar || bar.hidden) return; const y = ($("rail")?.offsetHeight || 0) + ($("subnav")?.offsetHeight || 0) + 40, on = [...bar.children].findLast((b) => b._t.getBoundingClientRect().top <= y) || null;
+    if (on?.getAttribute("aria-current") === "location") return; mark(on); if (on) bar.scrollTo({ left: on.offsetLeft - bar.offsetLeft - 24 }); }
+  window.addEventListener("scroll", () => { if (!wait) { wait = true; requestAnimationFrame(spy); } }, { passive: true });
+  narrow.addEventListener("change", () => { last = ""; run(document.querySelector(".view:not([hidden])")); });
+  return { run };
+})();
 const Tidy = (() => {
   const NUM = /^[−+\-]?\s?[$€]?\s?[−+\-]?\d[\d\s\u202f\u00a0.,]*\s?(%|×|x|k|M|Md|\$|R|¢|pts?|h|j|min|s|bp|pb)?(\s?·.*)?$|^—$|^–$/;
   const LIMIT = 15, expanded = new Set();
@@ -428,6 +473,6 @@ const Tidy = (() => {
     if (p && !p.dataset.tidy) { p.dataset.tidy = "1"; p.title = "Cliquer pour lire la présentation complète"; p.onclick = () => p.classList.toggle("open"); }
   }
   let pending = false;
-  const schedule = () => { if (pending) return; pending = true; requestAnimationFrame(() => { pending = false; run(document.querySelector(".view:not([hidden])")); finishPendingSection(); }); };
+  const schedule = () => { if (pending) return; pending = true; requestAnimationFrame(() => { pending = false; const v = document.querySelector(".view:not([hidden])"); run(v); Sections.run(v); finishPendingSection(); }); };
   return { run, start() { new MutationObserver(schedule).observe($("stage"), { childList: true, subtree: true }); schedule(); } };
 })();
