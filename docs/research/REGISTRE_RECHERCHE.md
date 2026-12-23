@@ -9,6 +9,7 @@ oui ; aucune n'autorise une promotion ou un ordre réel. « Rapporté » : chiff
 | Prop Lab, zone de récupération | mesuré ici, synthétique (`PROP_RECOVERY.md`, branche `review/prop-recovery-diagnostic`) | signaux gagnants 50 % → 73 %, aucun gain brut | rejetée comme avantage |
 | Consensus de 200 comptes Hyperliquid | rapporté : classement officiel gelé, rangs 31 à 230 | 105 comptes sur 200 sans volume sur 30 jours ; 2 pilotes sur 10 avec une position sur les perps principaux | consensus naïf non probant |
 | Consensus, moteur de poches | rapporté : prototype de 200 poches de 500 $, données synthétiques | 2,76 paris effectifs sur 200 ; rotation 163 k$ après compensation, 213 k$ avant | mécanique seulement, aucun résultat de marché |
+| Consensus, durée du test | mesuré ici, synthétique (`PUISSANCE_CONSENSUS.md`) | en un an, seul un taux de 62 % de paris gagnants serait visible ; environ 14 ans à 55 % | test non concluant dans sa forme actuelle : ne pas l'ouvrir pour un verdict |
 | Table des actifs Hyperliquid | mesuré ici, métadonnées publiques (`HL_ACTIFS.md`) | 12 jetons au comptant reliés à un perp, 31 risques partagés entre deux places HIP-3 | outil, pas une piste |
 | Idées tirées de vidéos | rapporté : 40 idées, 24 admises, 16 en quarantaine | 0 éligible à un test | hypothèses ; extraction faite hors de ce dépôt |
 | Agentic, décisions de modèles | rapporté : Boussole, données synthétiques | Dot −0,38 %, Claude −1,32 %, fusion −1,47 % ; achat simple +0,65 %, tendance fixe +2,25 % | aucun avantage |
@@ -24,6 +25,6 @@ oui ; aucune n'autorise une promotion ou un ordre réel. « Rapporté » : chiff
 
 ## Tâche suivante, une seule
 
-**Combien de jours faut-il pour que le test du consensus puisse conclure ?** Calcul de puissance sur données synthétiques, avant de
-regarder le moindre résultat réel : paris effectifs mesurés (2,76), coûts simples et doublés, comparaison à BTC et à un panier
-équipondéré, correction des essais multiples. Si la réponse dépasse un an, le dire avant de lancer la collecte.
+**Écrire l'hypothèse agentic n° 2 avant de regarder le résultat de la première.** Source autre que le prix : financement réglé, déjà
+collecté sur BTC et ETH. Dire d'abord, par le même calcul de puissance, quel avantage serait visible en un an ; si aucun avantage
+plausible ne l'est, ne pas l'enregistrer.
