@@ -1,6 +1,7 @@
-# Relais P0 : causalité des cotes (23/12/2026)
+# Relais P0 : causalité des cotes et des dépêches (23/12/2026)
 
-Branche `review/p0-ingestion-causality`, posée sur `origin/main` d3904f8. Rien n'est fusionné ni déployé.
+Branches `review/p0-ingestion-causality` (cotes, posée sur `origin/main` d3904f8) puis `review/news-causality` (dépêches et
+recherche, posée sur la précédente). Rien n'est fusionné ni déployé.
 
 ## Rôles
 
@@ -19,9 +20,26 @@ Branche `review/p0-ingestion-causality`, posée sur `origin/main` d3904f8. Rien 
 
 Les ligues officielles gardent leurs règles d'exécution. Elles lisent en revanche la même ingestion corrigée.
 
+- **Dépêches et posts** (`review/news-causality`) : une date absente n'est plus remplacée par maintenant, une date future attend, publication (`t`) et réception (`rx`) sont distinctes, « pump » et « moon » ne valent plus un biais haussier. Rien n'est activé ; X reste coupé. Le témoin officiel (Fed RSS) de Boussole reste hors du dépôt.
+
+## Retest hors échantillon (état public du 23/12, 16 h 35 UTC)
+
+Verdicts identiques avec l'ancien et le nouveau code. **Aucun avantage établi.**
+
+| Piste | Résultat | Décision |
+|---|---|---|
+| H1, écart au modèle de barrière | 23 trades, +500 $, PF 2,05 ; coûts doublés +424 $. Sans le meilleur trade : +11 $. Sans les deux meilleurs : −88 $. p = 0,28 sur 5 jours, 1,00 corrigée | rejetée comme preuve ; à observer |
+| H1, paires monotones | 0 paire nette de coûts | rejetée |
+| H2, calibration | 3 trades, −191 $ | non concluante, échantillon trop petit |
+| H3, écart de séance | 20 trades, −18 $, PF 0,26 | aucun signe d'avantage |
+| SONAR | 0 paire dominée, 1 trade Kou-Wang | non concluant |
+
+Reproduire H1 : `node scripts/research_h1_robustness.mjs rapport.json` après `research_alpha_scan.mjs --out=rapport.json`.
+Prochain test : mêmes paramètres gelés (θ = 0,1), sur les seuls contrats ouverts après le 23/12, une fois 20 jours distincts réunis.
+
 ## Preuves
 
-- `node --test` : 555 / 555. Harnais indépendant `--strict` : 18 / 18 (4 / 18 sur d3904f8).
+- `node --test` : 555 / 555, puis 559 / 559 avec les dépêches. Harnais indépendant `--strict` : 18 / 18 (4 / 18 sur d3904f8).
 - 48 h réelles rejouées, mêmes entrées de marché : ligues et Shadow-Opt identiques à l'octet entre d3904f8 et cette branche (458 → 616 trades dans la copie).
 - Tick rapide et cycle complet sur une copie de l'état public : fichiers du match version 1 inchangés.
 
