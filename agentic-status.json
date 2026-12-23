@@ -1,0 +1,153 @@
+{
+ "schema": 1,
+ "kind": "prospective-paper",
+ "generatedAt": 1798064426524,
+ "asset": "BTC",
+ "capital": 10000,
+ "collector": {
+  "startAt": 1798056000000,
+  "lastTick": 1798064426334,
+  "ticks": 9,
+  "gaps": 1,
+  "lastGapAt": 1798060562863,
+  "validDays": 0,
+  "needDays": 84,
+  "records": 12,
+  "head": "f4f92b2732038c11de32e68ad52a9147efba6ab998ce5c46ab7bac31d51f2542",
+  "everyMin": 15
+ },
+ "price": {
+  "usd": 47249.5,
+  "at": 1798064425021
+ },
+ "sources": [
+  {
+   "id": "market",
+   "label": "Cours et carnet BTC, ETH",
+   "status": "ok",
+   "observedAt": 1798064426334,
+   "note": "Hyperliquid",
+   "use": "exécution et tendance"
+  },
+  {
+   "id": "news",
+   "label": "Dépêches et messages publics",
+   "status": "en attente",
+   "observedAt": null,
+   "note": "premier paquet au prochain créneau",
+   "use": "décision de l'agent"
+  },
+  {
+   "id": "macro",
+   "label": "Taux et VIX",
+   "status": "ok",
+   "observedAt": 1798054273578,
+   "note": "FRED, première lecture horodatée",
+   "use": "contexte, non utilisé"
+  },
+  {
+   "id": "fed",
+   "label": "Communiqués de la Fed",
+   "status": "ok",
+   "observedAt": 1798064426334,
+   "note": "flux officiel",
+   "use": "contexte, non utilisé"
+  },
+  {
+   "id": "house",
+   "label": "Algorithmes maison",
+   "status": "ok",
+   "observedAt": 1798063866532,
+   "note": "6 stratégies",
+   "use": "comparaison, non utilisé"
+  },
+  {
+   "id": "x",
+   "label": "X",
+   "status": "manquant",
+   "observedAt": null,
+   "note": "aucun accès payant",
+   "use": "non utilisé"
+  },
+  {
+   "id": "cohort",
+   "label": "Grands comptes gelés",
+   "status": "manquant",
+   "observedAt": null,
+   "note": "liste non fournie",
+   "use": "non utilisé"
+  },
+  {
+   "id": "polymarket",
+   "label": "Polymarket",
+   "status": "exclu",
+   "observedAt": null,
+   "note": "coûts d'exécution non validés",
+   "use": "non utilisé"
+  }
+ ],
+ "sentiment": null,
+ "house": {
+  "at": 1798063866532,
+  "strategies": 6,
+  "net": {
+   "flat": 4,
+   "long": 2,
+   "short": 0
+  }
+ },
+ "hypotheses": [
+  {
+   "id": "H2-sentiment-agent",
+   "role": "agent",
+   "title": "Agent sentiment",
+   "claim": "Sur BTC, la lecture par un agent des dépêches des 12 dernières heures choisit, après coûts, de meilleurs moments d'achat et de vente que d'être acheteur aux mêmes heures.",
+   "rule": "score >= 0,3 : acheteur de la moitié du capital ; score <= -0,3 : vendeur de la moitié ; sinon liquidités. Pas de décision dans les 30 minutes, moins de 10 dépêches ou source de plus de 2 heures : maintien.",
+   "startAt": 1798070400000,
+   "slotHours": 4,
+   "position": 0,
+   "costs": {
+    "fees": 0,
+    "slippage": 0,
+    "funding": 0,
+    "fills": 0
+   },
+   "decisionsCount": 0,
+   "holds": 0,
+   "verdict": "insuffisant",
+   "books": null,
+   "decisions": []
+  },
+  {
+   "id": "H1-tendance-24h",
+   "role": "témoin",
+   "title": "Tendance 24 h (règle fixe)",
+   "claim": "Sur BTC, être acheteur après une hausse nette des 24 dernières heures et vendeur après une baisse nette rapporte plus, après coûts, que d'être acheteur aux mêmes heures.",
+   "rule": "",
+   "startAt": 1798056000000,
+   "slotHours": 4,
+   "position": null,
+   "costs": {
+    "fees": 0,
+    "slippage": 0,
+    "funding": 0,
+    "fills": 0
+   },
+   "decisionsCount": 0,
+   "holds": 1,
+   "verdict": "insuffisant",
+   "books": null,
+   "decisions": [
+    {
+     "slot": 1798056000000,
+     "at": 1798060562863,
+     "target": null,
+     "score": null,
+     "confidence": null,
+     "why": "retard"
+    }
+   ]
+  }
+ ],
+ "nextSlot": 1798070400000
+}
