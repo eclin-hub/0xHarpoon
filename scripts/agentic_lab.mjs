@@ -1,26 +1,29 @@
-// Collecte prospective du laboratoire agentic : un relevé par appel, papier seulement, aucune clé, aucun appel de modèle.
+// Collecte prospective du laboratoire agentic : un relevé par appel, papier seulement, aucune clé. Seule la commande arms appelle un modèle.
 //   node scripts/agentic_lab.mjs tick      relevé + décision si un créneau s'ouvre (moins d'une minute ; sans effet si le dernier a moins de 4 min)
 //   node scripts/agentic_lab.mjs verify    chaîne intacte, décisions identiques au rejeu
 //   node scripts/agentic_lab.mjs report    témoins, coûts simples et doublés, verdict
 //   node scripts/agentic_lab.mjs receipt   reçu public : empreinte de tête et couverture, sans donnée
 //   node scripts/agentic_lab.mjs brief     paquet de dépêches scellé du créneau en cours, à lire par l'agent (hypothèse n° 2)
 //   node scripts/agentic_lab.mjs decide <score> <confiance> "<raison>"   décision de l'agent, une par créneau, 30 min au plus
+//   node scripts/agentic_lab.mjs arms      quatre bras de l'hypothèse n° 3 (appelé par tick à l'ouverture du créneau) : sessions neuves, sans outil
 //   node scripts/agentic_lab.mjs publish   résumé public sans donnée privée, sur la branche agentic-public
 // Journal hors de Git : ~/.harpoon-lab/agentic (ou HARPOON_LAB_DIR).
-import { readFile, writeFile } from "node:fs/promises";
+import { readFile, writeFile, mkdtemp, rm } from "node:fs/promises";
 import { execFile } from "node:child_process";
 import { promisify } from "node:util";
-import { homedir } from "node:os";
+import { homedir, tmpdir } from "node:os";
 import path from "node:path";
 import { fetchJson, fetchText } from "../lib/util.mjs";
 import { rss } from "../lib/news.mjs";
 import { fredAvailable } from "../lib/bitemporal.mjs";
 import { sha256, canon, readLog, append, withLock } from "../lib/research/sealed_log.mjs";
 import { packOf, refusal, agentSchedule, evaluateAgent, targetOf } from "../lib/research/agentic_sentiment.mjs";
+import { collectSources, seenIds } from "../lib/research/source_registry.mjs";
+import { marketBlock, officialBlock, socialBlock, question, armTarget, armRefusal, evaluateArms } from "../lib/research/agentic_arms.mjs";
 import { publicStatus } from "../lib/research/agentic_public.mjs";
 import { H, MIN, slotOf, schedule, evaluate, validDays } from "../lib/research/agentic_lab.mjs";
 const ROOT = path.resolve(import.meta.dirname, ".."), DIR = process.env.HARPOON_LAB_DIR || path.join(homedir(), ".harpoon-lab", "agentic"), FILE = path.join(DIR, "journal.jsonl");
-const COINS = ["BTC", "ETH"], SERIES = ["DGS2", "DGS10", "DFII10", "VIXCLS"], sh = promisify(execFile), num = Number;
+const COINS = ["BTC", "ETH"], SERIES = ["DGS3MO", "DGS2", "DGS10", "DFII10", "VIXCLS"], sh = promisify(execFile), num = Number;
 const post = (body) => fetchJson("https://api.hyperliquid.xyz/info", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body), timeout: 12000 }, 2);
 const guard = async (f) => { try { return await f(); } catch (e) { return { status: "manquant", reason: String(e.message || e).slice(0, 120) }; } };
 const ticksOf = (recs) => recs.filter((r) => r.type === "tick");
@@ -64,27 +67,55 @@ const specFile = JSON.parse(await readFile(path.join(ROOT, "docs/research/agenti
 const specOf = (recs) => { const r = recs.find((x) => x.type === "registration" && x.spec.id === specFile.id); if (r && r.specHash !== sha256(canon(specFile))) throw new Error("hypothèse modifiée après enregistrement : nouvel identifiant exigé"); return r ? { ...r.spec, startAt: r.startAt } : null; };
 const agentFile = JSON.parse(await readFile(path.join(ROOT, "docs/research/agentic_h2.json"), "utf8"));
 const agentSpecOf = (recs) => { const r = recs.find((x) => x.type === "registration" && x.spec.id === agentFile.id); if (r && r.specHash !== sha256(canon(agentFile))) throw new Error("hypothèse n° 2 modifiée après enregistrement"); return r ? { ...r.spec, startAt: r.startAt } : null; };
+const armsFile = JSON.parse(await readFile(path.join(ROOT, "docs/research/agentic_h3.json"), "utf8"));
+const armsSpecOf = (recs) => { const r = recs.find((x) => x.type === "registration" && x.spec.id === armsFile.id); if (r && r.specHash !== sha256(canon(armsFile))) throw new Error("hypothèse n° 3 modifiée après enregistrement"); return r ? { ...r.spec, startAt: r.startAt } : null; };
+const ANSWER = JSON.stringify({ type: "object", properties: { score: { type: "number", minimum: -1, maximum: 1 }, pUp: { type: "number", minimum: 0, maximum: 1 }, reason: { type: "string" }, factors: { type: "array", items: { type: "string" }, maxItems: 2 } }, required: ["score", "pUp", "reason", "factors"] });
+// Une question, une session neuve : dossier vide, aucun outil, aucune clé transmise.
+async function ask(text, h3, cwd) {
+  const env = Object.fromEntries(Object.entries(process.env).filter(([k]) => !/^(ANTHROPIC_|CLAUDE)/i.test(k))), t0 = Date.now();
+  const c = sh("claude", ["-p", "--safe-mode", "--model", h3.model, "--tools", "", "--strict-mcp-config", "--no-session-persistence", "--system-prompt", h3.system, "--json-schema", ANSWER, "--output-format", "json"], { cwd, env, timeout: 90000, maxBuffer: 1 << 24 }); c.child.stdin.end(text);
+  const r = JSON.parse((await c).stdout), a = r.structured_output; if (r.is_error || !a) throw new Error("réponse sans structure"); return { score: a.score, pUp: a.pUp, rationale: String(a.reason).slice(0, 300), factors: a.factors.slice(0, 2).map((x) => String(x).slice(0, 40)), latencyMs: Date.now() - t0, tokens: Object.values(r.modelUsage ?? {}).reduce((s, u) => s + u.inputTokens + u.cacheCreationInputTokens + u.cacheReadInputTokens + u.outputTokens, 0), models: Object.keys(r.modelUsage ?? {}) };
+}
+async function arms() {
+  let log = await readLog(FILE); const h3 = armsSpecOf(log.records), slot = slotOf(Date.now(), h3); if (slot < h3.startAt || Date.now() - slot > h3.maxDelayMin * MIN) return { rien: "hors créneau" };
+  const done = () => log.records.filter((r) => r.type === "arm_decision"), left = Object.keys(h3.arms).filter((a) => !done().some((d) => d.slot === slot && d.arm === a)); if (!left.length) return { rien: "déjà décidé" };
+  let p = log.records.find((r) => r.type === "arm_pack" && r.slot === slot);
+  if (!p) { const s = await guard(() => fetchJson(STATE_URL + "?t=" + Date.now(), { timeout: 20000 }, 2)), now = Date.now(); log = await append(FILE, [{ type: "arm_pack", hypothesis: h3.id, slot, receivedAt: now, blocks: { marche: marketBlock(ticksOf(log.records), now, h3), officiel: officialBlock(log.records, now, h3), reseaux: socialBlock(s, now, h3) } }]); p = log.records.at(-1); }
+  const cwd = await mkdtemp(path.join(tmpdir(), "harpoon-bras-")), base = { type: "arm_decision", hypothesis: h3.id, slot, pack: p.hash, model: h3.model };
+  const got = await Promise.all(left.map(async (arm) => { const q = question(arm, p, h3); if (q.unavailable) return { ...base, arm, at: Date.now(), score: null, pUp: null, target: null, unavailable: q.unavailable };
+    try { const a = await ask(q.text, h3, cwd); return { ...base, arm, at: Date.now(), inputHash: sha256(q.text), ...a, target: armTarget(a.score, h3) }; } catch (e) { return { arm, failed: String(e.message || e).slice(0, 160) }; } }));
+  await rm(cwd, { recursive: true, force: true });
+  const packs = log.records.filter((r) => r.type === "arm_pack"), keep = [], lost = [];   // panne technique : pas de décision, nouvel essai au relevé suivant s'il reste du temps
+  for (const d of got) { const no = d.failed ?? armRefusal(d, packs, [...done(), ...keep], h3); no ? lost.push(`${d.arm} : ${no}`) : keep.push(d); }
+  log = await append(FILE, keep); return { slot: new Date(slot).toISOString(), bras: Object.fromEntries(keep.map((d) => [d.arm, d.unavailable ?? { score: d.score, pUp: d.pUp, cible: d.target, ms: d.latencyMs, jetons: d.tokens }])), échecs: lost };
+}
 const STATE_URL = "https://eclin-hub.github.io/0xHarpoon/state.json";
 const view = (d) => ({ slot: d.slot, target: d.target, why: d.why, z: d.z });
 function verify(log) {
   const spec = specOf(log.records), mine = spec ? schedule(ticksOf(log.records), spec) : [], said = log.records.filter((r) => r.type === "decision" && r.hypothesis === spec?.id);
   const h2 = agentSpecOf(log.records), packs = log.records.filter((r) => r.type === "pack"), agent = log.records.filter((r) => r.type === "agent_decision"), bad = agent.filter((d, i) => !h2 || refusal(d, packs, agent.slice(0, i), h2) || d.target !== targetOf(d.score, h2)).length;
-  const diff = bad + mine.filter((d, i) => canon(view(d)) !== canon(said[i] ? view(said[i]) : null)).length + Math.max(0, said.length - mine.length);
-  return { spec, chain: "intacte", torn: !!log.torn, records: log.seq, head: log.head, decisions: said.length, decisionsAgent: agent.length, decisionsDifferentes: diff };
+  const h3 = armsSpecOf(log.records), ap = log.records.filter((r) => r.type === "arm_pack"), ad = log.records.filter((r) => r.type === "arm_decision"), bad3 = ad.filter((d, i) => !h3 || armRefusal(d, ap, ad.slice(0, i), h3)).length;
+  const diff = bad + bad3 + mine.filter((d, i) => canon(view(d)) !== canon(said[i] ? view(said[i]) : null)).length + Math.max(0, said.length - mine.length);
+  return { spec, chain: "intacte", torn: !!log.torn, records: log.seq, head: log.head, decisions: said.length, decisionsAgent: agent.length, decisionsBras: ad.length, decisionsDifferentes: diff };
 }
 const cmd = process.argv[2] || "tick";
 if (cmd === "tick") await withLock(FILE, async () => {
   let log = await readLog(FILE);
   if (!specOf(log.records)) { const now = Date.now(); log = await append(FILE, [{ type: "registration", at: now, spec: specFile, specHash: sha256(canon(specFile)), startAt: slotOf(now, specFile) + specFile.slotHours * H }]); }
   if (!agentSpecOf(log.records)) { const now = Date.now(); log = await append(FILE, [{ type: "registration", at: now, spec: agentFile, specHash: sha256(canon(agentFile)), startAt: slotOf(now, agentFile) + agentFile.slotHours * H }]); }
+  if (!armsSpecOf(log.records)) { const now = Date.now(); log = await append(FILE, [{ type: "registration", at: now, spec: armsFile, specHash: sha256(canon(armsFile)), startAt: slotOf(now, armsFile) + armsFile.slotHours * H }]); }
   const spec = specOf(log.records), before = ticksOf(log.records);
   if (before.length && Date.now() - before.at(-1).receivedAt < 4 * MIN) return console.log(JSON.stringify({ skipped: "relevé de moins de 4 min", seq: log.seq }));
   log = await append(FILE, [await collect(before)]);
   const ticks = ticksOf(log.records), t = ticks.at(-1), d = schedule(ticks, spec).at(-1);
   if (d?.i === ticks.length - 1) log = await append(FILE, [{ type: "decision", hypothesis: spec.id, at: Date.now(), tick: t.hash, ...view(d), sources: { marché: t.market[spec.asset].status, macro: "lue, non utilisée", algos: `${t.house.status}, non utilisée`, x: "manquante", cohorte: "manquante" }, model: null }]);
+  // registre des sources : une lecture par heure au plus, après le relevé de marché et sans pouvoir l'empêcher
+  let sources = "déjà lues"; const lastSrc = log.records.findLast((r) => r.type === "sources"); if (!lastSrc || Date.now() - lastSrc.receivedAt >= 55 * MIN) { const r = await collectSources(seenIds(log.records)); log = await append(FILE, [r]); const v = Object.entries(r.sources); sources = `${v.filter(([, x]) => x.status === "ok").length} sur ${v.length}${v.some(([, x]) => x.status !== "ok") ? ", manquent " + v.filter(([, x]) => x.status !== "ok").map(([k]) => k).join(" ") : ""}`; }
+  const quatre = await guard(arms); if (quatre.bras || quatre.status) { log = await readLog(FILE); console.log(JSON.stringify(quatre)); }
   const h2 = agentSpecOf(log.records), slot = slotOf(Date.now(), h2), due = slot >= h2.startAt && Date.now() - slot < h2.maxDelayMin * MIN && !log.records.some((r) => r.type === "agent_decision" && r.slot === slot);
-  console.log(JSON.stringify({ agentAttendu: due, seq: log.seq, head: log.head.slice(0, 16), durationMs: t.receivedAt - t.startedAt, market: Object.fromEntries(COINS.map((c) => [c, t.market[c].status])), newCandles: t.candles.BTC.length, fundings: t.fundings.BTC.length, macro: [t.macro.fed.status, t.macro.fred.status], house: t.house.status, decision: d?.i === ticks.length - 1 ? view(d) : null, startAt: new Date(spec.startAt).toISOString() }));
+  console.log(JSON.stringify({ agentAttendu: due, seq: log.seq, head: log.head.slice(0, 16), durationMs: t.receivedAt - t.startedAt, market: Object.fromEntries(COINS.map((c) => [c, t.market[c].status])), newCandles: t.candles.BTC.length, fundings: t.fundings.BTC.length, macro: [t.macro.fed.status, t.macro.fred.status], house: t.house.status, sources, decision: d?.i === ticks.length - 1 ? view(d) : null, startAt: new Date(spec.startAt).toISOString() }));
 });
+else if (cmd === "arms") await withLock(FILE, async () => console.log(JSON.stringify(await arms())));
 else if (cmd === "brief") await withLock(FILE, async () => {
   let log = await readLog(FILE); const h2 = agentSpecOf(log.records), slot = slotOf(Date.now(), h2);
   if (slot < h2.startAt) return console.log(JSON.stringify({ rien: "premier créneau", startAt: new Date(h2.startAt).toISOString() }));
@@ -102,7 +133,7 @@ else if (cmd === "decide") await withLock(FILE, async () => {
 });
 else if (cmd === "publish") {
   const log = await readLog(FILE), v = verify(log); if (v.decisionsDifferentes) throw new Error("journal à contrôler : rien n'est publié");
-  const ticks = ticksOf(log.records), h2 = agentSpecOf(log.records), body = JSON.stringify(publicStatus({ log, ticks, spec: v.spec, h1: evaluate(ticks, v.spec), h1Schedule: schedule(ticks, v.spec), agentSpec: h2, h2: evaluateAgent(ticks, log.records, h2, v.spec), days: validDays(ticks, v.spec) }), null, 1) + "\n";
+  const ticks = ticksOf(log.records), h2 = agentSpecOf(log.records), body = JSON.stringify(publicStatus({ log, ticks, spec: v.spec, h1: evaluate(ticks, v.spec), h1Schedule: schedule(ticks, v.spec), agentSpec: h2, h2: evaluateAgent(ticks, log.records, h2, v.spec), armsSpec: armsSpecOf(log.records), h3: armsSpecOf(log.records) && evaluateArms(ticks, log.records, armsSpecOf(log.records)), days: validDays(ticks, v.spec) }), null, 1) + "\n";
   if (/0x[0-9a-f]{40}/i.test(body)) throw new Error("adresse dans le résumé public");
   if (process.argv[3]) { await writeFile(process.argv[3], body); console.log("écrit", process.argv[3]); }
   else {
@@ -118,7 +149,7 @@ else if (cmd === "publish") {
 else {
   const log = await readLog(FILE), v = verify(log), ticks = ticksOf(log.records); if (!v.spec) throw new Error("aucune hypothèse enregistrée");
   if (cmd === "verify") console.log(JSON.stringify({ ...v, spec: v.spec.id }));
-  else if (cmd === "report") console.log(JSON.stringify([evaluate(ticks, v.spec), agentSpecOf(log.records) && evaluateAgent(ticks, log.records, agentSpecOf(log.records), v.spec)], null, 1));
+  else if (cmd === "report") console.log(JSON.stringify([evaluate(ticks, v.spec), agentSpecOf(log.records) && evaluateAgent(ticks, log.records, agentSpecOf(log.records), v.spec), armsSpecOf(log.records) && evaluateArms(ticks, log.records, armsSpecOf(log.records))], null, 1));
   else if (cmd === "receipt") console.log(JSON.stringify({ at: new Date().toISOString(), hypothesis: v.spec.id, specHash: sha256(canon(specFile)), startAt: new Date(v.spec.startAt).toISOString(), seq: log.seq, head: log.head, ticks: ticks.length, from: new Date(ticks[0].receivedAt).toISOString(), to: new Date(ticks.at(-1).receivedAt).toISOString(), decisions: v.decisions, validDays: validDays(ticks, v.spec).length, marketOk: ticks.filter((t) => t.market.BTC.status === "ok").length, modelCalls: 0 }));
   else throw new Error("commande inconnue");
   if (v.decisionsDifferentes) { console.error("décisions du journal différentes du rejeu"); process.exitCode = 1; }
