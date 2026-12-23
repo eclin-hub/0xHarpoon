@@ -46,3 +46,6 @@ test("Bluesky : compte non vérifié, repost et futur écartés ; heure d'indexa
   const iso = (t) => new Date(t).toISOString(), p = (o = {}, a = {}, r) => ({ ...(r ? { reason: {} } : {}), post: { uri: "u" + JSON.stringify([o, a]), indexedAt: iso(T0), author: { handle: "reuters.com", verification: { verifiedStatus: "valid" }, ...a }, record: { text: "titre", createdAt: iso(T0 - DAY) }, ...o } });
   const L = posts({ feed: [p(), p({}, {}, true), p({}, { verification: undefined }), p({}, { handle: "faux.com" }), p({ indexedAt: iso(T0 + 2 * H) }), p({ indexedAt: undefined }), p({ record: { text: " ", createdAt: iso(T0) } })] }, "reuters.com", T0 + H); assert.equal(L.length, 1); assert.equal(L[0].publishedAt, T0); assert.deepEqual(posts({}, "reuters.com", T0), []); assert.ok(!SPEC.official.sources.includes("bluesky"));
 });
+test("la sortie du relevé ne montre ni score ni cible de H3 avant la décision de H2", () => {
+  const src = readFileSync(new URL("../scripts/agentic_lab.mjs", import.meta.url), "utf8"), line = src.split("\n").find((l) => l.includes("bras: Object.fromEntries")); assert.match(line, /répondu: true/); assert.doesNotMatch(line, /d\.(score|pUp|target|rationale|factors)/);
+});

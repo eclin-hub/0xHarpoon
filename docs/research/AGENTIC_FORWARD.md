@@ -41,6 +41,8 @@ fils complets Bloomberg et Reuters, contrats à terme CME. Format d'accueil des 
 H3 appelle le modèle par sessions neuves (`claude -p`, sans outil) : environ 13 000 jetons par créneau. Un échec technique ou un quota laisse le bras sans
 décision ; le relevé suivant réessaie dans les 30 minutes, puis la position est gardée.
 
+`tick` n'affiche ni score ni cible de H3 : l'agent de H2 lit cette sortie avant de décider. Ne pas lancer `report` entre `tick` et `decide`.
+
 ## Hypothèse n° 1 (`agentic_h1.json`, enregistrée le 23/12 à 19 h 31 UTC, premier créneau à 20 h UTC)
 
 Sur BTC, toutes les 4 h : acheteur si la hausse des 24 dernières heures dépasse la moitié de sa volatilité habituelle, vendeur si la

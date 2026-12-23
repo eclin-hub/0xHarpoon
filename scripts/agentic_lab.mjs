@@ -87,7 +87,8 @@ async function arms() {
   await rm(cwd, { recursive: true, force: true });
   const packs = log.records.filter((r) => r.type === "arm_pack"), keep = [], lost = [];   // panne technique : pas de décision, nouvel essai au relevé suivant s'il reste du temps
   for (const d of got) { const no = d.failed ?? armRefusal(d, packs, [...done(), ...keep], h3); no ? lost.push(`${d.arm} : ${no}`) : keep.push(d); }
-  log = await append(FILE, keep); return { slot: new Date(slot).toISOString(), bras: Object.fromEntries(keep.map((d) => [d.arm, d.unavailable ?? { score: d.score, pUp: d.pUp, cible: d.target, ms: d.latencyMs, jetons: d.tokens }])), échecs: lost };
+  // ni score ni cible à l'écran : l'agent de H2 lit cette sortie avant de décider
+  log = await append(FILE, keep); return { slot: new Date(slot).toISOString(), bras: Object.fromEntries(keep.map((d) => [d.arm, d.unavailable ?? { répondu: true, ms: d.latencyMs, jetons: d.tokens }])), échecs: lost };
 }
 const STATE_URL = "https://eclin-hub.github.io/0xHarpoon/state.json";
 const view = (d) => ({ slot: d.slot, target: d.target, why: d.why, z: d.z });
