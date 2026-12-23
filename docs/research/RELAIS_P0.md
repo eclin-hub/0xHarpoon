@@ -88,4 +88,5 @@ Non vérifié en réel : lecture du catalogue, des carnets et des résolutions P
 - `review/cohort-global-resolution` 33b39b5 : les deux P0 de la contre-expertise de f74a843 et le doublon du journal. **Tête de pile à relire.**
 - `review/stop-fill-audit` : prix de sortie officiels contre bougies publiques, lecture seule. Voir `AUDIT_SORTIES.md`.
 - Interface : `history`, `warmup` et `scoredTrades` publiés mais pas affichés (trois tests `todo`).
-- `review/witness-public-candles`, posée sur la précédente : heures manquées du témoin comblées par les bougies horaires publiques. Fin de pile.
+- `review/witness-public-candles`, posée sur la précédente : heures manquées du témoin comblées par les bougies horaires publiques.
+- `review/stop-cadence`, fin de pile : effet de la fréquence des relevés sur les sorties, recherche seule. Décision à prendre : ordre déposé ou ordre au marché.
