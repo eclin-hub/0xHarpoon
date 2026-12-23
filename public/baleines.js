@@ -14,7 +14,7 @@ App.views.baleines = (() => {
     const netFlow = ev24.reduce((s, e) => s + (e.src === "hl" ? (e.side === "long" ? 1 : -1) * (e.delta || 0) : 0), 0);
     const oc = (S.catalysts || []).filter((c) => c.kind === "onchain" && Date.now() - c.t < DAY), ocSum = oc.reduce((s, c) => s + Math.abs(c.delta || 0), 0);
     const pmExp = S.pm.whales.reduce((s, w) => s + (w.total || 0), 0), net = L + Sh ? (L - Sh) / (L + Sh) : 0;
-    const t = (label, k, v, sub, tone) => h("div", { class: "ck-tile" }, h("div", { class: "l" }, label, Greek.omega(k)), h("div", { class: "v " + (tone || "") }, v), h("div", { class: "s" }, sub));
+    const t = (label, k, v, sub, tone) => h("div", { class: "ck-tile" }, h("div", { class: "l" }, label, Greek.omega(k)), h("div", { class: "v " + (tone || "") + (/\d|^[—–]$/.test(String(v)) ? "" : " txt") }, v), h("div", { class: "s" }, sub));
     return h("div", { class: "ck-band bal-band" },
       t("Biais net Hyperliquid", "bias", spct(net), `long ${usd(L)} · short ${usd(Sh)} · ${accts.length} comptes`, net > 0.15 ? "up" : net < -0.15 ? "down" : ""),
       t("Mouvements ≥ 1 M$ (24 h)", "whalemove", String(ev24.length), ev24.length ? `flux net HL ${signed(netFlow)} (achats − ventes)` : "aucun gros mouvement des comptes suivis", netFlow > 0 ? "up" : netFlow < 0 ? "down" : ""),
@@ -63,7 +63,7 @@ App.views.baleines = (() => {
     const maxG = Math.max(1, ...S.hl.coins.slice(0, 12).map((c) => c.gross));
     const crowd = (S.pm.crowded || []).slice().sort((a, b) => b.total - a.total).slice(0, 8);
     return h("div", { class: "grid g2" },
-      panel(["Exposition par actif (Hyperliquid)", Greek.omega("bias")], { sub: "notionnel long (vert) contre short (rose) de l'échantillon" },
+      panel(["Exposition par actif (Hyperliquid)", Greek.omega("bias")], { sub: "notionnel long (vert) contre short (rouge) de l'échantillon" },
         ...S.hl.coins.slice(0, 12).map((c) => h("div", { class: "coinrow", title: `${c.nLong} comptes long · ${c.nShort} short` }, h("div", { class: "mono" }, coinName(c.coin)), h("div", { style: `width:${Math.max(8, (c.gross / maxG) * 100)}%` }, bias(c.longN, c.shortN)), h("div", { class: "mono " + cls(c.net), style: "text-align:right" }, signed(c.net))))),
       panel(["Concentration des comptes Polymarket", Greek.omega("pmsmart")], { sub: "au moins 3 comptes, triés par montant" },
         crowd.length ? h("div", { class: "scroll" }, h("table", { class: "compact" }, h("tbody", {}, crowd.map((m) => h("tr", {}, h("td", {}, mkLink("https://polymarket.com/event/" + m.slug, m.title)), h("td", { class: "num mono" }, m.whales + " bal."),

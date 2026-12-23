@@ -31,7 +31,7 @@ App.views.macro = (() => {
     return out;
   }
   function tile(label, k, s, val, sub, tone) {
-    return h("div", { class: "ck-tile" }, h("div", { class: "l" }, label, Greek.omega(k)), h("div", { class: "v " + (tone || "") }, val),
+    return h("div", { class: "ck-tile" }, h("div", { class: "l" }, label, Greek.omega(k)), h("div", { class: "v " + (tone || "") + (typeof val === "string" && !/\d|^[—–]$/.test(val) ? " txt" : "") }, val),
       h("div", { class: "s" }, sub), s?.spark ? Ch.spark(s.spark, { w: 200, h: 28, color: tone === "down" ? Ch.C.down : tone === "up" ? Ch.C.up : Ch.C.cyan }) : null);
   }
   const RATES = ["DFF", "DGS2", "DGS10", "DFII10", "T10YIE", "CPIYOY", "T10Y2Y", "MORTGAGE30US"];
@@ -63,7 +63,7 @@ App.views.macro = (() => {
         tile("Pente 10 − 2 ans", "slope", sl, sl ? pt(sl.last) : "—", sl ? `${pt(sl.m1)} sur 1 mois` : "", sl && sl.last < 0 ? "warn" : ""),
         tile("CFTC extrêmes", "cot", null, String(ext.length), ext.length ? ext.map((c) => c.name).join(", ") : "aucun marché au-delà des centiles 10 / 90", ext.length ? "warn" : ""));
       z.sig.replaceChildren(...signals(m, cot).map(([t, s]) => h("li", { class: t }, s)));
-      z.g.replaceChildren(Ch.gauge(m.regime.score, { w: 220 }), h("div", { class: "val " + toneOf(m.regime.score), style: "font-size:1rem" }, m.regime.label));
+      z.g.replaceChildren(Ch.gauge(m.regime.score, { w: 220 }), h("div", { class: "val txt " + toneOf(m.regime.score), style: "font-size:1rem" }, m.regime.label));
       z.parts.replaceChildren(...m.regime.parts.map((p) => dbar(p.name, p.text, p.score, spct(p.score), null)));
       Ch.curve(z.curve, m.curve.tenors, [{ name: "Il y a 1 an", color: Ch.C.dim, vals: m.curve.y1, dash: "4 4" }, { name: "Il y a 1 mois", color: Ch.C.violet, vals: m.curve.m1, dash: "6 3" }, { name: "Aujourd'hui", color: Ch.C.cyan, vals: m.curve.now, w: 2.6 }], { height: 200 });
       // bi-temporel : valeur arrêtée à s.date, connue seulement à s.available (lib/bitemporal.mjs) — affiché au survol
@@ -103,7 +103,7 @@ App.views.xasset = (() => {
     title: () => ["Marchés, funding ", h("em", {}, "& liquidations")],
     sub: "Crypto, indices, actions, matières premières et devises cotés sur Hyperliquid, avec le momentum, la volatilité et les corrélations ; puis le funding, les options BTC / ETH et les murs de liquidation. Seuls les actifs qui ont des données suffisantes sont montrés.",
     init(box) { z.tiles = h("div", { style: "display:flex;flex-direction:column;gap:18px" }); z.mom = h("div", { class: "scroll" }); z.corr = h("div", { class: "scroll" });
-      box.append(panel("Carte de chaleur sur 24 h", { sub: "vert = hausse, rose = baisse" }, z.tiles), panel("Momentum et risque", { sub: "bougies quotidiennes" }, z.mom), panel("Corrélations sur 30 jours", { sub: "+1 = bougent ensemble, −1 = en sens inverse", noteText: "Une corrélation élevée entre crypto et actions signifie qu'un même facteur (liquidité, risque) pilote les deux : diversifier entre elles protège peu." }, z.corr)); },
+      box.append(panel("Carte de chaleur sur 24 h", { sub: "vert = hausse, rouge = baisse" }, z.tiles), panel("Momentum et risque", { sub: "bougies quotidiennes" }, z.mom), panel("Corrélations sur 30 jours", { sub: "+1 = bougent ensemble, −1 = en sens inverse", noteText: "Une corrélation élevée entre crypto et actions signifie qu'un même facteur (liquidité, risque) pilote les deux : diversifier entre elles protège peu." }, z.corr)); },
     update(S) {
       const mk = S.hl.markets.filter((m) => m.coin.startsWith("xyz:") || m.oi >= 3e7), gs = {}; for (const m of mk) (gs[group(m.coin)] ??= []).push(m);
       z.tiles.replaceChildren(...["Crypto", "Indices", "Actions", "Matières premières", "Devises"].filter((g) => gs[g]).map((g) => h("div", {}, h("h3", { style: "margin-bottom:8px" }, g), h("div", { class: "tiles" }, gs[g].sort((a, b) => b.oi - a.oi).slice(0, 28).map((m) => h("button", { class: "tile", type: "button", style: `background:${heatCol(m.chg)}`, title: `${coinName(m.coin)} · OI ${usd(m.oi)} · funding ${spct(fundingAnn(m), 1)}/an`, onclick: () => { ui.calc.coin = m.coin; save(); location.hash = "calc"; } }, h("b", {}, coinName(m.coin)), h("span", { class: "mono " + cls(m.chg) }, spct(m.chg, 1)), h("span", { class: "mono dim" }, px(m.mark))))))));

@@ -62,7 +62,7 @@ App.views.hl = (() => {
       z.kpis = h("div", { class: "kpis" }); z.expo = h("div", {}); z.winSeg = h("div", { class: "seg" }); z.top = h("div", { class: "scroll limited" });
       z.search = h("input", { type: "search", class: "search", placeholder: "Filtrer par nom ou adresse", "aria-label": "Filtrer les comptes", oninput: (e) => { q = e.target.value.trim().toLowerCase(); this.fill(App.S); } });
       z.cohort = h("div", { class: "scroll limited" }); z.note = h("span", { class: "muted" });
-      box.append(z.kpis, panel(["Exposition de l'échantillon par actif", Greek.omega("bias")], { sub: "notionnel long (vert) contre short (rose)" }, z.expo),
+      box.append(z.kpis, panel(["Exposition de l'échantillon par actif", Greek.omega("bias")], { sub: "notionnel long (vert) contre short (rouge)" }, z.expo),
         panel("Plus gros PnL en $", { sub: "tous les comptes de la plateforme", tools: z.winSeg }, z.top),
         panel("Échantillon de référence", { sub: "", tools: z.search }, z.note, z.cohort, h("p", { class: "disclaimer", style: "margin:10px 0 0" }, "Comptes d'au moins 500 k$, actifs cette semaine, rentables sur le mois et sur toute la période, hors market makers (volume mensuel supérieur à 300 fois le capital). Classés par un score mêlant PnL du mois, PnL total, rendement du mois et taille. Cliquez un en-tête pour trier.")));
     },
@@ -161,18 +161,18 @@ App.views.sent = (() => {
         const split = (a, b, ca, cb) => { const t = a + b || 1; return h("div", { class: "bias", style: "min-width:0" }, h("i", { class: "l", style: `width:${(a / t) * 100}%;background:${ca}` }), h("i", { class: "s", style: `width:${(b / t) * 100}%;background:${cb}` })); };
         const wl = (arr, link, f) => h("div", { class: "feed" }, arr.length ? arr.map((w) => h("div", { style: "display:flex;justify-content:space-between;gap:8px;font-size:.82rem" }, who(w, link), h("span", { class: "mono" }, usd(w.notional ?? w.value)))) : [h("span", { class: "muted" }, "–")]);
         const pmEx = (arr) => h("div", { class: "feed" }, arr.slice(0, 5).flatMap((w) => w.items.slice(0, 1).map((it) => h("div", { style: "display:flex;justify-content:space-between;gap:10px;font-size:.8rem" }, h("span", {}, h("span", { class: "chip neutral" }, it.outcome), " " + it.title), h("span", { class: "mono" }, usd(it.value))))));
-        const head = h("button", { type: "button", class: "dbar", style: "grid-template-columns: 28px minmax(130px,1.1fr) minmax(150px,1.3fr) minmax(130px,1fr) minmax(130px,1fr) 104px;padding:12px 14px", "aria-expanded": String(open), onclick: () => { open ? ui.open.delete(key) : ui.open.add(key); App.refresh(); } },
+        const head = h("button", { type: "button", class: "dbar sentrow", style: "grid-template-columns: 28px minmax(130px,1.1fr) minmax(150px,1.3fr) minmax(130px,1fr) minmax(130px,1fr) 104px;padding:12px 14px", "aria-expanded": String(open), onclick: () => { open ? ui.open.delete(key) : ui.open.add(key); App.refresh(); } },
           h("span", { class: "mono dim" }, i + 1),
           h("div", { class: "n" }, s.name, h("small", {}, s.group + (m ? ` · ${px(m.mark)} (${spct(m.chg, 1)})` : ""))),
           h("div", {}, h("div", { class: "t", style: "position:relative;height:14px;background:color-mix(in srgb, var(--fg) 4%, transparent);border-radius:7px" }, h("i", { style: `position:absolute;top:0;bottom:0;border-radius:7px;left:${s.score >= 0 ? 50 : 50 - Math.abs(s.score) * 50}%;width:${Math.abs(s.score) * 50}%;background:${colOf(s.score)}` })), h("div", { class: "mono " + toneOf(s.score), style: "margin-top:4px" }, `${label(s.score)} ${spct(s.score)}`)),
           s.hl ? h("div", {}, h("div", { class: "mono", style: "font-size:.8rem" }, `${s.hl.nLong} long · ${s.hl.nShort} short`), split(s.hl.longN, s.hl.shortN, "var(--mint)", "var(--rose)"), h("div", { class: "dim", style: "font-size:.7rem" }, `Hyperliquid · ${usd(s.hl.longN)} / ${usd(s.hl.shortN)}`)) : h("div", { class: "dim" }, "Hyperliquid : aucune position"),
           s.pm ? h("div", {}, h("div", { class: "mono", style: "font-size:.8rem" }, `${s.pm.nBull} hauss. · ${s.pm.nBear} baiss.`), split(s.pm.bull, s.pm.bear, "var(--mint)", "var(--rose)"), h("div", { class: "dim", style: "font-size:.7rem" }, `Polymarket · ${usd(s.pm.bull)} / ${usd(s.pm.bear)}`)) : h("div", { class: "dim" }, "Polymarket : aucun pari"),
-          h("div", { class: "chips", style: "flex-direction:column;align-items:flex-end" }, h("span", { class: "chip " + (s.agree === "aligned" ? "up" : s.agree === "diverge" ? "warn" : "neutral") }, s.agree === "aligned" ? "aligné" : s.agree === "diverge" ? "divergent" : "une source"),
+          h("div", { class: "chips", style: "flex-direction:column;align-items:flex-end" }, h("span", { class: "chip " + (s.agree === "aligned" ? "cyan" : s.agree === "diverge" ? "warn" : "neutral") }, s.agree === "aligned" ? "aligné" : s.agree === "diverge" ? "divergent" : "une source"),
             s.elite && s.elite.nLong + s.elite.nShort >= 4 ? h("span", { class: "chip " + (s.elite.score > 0.25 ? "up" : s.elite.score < -0.25 ? "down" : "neutral"), title: "Top 20 par ROI du mois" }, "top 20 : " + spct(s.elite.score)) : null));
         const body = open ? h("div", { style: "display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:16px;padding:6px 18px 16px" },
           s.hl ? h("div", {}, h("h3", { style: "margin-bottom:8px" }, "HL · plus gros longs"), wl(s.hl.longers, hlLink)) : null, s.hl ? h("div", {}, h("h3", { style: "margin-bottom:8px" }, "HL · plus gros shorts"), wl(s.hl.shorters, hlLink)) : null,
           s.pm ? h("div", {}, h("h3", { style: "margin-bottom:8px" }, "PM · paris haussiers"), pmEx(s.pm.bullW)) : null, s.pm ? h("div", {}, h("h3", { style: "margin-bottom:8px" }, "PM · paris baissiers"), pmEx(s.pm.bearW)) : null) : null;
-        return h("div", { style: "border:1px solid var(--line);border-radius:14px;background:color-mix(in srgb, var(--fg) 4%, transparent)" }, head, body);
+        return h("div", { style: "border:1px solid var(--line);border-radius:6px;background:var(--bg-2)" }, head, body);
       }));
     },
   };

@@ -92,7 +92,22 @@
       const stop=el('article');stop.append(el('h3','Stratégies combinées'),el('p','Non simulées sur ce profil nommé. Réservées à Prop Firm X, sauf permission écrite pour le montage exact.','prop-warn'));
       get('results').replaceChildren(summary,...cards,stop);
     }
-    const render=()=>{
+    // boutons à la place des listes : la liste native reste cachée et garde la valeur
+    const sets=[[firm,firmLabel],[size,sizeLabel],[select,label],[policy,policyLabel]];
+    const pills=()=>{
+      if(!firm.after)return;
+      for(const [s,l] of sets){
+        s.pills?.remove();s.className='prop-native';s.tabIndex=-1;s.ariaHidden='true';l.htmlFor='';
+        const box=s.pills=el('div',null,'seg');box.role='group';box.ariaLabel=l.textContent;box.hidden=s.hidden;
+        for(const o of s.options){
+          const b=el('button',o.textContent);b.type='button';b.ariaPressed=String(o.value===s.value);
+          b.onclick=()=>{const i=[...s.options].indexOf(o);s.value=o.value;s.onchange();s.pills.children[i]?.focus();};box.append(b);
+        }
+        s.after(box);
+      }
+    };
+    const render=()=>{paint();pills();};
+    const paint=()=>{
       const profile=profiles.find(p=>p.id===firm.value);
       size.hidden=sizeLabel.hidden=!profile||profile.cap==null;
       for(const item of [select,label,policy,policyLabel])item.hidden=!!profile;

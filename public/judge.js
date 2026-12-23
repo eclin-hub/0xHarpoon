@@ -54,7 +54,7 @@ const LeagueJudge = (() => {
     return { P, lab: med(P.map((p) => p.a)), real: med(P.map((p) => p.b)), win: P.filter((p) => p.b > 1).length };
   }
   function scatter(L) {
-    const w = 900, H = 300, x = (v) => 40 + (Math.log(Math.max(1, Math.min(6, v))) / Math.log(6)) * (w - 70), y = (v) => 12 + ((2.4 - Math.min(2.4, v)) / 2.4) * (H - 56), S = Ch.el, t = (a, s, c) => S("text", a, s);
+    const w = innerWidth < 760 ? 420 : 900, H = 300, x = (v) => 40 + (Math.log(Math.max(1, Math.min(6, v))) / Math.log(6)) * (w - 70), y = (v) => 12 + ((2.4 - Math.min(2.4, v)) / 2.4) * (H - 56), S = Ch.el, t = (a, s, c) => S("text", a, s);
     return h("div", { class: "scroll" }, S("svg", { viewBox: `0 0 ${w} ${H}`, class: "jsvg", role: "img", "aria-label": "Profit factor en laboratoire et sur prix observés" },
       [0, 1, 2].map((v) => [S("line", { x1: 40, x2: w - 20, y1: y(v), y2: y(v), stroke: v === 1 ? "var(--fg)" : "var(--line-hi)" }), t({ x: 14, y: y(v) + 5 }, v)]),
       [1, 1.5, 2, 3, 5].map((v) => t({ x: x(v), y: H - 24, "text-anchor": "middle" }, nb(v, v % 1 ? 1 : 0))), t({ x: 40, y: H - 4 }, "profit factor en laboratoire →"),

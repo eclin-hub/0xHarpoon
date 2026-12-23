@@ -6,6 +6,8 @@ const sign=(v,u="",d=2)=>Number.isFinite(v)?'<span class="'+(v<0?'down':v>0?'up'
 const date=t=>Number.isFinite(new Date(t).valueOf())&&t!=null?new Date(t).toISOString().slice(0,16).replace("T"," ")+" UTC":"—";
 const day=t=>date(t).slice(5,10).split("-").reverse().join("/");
 const table=(heads,rows)=>'<div class="scroll"><table><thead><tr>'+heads.map(h=>'<th>'+h+'</th>').join("")+'</tr></thead><tbody>'+rows.map(r=>'<tr'+(r.id!=null?' data-id="'+r.id+'" class="'+(r.id===idx?'chosen':'')+'"':'')+'>'+r.map(v=>'<td>'+v+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>';
+// colonnes secondaires masquées, rappelées par un bouton
+let wide=false;const compact=t=>t.replace("<table>",'<table class="hc'+(wide?' allcols':'')+'">')+'<div class="xbar"><button type="button" data-wide aria-pressed="'+wide+'">'+(wide?"Colonnes essentielles":"Toutes les colonnes")+'</button></div>';
 const cards=items=>'<div class="kpis">'+items.map(([l,v])=>'<div><small>'+l+'</small><span>'+v+'</span></div>').join("")+'</div>';
 const block=(title,body)=>'<section><h2>'+title+'</h2>'+body+'</section>';
 const tabs=["Ligues","Polymarket","Delta neutre","Robustesse","Journal"];
@@ -26,16 +28,16 @@ function chart(pts){
  pts.map(([t,v])=>'<circle cx="'+x(t)+'" cy="'+y(v)+'" r="5" fill="transparent"><title>'+date(t)+' · '+fmt(v)+' %</title></circle>').join("")+'</svg></div>';
 }
 function selector(){
- return '<select aria-label="Stratégie" id="strategy">'+rows.map(({e},i)=>'<option value="'+i+'" '+(i===idx?'selected':'')+'>'+esc(e.name)+' · '+esc(e.id.slice(-6))+'</option>').join("")+'</select>';
+ return '<div class="seg" id="strategy" role="group" aria-label="Stratégie">'+rows.map(({e},i)=>'<button type="button" data-pick="'+i+'" aria-pressed="'+(i===idx)+'">'+esc(e.name)+' · '+esc(e.id.slice(-6))+'</button>').join("")+'</div>';
 }
 function league(){
  const count=d=>rows.filter(r=>r.e.division===d).length;
- const summary='<div class="flex"><h1>Stratégies en observation</h1><span class="pill">'+count("D2")+' D2　 /　 '+count("D3")+' D3</span></div>';
+ const summary='<div class="flex"><h1>Stratégies en observation</h1><span class="tag">'+count("D2")+' D2　 /　 '+count("D3")+' D3</span></div>';
  if(!rows.length)return summary+'<p>Aucune stratégie active.</p>';
  const {e,b,v,ret,perf,realized,residual,logged,warning}=rows[idx];
  const n=b.trades.length;
  const alert=v&&v.n<n?'<p class="alert">Couverture partielle · '+v.n+' / '+n+' clôtures. Le rendement du livre entier ne valide pas le gain après coûts.</p>':'';
- const detail='<div class="split">'+block('<div class="flex">'+esc(e.name)+'<span class="pill">'+esc(e.division)+'</span></div>',
+ const detail='<div class="split">'+block('<div class="flex">'+esc(e.name)+'<span class="tag">'+esc(e.division)+'</span></div>',
  '<small>'+esc(e.id)+' · empreinte stratégie '+esc(e.fingerprint||'absente')+' · depuis le '+date(e.d2.since||ret[0]?.[0])+'</small>'+
  cards([['Rendement',sign(perf," %",1)],['Capital initial',fmt(b.capital,0)+' $'],['Valeur du livre',fmt(b.equity)+' $'],['Repli maximal',fmt(100*b.maxDD,1)+' %']])+chart(ret)+
  '<div class="flex sub">Clôtures cumulées '+sign(realized,' $')+'</div><div class="flex sub">Positions ouvertes, frais inclus '+sign(residual,' $')+'</div><small>La courbe reprend Ligues, en % du capital initial de chaque stratégie. Le solde ouvert est la valeur du livre moins le capital initial et les gains clôturés.</small>')+
@@ -43,7 +45,7 @@ function league(){
  '<div class="flex sub">Résultat couvert '+sign(v?.netUsd,' $')+'</div><div class="flex sub">Moyenne par clôture '+sign(v?.meanNetBp,' pb')+'</div><p>Intervalle séquentiel en pb<br>'+fmt(v?.csLowBp)+'　à　'+fmt(v?.csHighBp)+'</p>'+
  '<div class="flex">Coûts couverts <strong>'+esc(v?.n??"—")+' / '+n+'</strong></div><div class="bar"><div style="width:'+((v?.n||0)*100/(n||1))+'%"></div></div>'+
  '<p>'+logged+' journalisés · '+(v?Math.max(0,v.n-logged):"—")+' estimés · '+(v?n-v.n:"—")+' exclus</p><p>Les coûts journalisés proviennent du simulateur. Le résultat couvert porte uniquement sur les clôtures retenues par le serveur.</p><button data-tab="3">Tester les surcoûts →</button></aside></div>';
- return summary+alert+detail+block("Comparer les livres",table(["Stratégie","Division","Rendement","Trades","Couverts","Clôturé USD","Couvert USD","DD max"],rows.map((r,i)=>Object.assign(['<button>'+esc(r.e.name)+'</button><br><small>'+esc(r.e.id.slice(-8))+'</small>',r.e.division,sign(r.perf," %",1),r.b.trades.length,esc(r.v?.n??"—"),sign(r.realized),sign(r.v?.netUsd),fmt(r.b.maxDD*100,1)+' %'],{id:i})))+'<small>Choisis une ligne pour changer le graphique. Chaque livre a sa propre date de départ.</small>')+
+ return summary+alert+detail+block("Comparer les livres",compact(table(["Stratégie","Division","Rendement","Trades","Couverts","Clôturé USD","Couvert USD","DD max"],rows.map((r,i)=>Object.assign(['<button>'+esc(r.e.name)+'</button><br><small>'+esc(r.e.id.slice(-8))+'</small>',r.e.division,sign(r.perf," %",1),r.b.trades.length,esc(r.v?.n??"—"),sign(r.realized),sign(r.v?.netUsd),fmt(r.b.maxDD*100,1)+' %'],{id:i}))))+'<small>Choisis une ligne pour changer le graphique. Chaque livre a sa propre date de départ.</small>')+
  '<details><summary>Hypothèse et dernières clôtures</summary><p>'+esc(e.blueprint?.thesis||e.excerpt)+'</p>'+table(["Marché","Clôture UTC","PnL USD","Frais","Exécution"],b.trades.slice(-30).reverse().map(t=>[esc(t.T?.length>26?t.T.slice(0,10)+'…'+t.T.slice(-9):t.T),date(t.tClose),sign(t.pnl),fmt(t.fees),fmt(t.exec)]))+'</details>';
 }
 
@@ -69,14 +71,14 @@ function pm(){
  const pmRows=rows.filter(r=>r.b.trades.some(t=>/^PM/.test(t.T)));
  return '<h1>Polymarket · petits budgets</h1><p>Peut-on acheter autant de parts Oui que de parts Non sur le même marché, dans le budget et après friction ?</p>'+
  block("Livres exposés à Polymarket",table(["Livre entier, y compris les autres marchés","Rendement","Trades PM","Couverts tous marchés","Net couvert USD"],pmRows.map(r=>[esc(r.e.name),sign(r.perf," %",1),r.b.trades.filter(t=>/^PM/.test(t.T)).length,(r.v?.n??"—")+" / "+r.b.trades.length,sign(r.v?.netUsd)])))+
- pmStudy()+block("Capacité des deux carnets",'<div class="flex"><label>Budget total USD <select id="budget">'+[10,25,50].map(x=>'<option '+(x===budget?'selected':'')+'>'+x+'</option>').join("")+'</select></label><label>Réserve en cents par paire <input type="number" id="reserve" min="0" max="100" step="0.1" value="'+reserve+'"></label></div><div id="pairs"></div><p>Simulation de consommation des offres par prix croissant, à quantité égale. La réserve est une hypothèse globale pour frais et latence. Écart théorique = parts appariées × 1 USD − budget, si les deux achats aboutissent et si la paire règle 1 USD.</p><small>Rejet si décalage entre carnets > 1 s, âge à la collecte > 60 s, profondeur publiée insuffisante ou taille minimale non atteinte. Un relevé horaire ne garantit ni simultanéité ni exécution. Les marchés suivis constituent un échantillon sélectionné.</small>')+
+ pmStudy()+block("Capacité des deux carnets",'<div class="flex"><div><small>Budget total USD</small><div class="seg" id="budget" role="group" aria-label="Budget total USD">'+[10,25,50].map(x=>'<button type="button" data-budget="'+x+'" aria-pressed="'+(x===budget)+'">'+x+'</button>').join("")+'</div></div><label>Réserve en cents par paire <input type="number" id="reserve" min="0" max="100" step="0.1" value="'+reserve+'"></label></div><div id="pairs"></div><p>Simulation de consommation des offres par prix croissant, à quantité égale. La réserve est une hypothèse globale pour frais et latence. Écart théorique = parts appariées × 1 USD − budget, si les deux achats aboutissent et si la paire règle 1 USD.</p><small>Rejet si décalage entre carnets > 1 s, âge à la collecte > 60 s, profondeur publiée insuffisante ou taille minimale non atteinte. Un relevé horaire ne garantit ni simultanéité ni exécution. Les marchés suivis constituent un échantillon sélectionné.</small>')+
  block("Expérience à mener","<p>Figer la liste des marchés avant le test. Conserver les échecs et les marchés résolus. Relever les deux jambes à la décision puis après la latence supposée. Comparer les coûts observés à ceux du simulateur pour chaque budget. Mesurer aussi la perte sur une jambe isolée.</p>");
 }
 function pairs(){
  const t=tape;
  if(!t?.markets?.length){$("pairs").innerHTML="<p>Aucun carnet chargé. Importe pm_book_tape.json pour simuler ces budgets.</p>";return}
  const input=$("reserve");if(!input.checkValidity()||!input.value){$("pairs").textContent="Réserve invalide";return}
- budget=+$("budget").value;reserve=+input.value;
+ reserve=+input.value;
  // horodatage commun : la fraîcheur des carnets est jugée par rapport au relevé des Ligues affiché, pas au journal lui-même
  const ref=Date.parse(snapshot.updatedAt),gap=Date.parse(t.updatedAt)-ref;
  $("pairs").innerHTML='<p>Échantillon indépendant des Ligues · carnets '+date(t.updatedAt)+' · Ligues '+date(snapshot.updatedAt)+' · écart '+(Number.isFinite(gap)?fmt(gap/60000,0)+' min':'—')+' · '+t.markets.length+' marchés · '+(t.errors?.length||0)+' erreurs de collecte</p>'+
@@ -119,14 +121,15 @@ function historyRows(){
 
 function render(){
  $("stamp").textContent=mode+" · "+date(snapshot.updatedAt)+" · "+snapshot.entries.length+" stratégies · "+rows.filter(r=>r.warning).length+" écarts de cohérence";
- $("tabs").innerHTML=tabs.map((l,i)=>'<button data-tab="'+i+'" class="'+(tab===i?'active':'')+'">'+l+'</button>').join("");
+ $("tabs").innerHTML=tabs.map((l,i)=>'<button data-tab="'+i+'" class="'+(tab===i?'active':'')+'" aria-pressed="'+(tab===i)+'">'+l+'</button>').join("");
  $("view").innerHTML=[league,pm,delta,robust,journal][tab]();
- if(tab===1){$("budget").onchange=$("reserve").oninput=pairs;pairs()}
+ if(tab===1){$("reserve").oninput=pairs;$("budget").onclick=e=>{const b=e.target.closest("[data-budget]");if(!b)return;budget=+b.dataset.budget;for(const x of $("budget").children)x.setAttribute("aria-pressed",String(x===b));pairs()};pairs()}
  if(tab===2){for(let i=0;i<5;i++)$("p"+i).oninput=carry;carry()}
- if(tab===3&&rows.length){$("strategy").onchange=e=>{idx=+e.target.value;render()};$("stress").oninput=periods;periods()}
+ if(tab===3&&rows.length){$("strategy").onclick=e=>{const b=e.target.closest("[data-pick]");if(!b)return;idx=+b.dataset.pick;render();document.querySelector('[data-pick="'+idx+'"]').focus()};$("stress").oninput=periods;periods()}
  if(tab===4){$("search").oninput=historyRows;historyRows()}
 }
 document.addEventListener("click",event=>{
+ if(event.target.closest("[data-wide]")){wide=!wide;render();document.querySelector("[data-wide]").focus();return}
  const el=event.target.closest("[data-tab],[data-id]");if(!el)return;
  if(el.dataset.tab!=null)tab=+el.dataset.tab;else{idx=+el.dataset.id;window.scrollTo(0,0)}
  render();

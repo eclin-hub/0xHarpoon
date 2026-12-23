@@ -11,10 +11,13 @@
 <body>
 <!-- Carnet permanent des stratégies (data/paper/strategy_ledger.json, league_engine.updateLedger) : toutes les stratégies
      testées depuis le début, éliminées comprises. Page autonome ouverte depuis X Alpha ; mêmes styles que le site (app.css). -->
-<div class="stage"><div class="stage-in" id="box" style="max-width:1440px">
+<header class="topbar"><a class="logo" href="index.html#cockpit"><svg width="22" height="22" viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="13" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M16 5l3.2 9.2L16 16l-3.2-1.8z" fill="var(--accent)"/><path d="M16 27l-3.2-9.2L16 16l3.2 1.8z" fill="currentColor"/></svg><b>0xHarpoon</b></a>
+<nav class="tabs" aria-label="Navigation principale"><a class="tab" href="index.html#cockpit"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 13h6V4H4zM14 20h6V4h-6zM4 20h6v-3H4z"/></svg><span>Vue d'ensemble</span></a><a class="tab" href="index.html#dirs"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h4l3-8 4 16 3-8h4"/></svg><span>Signaux</span></a><a class="tab" href="index.html#ligues" aria-current="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M21 20H3"/></svg><span>Stratégies</span></a></nav>
+<div class="topend"><span class="paper" title="Argent fictif : aucun ordre réel n'est transmis">PAPER</span></div></header>
+<div class="stage"><div class="stage-in" id="box">
+<div class="subnav"><nav class="pills" aria-label="Pages : Stratégies"><a class="pill" href="index.html#ligues">Suivi</a><a class="pill" href="index.html#juge">Validation</a><a class="pill" href="index.html#alloc">Allocation</a><a class="pill" href="index.html#manuel">Portefeuille</a><a class="pill" href="index.html#fonds">Fonds Alpha</a><a class="pill" href="index.html#shadowopt">Paramètres</a><a class="pill" href="index.html#xalpha">Veille</a><a class="pill" href="ledger.html" aria-current="page">Registre</a><a class="pill" href="studio.html">Studio</a><a class="pill" href="prop-lab.html">Prop firms</a></nav></div>
   <div class="pagehead">
     <h1>Carnet complet</h1>
-    <a href="index.html#ligues" class="muted" style="font-size:.8rem;margin-left:auto">← Retour aux ligues</a>
     <p>Toutes les stratégies testées depuis le début, perdantes comprises : note au laboratoire, résultat sur de vrais prix et raison de l'arrêt. Rien n'est effacé.</p>
   </div>
   <div class="empty" id="msg">Chargement…</div>
@@ -33,8 +36,8 @@ const pct = (x, d = 1) => (x == null || !Number.isFinite(x) ? "—" : (x * 100).
 const day = (iso) => (iso ? new Date(iso).toLocaleDateString("fr-FR", { day: "2-digit", month: "2-digit", year: "2-digit" }) : "—");
 const when = (iso) => (iso ? new Date(iso).toLocaleString("fr-FR", { day: "2-digit", month: "2-digit", year: "numeric", hour: "2-digit", minute: "2-digit" }) : null);
 
-const STATUS = { D1_PENDING: ["En attente D1", "neutral"], D1_QUALIFIED: ["Qualifiée D1", "cyan"], D1_OUT: ["Éliminée D1", "down"], D2_ACTIVE: ["Active D2", "cyan"],
-  D2_OUT: ["Éliminée D2", "down"], D3_CHAMPION: ["Retenue D3", "up"], D3_RELEGATED: ["Reléguée D3 → D2", "warn"] };
+const STATUS = { D1_PENDING: ["En attente D1", "neutral"], D1_QUALIFIED: ["Qualifiée D1", "cyan"], D1_OUT: ["Éliminée D1", "neutral"], D2_ACTIVE: ["Active D2", "cyan"],
+  D2_OUT: ["Éliminée D2", "neutral"], D3_CHAMPION: ["Retenue D3", "cyan"], D3_RELEGATED: ["Reléguée D3 → D2", "warn"] };
 const FAMILY = { trend_breakout: "tendance", mean_reversion: "retour à la moyenne", stat_arb_leadlag: "arbitrage / lead-lag", volatility_squeeze: "squeeze de volatilité", defensive_hedge: "couverture" };
 const QUALIFIED = ["D1_QUALIFIED", "D2_ACTIVE", "D2_OUT", "D3_CHAMPION", "D3_RELEGATED"], ACTIVE = ["D2_ACTIVE", "D3_CHAMPION", "D3_RELEGATED"], OUT = ["D1_OUT", "D2_OUT"];
 const FILTERS = [["all", "Toutes", () => true], ["qual", "Qualifiées D2/D3", (s) => QUALIFIED.includes(s.status)], ["active", "Actives", (s) => ACTIVE.includes(s.status)], ["out", "Éliminées", (s) => OUT.includes(s.status)]];
@@ -42,8 +45,8 @@ const SORTS = [["date", "Date", (s) => Date.parse(s.dates?.createdAt || 0)], ["p
   ["live", "PnL / PSR Live", (s) => (s.d2Stats ? (s.d2Stats.totalReturn ?? 0) * 1000 + (s.d2Stats.psr ?? 0) : -Infinity)]];
 const PAGE = 25;
 // badge d'origine (X · Builder, Reddit · Quant, GitHub, arXiv, Mutation)
-const SRC_TONE = { x: "neutral", arxiv: "violet", reddit: "warn", github: "cyan", substack: "warn", hn: "warn", medium: "warn", vault: "up", rss: "warn", mutation: "violet" };
-const st = { filter: "all", sort: "date", q: "", shown: PAGE, open: new Set() }, D = { L: null };
+const SRC_TONE = { x: "neutral", arxiv: "violet", reddit: "warn", github: "cyan", substack: "warn", hn: "warn", medium: "warn", vault: "neutral", rss: "warn", mutation: "violet" };
+const st = { wide: false, filter: "all", sort: "date", q: "", shown: PAGE, open: new Set() }, D = { L: null };
 
 async function load() {
   // GitHub Pages : paper/strategy_ledger.json à côté de la page ; serveur local : /api/paper/
@@ -68,7 +71,7 @@ function toolbar() {
   const seg = (items, key) => h("div", { class: "seg", role: "group" }, items.map(([k, label]) => h("button", { type: "button", "aria-pressed": String(st[key] === k), onclick: () => { st[key] = k; st.shown = PAGE; render(); } }, label)));
   const search = h("input", { type: "search", class: "search", placeholder: "Nom ou ticker (BTC, NVDA…)", value: st.q, "aria-label": "Rechercher une stratégie" });
   search.addEventListener("input", () => { st.q = search.value; st.shown = PAGE; renderTable(); });
-  return h("div", { class: "toolbar" }, seg(FILTERS, "filter"), search, h("span", { class: "muted", style: "font-size:.78rem;margin-left:auto" }, "Tri"), seg(SORTS, "sort"));
+  return h("div", { class: "toolbar" }, seg(FILTERS, "filter"), search, h("span", { class: "muted", style: "font-size:.78rem" }, "Tri"), seg(SORTS, "sort"));
 }
 
 const match = (s, q) => { if (!q) return true; const t = q.trim().toLowerCase(); return s.name.toLowerCase().includes(t) || (s.blueprint?.universe || []).some((u) => u.toLowerCase() === t || u.toLowerCase().includes(t)) || (s.author || "").toLowerCase().includes(t); };
@@ -84,7 +87,8 @@ function detail(s) {
     h("div", { class: "mono", style: "font-size:.78rem;white-space:normal" }, keys.map(([k, l, fmt]) => `${l} ${fmt(obj[k])}`).join(" · "))) : null;
   return h("div", { style: "display:flex;flex-direction:column;gap:12px;padding:6px 2px;white-space:normal" },
     h("div", { style: "display:flex;flex-wrap:wrap;gap:6px 18px" }, steps.map(([l, t]) => h("span", { style: "font-size:.78rem" }, h("span", { class: "muted" }, l + " "), h("span", { class: "mono" }, when(t))))),
-    s.exitReason ? h("div", { style: "font-size:.8rem" }, h("span", { class: "chip down" }, "motif"), " ", s.exitReason) : null,
+    h("div", { class: "xcols", style: "font-size:.78rem" }, h("span", { class: "muted" }, "Origine : "), s.source + " · " + s.generation + (s.author ? ` · ${s.author}` : "")),
+    s.exitReason ? h("div", { style: "font-size:.8rem" }, h("span", { class: "chip warn" }, "motif"), " ", s.exitReason) : null,
     s.excerpt || s.url ? h("div", { style: "font-size:.78rem" }, h("span", { class: "muted" }, `Source (${s.source}) : `), s.excerpt ? `« ${s.excerpt} » ` : "",
       s.url ? h("a", { href: s.url, target: "_blank", rel: "noopener noreferrer" }, "ouvrir ↗") : null) : null,
     h("div", { style: "display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px" },
@@ -101,7 +105,7 @@ function renderTable() {
   const rs = rows(), vis = rs.slice(0, st.shown);
   tbody.replaceChildren(...vis.flatMap((s) => {
     const [lbl, tone] = STATUS[s.status] || [s.status, "neutral"], d1 = s.d1Stats, d2 = s.d2Stats, open = st.open.has(s.id);
-    const tr = h("tr", { class: "row", style: "cursor:pointer", title: "Clic : fiche complète", onclick: () => { open ? st.open.delete(s.id) : st.open.add(s.id); renderTable(); } },
+    const tr = h("tr", { class: "row", style: "cursor:pointer", title: "Clic : fiche complète", tabindex: "0", "data-id": s.id, "aria-expanded": String(open), onclick: () => { open ? st.open.delete(s.id) : st.open.add(s.id); renderTable(); tbody.querySelector(`[data-id="${CSS.escape(s.id)}"]`)?.focus({ preventScroll: true }); }, onkeydown: (e) => { if (e.target === e.currentTarget && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); e.currentTarget.click(); } } },
       h("td", {}, s.url ? h("a", { href: s.url, target: "_blank", rel: "noopener noreferrer", style: "color:inherit;font-weight:600", onclick: (e) => e.stopPropagation() }, s.name) : h("b", {}, s.name),
         h("span", { class: "sub2" }, `${FAMILY[s.family] || s.family} · ${(s.blueprint?.universe || []).join(", ")}`)),
       h("td", {}, h("span", { class: "chip " + (SRC_TONE[s.src] || "neutral"), title: s.source }, s.source), h("span", { class: "sub2" }, s.generation + (s.author ? ` · ${s.author}` : ""))),
@@ -109,7 +113,7 @@ function renderTable() {
       h("td", { class: "num" }, d1 ? `${f2(d1.profitFactor)} · ${pct(d1.maxDrawdown)} · ${pct(d1.stressSurvivalRate, 0)}` : "—"),
       h("td", { class: "num" }, d2 ? `${d2.trades ?? 0} · ${f2(d2.profitFactor)} · ${f2(d2.psr)}` : "—", d2?.totalReturn != null ? h("span", { class: "sub2" }, `rendement ${pct(d2.totalReturn, 2)}`) : null),
       h("td", { class: "num" }, day(s.dates?.createdAt)));
-    return open ? [tr, h("tr", {}, h("td", { colspan: "6", style: "white-space:normal;max-width:none" }, detail(s)))] : [tr];
+    return open ? [tr, h("tr", { class: "xrow" }, h("td", { colspan: "6", style: "white-space:normal;max-width:none" }, detail(s)))] : [tr];
   }));
   count.textContent = `${rs.length} stratégie(s)${st.q ? ` pour « ${st.q} »` : ""}`;
   more.hidden = rs.length <= st.shown;
@@ -117,15 +121,15 @@ function renderTable() {
 }
 
 function render() {
-  const box = document.getElementById("box"), head = box.querySelector(".pagehead");
-  if (!D.L) { box.replaceChildren(head, h("div", { class: "empty" }, "Carnet introuvable : il apparaît au premier cycle de l'agent de paper trading.")); return; }
+  const box = document.getElementById("box"), head = box.querySelector(".pagehead"), nav = box.querySelector(".subnav");
+  if (!D.L) { box.replaceChildren(nav, head, h("div", { class: "empty" }, "Carnet introuvable : il apparaît au premier cycle de l'agent de paper trading.")); return; }
   const all = D.L.strategies || [];
   tbody = h("tbody"); count = h("span", { class: "muted", style: "font-size:.78rem" });
   more = h("button", { type: "button", class: "more-btn", onclick: () => { st.shown += PAGE; renderTable(); } });
-  const table = h("div", { class: "scroll" }, h("table", {}, h("thead", {}, h("tr", {}, ["Stratégie", "Source / Gen", "Statut", "Labo D1 (PF · DD · Stress)", "Live D2/D3 (Trades · PF · PSR)", "Date"].map((t, i) => h("th", { scope: "col", class: i >= 3 ? "num" : null }, t)))), tbody));
-  box.replaceChildren(head, kpis(all),
+  const table = h("div", { class: "scroll" }, h("table", { class: "compactable hc2 hc4 nc6" + (st.wide ? " allcols" : "") }, h("thead", {}, h("tr", {}, ["Stratégie", "Source / Gen", "Statut", "Labo D1 (PF · DD · Stress)", "Live D2/D3 (Trades · PF · PSR)", "Date"].map((t, i) => h("th", { scope: "col", class: i >= 3 ? "num" : null }, t)))), tbody));
+  box.replaceChildren(nav, head, kpis(all),
     h("section", { class: "panel" }, h("div", { class: "head" }, h("h2", {}, "Toutes les stratégies"), count, h("span", { class: "muted", style: "margin-left:auto;font-size:.74rem" }, `mis à jour ${when(D.L.updatedAt) || "—"}`)),
-      h("div", { class: "body", style: "display:flex;flex-direction:column;gap:12px" }, toolbar(), table, more)));
+      h("div", { class: "body", style: "display:flex;flex-direction:column;gap:12px" }, toolbar(), table, h("div", { class: "xbar" }, h("span", {}, "Cliquez une ligne pour la fiche complète"), h("button", { type: "button", class: "linkbtn", "aria-pressed": String(st.wide), onclick: () => { st.wide = !st.wide; render(); } }, st.wide ? "Colonnes essentielles" : "Toutes les colonnes")), more)));
   renderTable();
 }
 load();

@@ -100,7 +100,7 @@ App.views.cockpit = (() => {
   /* ---------- bandeau ---------- */
   const d3Entries = () => (D.lg?.entries || []).filter((e) => e.division === "D3");
   function tile(label, omegaKey, value, sub, tone) {
-    return h("div", { class: "ck-tile" }, h("div", { class: "l" }, label, Greek.omega(omegaKey)), h("div", { class: "v " + (tone || "") }, value), sub ? h("div", { class: "s" }, sub) : null);
+    return h("div", { class: "ck-tile" }, h("div", { class: "l" }, label, Greek.omega(omegaKey)), h("div", { class: "v " + (tone || "") + (typeof value === "string" && !/\d|^[—–]$/.test(value) ? " txt" : "") }, value), sub ? h("div", { class: "s" }, sub) : null);
   }
   function band(S) {
     const rg = D.lg?.regime || null;

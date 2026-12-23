@@ -300,6 +300,17 @@ const Tidy = (() => {
     "Portefeuille|Rendement|Drawdown max|Phases BTC|En baisse (moy.)|Pire phase": [0, 1, 2, 5], "Compte|Catégories|PnL mois|Exposition|Positions actives": [0, 2, 3], "Actif|Top 20|Foule|Écart|Lecture": [0, 1, 3, 4], "Blueprint|Source|Statut|Intérêt|Compilé": [0, 2, 3],
     "Échéance|Vol. implicite|Écart put − call|Puts / calls|Max pain|Open interest": [0, 1, 4, 5], "Actif|Prix|7 j|30 j|Volatilité 30 j|60 jours": [0, 1, 3, 5], "Actif|24 h|Funding / an|Open interest|Grands comptes|Lecture": [0, 2, 3, 5],
     "Contrat|Stratégie|P météo|Ask|Edge|Profondeur|Ticket": [0, 1, 4, 6], "Tranche|Cote (ask)|P météo|Edge|Profondeur": [0, 1, 2, 3],
+    "Sujet|Vues hier|vs moyenne|45 jours": [0, 1, 2, 3], "Marché|Comptes|Côté majoritaire|Total": [0, 1, 2, 3], "Poche|Gain net|Coûts|Verdict": [0, 1, 2, 3], "Heure||Catalyseur|+4 h|+24 h": [0, 1, 2, 3, 4],
+  };
+  // téléphone : une colonne de moins dans les tableaux les plus larges (elle rejoint le détail de la ligne)
+  const NARROW = {
+    "#|Compte|PnL mois|ROI mois|Capital|Biais|Plus grosses positions|Dernier mouvement": 4, "Compte|Capital|PnL mois|ROI mois|Biais|Plus grosses positions": 1, "#|Compte|PnL $|ROI|Capital|Volume": 4, "Événement|Scénario principal|Probabilité|24 h|Volume 24 h": 3,
+    "Stratégie|Statut|Historique|Rendement excédentaire|Alpha annualisé|Statistique z (−4 à +4)": 5, "Stratégie|Statut|Opérations|Rendement net|Statistique z (−4 à +4)|Commentaire": 4, "Heure|Compte|Marché ou actif|Sens|Prix|Montant": 0,
+    "Stratégie|Trades|Réussite|PF|Sortino|Calmar / RF|PSR|Espérance / trade|Max DD|Rendement|Verdict après coûts": 1, "Actif|Micro − mid|Écart|Niveau 1|5 niveaux (1/k)|Pente de liquidité|MPS|Lecture": 1, "Actif|Sens / pari|Entrée → sortie|PnL réalisé|Motif|Clôture": 4,
+    "Actif|Sens / pari|Entrée|Dernier prix|PnL latent|Taille virtuelle": 5, "Stratégie|Trades|PF|PSR|Max DD|Vers D3": 1, "Stratégie|Source|Trades|Rendement net|Max DD|Barres disponibles": 2, "Blueprint|Trades|PF|Max DD|Survie stress|Verdict": 1,
+    "Marché|Net||4 sem.|Centile 3 ans": 2, "Série|Dernier|1 mois|1 an|Tendance": 2, "Portefeuille|Rendement|Drawdown max|Phases BTC|En baisse (moy.)|Pire phase": 5, "Actif|Top 20|Foule|Écart|Lecture": 1, "Échéance|Vol. implicite|Écart put − call|Puts / calls|Max pain|Open interest": 5,
+    "Actif|24 h|Funding / an|Open interest|Grands comptes|Lecture": 3, "Contrat|Stratégie|P météo|Ask|Edge|Profondeur|Ticket": 1, "Sujet|Vues hier|vs moyenne|45 jours": 1, "Marché|Comptes|Côté majoritaire|Total": 1, "Poche|Gain net|Coûts|Verdict": 2, "Heure||Catalyseur|+4 h|+24 h": 3,
+    "Actif|Volume 24 h|Participation|Coût A/R|dont impact|Saut p99|Ratio net / saut|Saut ex-ante|Asym. signée|Funding": 1,
   };
   const wide = new Set(), rowOpen = new Set(), clean = (t) => t.replace(/\s*[▲▼]\s*$/, "").replace(/^Ticket \(.*/, "Ticket").trim();
   const heads = (t) => [...(t.tHead?.rows[0]?.cells || [])].map((c) => clean(c.textContent));
@@ -307,9 +318,10 @@ const Tidy = (() => {
     if (!t.dataset.compact) {
       const H = heads(t), keep = KEEP[H.join("|")]; t.dataset.compact = keep ? "1" : "0"; if (!keep) return;
       H.forEach((_, i) => keep.includes(i) || t.classList.add("hc" + (i + 1)));
+      const nar = NARROW[H.join("|")]; if (nar != null) t.classList.add("nc" + (nar + 1)); if (keep.length === H.length) t.classList.add("full");
       t.classList.add("compactable"); if (wide.has(key)) t.classList.add("allcols");
       const btn = h("button", { type: "button", class: "linkbtn", "aria-pressed": String(wide.has(key)), onclick: () => { const on = t.classList.toggle("allcols"); on ? wide.add(key) : wide.delete(key); btn.setAttribute("aria-pressed", String(on)); btn.textContent = on ? "Colonnes essentielles" : "Toutes les colonnes"; } }, wide.has(key) ? "Colonnes essentielles" : "Toutes les colonnes");
-      (t.closest(".scroll") || t).after(h("div", { class: "xbar" }, h("span", {}, "Cliquez une ligne pour le détail"), btn));
+      const bar = h("div", { class: "xbar" }, h("span", {}, "Cliquez une ligne pour le détail"), btn); bar._t = t; (t.closest(".scroll") || t).after(bar);
       const act = (e) => { if (e.target.closest("a, button, input, summary")) return; const tr = e.target.closest("tr[data-x]"); if (!tr) return; if (e.type === "keydown") { if (e.key !== "Enter" && e.key !== " ") return; e.preventDefault(); }
         const k = key + tr.cells[0].textContent; tr.nextElementSibling?.classList.contains("xrow") ? (tr.nextElementSibling.remove(), rowOpen.delete(k), tr.setAttribute("aria-expanded", "false")) : (rowOpen.add(k), openRow(t, tr)); };
       t.addEventListener("click", act); t.addEventListener("keydown", act);
@@ -319,14 +331,14 @@ const Tidy = (() => {
       if (tr.dataset.x != null || tr.classList.contains("xrow") || tr.classList.contains("detail") || tr.cells.length < 3) continue;
       const det = tr.nextElementSibling?.classList.contains("detail") ? tr.nextElementSibling : null;
       if (det) { if (!det.querySelector(".xrow")) det.cells[0].prepend(extras(t, tr)); continue; }
-      if (tr.classList.contains("row") || tr.onclick) continue;   // la ligne a déjà son propre détail, complété à l'ouverture
+      if (tr.classList.contains("row") || tr.classList.contains("ck-row")) continue;   // la ligne a déjà son propre détail, complété à l'ouverture
       tr.dataset.x = ""; tr.tabIndex = 0; tr.setAttribute("aria-expanded", "false"); if (rowOpen.has(key + tr.cells[0].textContent)) openRow(t, tr);
     }
   }
   // copie des cellules masquées ; les boutons copiés renvoient vers l'original
   function extras(t, tr) {
     const H = heads(t);
-    return h("dl", { class: "xrow xlist" }, ...H.map((l, i) => { const c = tr.cells[i]; if (!c || !t.classList.contains("hc" + (i + 1)) && c.scrollWidth <= c.clientWidth + 1) return null; const v = h("dd", {}, ...[...c.childNodes].map((n) => n.cloneNode(true)));
+    return h("dl", { class: "xrow xlist" }, ...H.map((l, i) => { const c = tr.cells[i]; if (!c || getComputedStyle(c).display !== "none" && c.scrollWidth <= c.clientWidth + 1) return null; const v = h("dd", {}, ...[...c.childNodes].map((n) => n.cloneNode(true)));
       if (!v.textContent.trim() && !v.querySelector("svg")) return null; const o = c.querySelectorAll("button"); v.querySelectorAll("button").forEach((b, j) => { b.onclick = (e) => { e.stopPropagation(); o[j]?.click(); }; }); return h("div", {}, h("dt", {}, l || "Tendance"), v); }).filter(Boolean));
   }
   function openRow(t, tr) { tr.setAttribute("aria-expanded", "true"); tr.after(h("tr", { class: "xrow" }, h("td", { colspan: tr.cells.length }, extras(t, tr)))); }
@@ -334,6 +346,7 @@ const Tidy = (() => {
   function table(t, key) {
     if (t.dataset.tidy) return;
     t.dataset.tidy = "1";
+    const host0 = t.closest(".scroll") || t; for (let n = host0.nextElementSibling; n?.matches(".xbar, .more-btn"); ) { const x = n; n = n.nextElementSibling; if (!x._t?.isConnected) x.remove(); }   // barres du tableau précédent
     const head = [...(t.tHead?.rows[0]?.cells || [])], rows = [...(t.tBodies[0]?.rows || [])].filter((r) => !r.classList.contains("detail") && !r.classList.contains("xrow"));
     const ncol = Math.max(head.length, ...rows.slice(0, 30).map((r) => r.cells.length));
     for (let c = 0; c < ncol; c++) {
@@ -344,7 +357,7 @@ const Tidy = (() => {
     if (rows.length > LIMIT + 5 && !expanded.has(key)) {
       rows.slice(LIMIT).forEach((r) => { r.classList.add("tidy-hidden"); const n = r.nextElementSibling; if (n?.classList.contains("detail")) n.classList.add("tidy-hidden"); });
       const host = t.closest(".scroll") || t;
-      host.after(h("button", { type: "button", class: "more-btn", onclick: (e) => { expanded.add(key); t.querySelectorAll(".tidy-hidden").forEach((x) => x.classList.remove("tidy-hidden")); e.currentTarget.remove(); } }, `Voir plus (${rows.length - LIMIT})`));
+      const more = h("button", { type: "button", class: "more-btn", onclick: (e) => { expanded.add(key); t.querySelectorAll(".tidy-hidden").forEach((x) => x.classList.remove("tidy-hidden")); e.currentTarget.remove(); } }, `Voir plus (${rows.length - LIMIT})`); more._t = t; host.after(more);
     }
   }
   function list(box, key) {
@@ -353,7 +366,7 @@ const Tidy = (() => {
     const items = [...box.children].filter((x) => x.matches(".ev, .nrow, .orow, .card, li"));
     if (items.length <= LIMIT + 5 || expanded.has(key)) return;
     items.slice(LIMIT).forEach((x) => x.classList.add("tidy-hidden"));
-    box.after(h("button", { type: "button", class: "more-btn", onclick: (e) => { expanded.add(key); items.forEach((x) => x.classList.remove("tidy-hidden")); e.currentTarget.remove(); } }, `Voir plus (${items.length - LIMIT})`));
+    const more = h("button", { type: "button", class: "more-btn", onclick: (e) => { expanded.add(key); items.forEach((x) => x.classList.remove("tidy-hidden")); e.currentTarget.remove(); } }, `Voir plus (${items.length - LIMIT})`); more._t = box; for (let n = box.nextElementSibling; n?.matches(".more-btn") && !n._t?.isConnected; n = box.nextElementSibling) n.remove(); box.after(more);
   }
   function run(view) {
     if (!view || view.hidden) return;
