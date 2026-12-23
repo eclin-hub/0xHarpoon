@@ -34,8 +34,9 @@ node scripts/agentic_lab.mjs receipt   # à ajouter à agentic_receipts.jsonl un
 À la première lecture, 200 bougies horaires réelles servent à amorcer le calcul de volatilité. Elles ne comptent dans aucun résultat.
 
 Sources lues une fois par heure (`source_registry.mjs`) : Fed, BCE (communiqués et taux), BoJ, BoK, BEA, ALFRED, CFTC or, SEC Nvidia, contrats perpétuels
-or, pétrole, indices et Nvidia (observation seule). Refusent les lectures automatiques et restent absentes : BLS, EIA, USDA. Sans accès : X, TikTok,
-Bloomberg, Reuters, contrats à terme CME. Format d'accueil des posts : `social_observation.mjs`, aucune observation reçue à ce jour.
+or, pétrole, indices et Nvidia (observation seule), titres des comptes
+Bluesky vérifiés de Reuters, Bloomberg, NYT et WSJ (observation, hors H3). Refusent les lectures automatiques et restent absentes : BLS, EIA, USDA. Sans accès : X, TikTok,
+fils complets Bloomberg et Reuters, contrats à terme CME. Format d'accueil des posts : `social_observation.mjs`, aucune observation reçue à ce jour.
 
 H3 appelle le modèle par sessions neuves (`claude -p`, sans outil) : environ 13 000 jetons par créneau. Un échec technique ou un quota laisse le bras sans
 décision ; le relevé suivant réessaie dans les 30 minutes, puis la position est gardée.

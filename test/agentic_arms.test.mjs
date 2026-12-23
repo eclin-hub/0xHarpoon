@@ -2,7 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { marketBlock, officialBlock, socialBlock, question, armTarget, armRefusal, armSchedule, outcome, evaluateArms } from "../lib/research/agentic_arms.mjs";
-import { collectSources, seenIds, registryStatus, items, perps, vintage, REGISTRY } from "../lib/research/source_registry.mjs";
+import { collectSources, seenIds, registryStatus, items, perps, posts, vintage, REGISTRY } from "../lib/research/source_registry.mjs";
 import { sha256 } from "../lib/research/sealed_log.mjs";
 const H = 3600e3, MIN = 60e3, DAY = 24 * H, T0 = Date.UTC(2026, 0, 12), SPEC = { ...JSON.parse(readFileSync(new URL("../docs/research/agentic_h3.json", import.meta.url), "utf8")), startAt: T0 };
 function world(days, px = () => 1e5) {
@@ -41,4 +41,8 @@ test("registre : panne isolée, première lecture conservée, titre futur écart
   const S = registryStatus([r1, r2], {}, reg)[0].sources; assert.deepEqual(S.map((x) => x.status), ["ok", "manquant", "manquant"]); assert.deepEqual([S[0].firstAt, S[0].observedAt, S[1].firstAt], [T0, T0 + H, null]); assert.doesNotMatch(JSON.stringify(S), /secret/); assert.equal(registryStatus([], {}, reg)[0].sources[0].status, "en attente");
   const x = `<item name="z"><title>T</title><pubDate>${new Date(T0 - H).toUTCString()}</pubDate></item><item><title>F</title><pubDate>${new Date(T0 + H).toUTCString()}</pubDate></item>`; assert.deepEqual(items(x, "s", T0).map((i) => i.title), ["T"]);
   assert.throws(() => perps([{ universe: [{ name: "xyz:GOLD" }] }, [{ impactPxs: null }]])); assert.throws(() => vintage("d,v\n2026-01-01,.", "Z")); assert.equal(new Set(REGISTRY.flatMap((g) => g.sources.map((s) => s.id))).size, REGISTRY.flatMap((g) => g.sources).length);
+});
+test("Bluesky : compte non vérifié, repost et futur écartés ; heure d'indexation retenue ; hors des blocs de H3", () => {
+  const iso = (t) => new Date(t).toISOString(), p = (o = {}, a = {}, r) => ({ ...(r ? { reason: {} } : {}), post: { uri: "u" + JSON.stringify([o, a]), indexedAt: iso(T0), author: { handle: "reuters.com", verification: { verifiedStatus: "valid" }, ...a }, record: { text: "titre", createdAt: iso(T0 - DAY) }, ...o } });
+  const L = posts({ feed: [p(), p({}, {}, true), p({}, { verification: undefined }), p({}, { handle: "faux.com" }), p({ indexedAt: iso(T0 + 2 * H) }), p({ indexedAt: undefined }), p({ record: { text: " ", createdAt: iso(T0) } })] }, "reuters.com", T0 + H); assert.equal(L.length, 1); assert.equal(L[0].publishedAt, T0); assert.deepEqual(posts({}, "reuters.com", T0), []); assert.ok(!SPEC.official.sources.includes("bluesky"));
 });
