@@ -24,3 +24,11 @@ Résultats au coût fixé à 7 pb du changement de notionnel, capital 10 000 USD
 | Momentum déterministe même calendrier | 10 225,10 | +2,2510% | 5,5865% | 7,00 |
 
 Le modèle est derrière ses trois témoins : aucune indication d'edge et aucune extrapolation marché. Le laboratoire fournit un protocole comparatif et une trace auditable, pas une stratégie prouvée.
+
+## Fusion déterministe expérimentale
+
+Cinq postes simulés : prix, macro, X, grands comptes (score net = (delta spot + delta perp) / échelle), algorithmes maison. Les snapshots sont fictifs, avec disponibilité, observation, publication, expiration, identifiant et SHA déclaré ; aucune collecte ni IA spécialisée en production. Une dernière lecture périmée ou contradictoire ne ressuscite pas une lecture ancienne. Aucune source n'est considérée disponible après la dernière observation du marché utilisée. Au moins 60 % des postes frais, seuil de désaccord 55 %, zone neutre 0,18, variation maximale d'objectif de 0,25 par décision. Un unique objectif de portefeuille agrège les scores équipondérés. Maintien est absence d'ordre (pas un rééquilibrage gratuit). La borne de variation d'objectif n'est pas une borne du turnover effectivement rempli. Ablations de chaque poste sur le même calendrier, même coût, mêmes prix ; la couverture diminue et les autres poids d'origine ne changent pas. Scénario de conflit construit pour tester le diagnostic, pas pour optimiser son PnL.
+
+Les adaptateurs réels restent à développer et vérifier point-in-time : X, publication macro/révisions, net spot/perp par compte, signaux historiques des ligues. Le moteur linéaire refuse Polymarket : il faut une exécution séparée, avec spread, frais, issues/settlement et preuves causales spécifiques.
+
+Disponibilité future : surveillance déterministe locale continue ; modèle local (Ollama si déjà présent et disponible) pour les tâches bornées ; appels premium déclenchés par événement avec budget, timeout/429 => règle de secours clairement identifiée ou HOLD. Pas de clé client, aucune dépense illimitée, aucune décision fictive attribuée à un modèle. Aucun adaptateur de fournisseur exécuté ici.

@@ -1,4 +1,5 @@
 import { replay } from "./agentic-engine.js";
+import { fusionExperiment } from "./agentic-fusion.js";
 const $=id=>document.getElementById(id);
 let loaded=null,result=null;
 const money=x=>Number.isFinite(x)?x.toLocaleString("fr-FR",{maximumFractionDigits:2}):"Inconnu";
@@ -44,3 +45,17 @@ async function demo(){try{const r=await fetch("./agentic-demo.json");if(!r.ok)th
 $("demo").addEventListener("click",demo);
 $("export").addEventListener("click",()=>{if(!result)return;const u=URL.createObjectURL(new Blob([JSON.stringify({input:loaded,result},null,2)],{type:"application/json"})),a=document.createElement("a");a.href=u;a.download="agentic-replay.json";a.click();setTimeout(()=>URL.revokeObjectURL(u),1000);});
 demo();
+
+async function fusion(){
+ $("fusionStatus").textContent="Calcul hors ligne…";
+ try {
+  const [a,b]=await Promise.all([fetch("./agentic-demo.json"),fetch("./agentic-fusion-demo.json")]);
+  if(!a.ok||!b.ok)throw Error("Fixture indisponible");
+  const demo=await a.json(), f=await b.json();
+  const r=fusionExperiment(demo.tape,f.snapshots,{policyHash:f.policyHash,options:{capital:Number($("capital").value),feeBps:Number($("fee").value),maxAgeMs:48*3600000}});
+  rows("fusionSteps",r.variants[0].steps.map(x=>[x.at,x.score===null?"Inconnu":x.score.toFixed(2),pct(x.coverage),pct(x.disagreement),x.target.toFixed(2),x.action+" · "+x.reason+" · "+(x.missing.join(", ")||"aucune source manquante")]));
+  rows("fusionAblations",r.variants.map(x=>{const a=x.result.runs[0];return [x.omitted||"Toutes les sources",a.trades,pct(a.netReturn),pct(a.maxDrawdown),money(a.fees)]}));
+  $("fusionStatus").textContent=r.note;
+ } catch(e){$("fusionStatus").textContent=e.message;}
+}
+$("fusionRun").addEventListener("click",fusion);

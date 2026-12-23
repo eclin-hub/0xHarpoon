@@ -8,6 +8,7 @@ const positive = x => finite(x) && x > 0;
 const clamp = (x,l,h) => Math.min(h,Math.max(l,x));
 export function validateTape(input) {
   if (!input || !Array.isArray(input.bars) || input.bars.length < 3 || input.bars.length > 20000 || !str(input.instrument) || !["synthetic","imported"].includes(input.origin)) throw Error("Tape: instrument, origin, 3–20 000 bars required.");
+  if(input.marketKind && input.marketKind!=="linear" || /^(PM:|POLYMARKET:)/i.test(input.instrument)) throw Error("Prediction markets require a separate outcome, spread, fee and settlement model; unsupported here. No fee-free PM replay.");
   if (!["none","known","unknown"].includes(input.funding)) throw Error("Tape: funding must be none, known or unknown.");
   const bars = input.bars.map((b,i) => {
     const o=time(b.openAt), c=time(b.closeAt), seen=time(b.observedAt);
