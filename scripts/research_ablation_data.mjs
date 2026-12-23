@@ -7,7 +7,7 @@ export const COINS = ["BTC", "ETH", "xyz:GOLD", "xyz:CL", "xyz:SP500", "xyz:XYZ1
 const post = (b) => fetchJson("https://api.hyperliquid.xyz/info", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(b), timeout: 15000 }, 3), END = Number(process.argv[2]) || Date.UTC(2026, 11, 23);
 const file = (c) => path.join(DIR, `ablation-${c.replace(":", "_")}-${END}.json`);
 if (process.argv[1] === import.meta.filename) {
-  for (const id of ["DGS2", "VIXCLS"]) await writeFile(file(id), JSON.stringify((await fetchText(`https://fred.stlouisfed.org/graph/fredgraph.csv?id=${id}&cosd=2023-06-01`, {}, 3)).trim().split(/\r?\n/).slice(1).map((l) => l.split(",")).filter((x) => x[1] && x[1] !== ".").map(([d, v]) => [Date.parse(d), Number(v)]).filter(([t]) => t < END)));
+  for (const id of ["DGS2", "VIXCLS", "DGS3MO"]) await writeFile(file(id), JSON.stringify((await fetchText(`https://fred.stlouisfed.org/graph/fredgraph.csv?id=${id}&cosd=2023-06-01`, {}, 3)).trim().split(/\r?\n/).slice(1).map((l) => l.split(",")).filter((x) => x[1] && x[1] !== ".").map(([d, v]) => [Date.parse(d), Number(v)]).filter(([t]) => t < END)));
   for (const coin of COINS) {
     if (await readFile(file(coin)).catch(() => null)) { console.log(coin, "déjà là"); continue; }
     const k = (await post({ type: "candleSnapshot", req: { coin, interval: "4h", startTime: END - 900 * 864e5, endTime: END - 1 } })).filter((x) => x.t + 4 * 3600e3 <= END).map((x) => [x.t, +x.o, +x.h, +x.l, +x.c, +x.v]), f = new Map();

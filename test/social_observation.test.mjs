@@ -1,0 +1,21 @@
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { SCHEMA, normalize, aggregate, fromVideoIdea } from "../lib/research/social_observation.mjs";
+import { normalizeVideoIdeas } from "../lib/research/video_ideas.mjs";
+const now = Date.parse("2026-12-24T00:00:00Z"), base = { schema_version: SCHEMA, source: "x", canonical_post_id: "1", creator: "@a", category: "analyste", published_at: "2026-12-23T10:00:00Z", published_precision: "instant", first_seen_at: "2026-12-23T11:00:00Z", observed_at: "2026-12-23T12:00:00Z", asset: "BTC", horizon_hours: 48, evidence_kind: "caption", offset_sec: null, summary: "avis fictif de test", language: "en", sentiment: 1, confidence: 0.5, trace_sha256: "a".repeat(64), reviewer: "test", expires_at: "2026-12-26T00:00:00Z" };
+const one = (o) => normalize([{ ...base, ...o }], now), ag = (L, o = {}) => aggregate(normalize(L, now).observations, { asset: "BTC", horizon: 48, at: now, ...o });
+test("refus : champ en trop, futur, dates inversées, preuve vidéo sans minutage, avis sans confiance, expiration trop longue", () => {
+  assert.equal(one({}).observations.length, 1); for (const o of [{ extra: 1 }, { observed_at: "2026-12-24T01:00:00Z" }, { first_seen_at: "2026-12-23T13:00:00Z" }, { published_at: "2026-12-23T11:30:00Z" }, { published_at: "2026-02-30T00:00:00Z" }, { source: "tiktok" }, { evidence_kind: "visual" }, { sentiment: 0.5 }, { confidence: null }, { sentiment: null }, { trace_sha256: "x" }, { expires_at: "2027-02-01T00:00:00Z" }, { published_precision: "unknown" }, { language: "de" }, { summary: "" }]) assert.equal(one(o).rejected.length, 1, JSON.stringify(o));
+});
+test("inconnu n'est pas neutre : sans avis, date au jour ou métadonnée seule, le post n'entre pas dans la moyenne", () => {
+  for (const o of [{ sentiment: null, confidence: null }, { published_at: "2026-12-22", published_precision: "day" }, { published_at: null, published_precision: "unknown" }, { evidence_kind: "native_metadata" }]) { const a = ag([{ ...base, ...o }]); assert.deepEqual([a.posts, a.usable, a.sentiment, a.status], [1, 0, null, "partiel"]); } assert.deepEqual([ag([]).status, ag([]).sentiment], ["manquant", null]);
+});
+test("doublon compté une fois, lectures contraires écartées ; un auteur bavard et une langue nombreuse ne pèsent pas plus", () => {
+  assert.equal(normalize([base, { ...base, reviewer: "b" }], now).duplicates, 1); assert.equal(normalize([base, { ...base, sentiment: -1 }], now).observations.length, 0);
+  const mk = (i, creator, language, sentiment) => ({ ...base, canonical_post_id: String(i), creator, language, sentiment, confidence: 1 }), L = [...Array.from({ length: 20 }, (_, i) => mk(i, "@bavard", "en", 1)), mk(100, "@b", "en", -1), mk(101, "@c", "ja", -1), mk(102, "@d", "ja", -1), mk(103, "@e", "fr", 1)];
+  const a = ag(L); assert.deepEqual([a.status, a.creators, a.sentiment], ["ok", 5, 0]); assert.equal(ag(L, { minCreators: 6 }).sentiment, null); assert.equal(ag(L, { at: Date.parse("2026-12-23T11:59:00Z") }).posts, 0); assert.equal(ag(L, { at: Date.parse("2026-12-26T00:00:00Z") }).posts, 0);
+});
+test("fiche Video Lens : pont sans avis, minutage exigé, reste hors de la moyenne", () => {
+  const raw = { schema_version: "video_lens.idea.v1", record_id: "a".repeat(64), creator: "@example", source_post_id: "123456", source_url: "https://www.tiktok.com/@example/video/123456", published_at: "2026-12-10", publication_verified: false, publication_precision: "day", acquired_at: "2026-12-11T00:00:00Z", video_offset_sec: 12, evidence_kind: "declared", evidence_note: "fiche fictive", claim_id: "c", scope: "s", key: "idée", value: "v", relation: "adds", related_claim_ids: [], spec_gaps: [], status: "hypothesis_only", promotion_allowed: false };
+  const idea = (o) => normalizeVideoIdeas(JSON.stringify({ ...raw, ...o }), { now }).records[0], opt = { asset: "BTC", horizon: 48, reviewer: "test", now }, r = normalize([fromVideoIdea(idea({}), opt)], now); assert.deepEqual(r.rejected, []); assert.equal(r.observations[0].usable, false); assert.equal(r.observations[0].sentiment, null); assert.equal(fromVideoIdea(idea({ video_offset_sec: null }), opt), null); assert.equal(fromVideoIdea(idea({ acquired_at: null }), opt), null);
+});
