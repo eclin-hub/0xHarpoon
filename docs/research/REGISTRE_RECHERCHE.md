@@ -18,6 +18,9 @@ oui ; aucune n'autorise une promotion ou un ordre réel. « Rapporté » : chiff
 | Paris croisés sur 39 perps liquides | mesuré ici, bougies publiques, sans signal (`LIMITE_UN_AN.md`) | 25 paris effectifs, marché retiré ; seuil fixé d'avance : 30 | non ouverte |
 | Limite de tout test sur un an | mesuré ici (`LIMITE_UN_AN.md`) | seul un Sharpe annuel d'environ 5 serait certifié ; Sharpe 2 : plus de cinq ans | contrainte à connaître avant toute hypothèse |
 | Agentic, agent sentiment sur dépêches BTC | collecte prospective ici (`agentic_h2.json`) | aucun résultat ; premier créneau le 24/12 à 0 h UTC | pré-enregistrée, prioritaire |
+| Agentic, quatre bras (chiffres, officiel, réseaux, ensemble) sur BTC | collecte prospective ici (`agentic_h3.json`) | aucun résultat ; premier créneau le 24/12 à 0 h UTC | pré-enregistrée, collecte ouverte |
+| Agentic, ablation de quatre sources sur sept actifs | mesuré ici, rejeu (`ABLATION_A1.md`) | poids égaux perdants partout ; 28 mesures, aucune sous 0,05 après correction (minimum 0,76) | aucun avantage ; réserve non ouverte |
+| Agentic, influence des sources sur un modèle | mesuré ici, 192 réponses masquées (`ABLATION_A1.md`) | abstention à 100 % ; score déplacé de 0,02 à 0,04 pour 0,01 de bruit | influence réelle mais sans effet sur la décision |
 | Prix de sortie des ligues | mesuré ici (`AUDIT_SORTIES.md`) | stops inscrits 43 pb trop favorablement | défaut de simulation, pas une piste |
 
 ## À lire avec prudence
@@ -29,5 +32,5 @@ oui ; aucune n'autorise une promotion ou un ordre réel. « Rapporté » : chiff
 
 ## Tâche suivante, une seule
 
-**Tenir les décisions de l'agent sentiment à chaque créneau de 4 h**, publier le résumé, un reçu par jour. Premier contrôle : écart entre
-l'agent et le lexique fixe sur les mêmes dépêches. En ligne depuis `75f3387` : page Trading agentique et navigation allégée.
+**Tenir H2 et H3 à chaque créneau de 4 h**, publier le résumé, un reçu par jour. Premier contrôle : part des abstentions et score de Brier par
+bras. En ligne depuis `8692a06` : tableau comparatif, rejeu d'ablation, santé des sources. Mécanismes candidats : `THEORIE_DECISION.md`.

@@ -20,8 +20,12 @@
  "split": { "dev": 0.5, "validation": 0.25, "reserve": 0.25 },
  "selection": "meilleur gain net sur dev parmi tous les poids ; lu ensuite sur validation ; la réserve n'est ouverte qu'une fois, pour la base et la variante choisie",
  "witness": "achat permanent réduit à la même volatilité que la stratégie",
- "placebo": { "shifts": 200, "minShiftBars": 42, "seed": 20261224 },
+ "placebo": { "shifts": 2000, "minShiftBars": 42, "seed": 20261224 },
  "bootstrap": { "blockBars": 42, "draws": 500 },
  "multiple": "Holm sur toutes les paires groupe x actif ; maximum rééchantillonné sur tous les poids pour la meilleure variante",
- "costs": [1, 2]
+ "costs": [1, 2],
+ "amendments": [
+  "24/12, après une première lecture : 200 décalages donnaient au mieux p = 0,005, donc 0,14 après correction de Holm sur 28 mesures ; porté à 2 000. Le plus petit p brut lu avec 200 décalages était 0,02.",
+  "24/12, réserve non ouverte : aucune mesure ni variante ne passe la correction. La dernière tranche reste vierge pour une hypothèse future."
+ ]
 }

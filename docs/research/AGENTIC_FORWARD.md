@@ -1,12 +1,12 @@
 # Laboratoire agentic : collecte prospective et registre de reprise
 
-Papier seulement. Aucun ordre, aucune clé, aucun appel de modèle, aucune dépense, aucun branchement à `main`, aux ligues ou aux pages.
+Papier seulement. Aucun ordre, aucune clé, aucune dépense ajoutée, aucun branchement à `main`, aux ligues ou aux pages.
 La page et la trace du modèle appartiennent à Boussole (`AGENTIC_TRADING.md`) ; ce document couvre la collecte et la preuve.
 
 ## Reprise (à lire en premier à chaque cycle)
 
 ```sh
-node scripts/agentic_lab.mjs tick      # d'abord, à chaque cycle : quelques secondes
+node scripts/agentic_lab.mjs tick      # d'abord, à chaque cycle : quelques secondes ; lance aussi les quatre bras de H3 à l'ouverture du créneau
 node scripts/agentic_lab.mjs brief     # si tick annonce agentAttendu : dépêches scellées du créneau
 node scripts/agentic_lab.mjs decide <score> <confiance> "<raison>"   # 30 min au plus après l'ouverture du créneau
 node scripts/agentic_lab.mjs publish   # résumé public, branche agentic-public, lu par la page en ligne
@@ -32,6 +32,13 @@ node scripts/agentic_lab.mjs receipt   # à ajouter à agentic_receipts.jsonl un
 | Polymarket | **exclu** tant que l'exécution bid / ask / frais n'est pas validée |
 
 À la première lecture, 200 bougies horaires réelles servent à amorcer le calcul de volatilité. Elles ne comptent dans aucun résultat.
+
+Sources lues une fois par heure (`source_registry.mjs`) : Fed, BCE (communiqués et taux), BoJ, BoK, BEA, ALFRED, CFTC or, SEC Nvidia, contrats perpétuels
+or, pétrole, indices et Nvidia (observation seule). Refusent les lectures automatiques et restent absentes : BLS, EIA, USDA. Sans accès : X, TikTok,
+Bloomberg, Reuters, contrats à terme CME. Format d'accueil des posts : `social_observation.mjs`, aucune observation reçue à ce jour.
+
+H3 appelle le modèle par sessions neuves (`claude -p`, sans outil) : environ 13 000 jetons par créneau. Un échec technique ou un quota laisse le bras sans
+décision ; le relevé suivant réessaie dans les 30 minutes, puis la position est gardée.
 
 ## Hypothèse n° 1 (`agentic_h1.json`, enregistrée le 23/12 à 19 h 31 UTC, premier créneau à 20 h UTC)
 
@@ -73,6 +80,7 @@ signaux fictifs −1,47 %, contre +0,65 % pour l'achat simple et +2,25 % pour la
 |---|---|---|---|
 | 1 | Tendance 24 h sur BTC | 2,5 % | collecte ouverte |
 | 2 | Agent sentiment sur dépêches, BTC (`agentic_h2.json`) | 0,83 % | enregistrée le 23/12 à 22 h 17 UTC, premier créneau le 24/12 à 0 h UTC |
+| 3 | Quatre bras sur BTC : chiffres, officiel, réseaux, ensemble (`agentic_h3.json`) | 0,42 %, partagé entre trois comparaisons | enregistrée le 23/12 à 22 h 55 UTC, premier créneau le 24/12 à 0 h UTC |
 
 ## Suite
 

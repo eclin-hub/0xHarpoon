@@ -13,6 +13,9 @@ Notations : `p`, probabilité d'une hausse à 4 h ; `e = p - 0,5` ; `m`, mouveme
 | Régimes | Une source n'est utile que dans un état observable du marché (volatilité haute ou basse) | rendement par bougie dans chaque état, effet croisé avec un placebo décalé dans le temps | l'écart entre états ne dépasse pas celui du placebo |
 | Désaccord | Quand les sources s'opposent, l'erreur monte : réduire la taille vaut mieux que trancher | rendement par bougie, accord contre désaccord | pas de différence, ou une différence dans l'autre sens |
 
+Premières lectures, `ABLATION_A1.md` : le désaccord ne prédit pas l'erreur dans un sens constant sur sept actifs, donc pas de réduction de taille
+pour l'instant. Un modèle interrogé en probabilité reste entre 0,47 et 0,50 : la calibration se mesure sur H3, elle ne se décrète pas.
+
 ## Quand agir
 
 Prendre une position puis la fermer coûte `2c` ; elle rapporte en moyenne `2 × e × m`. Il faut donc `e > c / m`.
