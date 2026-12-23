@@ -46,7 +46,7 @@ let saving = false;
 async function saveDisk() {
   if (saving) return; saving = true;
   try { await mkdir(DATA, { recursive: true }); for (const k of ["history", "events", "appsHist", "catalysts"]) await writeFile(path.join(DATA, k + ".json"), JSON.stringify(state[k]));
-    const slimPm = state.pm.whales.map((w) => ({ addr: w.addr, name: w.name, nAll: w.positions.length, at: w.at || null, positions: w.positions.filter((p) => p.value >= 1).slice(0, 60) }));
+    const slimPm = state.pm.whales.map(pm.slimWhale);
     await writeFile(path.join(DATA, "last.json"), JSON.stringify({ at: Date.now(), hl: state.hl.accounts.filter((a) => !a.error), pm: slimPm.filter((w) => w.positions.length) })); }
   catch (e) { console.error("sauvegarde", e.message); } finally { saving = false; }
 }

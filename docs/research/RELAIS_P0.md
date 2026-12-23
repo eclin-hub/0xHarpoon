@@ -24,6 +24,9 @@ Les ligues officielles gardent leurs règles d'exécution. Elles lisent en revan
 
 - **Frise des catalyseurs** (`review/catalyst-first-seen`, posée sur `review/news-causality`) : `available_ts` garde la première réception d'une dépêche, même relue ou redatée ; absente si inconnue. Un fait daté dans le futur est écarté, sauf le calendrier macro. Les 627 entrées publiées le 23/12 restent identiques : elles n'ont pas de réception connue, donc aucune étude de réaction aux dépêches ne peut s'appuyer sur elles.
 
+- **Fausses ouvertures de baleines Polymarket** (`review/whale-open-proof`, posée sur `review/catalyst-first-seen`) : le relevé enregistré gardait 60 positions sur 100, les autres repassaient en « ouverture » au cycle suivant. État public du 23/12 : 215 ouvertures répétées sur 442, jusqu'à 30 fois la même ; au cycle de 17 h 01 UTC, 11 sur 20 hors des 60 enregistrées. Les empreintes des positions coupées sont maintenant gardées (`rest`, environ 120 Ko au plus). Les événements déjà publiés ne sont pas réécrits. Candidats officiels : aucun changement sur cet état (1 déclencheur, 0 retenu, avant comme après retrait des répétitions) ; ils pourront différer à l'avenir. Au premier cycle après fusion, un portefeuille de plus de 60 positions n'annonce aucune ouverture.
+- **Limite restante** : l'API n'est lue que sur 100 positions (69 portefeuilles sur 106 au plafond). Une position qui remonte depuis le 101e rang passe encore pour une ouverture ; ampleur non mesurable tant que les rangs suivants ne sont pas lus.
+
 ## Retest hors échantillon (état public du 23/12, 16 h 35 UTC)
 
 Verdicts identiques avec l'ancien et le nouveau code. **Aucun avantage établi.**
@@ -41,7 +44,7 @@ Prochain test : mêmes paramètres gelés (θ = 0,1), sur les seuls contrats ouv
 
 ## Preuves
 
-- `node --test` : 555 / 555, puis 559 / 559 avec les dépêches, 563 / 563 avec la frise. Harnais indépendant `--strict` : 18 / 18 (4 / 18 sur d3904f8).
+- `node --test` : 555 / 555, puis 559 / 559 avec les dépêches, 563 / 563 avec la frise, 568 / 568 avec les ouvertures. Harnais indépendant `--strict` : 18 / 18 (4 / 18 sur d3904f8).
 - 48 h réelles rejouées, mêmes entrées de marché : ligues et Shadow-Opt identiques à l'octet entre d3904f8 et cette branche (458 → 616 trades dans la copie).
 - Tick rapide et cycle complet sur une copie de l'état public : fichiers du match version 1 inchangés.
 
