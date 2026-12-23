@@ -22,6 +22,8 @@ Les ligues officielles gardent leurs règles d'exécution. Elles lisent en revan
 
 - **Dépêches et posts** (`review/news-causality`) : une date absente n'est plus remplacée par maintenant, une date future attend, publication (`t`) et réception (`rx`) sont distinctes, « pump » et « moon » ne valent plus un biais haussier. Rien n'est activé ; X reste coupé. Le témoin officiel (Fed RSS) de Boussole reste hors du dépôt.
 
+- **Frise des catalyseurs** (`review/catalyst-first-seen`, posée sur `review/news-causality`) : `available_ts` garde la première réception d'une dépêche, même relue ou redatée ; absente si inconnue. Un fait daté dans le futur est écarté, sauf le calendrier macro. Les 627 entrées publiées le 23/12 restent identiques : elles n'ont pas de réception connue, donc aucune étude de réaction aux dépêches ne peut s'appuyer sur elles.
+
 ## Retest hors échantillon (état public du 23/12, 16 h 35 UTC)
 
 Verdicts identiques avec l'ancien et le nouveau code. **Aucun avantage établi.**
@@ -39,7 +41,7 @@ Prochain test : mêmes paramètres gelés (θ = 0,1), sur les seuls contrats ouv
 
 ## Preuves
 
-- `node --test` : 555 / 555, puis 559 / 559 avec les dépêches. Harnais indépendant `--strict` : 18 / 18 (4 / 18 sur d3904f8).
+- `node --test` : 555 / 555, puis 559 / 559 avec les dépêches, 563 / 563 avec la frise. Harnais indépendant `--strict` : 18 / 18 (4 / 18 sur d3904f8).
 - 48 h réelles rejouées, mêmes entrées de marché : ligues et Shadow-Opt identiques à l'octet entre d3904f8 et cette branche (458 → 616 trades dans la copie).
 - Tick rapide et cycle complet sur une copie de l'état public : fichiers du match version 1 inchangés.
 
