@@ -19,6 +19,10 @@ node server.mjs
 
 Open `http://localhost:8787`. The local server can fetch upstream market data; the unit suite does not require brokerage credentials. Use the hosted demo if you just want to inspect the interface.
 
+## Correction, 23 December 2026
+
+Until 23 December 2026 the bot, trading fictional money, misread some Polymarket contracts. "hit (LOW)" was taken for a rise, on NVIDIA and also on other assets such as gold, silver or oil. An NVIDIA revenue figure was taken for a share price. Without an official date, expired contracts could be pushed back by a year, and a contract such as "December 21-27" was read as ending on its first day. Signals and buy or sell proposals displayed before that date were therefore wrong. Past records and trades are kept as they were. No trade found in the archived leagues was directly on the "hit (LOW)" or revenue contracts, but at least two fictional NVIDIA trades, on 15 and 22 December, were opened from a signal read backwards. The full effect on the leagues, and the effect on the main book retired on 11 December, have not been measured.
+
 ## How the research works
 
 - **Research intake:** the D1 inbox catalogues papers and technical sources. SSRN metadata comes via Crossref and is deduplicated by DOI. A title, abstract, or AI proposal is not an implemented strategy or evidence of an edge.
