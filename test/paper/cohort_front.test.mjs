@@ -36,3 +36,20 @@ test("data contract uses distinct files and clears current source on load failur
   assert.match(src,/get\("d2_challengers_v2.json"\)/);assert.match(src,/get\("d2_challengers.json"\)/);
   assert.match(src,/catch \(e\) \{ Object.assign\(D, \{ arena: null, arenaLegacy: null/);
 });
+
+test("match et météo retirés du parcours principal, mais accessibles sans effacer les expérimentations", () => {
+  const rd = f => readFileSync(new URL("../../public/" + f, import.meta.url), "utf8");
+  const core = rd("core.js"), brief = rd("brief.js");
+  assert.match(core, /main = rs.filter\(\(r\) => !r.arch && !r.archiveOnly\)/);
+  assert.match(core, /h\("details", \{ class: "archive-nav"[\s\S]*retired.map\(link\)/);
+  assert.match(core, /archived && \$\("archive-nav"\)\) \$\("archive-nav"\).open = true/);
+  assert.doesNotMatch(core, /jump\("ligues-match"/);
+  assert.match(src, /App.views\["ligues-match"\] = makeXAlpha\("match"\)/);
+  assert.match(src, /if \(mode === "match"\) return z.box.replaceChildren\(d2Match\(\)\)/);
+  const ligues = src.slice(src.indexOf("  function leagues()"), src.lastIndexOf("  function render()"));
+  assert.doesNotMatch(ligues, /d2Match\(/);
+  const files = brief.match(/const FILES = \{[\s\S]*?\};/)[0];
+  assert.doesNotMatch(files.match(/cockpit: \[.*?\]/)[0], /zephyr/);
+  assert.doesNotMatch(brief.match(/cockpit: \(S\) => .*$/m)[0], /weather|zephyr/);
+  assert.match(brief, /zephyr: \(\) => \[weather\(\)/);
+});

@@ -14,10 +14,12 @@ test("navigation : 5 espaces, chaque sous-onglet rattaché à un espace, ancienn
   const { SPACES, ROUTES, ALIAS, LEAGUE_JUMPS } = ctx.out;
   assert.deepEqual([...SPACES.map((s) => s.id)], ["cockpit", "ligues", "baleines", "macro", "portefeuille"]);
   assert.deepEqual([...SPACES.map((s) => s.k)], ["1", "2", "3", "4", "5"]);
-  assert.deepEqual([...ROUTES.map((r) => r.id)].sort(), ["cockpit", "dirs", "sent", "ligues", "juge", "fonds", "shadowopt", "zephyr", "chimera", "labo", "xalpha", "baleines", "flux", "hl", "pm", "macro", "xasset", "cal", "globe", "alloc", "manuel"].sort());
+  assert.deepEqual([...ROUTES.map((r) => r.id)].sort(), ["cockpit", "dirs", "sent", "ligues", "juge", "fonds", "shadowopt", "zephyr", "ligues-match", "chimera", "labo", "xalpha", "baleines", "flux", "hl", "pm", "macro", "xasset", "cal", "globe", "alloc", "manuel"].sort());
   for (const r of ROUTES) assert.ok(SPACES.some((s) => s.id === r.sp), r.id);
   for (const [hash, section] of Object.entries(LEAGUE_JUMPS)) { assert.equal(ALIAS[hash], "ligues"); assert.ok(rd("public/views6.js").includes(`id: "${section}"`), section); }
   assert.equal(ROUTES.find((r) => r.id === "macro").sp, "macro");
+  assert.deepEqual([...ROUTES.filter((r) => r.archiveOnly).map((r) => r.id)].sort(), ["ligues-match", "zephyr"]);
+  assert.ok(!LEAGUE_JUMPS["ligues-match"]);
   assert.equal(ROUTES.find((r) => r.id === "alloc").sp, "portefeuille");
   for (const s of SPACES) assert.ok(ROUTES.some((r) => r.sp === s.id && !r.arch), s.id);
   const ids = new Set(ROUTES.map((r) => r.id));

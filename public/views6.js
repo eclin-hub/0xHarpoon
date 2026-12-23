@@ -44,11 +44,16 @@ function makeXAlpha(mode) { return (() => {
     const b = base(); if (!b) return;
     try {
       const get = (f) => fetch(b + f + (App.PAGES ? "?t=" + Date.now() : ""), { cache: "no-store" });
-      const [r, rl, re, rd2, rd1] = await Promise.all([get("x_alpha.json"), get("leagues.json"), get("equity_curve.jsonl"), mode === "ligues" ? get("d2_challengers_v2.json").catch(() => null) : null, mode === "ligues" ? get("d2_challengers.json").catch(() => null) : null]);
-      const arena = rd2?.ok ? await rd2.json().catch(() => null) : null;
-      const arenaLegacy = rd1?.ok ? await rd1.json().catch(() => null) : null;
+      if (mode === "match") {
+        const [rd2, rd1] = await Promise.all([get("d2_challengers_v2.json").catch(() => null), get("d2_challengers.json").catch(() => null)]);
+        const arena = rd2?.ok ? await rd2.json().catch(() => null) : null;
+        const arenaLegacy = rd1?.ok ? await rd1.json().catch(() => null) : null;
+        Object.assign(D, { arena, arenaLegacy, at: Date.now() });
+        render(); return;
+      }
+      const [r, rl, re] = await Promise.all([get("x_alpha.json"), get("leagues.json"), get("equity_curve.jsonl")]);
       const eq = re.ok ? (await re.text()).split(/\r?\n/).filter(Boolean).map((l) => { try { return JSON.parse(l); } catch { return null; } }).filter(Boolean) : [];
-      Object.assign(D, { x: r.ok ? await r.json() : null, lg: rl.ok ? await rl.json() : null, eq, arena, arenaLegacy, err: r.ok ? null : "Aucune donnée X : l'agent n'a pas encore fait de collecte X.", at: Date.now() });
+      Object.assign(D, { x: r.ok ? await r.json() : null, lg: rl.ok ? await rl.json() : null, eq, err: r.ok ? null : "Aucune donnée X : l'agent n'a pas encore fait de collecte X.", at: Date.now() });
     } catch (e) { Object.assign(D, { arena: null, arenaLegacy: null, err: "Lecture impossible : " + e.message, at: Date.now() }); }
     render();
   }
@@ -312,7 +317,7 @@ function makeXAlpha(mode) { return (() => {
           : empty("Aucune stratégie en D2.")),
       panel("Labo Prop Firms", { sub: "Spécialisation séparée de D1/D2 : contraintes, couvertures, références et résultats en simulation." },
         h("a", { href: "./prop-lab.html", style: "display:inline-flex;align-items:center;min-height:44px" }, "Ouvrir le Labo Prop Firms")),
-      d2Match(), ssrnInbox(),
+      ssrnInbox(),
       panel("D1 · Labo synthétique", { id: "league-d1", sub: `5 scénarios de 500 h : GJR-GARCH, sauts, régimes, crise imposée · ${L.d1Queue?.cap ?? 8} nouveaux candidats / 24 h au plus${L.d1Queue ? ` (${L.d1Queue.admitted24h} admis, ${L.d1Queue.waiting} en attente)` : ""}`, tools: typeof LeagueView !== "undefined" ? LeagueView.omegas("pf", "maxdd", "stress") : null },
         d1.length ? D1Filter(tbl(["Blueprint", "Trades", "PF", "Max DD", "Survie stress", "Verdict"], d1.map((e) => { const x = d1s(e), ok = passed(e);
           return h("tr", { "data-ok": ok ? "1" : "0", "data-fam": e.family || "", title: ok ? `réussite ${pctv(x.winRate, 0)} · PSR ${f2(x.psr)}` : e.outReason || "" }, nameCell(e, false, true),
@@ -403,7 +408,8 @@ function makeXAlpha(mode) { return (() => {
 
   function render() {
     if (!z.box) return;
-    if (!base()) return z.box.replaceChildren(empty(`Instantané : la page ${mode === "ligues" ? "des ligues" : "X Alpha"} n'est visible que sur le site en ligne ou dans la version locale (node server.mjs).`));
+    if (!base()) return z.box.replaceChildren(empty(`Instantané : la page ${mode === "ligues" ? "des ligues" : mode === "match" ? "du match expérimental" : "X Alpha"} n'est visible que sur le site en ligne ou dans la version locale (node server.mjs).`));
+    if (mode === "match") return z.box.replaceChildren(d2Match());
     if (mode === "ligues") return z.box.replaceChildren(...(typeof LeagueView !== "undefined" ? LeagueView.top(D) : []), typeof LeagueJudge !== "undefined" ? LeagueJudge.panel(D.lg) : "", regimeBand(D.x?.regime) || "", leagues());
     if (D.err) return z.box.replaceChildren(empty(D.err));
     if (!D.x) return z.box.replaceChildren(empty("Chargement…"));
@@ -411,7 +417,12 @@ function makeXAlpha(mode) { return (() => {
       h("p", { class: "disclaimer" }, "Posts filtrés (spams, airdrops, parrainage, doublons) et pondérés par crédibilité et engagement ; le flux ε par actif sert toujours de contexte aux votants (dossier des LLM), jamais de déclencheur."));
   }
 
-  return mode === "ligues" ? {
+  return mode === "match" ? {
+    title: () => ["Match expérimental D2"],
+    sub: "Consultation secondaire. Le retrait de la navigation principale ne gèle pas les collectes existantes.",
+    init(box) { z.box = h("div", {}); box.append(z.box); render(); load(); },
+    update() { if (Date.now() - D.at > 60_000) load(); },
+  } : mode === "ligues" ? {
     title: () => ["Ligues ", h("em", {}, "D1 → D3")],
     sub: "Sélection en trois étapes : laboratoire synthétique, simulation sur prix observés à paramètres gelés, puis ensemble actif.",
     init(box) { z.box = h("div", { style: "display:flex;flex-direction:column;gap:22px" }); box.append(z.box); render(); load(); },
@@ -425,3 +436,4 @@ function makeXAlpha(mode) { return (() => {
 })(); }
 App.views.xalpha = makeXAlpha("x");
 App.views.ligues = makeXAlpha("ligues");
+App.views["ligues-match"] = makeXAlpha("match");
