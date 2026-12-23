@@ -7,8 +7,8 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { createHash } from "node:crypto";
 import { normalizeResolution, fetchResolutionProof } from "../../lib/pm.mjs";
-import { VERSION, HISTORY, MAX_LAG, initD2Challengers, stepD2Challengers, d2ChallengersView } from "../../lib/paper/d2_challengers.mjs";
-import { journalLines, newLines, saveCohort, fixedSizeNet, cohortScores, warmupBars } from "../../lib/paper/cohort_ledger.mjs";
+import { VERSION, HISTORY, MAX_LAG, initD2Challengers, stepD2Challengers, halfSpreads, d2ChallengersView } from "../../lib/paper/d2_challengers.mjs";
+import { journalLines, newLines, saveCohort, fixedSizeNet, spreadCheck, cohortScores, warmupBars } from "../../lib/paper/cohort_ledger.mjs";
 import { newBook, stepBook, checkStops, settleBook, SIM } from "../../lib/paper/blueprint_eval.mjs";
 import { explicitPayout } from "../../lib/paper/quotes.mjs";
 import { updateLiveMarket } from "../../lib/paper/league_engine.mjs";
@@ -233,4 +233,16 @@ test("taille constante : qty de l'entrée sur stop et règlement ; gain dû à l
   assert.equal(fixedSizeNet(tr), -80); assert.equal(fixedSizeNet([]), 0); assert.equal(fixedSizeNet([...tr, { entry: 1, pnl: 1 }]), null);
   const b = newBook(); b.positions.X = { dir: 1, qty: 1, entry: 100, fee: 0, stop: 95, tp: null, bars: 1, t0: NOW, equity0: 1e4 };
   assert.equal("qty" in checkStops(b, { X: 90 }, NOW, SIM)[0], false);   // journal officiel : forme inchangée
+});
+
+test("spreads observés : causaux, jamais estimés ; portés par le trade ; écart avec le coût supposé", () => {
+  const h = (spr, o = "Yes") => ({ pm: { [`${CID}|${o}`]: { spr } } }), at = (x) => halfSpreads([K], {}, x, NOW)[K];
+  assert.equal(at(h([[NOW - H, 0.02], [NOW - 10 * MIN, 0.04], [NOW + 1, 0.08]])), 0.02);
+  assert.equal(at(h([[NOW - 46 * MIN, 0.04]])), undefined); assert.equal(at(h([[NOW, 0.06]], "No")), 0.03);
+  close(halfSpreads(["BTC", "xyz:NVDA"], { BTC: { impact: [99, 101] }, "xyz:NVDA": { impact: null } }, null, NOW).BTC, 1);
+  assert.deepEqual(halfSpreads(["BTC"], { BTC: { impact: [101, 99] } }, null, NOW), {});
+  const c = step(initD2Challengers(league(), { now: NOW }), mk(NOW + H, NOW + H - 10 * MIN), NOW + H, { spreads: { [K]: 0.02 } }), t = (o) => B(step(c, null, NOW + 2 * H, o))[0].book.trades[0];
+  const s = t({ marks: { [K]: 0.1 }, spreads: { [K]: 0.03 } }); assert.deepEqual([s.spreadIn, s.spreadOut], [0.02, 0.03]);
+  assert.deepEqual([t({ marks: { [K]: 0.1 } }).spreadOut, t({ resolutions: won(true), spreads: { [K]: 0.03 } }).spreadOut], [null, 0]);
+  assert.deepEqual(spreadCheck([{ qty: 100, exec: 1, spreadIn: 0.02, spreadOut: 0.03 }, { qty: 1, exec: 1, spreadIn: null, spreadOut: 0 }]), { known: 1, unknown: 1, assumedUsd: 1, observedUsd: 5, gapUsd: 4 });
 });

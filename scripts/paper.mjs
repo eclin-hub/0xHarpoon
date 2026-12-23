@@ -54,7 +54,7 @@ import { availableParallelism } from "node:os";
 import { marksFor, runFastTick } from "../lib/paper/fast_tick.mjs";
 import { saveCohort } from "../lib/paper/cohort_ledger.mjs";
 import { staleHeld, cidOfKey } from "../lib/paper/quotes.mjs";
-import { VERSION as D2_COHORT_V, MAX_LAG as D2_MAX_LAG, initD2Challengers, stepD2Challengers, d2ChallengerAssets, d2ChallengersView } from "../lib/paper/d2_challengers.mjs";
+import { VERSION as D2_COHORT_V, MAX_LAG as D2_MAX_LAG, initD2Challengers, stepD2Challengers, d2ChallengerAssets, halfSpreads, d2ChallengersView } from "../lib/paper/d2_challengers.mjs";
 import { withMarketContext } from "../lib/paper/market_context.mjs";
 import { crossVenueScan, crossVenueCandidates, thresholdMarkets, levyBookFlows, microPanel } from "../lib/paper/cross_venue.mjs";
 import { spectralRegime, spectralContext, spectralVeto, withSpectral } from "../lib/paper/spectral_regime.mjs";
@@ -290,7 +290,7 @@ if (!noNet && process.env.D2_CHALLENGERS_ENABLED !== "false") try {
   const series = live?.series || {};
   const mk = [...new Set([...Object.keys(series), ...d2ChallengerAssets(own, catalog)])], hist = asHistory(pmHist, history);
   const marks = marksFor(mk, extra.markets, hist, { now, maxAgeH: D2_MAX_LAG / 3600e3 }), values = marksFor(mk, extra.markets, hist, { now, value: true });
-  const next = stepD2Challengers(own, live, { now, regime, catalog, marks, values, resolutions,
+  const next = stepD2Challengers(own, live, { now, regime, catalog, marks, values, resolutions, spreads: halfSpreads(mk, extra.markets, hist, now),
     traps: Object.fromEntries(Object.entries(eco).map(([c, x]) => [keyOfCoin(c), x.trap_score])) });
   d2ArenaPublic = d2ChallengersView(next);
   d2Arena = next;

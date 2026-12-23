@@ -45,7 +45,7 @@ Date de publication : ouverture de la cohorte, inscrite dans la ligne `cohort` d
 | Niveau | gain net moyen par trade et intervalle valable à tout instant (`verdict.mjs`) | seul test de décision |
 | Coûts doublés | même calcul, frais et exécution × 2 (`cohort_ledger.mjs`) | doit rester positif |
 | Pente | moyenne des 30 derniers trades moins moyenne des précédents | descriptif, aucune action |
-| Coût réalisé | spread observé à l'entrée moins spread supposé | alerte si l'écart dure 30 trades |
+| Coût réalisé | coût aux spreads observés moins coût supposé (`spread.gapUsd`) | alerte si l'écart dure 30 trades |
 | Couverture | relevés frais / cycles | sous 80 %, performance non interprétable |
 
 Les seuils de 30 trades et 80 % sont des propositions, à figer avant tout calcul. Le labo D1 est synthétique : un écart D1 → D2 mélange dégradation et défaut du simulateur, il ne mesure donc pas la dégradation à lui seul.
@@ -67,7 +67,7 @@ Une donnée n'entre dans un test que si elle porte trois heures : événement, p
 
 ## 6. Ordre de travail
 
-1. Fait : `qty` et résultat à taille constante. Reste le spread supposé / observé, à ajouter avant l'ouverture de la cohorte ; après, il faut une nouvelle version.
+1. Fait : `qty` et résultat à taille constante. Fait aussi : demi-spreads observés à l'entrée et à la sortie, et écart avec le coût supposé (`spread` dans `cohort_scores.json`). Non observé : `null`, compté dans `unknown`.
 2. Témoin au hasard, testé d'abord sur des séries synthétiques sans signal : 5 % de faux positifs au plus.
 3. Couverture et pente dans `cohort_scores.json`, sans effet sur les ligues.
 
