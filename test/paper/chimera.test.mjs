@@ -51,7 +51,7 @@ test("parseur : seuils de prix et de capitalisation, sens (barrière / terminal)
   assert.equal(parseThreshold("Will NVIDIA guide Q1 FY2028 revenue above $142.5B?"), null);
   const dec22 = Date.UTC(2026, 11, 22, 12);
   assert.equal(dateFromTitle("Will NVIDIA (NVDA) finish week of November 9 above $170?", dec22), Date.UTC(2026, 10, 13, 21, 0));
-  assert.equal(dateFromTitle("Will NVIDIA (NVDA) hit (LOW) $132 Week of December 21 2026?", dec22), Date.UTC(2026, 11, 25, 21, 0));
+  assert.equal(dateFromTitle("Will NVIDIA (NVDA) hit (LOW) $132 Week of December 21 2026?", dec22), Date.UTC(2026, 11, 24, 21, 0));
   assert.equal(new Date(dateFromTitle("Will Bitcoin dip to $55,000 by December 31, 2026?", NOW)).toISOString(), "2026-12-31T23:59:00.000Z");
   assert.equal(new Date(dateFromTitle("Will Bitcoin dip to $55,000 in December?", NOW)).toISOString(), "2026-12-31T23:59:00.000Z");
   assert.equal(new Date(dateFromTitle("Will X be above $1 at the end of 2026?", NOW)).toISOString(), "2026-12-31T23:59:00.000Z");
