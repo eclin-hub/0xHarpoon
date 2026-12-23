@@ -81,3 +81,11 @@ Non vérifié en réel : lecture du catalogue, des carnets et des résolutions P
 1. Fait dans `review/whale-terminal-cohort-v2` : la page lit `d2_challengers_v2.json`, la version 1 est une archive. Aucune fusion dans `main` avant le feu vert des contre-expertises.
 2. Le checkout actif a des modifications non commitées dans `scripts/paper.mjs` et `lib/paper/blueprint_eval.mjs`, aussi touchés ici.
 3. Premier test utile après fusion : au moins 30 trades propres par compte, positifs avec coûts doublés, à α = 0,05 / 12. Avant cela, aucun avantage n'est établi.
+
+## Suite du 23/12, 19 h 45
+
+- `review/integration-p0-ui-video` 9ffed73 : pile f74a843 + interface v2 + intake vidéo ee1b222. Voir `INTEGRATION_REVUE.md`.
+- `review/cohort-global-resolution` 33b39b5 : les deux P0 de la contre-expertise de f74a843 et le doublon du journal. **Tête de pile à relire.**
+- `review/stop-fill-audit` : prix de sortie officiels contre bougies publiques, lecture seule. Voir `AUDIT_SORTIES.md`.
+- Interface : `history`, `warmup` et `scoredTrades` publiés mais pas affichés (trois tests `todo`).
+- Prochaine piste : nourrir le témoin temporel des perps avec les bougies horaires publiques, sans trous, au lieu des relevés du cycle.
