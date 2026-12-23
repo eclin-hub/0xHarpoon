@@ -214,7 +214,7 @@ const INFO = {
   alloc: ["Allocation du capital", "Dimensionnement par stratégie et performance nette de coûts.", "Allocation D3"],
   manuel: ["Portefeuille discrétionnaire", "Décisions manuelles en capital fictif, comparées aux stratégies systématiques."],
 };
-const EXTRA = [["ledger.html", "Registre"], ["studio.html", "Studio"], ["prop-lab.html", "Prop firms"]];   // pages annexes, onglet Stratégies
+const EXTRA = [["ledger.html", "Registre"], ["studio.html", "Studio"], ["agentic-trading.html", "Agentic Trading"], ["prop-lab.html", "Prop firms"]];   // pages annexes, onglet Stratégies
 const nameOf = (id) => INFO[id]?.[0] || ROUTES.find((r) => r.id === id)?.t || id;
 const spaceOf = (id) => ROUTES.find((r) => r.id === id)?.sp || "cockpit";
 const lastIn = {};   // dernier sous-onglet visité par espace (mémoire de la session, rien n'est persisté)
