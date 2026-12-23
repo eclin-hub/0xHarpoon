@@ -540,7 +540,7 @@ if (!dry) {
   await store.writeJson(FILES.leagues, leagues);
   if (shadowOpt) await store.writeJson(FILES.shadowOpt, shadowOpt);
   if (d2Arena) try {
-    await saveCohort(store, FILES, d2Arena, d2ArenaPublic, now);
+    await saveCohort(store, FILES, d2Arena, d2ArenaPublic, now, live?.series);
   } catch (e) { console.warn("Match D2 : sauvegarde incomplète", e.message || e); }
   await store.writeJson(FILES.leagueMarket, live);
   if (ledger) await store.writeJson(FILES.ledger, ledger);

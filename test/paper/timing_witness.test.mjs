@@ -1,8 +1,9 @@
 // Témoin temporel : arithmétique exacte, invariances, refus d'un échantillon court, calibrage sur des mondes sans signal.
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { timingWitness, WITNESS_CFG } from "../../lib/paper/timing_witness.mjs";
-import { rejectRate } from "../../scripts/research_witness_calibration.mjs";
+import { timingWitness, witnessStart, WITNESS_CFG } from "../../lib/paper/timing_witness.mjs";
+import { cohortScores, warmupBars } from "../../lib/paper/cohort_ledger.mjs";
+import { rejectRate, world } from "../../scripts/research_witness_calibration.mjs";
 
 const H = 3600e3, T0 = Date.UTC(2026, 11, 24), N = 400, cfg = { ...WITNESS_CFG, minTrades: 1 };
 const ser = (f, x = {}) => ({ t: Array.from({ length: N + 1 }, (_, h) => T0 + h * H + 60e3), c: Array.from({ length: N + 1 }, (_, h) => f(h)), ...x });
@@ -32,4 +33,17 @@ test("échantillon court, trades hors période, sans série ou série tardive : 
 test("calibrage : au plus 5 % de faux positifs sans signal (à 3 erreurs types), puissance avec signal", () => {
   for (const o of [{}, { rho: 0, stop: 0.05, take: 0.01 }, { drift: 0.05 }]) { const r = rejectRate(300, o); assert.ok(r.rate <= 0.05 + 3 * r.se, JSON.stringify(r)); }
   assert.ok(rejectRate(60, { edge: 0.2 }).rate > 0.8);
+});
+test("début de période : garde le plus de trades, le plus ancien à égalité, jamais avant la cohorte", () => {
+  const s = { A: { t: [T0] }, B: { t: [T0 + 10 * H] }, C: { t: [T0 + 90 * H] } }, t = (T, h) => ({ T, tOpen: T0 + h * H });
+  assert.equal(witnessStart([t("A", 20), t("B", 20), t("B", 30), t("C", 95)], s, T0), T0 + 10 * H);
+  assert.equal(witnessStart([t("A", 20)], s, T0 + 5 * H), T0 + 5 * H); assert.equal(witnessStart([t("Z", 1)], s, T0), null);
+});
+test("bilan de la cohorte : même p que le témoin seul, corrigé du nombre de comptes ; trades d'amorçage exclus ; verdict inchangé", () => {
+  const w = world(11, { edge: 0.3 }), bp = { blocks: [], exit: { max_hold_hours: w.hold } }, need = warmupBars(bp), tr = w.trades.map((x) => ({ ...x, obs: need, qty: 1, exit: x.entry, pnl: 1, fees: 0, exec: 0 }));
+  const acc = (trades, slot) => ({ slot, originalId: slot, blueprint: bp, book: { capital: 1e4, trades } }), c = { version: 2, status: "observing", since: T0, accounts: [acc(tr.map((x) => ({ ...x })), "A1"), acc(tr.map((x) => ({ ...x, obs: 1 })), "A2")] };
+  c.since = w.since; const at = { now: w.until }, [a, b] = cohortScores(c, { ...at, series: w.series }).accounts, r = timingWitness(tr, w.series, w);
+  assert.equal(r.status, "mesuré"); assert.deepEqual([a.timing.p, a.timing.pAdj, a.timing.n], [r.p, Math.min(1, 2 * r.p), r.n]);
+  assert.deepEqual([b.timing.status, b.timing.pAdj, b.timing.n], ["insuffisant", null, 0]);
+  const none = cohortScores(c, at).accounts[0]; assert.deepEqual([none.timing.status, none.timing.from], ["insuffisant", null]); assert.deepEqual([none.net, none.net2x], [a.net, a.net2x]);
 });

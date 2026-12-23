@@ -81,7 +81,7 @@ Une donnée n'entre dans un test que si elle porte trois heures : événement, p
 ## 6. Ordre de travail
 
 1. Fait : `qty` et résultat à taille constante. Fait aussi : demi-spreads observés à l'entrée et à la sortie, et écart avec le coût supposé (`spread` dans `cohort_scores.json`). Non observé : `null`, compté dans `unknown`.
-2. Fait : témoin temporel calibré, pas encore branché au bilan de la cohorte (`stop` et `tp` sont journalisés pour cela).
+2. Fait : témoin temporel calibré, branché au bilan de la cohorte (`timing`, avec `pAdj` corrigé du nombre de comptes). Descriptif. Les séries gardent 30 jours environ : les trades plus anciens sont comptés dans `skipped`.
 3. Couverture et pente dans `cohort_scores.json`, sans effet sur les ligues.
 
 Inspiration : la page publique whop.com/theinstitutionalprotocol cite dimensionnement, robustesse, déploiement, flux d'ordres et options. Aucun contenu repris, aucun achat. Le site theinstitutionalprotocol.com n'a livré que son titre.
