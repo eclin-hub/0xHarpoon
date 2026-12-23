@@ -90,4 +90,5 @@ Non vérifié en réel : lecture du catalogue, des carnets et des résolutions P
 - Interface : `history`, `warmup` et `scoredTrades` publiés mais pas affichés (trois tests `todo`).
 - `review/witness-public-candles`, posée sur la précédente : heures manquées du témoin comblées par les bougies horaires publiques.
 - `review/stop-cadence` : effet de la fréquence des relevés sur les sorties, recherche seule. Décidé : la cohorte v2 garde l'ordre au marché simulé.
-- `review/p0-cutoff-ui-registry`, **fin de pile** : P0 de la contre-expertise de f46ad73, interface simplifiée et trois champs, registre. Voir `REGISTRE_RECHERCHE.md`.
+- `review/p0-cutoff-ui-registry`, **à relire** : P0 de la contre-expertise de f46ad73, interface simplifiée et trois champs, registre. Voir `REGISTRE_RECHERCHE.md`.
+- `review/hl-asset-map`, fin de pile : table des actifs Hyperliquid, recherche seule, sans portefeuille. Voir `HL_ACTIFS.md`.
