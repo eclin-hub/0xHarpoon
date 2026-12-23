@@ -43,7 +43,7 @@ Harnais V2 strict : **12 / 14, code 1, voulu**. Les deux échecs appellent le mo
 
 Le corps brut de chaque résolution utilisée est journalisé avec son empreinte SHA-256. Une cohorte bloquée par un conflit attend une décision humaine.
 
-Ajout (`review/cohort-fixed-size`) : les trades de la cohorte portent `qty`, et `cohort_scores.json` donne le résultat à 1 000 $ par trade (`fixedSize`), descriptif seulement. `review/cohort-spread-check` ajoute les demi-spreads observés et leur écart avec le coût supposé. Les deux sont à prendre avant l'ouverture de la cohorte.
+Ajout (`review/cohort-fixed-size`) : les trades de la cohorte portent `qty`, et `cohort_scores.json` donne le résultat à 1 000 $ par trade (`fixedSize`), descriptif seulement. `review/cohort-spread-check` ajoute les demi-spreads observés et leur écart avec le coût supposé. `review/cohort-timing-witness` ajoute `stop` et `tp` aux trades et un témoin temporel calibré, non branché. Les trois sont à prendre avant l'ouverture de la cohorte.
 
 Fiche associée : `FICHE_RISQUE_DEGRADATION.md`.
 

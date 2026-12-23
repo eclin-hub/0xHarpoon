@@ -227,7 +227,7 @@ test("résolution gagnante et marque à .1 au même cycle : règlement à 1 $, a
 test("taille constante : qty de l'entrée sur stop et règlement ; gain dû à la seule taille démasqué ; qty absente : inconnu", () => {
   const c = opened(), q = B(c)[0].book.positions[K];
   for (const o of [{ marks: { [K]: 0.1 } }, { resolutions: won(true) }]) {
-    const [t] = B(step(c, null, NOW + 2 * H, o))[0].book.trades; assert.equal(t.qty, q.qty); assert.ok(t.reason === "stop" || t.reason === "résolution");
+    const [t] = B(step(c, null, NOW + 2 * H, o))[0].book.trades; assert.deepEqual([t.qty, t.stop, t.tp], [q.qty, q.stop, q.tp]); assert.ok(t.reason === "stop" || t.reason === "résolution");
   }
   const tr = [{ qty: 100, entry: 10, pnl: -50 }, { qty: 1, entry: 100, pnl: -5 }, { qty: 500, entry: 10, pnl: 100 }];   // +45 $ au total
   assert.equal(fixedSizeNet(tr), -80); assert.equal(fixedSizeNet([]), 0); assert.equal(fixedSizeNet([...tr, { entry: 1, pnl: 1 }]), null);

@@ -32,9 +32,22 @@ La force du signal ne change pas la taille : elle décide seulement d'entrer. De
 Chaque compte se compare à deux témoins, fixés avant la première observation :
 
 1. **Ne rien faire** : 0 $, coûts nuls.
-2. **Même actif, même sens, même durée, entrée tirée au hasard** parmi les barres fraîches de la période : 1 000 tirages, graine fixe, mêmes coûts et mêmes plafonds.
+2. **Mêmes entrées, décalées toutes ensemble dans le temps** (`lib/paper/timing_witness.mjs`), avec le même stop, le même objectif et la même durée maximale rejoués. Tous les décalages horaires d'au moins 48 h sont essayés. Des entrées tirées une par une auraient effacé les corrélations entre actifs.
 
-Un gain qui ne dépasse pas 95 % des tirages n'est pas attribué au signal, même s'il est positif. Ce seuil s'ajoute aux critères actuels, il n'en remplace aucun.
+Un gain qui ne dépasse pas 95 % des décalages n'est pas attribué au signal, même s'il est positif. Ce seuil s'ajoute aux critères actuels, il n'en remplace aucun. Il faut 30 trades et 200 décalages, soit environ 12 jours.
+
+Calibrage sur des mondes synthétiques, 1 500 par ligne, seuil de 5 %, graines jamais utilisées pour la mise au point :
+
+| Monde | Part déclarée significative |
+|---|---|
+| Sans signal, actifs corrélés à 0,8 | 3,9 % |
+| Sans signal, actifs indépendants | 4,2 % |
+| Sans signal, tendance commune | 4,1 % |
+| Sans signal, stop serré et objectif large | 4,0 % |
+| Sans signal, stop large et objectif serré | 4,5 % |
+| Signal de 0,1 écart-type par heure | 78,7 % |
+
+Erreur type sans signal : 0,6 point. Deux versions ont été rejetées avant : l'une ne détectait presque rien sur une période courte, l'autre donnait 6,4 % pour 4 % annoncés. Reproduire : `node scripts/research_witness_calibration.mjs 1500`. Le témoin juge le moment d'entrée seulement, pas les sorties au signal contraire.
 
 ## 4. Dégradation après publication
 
@@ -68,7 +81,7 @@ Une donnée n'entre dans un test que si elle porte trois heures : événement, p
 ## 6. Ordre de travail
 
 1. Fait : `qty` et résultat à taille constante. Fait aussi : demi-spreads observés à l'entrée et à la sortie, et écart avec le coût supposé (`spread` dans `cohort_scores.json`). Non observé : `null`, compté dans `unknown`.
-2. Témoin au hasard, testé d'abord sur des séries synthétiques sans signal : 5 % de faux positifs au plus.
+2. Fait : témoin temporel calibré, pas encore branché au bilan de la cohorte (`stop` et `tp` sont journalisés pour cela).
 3. Couverture et pente dans `cohort_scores.json`, sans effet sur les ligues.
 
 Inspiration : la page publique whop.com/theinstitutionalprotocol cite dimensionnement, robustesse, déploiement, flux d'ordres et options. Aucun contenu repris, aucun achat. Le site theinstitutionalprotocol.com n'a livré que son titre.
