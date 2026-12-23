@@ -22,7 +22,7 @@ export function liveRows(s) {
   return s.hypotheses.map((h) => { const b = h.books, net = b ? (b[0].net / s.capital) * 100 : null, p = b?.find((x) => x.name === "toujours acheteur"), rf = riskFree(s.riskFree?.pct, Math.max(from, h.startAt), to), ex = fin(net) && rf !== null ? net - rf : null;
     return { name: h.short ?? h.title.replace(/ \(.*/, ""), net, excess: ex, passive: p ? net - (p.net / s.capital) * 100 : null, factors: h.influence?.factors ?? [], changed: h.influence?.changedPct ?? null, ...verdict({ excess: ex, days, decisions: h.decisionsCount }) }; });
 }
-export const benchRows = (g) => g.rows.map((r) => ({ ...r, ...(g.kind === "fictif" ? { word: "Fictif", cls: "nd" } : verdict({ excess: r.excess, days: g.days, decisions: r.decisions })) }));
+export const benchRows = (g) => g.rows.map((r) => ({ ...r, ...(g.kind === "fictif" ? { word: "Fictif", cls: "nd" } : verdict({ excess: r.excess, days: r.days ?? g.days, decisions: r.decisions })) }));
 
 if (typeof document !== "undefined") {
   const $ = (id) => document.getElementById(id), el = (tag, text, cls) => { const e = document.createElement(tag); if (text !== undefined) e.textContent = text; if (cls) e.className = cls; return e; };
@@ -34,19 +34,22 @@ if (typeof document !== "undefined") {
   tab(TABS.includes(location.hash.slice(1)) ? location.hash.slice(1) : "decisions");
   function group(title, sub, rows, cls) {
     const tb = el("tbody", undefined, cls), hr = el("tr"), th = el("th", title + " "); th.colSpan = 6; th.scope = "rowgroup"; th.append(el("small", sub)); hr.append(th); tb.append(hr);
-    for (const r of rows) { const tr = el("tr"), n = r.cls !== "nd"; tr.append(el("td", r.name), el("td", signed(r.net), fin(r.net) ? "" : "nd"), el("td", signed(r.excess), n ? tone(r.excess) : "nd"), el("td", signed(r.passive), n ? tone(r.passive) : "nd"), el("td", r.factors?.length ? r.factors.slice(0, 2).join(", ") + (fin(r.changed) ? ` ${num(r.changed)} %` : "") : "ND"), el("td", r.word, r.cls)); tb.append(tr); }
+    for (const r of rows) { const tr = el("tr"), n = r.cls !== "nd"; tr.append(el("td", r.name), el("td", signed(r.net), fin(r.net) ? "" : "nd"), el("td", signed(r.excess), n ? tone(r.excess) : "nd"), el("td", signed(r.passive), n ? tone(r.passive) : "nd"), el("td", r.factors?.length ? r.factors.slice(0, 2).join(", ") + (fin(r.changed) ? ` ${num(r.changed)}\u00a0%` : "") : "ND"), el("td", r.word, r.cls)); tb.append(tr); }
     return tb;
   }
   function board(now) {
     const b = $("board"); b.querySelectorAll("tbody").forEach((x) => x.remove());
     if (S) b.append(group("Réel, papier", `depuis le ${day(S.collector.startAt)} · ${S.collector.validDays} j complet${S.collector.validDays > 1 ? "s" : ""}`, liveRows(S), "real"));
-    for (const g of B?.groups ?? []) b.append(group(g.label, `${g.period} · N = ${g.n}${g.benchmark === "liquidités" ? " · écart aux liquidités" : ""}`, benchRows(g), g.kind === "fictif" ? "fic" : "past"));
+    // les données fictives restent dans l'onglet Comparatif dès qu'un rejeu sur données réelles existe
+    const real = B?.groups.some((g) => g.kind === "rejeu"), F = $("fictive"); F.hidden = !real; F.querySelectorAll("tbody").forEach((x) => x.remove());
+    for (const g of B?.groups ?? []) (real && g.kind === "fictif" ? F.querySelector("table") : b).append(group(g.label, `${g.period} · N\u00a0=\u00a0${num(g.n)}${g.benchmark === "liquidités" ? " · écart aux liquidités" : ""}`, benchRows(g), g.kind === "fictif" ? "fic" : "past"));
   }
-  function params() {
-    const P = B?.params; if (!P?.rows?.length) return $("params").replaceChildren();
+  function table(P) {
     const w = el("div", undefined, "scroll"), t = el("table"), hd = el("tr"), th = el("thead"), tb = el("tbody"); for (const x of P.columns) { const c = el("th", x); c.scope = "col"; hd.append(c); } th.append(hd);
-    for (const r of P.rows) { const tr = el("tr"); tr.append(...r.map((c) => el("td", String(c)))); tb.append(tr); } t.append(th, tb); w.append(t); $("params").replaceChildren(el("h3", P.title), w, el("p", P.note, "nd"));
+    for (const r of P.rows) { const tr = el("tr"); tr.append(...r.map((c) => el("td", String(c), c === "ND" ? "nd" : ""))); tb.append(tr); } t.append(th, tb); w.append(t); return [w, el("p", P.note, "nd")];
   }
+  // le premier tableau est ouvert, les autres à un clic
+  function params() { const was = new Set([...$("params").querySelectorAll("details[open]")].map((d) => d.dataset.k)), first = !$("params").children.length; $("params").replaceChildren(...(B?.tables ?? []).map((P, i) => { const d = el("details"), s = el("summary"); s.append(el("b", P.title)); d.dataset.k = P.title; d.open = first ? i === 0 : was.has(P.title); d.append(s, ...table(P)); return d; })); }
   function render() {
     const now = Date.now(); board(now); params(); if (!S) return;
     const f = freshness(S, now), agent = S.hypotheses.find((h) => h.role === "agent"), a = stance(agent), c = S.collector, me = liveRows(S)[S.hypotheses.indexOf(agent)], st = S.sources.map((x) => sourceState(x, now)), got = st.filter((x) => x === "reçu").length;

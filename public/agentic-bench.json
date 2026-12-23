@@ -2,6 +2,100 @@
  "schema": 1,
  "groups": [
   {
+   "kind": "rejeu",
+   "label": "Rejeu, poids égaux",
+   "period": "10/24 à 06/26, moins hors crypto",
+   "n": 14812,
+   "days": 187.17,
+   "benchmark": "taux",
+   "rows": [
+    {
+     "name": "Bitcoin",
+     "net": -6.72,
+     "excess": -13.76,
+     "passive": -2.93,
+     "factors": [
+      "prix"
+     ],
+     "changed": 24.01,
+     "decisions": 3611,
+     "days": 601.83
+    },
+    {
+     "name": "Ether",
+     "net": -47.06,
+     "excess": -54.1,
+     "passive": -31.23,
+     "factors": [
+      "financement"
+     ],
+     "changed": 25.51,
+     "decisions": 3611,
+     "days": 601.83
+    },
+    {
+     "name": "Or",
+     "net": -13.98,
+     "excess": -16.63,
+     "passive": -4.93,
+     "factors": [
+      "volatilité"
+     ],
+     "changed": 26.69,
+     "decisions": 1510,
+     "days": 251.67
+    },
+    {
+     "name": "Pétrole WTI",
+     "net": -27.08,
+     "excess": -29.62,
+     "passive": -59.35,
+     "factors": [
+      "financement"
+     ],
+     "changed": 24.88,
+     "decisions": 1443,
+     "days": 240.5
+    },
+    {
+     "name": "S&P 500",
+     "net": -13.59,
+     "excess": -15.6,
+     "passive": -18.2,
+     "factors": [
+      "prix"
+     ],
+     "changed": 22.71,
+     "decisions": 1123,
+     "days": 187.17
+    },
+    {
+     "name": "Nasdaq 100",
+     "net": -14.98,
+     "excess": -18.16,
+     "passive": -21.2,
+     "factors": [
+      "volatilité"
+     ],
+     "changed": 26.36,
+     "decisions": 1825,
+     "days": 304.17
+    },
+    {
+     "name": "Nvidia",
+     "net": -9.91,
+     "excess": -12.85,
+     "passive": -19.38,
+     "factors": [
+      "volatilité"
+     ],
+     "changed": 26.29,
+     "decisions": 1689,
+     "days": 281.5
+    }
+   ]
+  },
+  {
    "kind": "fictif",
    "label": "Données fictives",
    "period": "36 jours simulés",
@@ -59,46 +153,366 @@
    ]
   }
  ],
- "params": {
-  "title": "Effet d'une source retirée, données fictives",
-  "columns": [
-   "Source retirée",
-   "Décisions changées",
-   "Net %",
-   "Effet sur le net"
-  ],
-  "rows": [
-   [
-    "sentiment",
-    "2 sur 8",
-    "-0,51",
-    "0,96"
+ "tables": [
+  {
+   "title": "Rejeu : gain dû à chaque source",
+   "columns": [
+    "Actif",
+    "Prix",
+    "Volatilité",
+    "Macro",
+    "Financement"
    ],
-   [
-    "algos",
-    "0 sur 8",
-    "-1,47",
-    "0,00"
+   "rows": [
+    [
+     "Bitcoin",
+     "-1,09",
+     "+3,29",
+     "+4,63",
+     "+3,59"
+    ],
+    [
+     "Ether",
+     "-5,90",
+     "+0,01",
+     "+3,61",
+     "-4,52"
+    ],
+    [
+     "Or",
+     "+0,46",
+     "-0,81",
+     "+5,89",
+     "+1,17"
+    ],
+    [
+     "Pétrole WTI",
+     "-7,84",
+     "-7,48",
+     "-1,77",
+     "-4,52"
+    ],
+    [
+     "S&P 500",
+     "-1,86",
+     "+1,01",
+     "+0,94",
+     "-0,17"
+    ],
+    [
+     "Nasdaq 100",
+     "-3,75",
+     "-1,15",
+     "+3,23",
+     "-0,83"
+    ],
+    [
+     "Nvidia",
+     "-2,73",
+     "-1,51",
+     "+6,63",
+     "+3,43"
+    ]
    ],
-   [
-    "macro",
-    "0 sur 8",
-    "-1,47",
-    "0,00"
+   "note": "Points de base par jour, avec la source moins sans elle, après coûts. Aucune mesure ne passe la correction pour 28 mesures : la plus basse vaut 0,76, il faudrait moins de 0,05. Actualités, réseaux et algos maison : ND, aucune archive datée à la première réception."
+  },
+  {
+   "title": "Rejeu : intervalle à 95 % de ce gain",
+   "columns": [
+    "Actif",
+    "Prix",
+    "Volatilité",
+    "Macro",
+    "Financement"
    ],
-   [
-    "prix",
-    "0 sur 8",
-    "-1,47",
-    "0,00"
+   "rows": [
+    [
+     "Bitcoin",
+     "-6,7 à +3,0",
+     "-0,8 à +7,5",
+     "+1,3 à +9,2",
+     "-1,2 à +8,1"
+    ],
+    [
+     "Ether",
+     "-15,6 à +2,7",
+     "-6,3 à +5,4",
+     "-2,0 à +9,8",
+     "-10,8 à +1,7"
+    ],
+    [
+     "Or",
+     "-4,3 à +4,2",
+     "-6,7 à +5,6",
+     "+1,3 à +10,2",
+     "-3,5 à +5,1"
+    ],
+    [
+     "Pétrole WTI",
+     "-18,8 à +9,7",
+     "-18,7 à +4,6",
+     "-13,5 à +7,5",
+     "-15,2 à +5,0"
+    ],
+    [
+     "S&P 500",
+     "-4,0 à +0,8",
+     "-1,5 à +3,0",
+     "-1,2 à +3,1",
+     "-3,0 à +1,9"
+    ],
+    [
+     "Nasdaq 100",
+     "-7,0 à -1,3",
+     "-4,4 à +2,2",
+     "+0,1 à +6,3",
+     "-4,1 à +2,3"
+    ],
+    [
+     "Nvidia",
+     "-9,0 à +1,7",
+     "-6,9 à +3,8",
+     "+2,0 à +10,7",
+     "-1,0 à +6,6"
+    ]
    ],
-   [
-    "wallets",
-    "0 sur 8",
-    "-1,47",
-    "0,00"
-   ]
-  ],
-  "note": "Mélange fixe sur 8 décisions fictives, frais 7 pb par côté. Montre le calcul, ne dit rien du marché."
- }
+   "note": "Points de base par jour, blocs de 7 jours tirés au sort. Avant correction."
+  },
+  {
+   "title": "Rejeu : décisions changées par chaque source",
+   "columns": [
+    "Actif",
+    "Prix",
+    "Volatilité",
+    "Macro",
+    "Financement",
+    "Décisions"
+   ],
+   "rows": [
+    [
+     "Bitcoin",
+     "24 %",
+     "24 %",
+     "16 %",
+     "19 %",
+     "3611"
+    ],
+    [
+     "Ether",
+     "25 %",
+     "25 %",
+     "17 %",
+     "26 %",
+     "3611"
+    ],
+    [
+     "Or",
+     "23 %",
+     "27 %",
+     "23 %",
+     "18 %",
+     "1510"
+    ],
+    [
+     "Pétrole WTI",
+     "23 %",
+     "25 %",
+     "22 %",
+     "25 %",
+     "1443"
+    ],
+    [
+     "S&P 500",
+     "23 %",
+     "21 %",
+     "15 %",
+     "20 %",
+     "1123"
+    ],
+    [
+     "Nasdaq 100",
+     "25 %",
+     "26 %",
+     "17 %",
+     "16 %",
+     "1825"
+    ],
+    [
+     "Nvidia",
+     "25 %",
+     "26 %",
+     "23 %",
+     "17 %",
+     "1689"
+    ]
+   ],
+   "note": "Part des décisions dont le sens change quand la source est retirée. Changer une décision ne veut pas dire l'améliorer."
+  },
+  {
+   "title": "Rejeu : meilleurs poids, relus plus tard",
+   "columns": [
+    "Actif",
+    "Choix %",
+    "Relecture %",
+    "Coûts doublés %",
+    "Achat simple %",
+    "Hasard"
+   ],
+   "rows": [
+    [
+     "Bitcoin",
+     "+17,08",
+     "+27,84",
+     "+22,88",
+     "-3,79",
+     "0,18"
+    ],
+    [
+     "Ether",
+     "+0,82",
+     "+3,59",
+     "-0,79",
+     "-15,83",
+     "0,90"
+    ],
+    [
+     "Or",
+     "+2,84",
+     "+0,25",
+     "-2,60",
+     "-9,05",
+     "0,76"
+    ],
+    [
+     "Pétrole WTI",
+     "+5,15",
+     "-8,77",
+     "-11,25",
+     "+32,27",
+     "0,99"
+    ],
+    [
+     "S&P 500",
+     "-0,30",
+     "-1,13",
+     "-2,08",
+     "+4,61",
+     "1,00"
+    ],
+    [
+     "Nasdaq 100",
+     "+9,22",
+     "-0,43",
+     "-2,39",
+     "+6,22",
+     "0,66"
+    ],
+    [
+     "Nvidia",
+     "+9,40",
+     "-8,14",
+     "-11,49",
+     "+9,47",
+     "0,72"
+    ]
+   ],
+   "note": "Meilleure de 175 combinaisons de poids sur la première moitié, relue sur le quart suivant. Hasard : chance qu'une règle sans avantage fasse aussi bien. Le dernier quart n'a pas été ouvert : rien ne le mérite. Variantes d'une même règle, pas des essais d'agent. Achat simple : moitié du capital, sur les deux périodes."
+  },
+  {
+   "title": "Influence sur un modèle, heures et actif masqués",
+   "columns": [
+    "Question",
+    "Décisions changées",
+    "Score déplacé",
+    "Abstentions"
+   ],
+   "rows": [
+    [
+     "Même question, deux fois",
+     "0 % de 24",
+     "0,01",
+     "100 %"
+    ],
+    [
+     "Sans prix",
+     "0 % de 24",
+     "0,04",
+     "100 %"
+    ],
+    [
+     "Sans volatilité",
+     "0 % de 24",
+     "0,02",
+     "100 %"
+    ],
+    [
+     "Sans macro",
+     "0 % de 24",
+     "0,04",
+     "100 %"
+    ],
+    [
+     "Sans financement",
+     "0 % de 24",
+     "0,03",
+     "100 %"
+    ],
+    [
+     "Noms des sources cachés",
+     "0 % de 24",
+     "0,04",
+     "100 %"
+    ],
+    [
+     "Prix d'une autre heure",
+     "0 % de 24",
+     "0,03",
+     "100 %"
+    ]
+   ],
+   "note": "192 réponses de claude-sonnet-5-6. La première ligne donne le bruit du modèle : seul ce qui le dépasse est une influence. Rien ici ne mesure un gain."
+  },
+  {
+   "title": "Effet d'une source retirée, données fictives",
+   "columns": [
+    "Source retirée",
+    "Décisions changées",
+    "Net %",
+    "Effet sur le net"
+   ],
+   "rows": [
+    [
+     "sentiment",
+     "2 sur 8",
+     "-0,51",
+     "0,96"
+    ],
+    [
+     "algos",
+     "0 sur 8",
+     "-1,47",
+     "0,00"
+    ],
+    [
+     "macro",
+     "0 sur 8",
+     "-1,47",
+     "0,00"
+    ],
+    [
+     "prix",
+     "0 sur 8",
+     "-1,47",
+     "0,00"
+    ],
+    [
+     "wallets",
+     "0 sur 8",
+     "-1,47",
+     "0,00"
+    ]
+   ],
+   "note": "Mélange fixe sur 8 décisions fictives, frais 7 pb par côté. Montre le calcul, ne dit rien du marché."
+  }
+ ]
 }

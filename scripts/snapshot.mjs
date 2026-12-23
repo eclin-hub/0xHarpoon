@@ -58,7 +58,7 @@ if (process.argv.includes("--site")) {
   // carnet des stratégies : page autonome ouverte depuis X Alpha (nouvel onglet), avec la feuille de style du site
   for (const f of ["studio.html", "studio-core.js", "studio.js"]) await writeFile(path.join(site, f), await pub(f));
   await writeFile(path.join(site, "ledger.html"), await pub("ledger.html"));
-  for (const f of ["agentic-trading.html", "agentic-live.css", "agentic-live.js", "agentic-status.json", "agentic-bench.json", "agentic-essais.html", "agentic-trading.css", "agentic-trading.js", "agentic-engine.js", "agentic-demo.json", "agentic-claude-demo.json", "agentic-fusion.js", "agentic-fusion-demo.json"]) await writeFile(path.join(site, f), await pub(f));
+  for (const f of ["agentic-trading.html", "agentic-live.css", "agentic-live.js", "agentic-status.json", "agentic-bench.json", "agentic-ablation.json", "agentic-essais.html", "agentic-trading.css", "agentic-trading.js", "agentic-engine.js", "agentic-demo.json", "agentic-claude-demo.json", "agentic-fusion.js", "agentic-fusion-demo.json"]) await writeFile(path.join(site, f), await pub(f));
   for (const f of ["prop-lab.html", "prop-lab.css", "prop-lab-view.js", "prop-lab-results.json"]) {
     await writeFile(path.join(site, f), await pub(f));
   }

@@ -3,7 +3,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync, existsSync } from "node:fs";
 import { valid, validBench, stance, say, freshness, sourceState, ago, riskFree, verdict, liveRows, benchRows, LIVE } from "../public/agentic-live.js";
-import { buildBench } from "../scripts/agentic_bench.mjs";
+import { buildBench, replayParts } from "../scripts/agentic_bench.mjs";
 const rd = (p) => readFileSync(new URL("../" + p, import.meta.url), "utf8"), S = JSON.parse(rd("public/agentic-status.json")), MIN = 60e3;
 test("résumé joint valide, sans adresse, ni titre de dépêche, ni ligne de journal ; aucun gain avant un jour complet", () => {
   assert.ok(valid(S)); assert.doesNotMatch(rd("public/agentic-status.json"), /0x[0-9a-f]{40}|"bids"|"candles"|"prev"|@/i);
@@ -40,4 +40,10 @@ test("rejeux publiés : recalculés depuis le moteur, fictif toujours étiqueté
 test("terminal mobile : menu de pages, raccourcis de section et onglets accessibles", () => {
   const core = rd("public/core.js"), html = rd("public/agentic-trading.html"); assert.match(core, /id: ?"pageMenu"|pageMenu/); assert.match(core, /Tout afficher/);
   for (const t of ["decisions", "sources", "comparatif"]) { assert.match(html, new RegExp(`role="tab" id="t-${t}" aria-controls="p-${t}"`)); assert.match(html, new RegExp(`role="tabpanel" id="p-${t}" aria-labelledby="t-${t}"`)); }
+});
+test("rejeu d'ablation : réserve séparée, réseaux et actualités ND, fictif renvoyé dans l'onglet, aucune couleur sans échantillon", () => {
+  const A = JSON.parse(rd("public/agentic-ablation.json")), R = replayParts(A), g = R.groups[0]; assert.equal(g.kind, "rejeu"); assert.equal(g.rows.length, Object.keys(A.history.assets).length); assert.deepEqual(replayParts(null), { groups: [], tables: [] });
+  for (const r of g.rows) { const a = Object.values(A.history.assets).find((x) => x.base.net === r.net); assert.ok(Math.abs(r.excess - (a.base.net - a.base.riskFree)) < 1e-9); }
+  const t = R.tables.map((x) => x.note).join(" "); assert.match(t, /ND, aucune archive/); assert.match(t, /pas des essais d'agent/); assert.doesNotMatch(JSON.stringify(A), /"candles"|"funding":\[|cache\//); assert.equal(benchRows({ kind: "rejeu", days: 10, rows: [{ excess: 5, decisions: 99 }] })[0].word, "ND"); assert.equal(benchRows({ kind: "rejeu", days: 10, rows: [{ excess: -5, decisions: 99, days: 600 }] })[0].word, "Derrière");
+  assert.match(rd("public/agentic-trading.html"), /id="fictive" hidden/);
 });

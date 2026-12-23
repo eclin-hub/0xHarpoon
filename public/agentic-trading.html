@@ -14,14 +14,14 @@
     <p id="state" class="state" role="status"></p>
   </section>
   <section class="cmp" aria-labelledby="h-cmp"><h2 id="h-cmp" class="vh">Toutes les variantes</h2>
-    <table id="board"><thead><tr><th scope="col">Variante</th><th scope="col">Net %</th><th scope="col">Écart taux</th><th scope="col">Écart passif</th><th scope="col">Facteurs</th><th scope="col">État</th></tr></thead></table>
+    <table id="board" class="board"><thead><tr><th scope="col">Variante</th><th scope="col">Net %</th><th scope="col">Écart taux</th><th scope="col">Écart passif</th><th scope="col">Facteurs</th><th scope="col">État</th></tr></thead></table>
   </section>
   <div class="tabs" role="tablist" aria-label="Détails">
     <button role="tab" id="t-decisions" aria-controls="p-decisions">Décisions</button><button role="tab" id="t-sources" aria-controls="p-sources">Sources</button><button role="tab" id="t-comparatif" aria-controls="p-comparatif">Comparatif</button>
   </div>
   <section role="tabpanel" id="p-decisions" aria-labelledby="t-decisions" tabindex="0"><div class="who" role="group" aria-label="Variante affichée" id="who"></div><ol id="decisions" class="decisions"></ol><details><summary>Règle et comptage</summary><p id="rule"></p></details></section>
   <section role="tabpanel" id="p-sources" aria-labelledby="t-sources" tabindex="0" hidden><div id="sentiment" class="kpis"></div><div id="sources"></div><details><summary>Santé de la collecte</summary><div id="collector" class="kpis"></div><p id="colNote"></p></details></section>
-  <section role="tabpanel" id="p-comparatif" aria-labelledby="t-comparatif" tabindex="0" hidden><div id="params"></div><div id="compare"></div><p id="house"></p><details><summary>Comment lire le tableau</summary><p>Net : gain ou perte après frais, écart de prix et financement. Écart taux : net moins le bon du Trésor américain à 3 mois sur les mêmes jours calendaires ; sur données fictives, net moins des liquidités à 0 %. Écart passif : net moins un achat simple. Une couleur donne le signe, pas une preuve. ND : trop peu de données ou référence manquante.</p></details><a class="button" href="agentic-essais.html">Essais sur données fictives</a></section>
+  <section role="tabpanel" id="p-comparatif" aria-labelledby="t-comparatif" tabindex="0" hidden><div id="params"></div><details id="fictive" hidden><summary><b>Résultats sur données fictives</b></summary><table class="board"><thead><tr><th scope="col">Variante</th><th scope="col">Net %</th><th scope="col">Écart taux</th><th scope="col">Écart passif</th><th scope="col">Facteurs</th><th scope="col">État</th></tr></thead></table></details><div id="compare"></div><p id="house"></p><details><summary>Comment lire le tableau</summary><p>Net : gain ou perte après frais, écart de prix et financement. Écart taux : net moins le bon du Trésor américain à 3 mois sur les mêmes jours calendaires ; sur données fictives, net moins des liquidités à 0 %. Écart passif : net moins un achat simple. Une couleur donne le signe, pas une preuve. ND : trop peu de données ou référence manquante.</p></details><a class="button" href="agentic-essais.html">Essais sur données fictives</a></section>
 </main>
 <footer>Capital fictif, aucun ordre réel. Aucun avantage n'est démontré.</footer>
 <script type="module" src="agentic-live.js"></script>
