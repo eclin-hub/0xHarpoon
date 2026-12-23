@@ -116,3 +116,13 @@ test("outcomeView : même résultat qu'avant hors « hit (LOW) »", () => {
   assert.equal(outcomeView("Will Bitcoin dip to $44,000?", "No"), 1); assert.equal(outcomeView("Will Bitcoin reach $60,000?", "Yes"), 1);
   assert.equal(outcomeView("Will Bitcoin be between $50,000 and $55,000?", "Yes"), null);
 });
+
+test("plage de dates : la fin est le dernier jour", () => {
+  const end = (q, now = NOW) => new Date(dateFromTitle(q, now)).toISOString();
+  assert.equal(end("Will Bitcoin dip to $44,000 December 21-27?"), "2026-12-27T23:59:00.000Z");
+  assert.equal(end("Will Bitcoin dip to $44,000 December 21–27, 2026?"), "2026-12-27T23:59:00.000Z");
+  assert.equal(end("Will Bitcoin reach $50,000 November 30-December 6?"), "2026-12-06T23:59:00.000Z");
+  assert.equal(end("Will Bitcoin reach $50,000 December 28-January 3?", Date.UTC(2027, 0, 1)), "2027-01-03T23:59:00.000Z");
+  assert.equal(end("Will Bitcoin dip to $78,000 November 2-8?"), "2026-11-08T23:59:00.000Z");
+  assert.equal(end("Will Bitcoin be above $46,000 on December 24?"), "2026-12-24T23:59:00.000Z");
+});
