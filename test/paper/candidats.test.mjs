@@ -79,7 +79,7 @@ test("finalizeHl : trade encombré = funding extrême + mur de liquidations", ()
 
 const pmPos = (cid, outcome, price, avg, value, extra = {}) => ({ cid, outcome, price, avg, value, token: "tok-" + cid, title: "Will Bitcoin reach $150k?", category: "crypto", end: new Date(NOW + 30 * DAY).toISOString(), ...extra });
 const pmSnap = (p1, p2) => ({
-  hl: [],
+  at: NOW, hl: [],
   pm: [
     { addr: "w1", positions: [p1, pmPos("c9", "Yes", 0.5, 0.5, 90_000, { title: "Lakers vs Celtics", category: "sports" })] },
     { addr: "w2", positions: [p2] },
@@ -148,15 +148,15 @@ test("findPairs : baleines longues BTC, neutres ou courtes ETH corrélé → lon
 });
 
 test("décalage Polymarket → Hyperliquid : cote +15 pts en 90 min, BTC immobile → long BTC prioritaire", () => {
-  const snapAt = (price) => ({ pm: [{ addr: "w", positions: [{ cid: "m1", outcome: "Yes", price, topic: "BTC", view: 1, title: "Bitcoin above 150k?" }] }] });
-  let h = updateHistory(emptyHistory(), snapAt(0.40), { BTC: { mark: 100 } }, NOW - 90 * 60e3);
+  const snapAt = (price, at = NOW) => ({ pm: [{ addr: "w", at, positions: [{ cid: "m1", outcome: "Yes", price, topic: "BTC", view: 1, title: "Bitcoin above 150k?" }] }] });
+  let h = updateHistory(emptyHistory(), snapAt(0.40, NOW - 90 * 60e3), { BTC: { mark: 100 } }, NOW - 90 * 60e3);
   h = updateHistory(h, snapAt(0.55), { BTC: { mark: 100.2 } }, NOW);
   assert.equal(h.pm["m1|Yes"].pts.length, 2); assert.equal(h.hl.BTC.length, 2);
   assert.equal(movedMarkets(h, NOW).length, 1);
   const r = detectLeadLag(h, { BTC: { atrPct: 0.04 } }, NOW);
   assert.equal(r.candidates[0].side, "long"); assert.equal(r.candidates[0].score, 3); close(r.candidates[0].metrics.pm_move, 0.15);
   // l'actif a déjà suivi (+2 %) : pas de signal
-  const h2 = updateHistory(updateHistory(emptyHistory(), snapAt(0.40), { BTC: { mark: 100 } }, NOW - 90 * 60e3), snapAt(0.55), { BTC: { mark: 102 } }, NOW);
+  const h2 = updateHistory(updateHistory(emptyHistory(), snapAt(0.40, NOW - 90 * 60e3), { BTC: { mark: 100 } }, NOW - 90 * 60e3), snapAt(0.55), { BTC: { mark: 102 } }, NOW);
   assert.match(detectLeadLag(h2, { BTC: { atrPct: 0.04 } }, NOW).rejected[0].reason, /déjà réactif/);
   // historique purgé au-delà de 48 h
   assert.equal(Object.keys(updateHistory(h, { pm: [] }, {}, NOW + 49 * H).pm).length, 0);

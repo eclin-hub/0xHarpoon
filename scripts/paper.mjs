@@ -24,7 +24,7 @@ import { loadSnapshot, enrich, fetchPriorSources } from "../lib/paper/loader.mjs
 import { tick } from "../lib/paper/simulator.mjs";
 import { emptyScores, updateScores, setPriors, priorsFromHl, priorsFromPm, keyOf } from "../lib/paper/scorer.mjs";
 import { gatherHl, gatherPm, finalizeHl, finalizePm, selectCandidates } from "../lib/paper/candidates.mjs";
-import { coinSentiment, partnersOf, findPairs, updateHistory, movedMarkets, detectLeadLag } from "../lib/paper/cross.mjs";
+import { coinSentiment, partnersOf, findPairs, updateHistory, snapshotQuotes, movedMarkets, detectLeadLag } from "../lib/paper/cross.mjs";
 import { CONFIG } from "../lib/paper/config.mjs";
 import { LLMRouter, metaWeights, mixDecisions, META, DEFAULT_PROVIDERS, discoverOpenRouter, withDiscovered } from "../lib/paper/router.mjs";
 import { evaluateMacroRegime, emptyRegimeCache, regimeContext, withRegime, STRESS, REGIME_CFG } from "../lib/paper/regime_agent.mjs";
@@ -52,7 +52,9 @@ import { refreshPmCatalog } from "../lib/paper/pm_catalog.mjs";
 import { emptyShadow as emptyShadowOpt, seedPilot, spawnNext, refreshQueue, stepShadow } from "../lib/paper/shadow_opt.mjs";
 import { availableParallelism } from "node:os";
 import { marksFor, runFastTick } from "../lib/paper/fast_tick.mjs";
-import { initD2Challengers, stepD2Challengers, d2ChallengerAssets, d2ChallengersView } from "../lib/paper/d2_challengers.mjs";
+import { journalEntries, cohortScores } from "../lib/paper/cohort_ledger.mjs";
+import { staleHeld, cidOfKey } from "../lib/paper/quotes.mjs";
+import { VERSION as D2_COHORT_V, initD2Challengers, stepD2Challengers, d2ChallengerAssets, d2ChallengersView } from "../lib/paper/d2_challengers.mjs";
 import { withMarketContext } from "../lib/paper/market_context.mjs";
 import { crossVenueScan, crossVenueCandidates, thresholdMarkets, levyBookFlows, microPanel } from "../lib/paper/cross_venue.mjs";
 import { spectralRegime, spectralContext, spectralVeto, withSpectral } from "../lib/paper/spectral_regime.mjs";
@@ -119,7 +121,7 @@ const t = tick(portfolio, extra, now);
 
 // positions fantômes des modèles : sorties (stop, horizon, résolution) avant les nouveaux votes
 const pmPrices = {};
-for (const w of snap.pm) for (const q of w.positions) if (q.cid && q.price > 0) pmPrices[`${q.cid}|${q.outcome}`] = q.price;
+for (const [k, q] of snapshotQuotes(snap, now)) if (q.price > 0 && q.price < 1) pmPrices[k] = q.price;   // portefeuilles à jour seulement
 const sh = updateShadows(shadow, { markets: extra.markets, resolutions: extra.resolutions, pmPrices }, now);
 shadow = sh.book;
 
@@ -205,9 +207,12 @@ leagues = migrateUniverses(leagues, now);
 // marchés Polymarket résolus ou figés dans un univers explicite : remplacés par des marchés vivants du même thème
 try { leagues = rollPmUniverses(leagues, catalog, asHistory(pmHist, history), now); } catch (e) { problems.push(`ligues : univers Polymarket : ${e.message || e}`); }
 const leagueExtra = leagueAssets(leagues, catalog);
+// cohorte séparée : issues tenues sans cote exécutable récente → cote du moment et résolution explicite relues au CLOB
+const cohortPrior = await store.readJson(FILES.d2Arena).catch((e) => { problems.push(`match D2 séparé : ${e.message || e}`); return undefined; });
+const cohortHeld = staleHeld((cohortPrior?.accounts || []).map((a) => a.book), pmHist, now);
 // amorçage des cotes des ligues sous 48 points par l'historique public du CLOB (prices-history, 1 h)
 if (!noNet) try {
-  const bf = await backfillPmHistory(pmHist, (tok) => fetchPriceHistory(tok), { keys: leagueExtra.filter(isPmKey), now });
+  const bf = await backfillPmHistory(pmHist, (tok) => fetchPriceHistory(tok), { keys: leagueExtra.filter(isPmKey), held: cohortHeld, now });
   pmHist = bf.ph;
   if (bf.filled.length) catalog = buildCatalog({ markets: extra.markets, history: asHistory(pmHist, history), now });
   problems.push(...bf.errors.map((e) => `ligues : historique Polymarket ${e}`));
@@ -278,12 +283,14 @@ try {
 // Match paper : aucune mutation des carnets officiels, du catalogue ou de leur champ de prix.
 let d2Arena = null, d2ArenaPublic = null;
 if (!noNet && process.env.D2_CHALLENGERS_ENABLED !== "false") try {
-  const prior = await store.readJson(FILES.d2Arena);
-  const own = prior?.status === "observing" ? prior : initD2Challengers(leagues, { now });
+  if (cohortPrior === undefined) throw new Error("état illisible, rien n'est avancé ni réécrit");
+  const own = cohortPrior?.status === "observing" && cohortPrior.version === D2_COHORT_V ? cohortPrior : initD2Challengers(leagues, { now });
+  const resolutions = {};
+  for (const cid of [...new Set(cohortHeld.map(cidOfKey))].slice(0, 12)) try { resolutions[cid] = await fetchResolution(cid); } catch (e) { problems.push(`match D2 séparé : résolution ${cid.slice(0, 10)}… : ${e.message || e}`); }
   const series = live?.series || {};
   const mk = [...new Set([...Object.keys(series), ...d2ChallengerAssets(own, catalog)])], hist = asHistory(pmHist, history);
-  const marks = marksFor(mk, extra.markets, hist, { now }), values = marksFor(mk, extra.markets, hist, { now, maxAgeH: Infinity });
-  const next = stepD2Challengers(own, live, { now, regime, catalog, marks, values,
+  const marks = marksFor(mk, extra.markets, hist, { now }), values = marksFor(mk, extra.markets, hist, { now, value: true });
+  const next = stepD2Challengers(own, live, { now, regime, catalog, marks, values, resolutions,
     traps: Object.fromEntries(Object.entries(eco).map(([c, x]) => [keyOfCoin(c), x.trap_score])) });
   d2ArenaPublic = d2ChallengersView(next);
   d2Arena = next;
@@ -533,7 +540,9 @@ if (!dry) {
   await store.writeJson(FILES.leagues, leagues);
   if (shadowOpt) await store.writeJson(FILES.shadowOpt, shadowOpt);
   if (d2Arena) try {
+    await store.appendJsonl(FILES.cohortJournal, journalEntries(cohortPrior, d2Arena, now));   // avant l'état : une coupure répète une ligne, n'en perd pas
     await store.writeJson(FILES.d2Arena, d2Arena);
+    const cs = cohortScores(d2Arena, { now }); if (cs) await store.writeJson(FILES.cohortScores, cs);
     await store.writeJson(FILES.d2ArenaPublic, d2ArenaPublic);
   } catch (e) { console.warn("Match D2 : sauvegarde incomplète", e.message || e); }
   await store.writeJson(FILES.leagueMarket, live);

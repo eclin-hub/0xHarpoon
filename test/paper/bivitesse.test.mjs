@@ -26,15 +26,15 @@ test("pm_history : cote horaire gardée 14 jours, fusion de market_history, amor
   const hist = { pm: { [KEY]: { cid: CID, outcome: "Yes", title: "Fed cut?", token: "123", coin: "BTC", view: 1, pts: odds(10) } } };
   let ph = updatePmHistory(null, hist, { now: NOW });
   assert.equal(ph.pm[KEY].pts.length, 10); assert.equal(ph.pm[KEY].token, "123");
-  ph = updatePmHistory(ph, { pm: { [KEY]: { ...hist.pm[KEY], pts: [[NOW + 10 * 60e3, 0.43], [NOW + 20 * 60e3, 0.44]] } } }, { now: NOW });
+  ph = updatePmHistory(ph, { pm: { [KEY]: { ...hist.pm[KEY], pts: [[NOW + 10 * 60e3, 0.43], [NOW + 20 * 60e3, 0.44]] } } }, { now: NOW + 20 * 60e3 });
   assert.equal(ph.pm[KEY].pts.length, 11); assert.equal(ph.pm[KEY].pts.at(-1)[1], 0.44);   // une cote par heure : la dernière lue
   const calls = [];
-  const bf = await backfillPmHistory(ph, async (tok) => { calls.push(tok); return odds(160).map(([t, p]) => [t - 2 * H, p]); }, { keys: [PMK], now: NOW });
+  const bf = await backfillPmHistory(ph, async (tok) => { calls.push(tok); return odds(160).map(([t, p]) => [t - 2 * H, p]); }, { keys: [PMK], now: NOW + 20 * 60e3 });
   assert.deepEqual(calls, ["123"]); assert.deepEqual(bf.filled, [KEY]); assert.ok(bf.ph.pm[KEY].pts.length >= 48, `${bf.ph.pm[KEY].pts.length} points`);
   assert.equal((await backfillPmHistory(bf.ph, async () => { throw new Error("pas d'appel"); }, { keys: [PMK], now: NOW })).filled.length, 0);   // déjà ≥ 48
   const old = updatePmHistory({ ...emptyPmHistory(), pm: { [KEY]: { ...hist.pm[KEY], pts: [[NOW - 15 * 24 * H, 0.3]] } } }, null, { now: NOW });
   assert.equal(old.pm[KEY], undefined);                                                   // > 14 jours : effacé
-  assert.deepEqual(normalizePriceHistory({ history: [{ t: 1764417600, p: 0.42 }, { t: 1764421200, p: 0 }] }), [[1764417600000, 0.42]]);
+  assert.deepEqual(normalizePriceHistory({ history: [{ t: 1764417600, p: 0.42 }, { t: 1764421200, p: 0 }] }), [[1764417600000, 0.42], [1764421200000, 0]]);   // zéro gardé : frontière
 });
 
 test("série Polymarket des ligues : reconstruite depuis l'historique (kind pm), indicateurs en points de probabilité → ProxiMarket trade", () => {

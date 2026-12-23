@@ -98,7 +98,7 @@ test("sens mémorisé : un ancien historique inversé est relu, même sans nouve
   const title = "Will NVIDIA (NVDA) hit (LOW) $128 in December?", H = 3600e3;
   const old = (outcome, view, p) => ({ coin: "xyz:NVDA", view, title, cid: "0xa", outcome, pts: [[NOW - 2 * H, p]] });
   const h0 = { pm: { "0xa|No": old("No", -1, 0.5), "0xa|Yes": old("Yes", 1, 0.5) }, hl: { "xyz:NVDA": [[NOW - 2 * H, 136]] } };
-  const snap = { pm: [{ positions: [{ topic: "NVDA", view: outcomeView(title, "No"), cid: "0xa", outcome: "No", title, price: 0.62 }] }] };
+  const snap = { at: NOW, pm: [{ positions: [{ topic: "NVDA", view: outcomeView(title, "No"), cid: "0xa", outcome: "No", title, price: 0.62 }] }] };
   const h = updateHistory(h0, snap, { "xyz:NVDA": { mark: 136 } }, NOW);
   assert.equal(h.pm["0xa|No"].view, 1); assert.equal(h.pm["0xa|Yes"].view, -1);       // le Oui n'est plus détenu : relu aussi
   assert.equal(h0.pm["0xa|No"].view, -1);                                              // l'historique reçu n'est pas modifié
