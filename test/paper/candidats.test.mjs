@@ -85,7 +85,7 @@ const pmSnap = (p1, p2) => ({
     { addr: "w2", positions: [p2] },
   ],
   events: [
-    { t: NOW - H, src: "pm", kind: "open", addr: "w1", cid: p1.cid, outcome: "Yes" },
+    { t: NOW - H, src: "pm", kind: "open", proof: "releve_complet", addr: "w1", cid: p1.cid, outcome: "Yes" },
     { t: NOW - 2 * H, src: "pm", kind: "add", addr: "w2", cid: p2.cid, outcome: "Yes" },
   ],
 });

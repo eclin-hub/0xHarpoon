@@ -36,7 +36,7 @@ import { wakeReasons, decide, underlyingMoves } from "../lib/paper/decision.mjs"
 import { executeDecisions } from "../lib/paper/execute.mjs";
 import { markToMarket } from "../lib/paper/simulator.mjs";
 import { fetchL2Book, fetchOhlc } from "../lib/hl.mjs";
-import { fetchBook, fetchGammaMarket, fetchResolution } from "../lib/pm.mjs";
+import { fetchBook, fetchGammaMarket, fetchResolution, fetchResolutionProof } from "../lib/pm.mjs";
 import { pmInfoFromSnapshot, resolvePmInfo, annotatePm, withSignalOdds, pmTokensFromSnapshot, resolvePmTokens } from "../lib/paper/pminfo.mjs";
 import { exitKey } from "../lib/paper/risk.mjs";
 import { emptyShadow, addShadows, updateShadows, modelStats } from "../lib/paper/shadow.mjs";
@@ -52,9 +52,9 @@ import { refreshPmCatalog } from "../lib/paper/pm_catalog.mjs";
 import { emptyShadow as emptyShadowOpt, seedPilot, spawnNext, refreshQueue, stepShadow } from "../lib/paper/shadow_opt.mjs";
 import { availableParallelism } from "node:os";
 import { marksFor, runFastTick } from "../lib/paper/fast_tick.mjs";
-import { journalEntries, cohortScores } from "../lib/paper/cohort_ledger.mjs";
+import { saveCohort } from "../lib/paper/cohort_ledger.mjs";
 import { staleHeld, cidOfKey } from "../lib/paper/quotes.mjs";
-import { VERSION as D2_COHORT_V, initD2Challengers, stepD2Challengers, d2ChallengerAssets, d2ChallengersView } from "../lib/paper/d2_challengers.mjs";
+import { VERSION as D2_COHORT_V, MAX_LAG as D2_MAX_LAG, initD2Challengers, stepD2Challengers, d2ChallengerAssets, d2ChallengersView } from "../lib/paper/d2_challengers.mjs";
 import { withMarketContext } from "../lib/paper/market_context.mjs";
 import { crossVenueScan, crossVenueCandidates, thresholdMarkets, levyBookFlows, microPanel } from "../lib/paper/cross_venue.mjs";
 import { spectralRegime, spectralContext, spectralVeto, withSpectral } from "../lib/paper/spectral_regime.mjs";
@@ -286,10 +286,10 @@ if (!noNet && process.env.D2_CHALLENGERS_ENABLED !== "false") try {
   if (cohortPrior === undefined) throw new Error("état illisible, rien n'est avancé ni réécrit");
   const own = cohortPrior?.status === "observing" && cohortPrior.version === D2_COHORT_V ? cohortPrior : initD2Challengers(leagues, { now });
   const resolutions = {};
-  for (const cid of [...new Set(cohortHeld.map(cidOfKey))].slice(0, 12)) try { resolutions[cid] = await fetchResolution(cid); } catch (e) { problems.push(`match D2 séparé : résolution ${cid.slice(0, 10)}… : ${e.message || e}`); }
+  for (const cid of [...new Set(cohortHeld.map(cidOfKey))].slice(0, 12)) try { resolutions[cid] = await fetchResolutionProof(cid); } catch (e) { problems.push(`match D2 séparé : résolution ${cid.slice(0, 10)}… : ${e.message || e}`); }
   const series = live?.series || {};
   const mk = [...new Set([...Object.keys(series), ...d2ChallengerAssets(own, catalog)])], hist = asHistory(pmHist, history);
-  const marks = marksFor(mk, extra.markets, hist, { now }), values = marksFor(mk, extra.markets, hist, { now, value: true });
+  const marks = marksFor(mk, extra.markets, hist, { now, maxAgeH: D2_MAX_LAG / 3600e3 }), values = marksFor(mk, extra.markets, hist, { now, value: true });
   const next = stepD2Challengers(own, live, { now, regime, catalog, marks, values, resolutions,
     traps: Object.fromEntries(Object.entries(eco).map(([c, x]) => [keyOfCoin(c), x.trap_score])) });
   d2ArenaPublic = d2ChallengersView(next);
@@ -540,10 +540,7 @@ if (!dry) {
   await store.writeJson(FILES.leagues, leagues);
   if (shadowOpt) await store.writeJson(FILES.shadowOpt, shadowOpt);
   if (d2Arena) try {
-    await store.appendJsonl(FILES.cohortJournal, journalEntries(cohortPrior, d2Arena, now));   // avant l'état : une coupure répète une ligne, n'en perd pas
-    await store.writeJson(FILES.d2Arena, d2Arena);
-    const cs = cohortScores(d2Arena, { now }); if (cs) await store.writeJson(FILES.cohortScores, cs);
-    await store.writeJson(FILES.d2ArenaPublic, d2ArenaPublic);
+    await saveCohort(store, FILES, d2Arena, d2ArenaPublic, now);
   } catch (e) { console.warn("Match D2 : sauvegarde incomplète", e.message || e); }
   await store.writeJson(FILES.leagueMarket, live);
   if (ledger) await store.writeJson(FILES.ledger, ledger);

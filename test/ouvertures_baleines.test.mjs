@@ -2,6 +2,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { diffWhales, slimWhale, refreshPositions, SAVED } from "../lib/pm.mjs";
+import { recentEntries, isHistoricalOpen } from "../lib/paper/loader.mjs";
 
 const pos = (i, value = 20_000 - i) => ({ cid: "0x" + String(i).padStart(64, "0").split("").reverse().join(""), outcome: "Yes", title: "M" + i, value, cost: value, price: 0.5 });
 const whale = (n, x = {}) => ({ addr: "0xa", name: "A", at: 1, positions: Array.from({ length: n }, (_, i) => pos(i)), ...x });
@@ -42,4 +43,49 @@ test("lecture en échec : la coupure et les empreintes survivent à deux enregis
     assert.equal(again.nAll, 100); assert.equal(again.rest.length, 40);
     assert.deepEqual(opens(again, whale(100)), []);
   } finally { globalThis.fetch = real; }
+});
+
+/* ---------- top-N incomplet : fermé par défaut (contre-expertise du 23/12/2026) ---------- */
+const row = (i, value = 20_000 - i) => ({ token_id: "t" + i, condition_id: pos(i).cid, outcome: "Yes", title: "M" + i, current_value: value, total_cost_usdc: value, current_price: 0.5 });
+const reading = async (rows, pagination, prev = []) => {
+  const real = globalThis.fetch;
+  globalThis.fetch = async () => new Response(JSON.stringify({ data: rows, ...(pagination ? { pagination } : {}) }), { status: 200 });
+  try { return (await refreshPositions([{ addr: "0xa", name: "A" }], prev))[0]; } finally { globalThis.fetch = real; }
+};
+const rows = (n) => Array.from({ length: n }, (_, i) => row(i));
+
+test("montée du 101e rang dans un top 100 incomplet : entrée inconnue, aucun événement", async () => {
+  const before = await reading(rows(100), { has_more: true, next_cursor: "c" });
+  const after = await reading([...rows(99), row(700, 9000)], { has_more: true, next_cursor: "c" });
+  for (const b of [before, disk(before)]) {
+    const unknown = [], ev = diffWhales([b], [after], undefined, unknown);
+    assert.deepEqual(ev, []);
+    assert.deepEqual(unknown.map((u) => u.cid), [row(700).condition_id]);
+  }
+});
+
+test("complétude : dite par la source, jamais déduite d'une page pleine muette ni d'une page courte qui annonce une suite", async () => {
+  assert.equal((await reading(rows(100), { has_more: false })).partial, false);
+  assert.equal((await reading(rows(100))).partial, true);
+  assert.equal((await reading(rows(5))).partial, false);
+  assert.equal((await reading(rows(5), { has_more: true })).partial, true);
+  const full = await reading(rows(100), { has_more: false }), next = await reading([...rows(99), row(700, 9000)], { has_more: true, next_cursor: "c" });
+  assert.deepEqual(diffWhales([disk(full)], [next]).map((e) => [e.kind, e.proof]), [["open", "releve_complet"]]);
+});
+
+test("relevé court annonçant une suite : une absence n'est pas une fermeture", async () => {
+  const b = await reading(rows(5), { has_more: false }), a = await reading(rows(4), { has_more: true });
+  assert.deepEqual(diffWhales([b], [a]), []);
+});
+
+test("un relevé incomplet le reste après un échec de lecture et un passage par le disque", async () => {
+  const saved = disk(await reading(rows(5), { has_more: true })), real = globalThis.fetch;
+  globalThis.fetch = async () => { throw new Error("coupé"); };
+  try { assert.equal(disk((await refreshPositions([{ addr: "0xa" }], [saved]))[0]).partial, true); } finally { globalThis.fetch = real; }
+});
+
+test("ouvertures Polymarket sans preuve : historiques, jamais déclencheuses ; perps inchangés", () => {
+  const e = (src, kind, proof) => ({ src, kind, t: 10, ...(proof ? { proof } : {}) });
+  const l = [e("pm", "open"), e("pm", "open", "releve_complet"), e("pm", "add"), e("hl", "open")];
+  assert.deepEqual(recentEntries(l, 0), l.slice(1)); assert.equal(isHistoricalOpen(l[0]), true);
 });

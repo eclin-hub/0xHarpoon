@@ -151,7 +151,11 @@ const loops = {
   async pmPositions() {
     if (!state.pm.cohortList?.length) return;
     const prev = state.pm.whales, next = await pm.refreshPositions(state.pm.cohortList, prev);
-    if (prev.some((w) => w.positions.length)) addEvents("pm", pm.diffWhales(prev, next), next);
+    if (prev.some((w) => w.positions.length)) {
+      const unknown = [];
+      addEvents("pm", pm.diffWhales(prev, next, undefined, unknown), next);
+      if (unknown.length) console.log(`Polymarket : ${unknown.length} entrée(s) inconnue(s), relevé incomplet, aucun signal.`);
+    }
     state.pm.whales = next; state.pm.posAt = Date.now();
   },
 };
