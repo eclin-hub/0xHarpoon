@@ -30,6 +30,12 @@ test("exact duplicate idempotent and conflicting IDs quarantine all",()=>{
 test("semantic identity aliases cannot bypass collision checks",()=>{
  const r=run(base,{...base,record_id:"b".repeat(64)});assert.equal(r.accepted,0);assert.equal(r.rejected.length,2);
 });
+test("conflict outcome never depends on line order",()=>{
+ const A=base,A2={...base,value:"Y"},B={...base,record_id:"b".repeat(64),value:"Y"},C={...base,record_id:"c".repeat(64),claim_id:"clean"};
+ for(const o of [[A,A2,B],[A,B,A2],[A2,A,B],[A2,B,A],[B,A,A2],[B,A2,A]]){
+  const r=run(...o,C,C);assert.deepEqual([r.records.map(x=>x.record_id[0]),r.rejected.length,r.duplicates],[["c"],3,1]);
+ }
+});
 test("private/local/custom scheme/credentialed or tracking URLs rejected; missing URL explicit",()=>{
  for(const url of ["https://127.0.0.1/x","file:///tmp/x","javascript:evil()","https://user:pw@www.tiktok.com/video/1","https://www.tiktok.com.evil.example/video/1","https://www.tiktok.com/video/1?token=secrets","https://www.youtube.com:444/watch?v=x"])assert.equal(run({...base,source_url:url}).accepted,0);
  assert.equal(run({...base,source_url:null}).accepted,1);assert.equal(run({...base,source_url:"https://www.youtube.com/watch?v=abc_123"}).accepted,1);
