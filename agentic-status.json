@@ -1,24 +1,24 @@
 {
  "schema": 1,
  "kind": "prospective-paper",
- "generatedAt": 1798066138814,
+ "generatedAt": 1798066557514,
  "asset": "BTC",
  "capital": 10000,
  "collector": {
   "startAt": 1798056000000,
-  "lastTick": 1798066135310,
-  "ticks": 14,
+  "lastTick": 1798066554684,
+  "ticks": 15,
   "gaps": 1,
   "lastGapAt": 1798060562863,
   "validDays": 0,
   "needDays": 84,
-  "records": 17,
-  "head": "55fde0793850d88a99643f318e78ca749bcddac5ffc434d7115b96cdb94faf95",
+  "records": 20,
+  "head": "74ee9de7a58bb1e335575b1ffdf9ca453f3917d0caaf4eadf985eb61ae5bdd3d",
   "everyMin": 15
  },
  "price": {
-  "usd": 47046.5,
-  "at": 1798066133908
+  "usd": 46977.5,
+  "at": 1798066552568
  },
  "riskFree": null,
  "sources": [
@@ -26,7 +26,7 @@
    "id": "market",
    "label": "Cours et carnet BTC, ETH",
    "status": "ok",
-   "observedAt": 1798066135310,
+   "observedAt": 1798066554684,
    "note": "Hyperliquid",
    "use": "exécution et tendance"
   },
@@ -162,6 +162,345 @@
      "score": null,
      "confidence": null,
      "why": "retard"
+    }
+   ]
+  },
+  {
+   "id": "H3-banc-quatre-bras:chiffres",
+   "role": "bras",
+   "short": "Chiffres",
+   "asset": "BTC",
+   "influence": {
+    "factors": [
+     "prix"
+    ],
+    "changedPct": null
+   },
+   "title": "Quatre bras, Chiffres",
+   "claim": "Sur BTC à 4 heures, ajouter des informations officielles ou des messages publics aux chiffres du marché améliore les décisions d'un même modèle, après coûts.",
+   "rule": "score >= 0,3 : acheteur de la moitié du capital ; score <= -0,3 : vendeur de la moitié ; sinon liquidités (même règle que l'hypothèse n° 2). pUp ne décide de rien, il mesure la calibration. Bloc requis absent, trop ancien ou insuffisant : bras indisponible, position gardée, jamais remplacé par un neutre.",
+   "startAt": 1798070400000,
+   "slotHours": 4,
+   "position": 0,
+   "costs": {
+    "fees": 0,
+    "slippage": 0,
+    "funding": 0,
+    "fills": 0
+   },
+   "decisionsCount": 0,
+   "holds": 0,
+   "verdict": null,
+   "brier": {
+    "n": 0,
+    "value": null,
+    "vsNumbers": null
+   },
+   "books": null,
+   "decisions": []
+  },
+  {
+   "id": "H3-banc-quatre-bras:officiel",
+   "role": "bras",
+   "short": "+ Officiel",
+   "asset": "BTC",
+   "influence": {
+    "factors": [
+     "officiel"
+    ],
+    "changedPct": null
+   },
+   "title": "Quatre bras, + Officiel",
+   "claim": "Sur BTC à 4 heures, ajouter des informations officielles ou des messages publics aux chiffres du marché améliore les décisions d'un même modèle, après coûts.",
+   "rule": "score >= 0,3 : acheteur de la moitié du capital ; score <= -0,3 : vendeur de la moitié ; sinon liquidités (même règle que l'hypothèse n° 2). pUp ne décide de rien, il mesure la calibration. Bloc requis absent, trop ancien ou insuffisant : bras indisponible, position gardée, jamais remplacé par un neutre.",
+   "startAt": 1798070400000,
+   "slotHours": 4,
+   "position": 0,
+   "costs": {
+    "fees": 0,
+    "slippage": 0,
+    "funding": 0,
+    "fills": 0
+   },
+   "decisionsCount": 0,
+   "holds": 0,
+   "verdict": "insuffisant",
+   "brier": {
+    "n": 0,
+    "value": null,
+    "vsNumbers": null
+   },
+   "books": null,
+   "decisions": []
+  },
+  {
+   "id": "H3-banc-quatre-bras:reseaux",
+   "role": "bras",
+   "short": "+ Réseaux",
+   "asset": "BTC",
+   "influence": {
+    "factors": [
+     "messages"
+    ],
+    "changedPct": null
+   },
+   "title": "Quatre bras, + Réseaux",
+   "claim": "Sur BTC à 4 heures, ajouter des informations officielles ou des messages publics aux chiffres du marché améliore les décisions d'un même modèle, après coûts.",
+   "rule": "score >= 0,3 : acheteur de la moitié du capital ; score <= -0,3 : vendeur de la moitié ; sinon liquidités (même règle que l'hypothèse n° 2). pUp ne décide de rien, il mesure la calibration. Bloc requis absent, trop ancien ou insuffisant : bras indisponible, position gardée, jamais remplacé par un neutre.",
+   "startAt": 1798070400000,
+   "slotHours": 4,
+   "position": 0,
+   "costs": {
+    "fees": 0,
+    "slippage": 0,
+    "funding": 0,
+    "fills": 0
+   },
+   "decisionsCount": 0,
+   "holds": 0,
+   "verdict": "insuffisant",
+   "brier": {
+    "n": 0,
+    "value": null,
+    "vsNumbers": null
+   },
+   "books": null,
+   "decisions": []
+  },
+  {
+   "id": "H3-banc-quatre-bras:ensemble",
+   "role": "bras",
+   "short": "Ensemble",
+   "asset": "BTC",
+   "influence": {
+    "factors": [
+     "officiel",
+     "messages"
+    ],
+    "changedPct": null
+   },
+   "title": "Quatre bras, Ensemble",
+   "claim": "Sur BTC à 4 heures, ajouter des informations officielles ou des messages publics aux chiffres du marché améliore les décisions d'un même modèle, après coûts.",
+   "rule": "score >= 0,3 : acheteur de la moitié du capital ; score <= -0,3 : vendeur de la moitié ; sinon liquidités (même règle que l'hypothèse n° 2). pUp ne décide de rien, il mesure la calibration. Bloc requis absent, trop ancien ou insuffisant : bras indisponible, position gardée, jamais remplacé par un neutre.",
+   "startAt": 1798070400000,
+   "slotHours": 4,
+   "position": 0,
+   "costs": {
+    "fees": 0,
+    "slippage": 0,
+    "funding": 0,
+    "fills": 0
+   },
+   "decisionsCount": 0,
+   "holds": 0,
+   "verdict": "insuffisant",
+   "brier": {
+    "n": 0,
+    "value": null,
+    "vsNumbers": null
+   },
+   "books": null,
+   "decisions": []
+  }
+ ],
+ "registry": [
+  {
+   "market": "Cryptomonnaies",
+   "mode": "essai papier",
+   "sources": [
+    {
+     "id": "market",
+     "label": "Prix, carnet et financement BTC, ETH",
+     "status": "ok",
+     "observedAt": 1798066554684,
+     "firstAt": 1798054273578,
+     "note": "Hyperliquid"
+    }
+   ]
+  },
+  {
+   "market": "Banques centrales",
+   "mode": "contexte",
+   "sources": [
+    {
+     "id": "fed",
+     "label": "Fed, communiqués",
+     "maxAgeH": 3,
+     "status": "ok",
+     "observedAt": 1798066555104,
+     "firstAt": 1798066555104,
+     "note": ""
+    },
+    {
+     "id": "ecb",
+     "label": "BCE, communiqués",
+     "maxAgeH": 3,
+     "status": "ok",
+     "observedAt": 1798066555105,
+     "firstAt": 1798066555105,
+     "note": ""
+    },
+    {
+     "id": "ecb_rate",
+     "label": "BCE, taux de dépôt",
+     "maxAgeH": 3,
+     "status": "ok",
+     "observedAt": 1798066557163,
+     "firstAt": 1798066557163,
+     "note": ""
+    },
+    {
+     "id": "boj",
+     "label": "Banque du Japon",
+     "maxAgeH": 3,
+     "status": "ok",
+     "observedAt": 1798066555430,
+     "firstAt": 1798066555430,
+     "note": ""
+    },
+    {
+     "id": "bok",
+     "label": "Banque de Corée",
+     "maxAgeH": 3,
+     "status": "ok",
+     "observedAt": 1798066557203,
+     "firstAt": 1798066557203,
+     "note": ""
+    }
+   ]
+  },
+  {
+   "market": "Économie américaine",
+   "mode": "contexte",
+   "sources": [
+    {
+     "id": "macro",
+     "label": "Taux et VIX (FRED)",
+     "status": "ok",
+     "observedAt": 1798054273578,
+     "firstAt": 1798054273578,
+     "note": "première lecture horodatée"
+    },
+    {
+     "id": "alfred",
+     "label": "Inflation, version du jour (ALFRED)",
+     "maxAgeH": 3,
+     "status": "ok",
+     "observedAt": 1798066555292,
+     "firstAt": 1798066555292,
+     "note": ""
+    },
+    {
+     "id": "bea",
+     "label": "BEA, comptes nationaux",
+     "maxAgeH": 3,
+     "status": "ok",
+     "observedAt": 1798066555819,
+     "firstAt": 1798066555819,
+     "note": ""
+    },
+    {
+     "id": "bls",
+     "label": "BLS, emploi et prix",
+     "status": "manquant",
+     "observedAt": null,
+     "firstAt": null,
+     "note": "accès automatique refusé (403)"
+    }
+   ]
+  },
+  {
+   "market": "Or, pétrole, indices, actions",
+   "mode": "observation seule",
+   "sources": [
+    {
+     "id": "perps",
+     "label": "Contrats perpétuels or, pétrole, indices, Nvidia",
+     "maxAgeH": 3,
+     "status": "ok",
+     "observedAt": 1798066555543,
+     "firstAt": 1798066555543,
+     "note": "perpétuels Hyperliquid, pas des contrats à terme"
+    },
+    {
+     "id": "cftc",
+     "label": "CFTC, positions des fonds sur l'or",
+     "maxAgeH": 3,
+     "status": "ok",
+     "observedAt": 1798066555846,
+     "firstAt": 1798066555846,
+     "note": "hebdomadaire"
+    },
+    {
+     "id": "sec",
+     "label": "SEC, dépôts de Nvidia",
+     "maxAgeH": 3,
+     "status": "ok",
+     "observedAt": 1798066555505,
+     "firstAt": 1798066555505,
+     "note": ""
+    },
+    {
+     "id": "eia",
+     "label": "EIA, stocks de pétrole",
+     "status": "manquant",
+     "observedAt": null,
+     "firstAt": null,
+     "note": "accès automatique refusé"
+    },
+    {
+     "id": "usda",
+     "label": "USDA, récoltes",
+     "status": "manquant",
+     "observedAt": null,
+     "firstAt": null,
+     "note": "accès automatique refusé (403)"
+    },
+    {
+     "id": "futures",
+     "label": "Contrats à terme CME",
+     "status": "manquant",
+     "observedAt": null,
+     "firstAt": null,
+     "note": "pas de source gratuite avec carnet"
+    }
+   ]
+  },
+  {
+   "market": "Presse et réseaux",
+   "mode": "",
+   "sources": [
+    {
+     "id": "news",
+     "label": "Dépêches relayées",
+     "status": "en attente",
+     "observedAt": null,
+     "firstAt": null,
+     "note": "premier paquet au prochain créneau"
+    },
+    {
+     "id": "agencies",
+     "label": "Bloomberg et Reuters",
+     "status": "manquant",
+     "observedAt": null,
+     "firstAt": null,
+     "note": "non disponible, licence payante"
+    },
+    {
+     "id": "x",
+     "label": "X",
+     "status": "manquant",
+     "observedAt": null,
+     "firstAt": null,
+     "note": "pas d'accès autorisé sans dépense"
+    },
+    {
+     "id": "tiktok",
+     "label": "TikTok",
+     "status": "manquant",
+     "observedAt": null,
+     "firstAt": null,
+     "note": "aucune fiche observée reçue"
     }
    ]
   }
