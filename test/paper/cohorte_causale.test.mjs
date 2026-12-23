@@ -10,7 +10,7 @@ import { normalizeResolution, fetchResolutionProof } from "../../lib/pm.mjs";
 import { VERSION, HISTORY, MAX_LAG, initD2Challengers, stepD2Challengers, d2ChallengerAssets, halfSpreads, d2ChallengersView } from "../../lib/paper/d2_challengers.mjs";
 import { journalLines, newLines, saveCohort, fixedSizeNet, spreadCheck, cohortScores, warmupBars } from "../../lib/paper/cohort_ledger.mjs";
 import { newBook, stepBook, checkStops, settleBook, SIM } from "../../lib/paper/blueprint_eval.mjs";
-import { explicitPayout } from "../../lib/paper/quotes.mjs";
+import { explicitPayout, turn } from "../../lib/paper/quotes.mjs";
 import { updateLiveMarket } from "../../lib/paper/league_engine.mjs";
 import { marksFor, runFastTick } from "../../lib/paper/fast_tick.mjs";
 import { FILES, PUBLIC_PAPER_FILES, Store, initialPortfolio } from "../../lib/paper/store.mjs";
@@ -274,4 +274,12 @@ test("registre : première preuve gardée, relecture sans conflit de journal, pr
 test("journal : doublon à l'intérieur d'un lot écrit une fois ; contenu différent : conflit", () => {
   assert.deepEqual(newLines([], [{ id: "a", at: 1, pnl: 1 }, { id: "a", at: 2, pnl: 1 }]), [{ id: "a", at: 1, pnl: 1 }]);
   assert.throws(() => newLines([], [{ id: "a", at: 1, pnl: 1 }, { id: "a", at: 1, pnl: 2 }]), /conflit sur a/);
+});
+test("lecture des résolutions à tour de rôle : 30 marchés tenus, 12 lectures par heure, tous lus en 3 heures ; ordre d'entrée sans effet", () => {
+  const cids = Array.from({ length: 30 }, (_, i) => "0x" + i.toString(16).padStart(2, "0"));
+  for (let h = 0; h < 40; h++) {
+    const read = [0, 1, 2].flatMap((k) => turn(cids, NOW + (h + k) * H, 12).slice(0, 12)); assert.equal(new Set(read).size, 30);
+    assert.deepEqual(turn([...cids].reverse(), NOW + h * H, 12), turn(cids, NOW + h * H, 12));
+  }
+  assert.deepEqual(turn(["b", "a", "b"], NOW, 12), ["a", "b"].sort((x, y) => turn(["a", "b"], NOW, 12).indexOf(x) - turn(["a", "b"], NOW, 12).indexOf(y))); assert.deepEqual(turn([], NOW, 12), []);
 });

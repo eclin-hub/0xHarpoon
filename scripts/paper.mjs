@@ -53,7 +53,7 @@ import { emptyShadow as emptyShadowOpt, seedPilot, spawnNext, refreshQueue, step
 import { availableParallelism } from "node:os";
 import { marksFor, runFastTick } from "../lib/paper/fast_tick.mjs";
 import { saveCohort, witnessSeries } from "../lib/paper/cohort_ledger.mjs";
-import { staleHeld, cidOfKey } from "../lib/paper/quotes.mjs";
+import { staleHeld, cidOfKey, turn } from "../lib/paper/quotes.mjs";
 import { VERSION as D2_COHORT_V, MAX_LAG as D2_MAX_LAG, initD2Challengers, stepD2Challengers, d2ChallengerAssets, halfSpreads, d2ChallengersView } from "../lib/paper/d2_challengers.mjs";
 import { withMarketContext } from "../lib/paper/market_context.mjs";
 import { crossVenueScan, crossVenueCandidates, thresholdMarkets, levyBookFlows, microPanel } from "../lib/paper/cross_venue.mjs";
@@ -209,7 +209,8 @@ try { leagues = rollPmUniverses(leagues, catalog, asHistory(pmHist, history), no
 const leagueExtra = leagueAssets(leagues, catalog);
 // cohorte séparée : issues tenues sans cote exécutable récente → cote du moment et résolution explicite relues au CLOB
 const cohortPrior = await store.readJson(FILES.d2Arena).catch((e) => { problems.push(`match D2 séparé : ${e.message || e}`); return undefined; });
-const cohortHeld = staleHeld((cohortPrior?.accounts || []).map((a) => a.book), pmHist, now);
+const COHORT_READS = 12, heldAll = staleHeld((cohortPrior?.accounts || []).map((a) => a.book), pmHist, now), cohortCids = turn(heldAll.map(cidOfKey), now, COHORT_READS);
+const cohortHeld = heldAll.sort((a, b) => cohortCids.indexOf(cidOfKey(a)) - cohortCids.indexOf(cidOfKey(b)));   // même tour pour les cotes
 // amorçage des cotes des ligues sous 48 points par l'historique public du CLOB (prices-history, 1 h)
 if (!noNet) try {
   const bf = await backfillPmHistory(pmHist, (tok) => fetchPriceHistory(tok), { keys: leagueExtra.filter(isPmKey), held: cohortHeld, now });
@@ -286,7 +287,7 @@ if (!noNet && process.env.D2_CHALLENGERS_ENABLED !== "false") try {
   if (cohortPrior === undefined) throw new Error("état illisible, rien n'est avancé ni réécrit");
   const own = cohortPrior?.status === "observing" && cohortPrior.version === D2_COHORT_V ? cohortPrior : initD2Challengers(leagues, { now });
   const resolutions = {};
-  for (const cid of [...new Set(cohortHeld.map(cidOfKey))].slice(0, 12)) try { resolutions[cid] = await fetchResolutionProof(cid); } catch (e) { problems.push(`match D2 séparé : résolution ${cid.slice(0, 10)}… : ${e.message || e}`); }
+  for (const cid of cohortCids.slice(0, COHORT_READS)) try { resolutions[cid] = await fetchResolutionProof(cid); } catch (e) { problems.push(`match D2 séparé : résolution ${cid.slice(0, 10)}… : ${e.message || e}`); }
   const series = live?.series || {};
   const mk = [...new Set([...Object.keys(series), ...d2ChallengerAssets(own, catalog)])], hist = asHistory(pmHist, history);
   const marks = marksFor(mk, extra.markets, hist, { now, maxAgeH: D2_MAX_LAG / 3600e3 }), values = marksFor(mk, extra.markets, hist, { now, value: true });
