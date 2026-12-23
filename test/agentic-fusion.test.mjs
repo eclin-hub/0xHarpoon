@@ -31,7 +31,7 @@ test("deterministic ablation, separate from actual blind model; exact synthetic 
  assert.deepEqual(a,b);assert.equal(a.variants.length,6);assert.equal(a.variants[0].actions,6);
  assert.ok(Math.abs(a.variants[0].result.runs[0].end-9852.798232437732)<1e-8);
  assert.ok(Math.abs(a.variants.find(x=>x.omitted==="x_sentiment").result.runs[0].end-9948.937968323926)<1e-8);
- assert.equal(createHash("sha256").update(rd("agentic-fusion.js")).digest("hex"),f.policyHash);
+ assert.equal(createHash("sha256").update(rd("agentic-fusion.js").replace(/\r\n/g,"\n")).digest("hex"),f.policyHash);
  assert.ok(a.variants.every(x=>x.result.runs[0].fees>0));
 });
 test("prediction-market execution cannot silently use a linear, fee-free model",()=>{
