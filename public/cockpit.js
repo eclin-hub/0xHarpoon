@@ -91,7 +91,7 @@ App.views.cockpit = (() => {
     } catch (e) {
       const st = App.S?.x?.candles?.stats?.[coin], at = App.S?.x?.candles?.at;
       const s2 = (st?.spark || []).slice(-Math.max(days + 1, 2));
-      D.candles[k] = s2.length >= 2 ? { at: Date.now(), step: DAY, pts: s2.map((v, i) => [at - (s2.length - 1 - i) * DAY, v, v, v, v]), src: `clôtures journalières de la collecte (bougies horaires indisponibles : ${e.message})` }
+      D.candles[k] = s2.length >= 2 ? { at: Date.now(), step: DAY, asof: at, pts: s2.map((v, i) => [Math.floor(at / DAY) * DAY - (s2.length - 1 - i) * DAY, v, v, v, v]), src: `clôtures journalières de la collecte (bougies horaires indisponibles : ${e.message})` }
         : { at: Date.now(), pts: [], src: "aucun cours disponible" };
     }
     if (App.cur === "cockpit") render();
@@ -117,9 +117,11 @@ App.views.cockpit = (() => {
   }
 
   /* ---------- catalyseurs et impact observé ---------- */
-  // dernière clôture connue avant l'instant T (bougie terminée) ; null si T dépasse la dernière bougie close
+  // dernière clôture connue avant l'instant T (bougie terminée) ; null si T dépasse le dernier cours connu
+  // (repli journalier : la dernière bougie est encore ouverte à l'heure de la collecte, asof)
   function closeBefore(c, T) {
     const P = c.pts; let best = null;
+    if (T > (c.asof ?? Date.now())) return null;
     for (const p of P) { if (p[0] + c.step <= T) best = p[1]; else break; }
     return T > P.at(-1)[0] + c.step ? null : best;
   }

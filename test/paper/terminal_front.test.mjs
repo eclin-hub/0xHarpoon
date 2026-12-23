@@ -188,3 +188,15 @@ test("mise en page : jauge + barres repliables (Régime de marché) et titres de
   const last = [...css.matchAll(/\.panel > \.head h2 \{([^}]*)\}/g)].at(-1)[1];
   assert.match(last, /flex: 0 1 auto/); assert.match(last, /min-width: 0/);
 });
+
+test("impact des catalyseurs : aucune variation affichée avant la fin du délai", () => {
+  const ck = rd("public/cockpit.js"), H = 3600e3, DAY = 24 * H;
+  const src = ck.slice(ck.indexOf("function closeBefore"), ck.indexOf("const catalysts ="));
+  const impact = new Function("H", "DAY", src + "; return impact;")(H, DAY);
+  const at = Date.UTC(2026, 11, 22, 21), d0 = Date.UTC(2026, 11, 22);
+  const c = { step: DAY, asof: at, pts: [100, 110, 121, 130].map((v, i) => [d0 - (3 - i) * DAY, v, v, v, v]) };
+  assert.equal(impact(c, at - 5 * 60e3).r24, null);              // événement de moins d'une heure : « à venir »
+  assert.equal(impact(c, at - 5 * 60e3).base, 121);              // dernière clôture terminée, pas le cours du jour
+  assert.ok(Math.abs(impact(c, d0 - DAY + H).r24 - 0.1) < 1e-12);  // délai écoulé : 110 → 121
+  assert.match(ck, /asof: at, pts: s2\.map\(\(v, i\) => \[Math\.floor\(at \/ DAY\) \* DAY/);
+});
