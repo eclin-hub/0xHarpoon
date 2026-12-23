@@ -15,6 +15,8 @@ oui ; aucune n'autorise une promotion ou un ordre réel. « Rapporté » : chiff
 | Agentic, décisions de modèles | rapporté : Boussole, données synthétiques | Dot −0,38 %, Claude −1,32 %, fusion −1,47 % ; achat simple +0,65 %, tendance fixe +2,25 % | aucun avantage |
 | Agentic, tendance 24 h sur BTC | collecte prospective ici (`AGENTIC_FORWARD.md`) | aucun résultat ; premier créneau le 23/12 à 20 h UTC | pré-enregistrée, collecte ouverte |
 | Agentic, financement BTC et ETH | mesuré ici, données publiques passées (`PUISSANCE_FINANCEMENT.md`) | portage : +0,45 pb par jour au-delà du Trésor au mieux, 1,25 nécessaire pour le voir en un an | non enregistrée : aucun verdict possible |
+| Paris croisés sur 39 perps liquides | mesuré ici, bougies publiques, sans signal (`LIMITE_UN_AN.md`) | 25 paris effectifs, marché retiré ; seuil fixé d'avance : 30 | non ouverte |
+| Limite de tout test sur un an | mesuré ici (`LIMITE_UN_AN.md`) | seul un Sharpe annuel d'environ 5 serait certifié ; Sharpe 2 : plus de cinq ans | contrainte à connaître avant toute hypothèse |
 | Prix de sortie des ligues | mesuré ici (`AUDIT_SORTIES.md`) | stops inscrits 43 pb trop favorablement | défaut de simulation, pas une piste |
 
 ## À lire avec prudence
@@ -26,5 +28,6 @@ oui ; aucune n'autorise une promotion ou un ordre réel. « Rapporté » : chiff
 
 ## Tâche suivante, une seule
 
-**Combien de paris réellement indépendants offrent les perps liquides, marché retiré ?** Mesure sur bougies publiques, sans tester aucun
-signal. Au-dessus de 30, une hypothèse transversale devient jugeable en un an environ ; sinon, le dire et ne pas l'ouvrir.
+**Tenir la collecte de l'hypothèse n° 1, un reçu par jour.** Pas de nouvelle étude de puissance : trois ont donné la même limite. Une
+hypothèse n° 2 attend une décision sur la règle de lecture (`LIMITE_UN_AN.md`) ou une source nouvelle : liste gelée des comptes, prix datés
+et règles exactes d'une prop firm, retour de contre-expertise de `7dc9d30` et `cfb399e`.
