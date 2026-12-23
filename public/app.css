@@ -738,6 +738,10 @@ body { background: radial-gradient(800px 400px at 85% 0, rgb(44 62 108 / 16%), t
 .league-jumps { display: flex; flex-wrap: wrap; align-items: center; gap: 5px; margin-top: 7px; }
 .league-jumps .pill { min-height: 28px; border-radius: 6px; border-color: var(--line-hi); color: var(--accent); }
 .league-jumps .pill[aria-current] { background: var(--panel-2); border-color: var(--accent); }
+.archive-nav { width: 100%; color: var(--muted); font-size: 12px; }
+.archive-nav > summary { cursor: pointer; min-height: 32px; }
+.archive-links { display: flex; flex-wrap: wrap; gap: 5px; padding: 4px 0; }
+@media (max-width: 760px) { .archive-nav > summary, .archive-links .pill { min-height: 44px; } }
 .erratum-link { display: inline-flex; align-items: center; margin-top: 7px; min-height: 28px; max-width: 100%; padding: 4px 9px; color: var(--amber); border: 1px solid color-mix(in srgb, var(--amber) 40%, var(--line)); background: color-mix(in srgb, var(--amber) 7%, var(--bg)); border-radius: 5px; text-align: left; font-size: 12px; }
 .erratum-link:hover { text-decoration: underline; }
 .view > .panel, .ck > .panel { border-top-color: var(--line-hi); }

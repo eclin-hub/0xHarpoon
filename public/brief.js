@@ -2,7 +2,7 @@
 /* « En bref » : ce que dit la page en deux ou trois phrases, calculées sur les données du moment. Aucune donnée : aucun bloc. */
 const Brief = (() => {
   const boxes = {}, H = 3600e3, P = {};
-  const FILES = { cockpit: ["leagues", "strategy_ledger", "zephyr"], ligues: ["leagues", "strategy_ledger"], shadowopt: ["shadow_opt"], zephyr: ["zephyr"], alloc: ["leagues"] };
+  const FILES = { cockpit: ["leagues", "strategy_ledger"], ligues: ["leagues", "strategy_ledger"], shadowopt: ["shadow_opt"], zephyr: ["zephyr"], alloc: ["leagues"] };
   const dir = (g) => (g > 0.25 ? "à la hausse" : g < -0.25 ? "à la baisse" : "partagées"), frn = (v, d = 0) => v.toLocaleString("fr-FR", { minimumFractionDigits: d, maximumFractionDigits: d }).replace("-", "−");
   const pl = (n, a, b = a + "s") => `${frn(n)} ${n > 1 ? b : a}`;
   const names = (a) => (a.length > 1 ? a.slice(0, -1).join(", ") + " et " + a.at(-1) : a[0] || "");
@@ -24,7 +24,7 @@ const Brief = (() => {
     return e ? `${e.title} (${e.cur}), ${when(e.t)}.` : "Aucune publication majeure restante dans le calendrier collecté.";
   };
   const TEXT = {
-    cockpit: (S) => [["Stratégies", leagues(), "ligues"], ["Positionnement", whales(S), "sent"], ["Régime macro", macro(S), "macro"], ["Marchés météo", weather(), "zephyr"], ["Prochaine publication", event(S), "cal"]],
+    cockpit: (S) => [["Stratégies", leagues(), "ligues"], ["Positionnement", whales(S), "sent"], ["Régime macro", macro(S), "macro"], ["Prochaine publication", event(S), "cal"]],
     sent: (S) => [whales(S), "Échelle de −100 % (vendeur) à +100 % (acheteur). Le positionnement de ces comptes ne constitue pas une prévision."],
     dirs: (S) => { const u = strongest(S, 1).length, d = strongest(S, -1).length; return u + d ? ["Chaque signal agrégé est présenté avec les facteurs contraires. En cas de signaux contradictoires, aucune conclusion n'est retenue."] : null; },
     ligues: () => [leagues(), "Capital fictif. À ce stade, la performance en laboratoire ne prédit pas la performance sur prix observés."],

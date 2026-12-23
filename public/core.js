@@ -178,14 +178,14 @@ const SPACES = [
 ];
 const ROUTES = [
   { id: "cockpit", t: "Vue d'ensemble", s: "Synthèse", sp: "cockpit" }, { id: "dirs", t: "Signaux", s: "Signaux par actif", sp: "cockpit" }, { id: "sent", t: "Boussole", s: "Boussole · positionnement", sp: "cockpit" },
-  { id: "ligues", t: "Ligues D1 → D3", s: "Ligues D1 → D3", sp: "ligues" }, { id: "juge", t: "Validation statistique", s: "Validation", sp: "ligues" }, { id: "fonds", t: "Fonds Alpha", s: "Fonds Alpha", sp: "ligues" }, { id: "shadowopt", t: "Shadow-Opt", s: "Shadow-Opt", sp: "ligues" }, { id: "zephyr", t: "Zéphyr", s: "Zéphyr · météo", sp: "ligues" },
+  { id: "ligues", t: "Ligues D1 → D3", s: "Ligues D1 → D3", sp: "ligues" }, { id: "juge", t: "Validation statistique", s: "Validation", sp: "ligues" }, { id: "fonds", t: "Fonds Alpha", s: "Fonds Alpha", sp: "ligues" }, { id: "shadowopt", t: "Shadow-Opt", s: "Shadow-Opt", sp: "ligues" }, { id: "zephyr", t: "Zéphyr", s: "Zéphyr · météo", sp: "ligues", archiveOnly: true }, { id: "ligues-match", t: "Match expérimental D2", s: "Match 6×6", sp: "ligues", archiveOnly: true },
   { id: "chimera", t: "Chimera", s: "Chimera · écarts", sp: "ligues", arch: true }, { id: "labo", t: "Labo Alpha", s: "Labo · microstructure", sp: "ligues", arch: true }, { id: "xalpha", t: "X Alpha", s: "X Alpha · veille", sp: "ligues", arch: true },
   { id: "baleines", t: "Grands comptes et mouvements", s: "Grands comptes", sp: "baleines" }, { id: "flux", t: "Journal des flux", s: "Journal des flux", sp: "baleines" }, { id: "hl", t: "Hyperliquid en détail", s: "Hyperliquid", sp: "baleines" }, { id: "pm", t: "Polymarket en détail", s: "Polymarket", sp: "baleines" },
   { id: "macro", t: "Liquidité & Macro", s: "Liquidité et taux", sp: "macro" }, { id: "xasset", t: "Marchés, Funding & Liquidations", s: "Prix et funding", sp: "macro" }, { id: "cal", t: "Calendrier & Probabilités", s: "Calendrier", sp: "macro" }, { id: "globe", t: "Géopolitique", s: "Géopolitique", sp: "macro" },
   { id: "alloc", t: "Allocation D3", s: "Allocation D3", sp: "portefeuille" }, { id: "manuel", t: "Mon Portefeuille", s: "Mon portefeuille", sp: "portefeuille" },
 ];
 // Les raccourcis sont des ancres partageables ; le livre et les divisions restent inchangés.
-const LEAGUE_JUMPS = { "ligues-d1": "league-d1", "ligues-d2": "league-d2", "ligues-d3": "league-d3", "ligues-match": "league-match" };
+const LEAGUE_JUMPS = { "ligues-d1": "league-d1", "ligues-d2": "league-d2", "ligues-d3": "league-d3" };
 let pendingSection = null;
 function scrollTarget(target, focus = false) {
   if (!target) return;
@@ -212,6 +212,7 @@ const INFO = {
   ligues: ["Suivi des stratégies", "Du laboratoire synthétique (D1) à la simulation sur prix observés (D2), puis à la sélection (D3). Paramètres gelés, capital fictif.", "Ligues D1 → D3"],
   fonds: ["Études du Fonds Alpha", "Onze stratégies issues de la littérature académique, testées sur la période postérieure à leur publication."],
   shadowopt: ["Sensibilité aux paramètres", "Comparaison appariée entre chaque stratégie et sa version reparamétrée, à partir de la même date et du même capital.", "Shadow-Opt"],
+  "ligues-match": ["Match expérimental D2", "Consultation secondaire des cohortes simulées : hors navigation principale, aucun changement des carnets ou des calculs."],
   zephyr: ["Marchés météo", "Prix des contrats de température comparés aux prévisions d'ensemble des centres météorologiques.", "Zephyr"],
   chimera: ["Écarts entre plateformes", "Écarts de valorisation et relations d'avance-retard entre Polymarket et Hyperliquid.", "Chimera"],
   labo: ["Lead-lag et microstructure", "Relations d'avance-retard entre actifs et lecture des carnets d'ordres.", "Labo Alpha"],
@@ -258,7 +259,7 @@ function buildChrome() {
     if (location.hash === "#" + id) { e.preventDefault(); pendingSection = LEAGUE_JUMPS[id]; finishPendingSection(); }
   } }, label);
   const sub = h("div", { class: "subnav", id: "subnav" }, ...SPACES.map((s) => {
-    const rs = ROUTES.filter((r) => r.sp === s.id), main = rs.filter((r) => !r.arch), arch = rs.filter((r) => r.arch);
+    const rs = ROUTES.filter((r) => r.sp === s.id), main = rs.filter((r) => !r.arch && !r.archiveOnly), arch = rs.filter((r) => r.arch), retired = rs.filter((r) => r.archiveOnly);
     return h("div", { id: "pages-" + s.id, hidden: "" },
       h("nav", { class: "pills", "aria-label": "Pages : " + s.t }, ...main.map(link),
         ...(s.id === "ligues" ? [h("span", { class: "nav-group" }, "Recherche"),
@@ -266,7 +267,8 @@ function buildChrome() {
           h("button", { class: "pill", id: "vaultPill", type: "button", onclick: () => typeof Vault !== "undefined" && Vault.toggle() }, "Quant Vault")] : []),
         ...(arch.length ? [h("span", { class: "nav-group" }, "Expériences"), ...arch.map(link)] : [])),
       s.id === "ligues" ? h("nav", { class: "league-jumps", "aria-label": "Accès direct aux divisions" },
-        h("span", { class: "nav-group" }, "Accès direct"), jump("ligues-d1", "D1 · Labo"), jump("ligues-d2", "D2 · Simulation"), jump("ligues-d3", "D3 · Sélection"), jump("ligues-match", "Match 6×6 · séparé")) : null);
+        h("span", { class: "nav-group" }, "Accès direct"), jump("ligues-d1", "D1 · Labo"), jump("ligues-d2", "D2 · Simulation"), jump("ligues-d3", "D3 · Sélection"),
+        h("details", { class: "archive-nav", id: "archive-nav" }, h("summary", {}, "Expériences retirées de l’accueil"), h("nav", { class: "archive-links", "aria-label": "Expériences retirées de l’accueil" }, ...retired.map(link)))) : null);
   }), h("button", { class: "erratum-link", type: "button", onclick: () => {
     const correction = $("erratum"); correction.open = true; scrollTarget(correction, true);
   } }, "⚠ Simulation : erratum Polymarket du 23/12 · lire la correction"));
@@ -288,11 +290,13 @@ function route() {
   const raw = location.hash.slice(1), want = ALIAS[raw] || raw, id = ROUTES.some((r) => r.id === want && App.views[r.id]) ? want : "cockpit";
   const prev = App.cur; if (prev && prev !== id && App.views[prev]?.leave) App.views[prev].leave();
   if (typeof Greek !== "undefined") Greek.close();
-  App.cur = id; const sp = spaceOf(id); lastIn[sp] = id;
+  App.cur = id; const sp = spaceOf(id); if (!ROUTES.find((r) => r.id === id)?.archiveOnly) lastIn[sp] = id;
+  const archived = ROUTES.find((r) => r.id === id)?.archiveOnly;
+  if (archived && $("archive-nav")) $("archive-nav").open = true;
   pendingSection = LEAGUE_JUMPS[raw] || null;
   for (const jump of Object.keys(LEAGUE_JUMPS)) { const a = $("jump-" + jump); if (a) raw === jump ? a.setAttribute("aria-current", "location") : a.removeAttribute("aria-current"); }
   for (const r of ROUTES) { $("v-" + r.id).hidden = r.id !== id; const n = $("nav-" + r.id); id === r.id ? n.setAttribute("aria-current", "page") : n.removeAttribute("aria-current"); }
-  for (const s of SPACES) { const on = s.id === sp, t = $("sp-" + s.id); $("pages-" + s.id).hidden = !on; on ? t.setAttribute("aria-current", "true") : t.removeAttribute("aria-current"); if (on) t.href = "#" + id; }
+  for (const s of SPACES) { const on = s.id === sp, t = $("sp-" + s.id); $("pages-" + s.id).hidden = !on; on ? t.setAttribute("aria-current", "true") : t.removeAttribute("aria-current"); if (on) t.href = "#" + (archived ? (lastIn[sp] || sp) : id); }
   const v = App.views[id], box = $("v-" + id);
   if (v && !App.inited[id]) {
     const inf = INFO[id] || [], how = [v.sub, inf[2] ? `Nom interne du module : ${inf[2]}.` : null].filter(Boolean);
