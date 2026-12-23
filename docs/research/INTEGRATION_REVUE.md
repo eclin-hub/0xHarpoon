@@ -9,14 +9,16 @@ quatre fichiers neufs. Pas de demande de fusion dans `main` tant que P0 n'est pa
 | Point | Résultat |
 |---|---|
 | Vue produite par le vrai moteur, lue par le vrai module d'interface | douze comptes affichés, source v2, aucune valeur cassée |
-| Champs `history`, `warmup`, `scoredTrades` | publiés par le moteur, **pas lus par l'interface** |
+| Champs `history`, `warmup`, `scoredTrades` | publiés par le moteur, lus par l'interface depuis `review/p0-cutoff-ui-registry` |
 | Version 1 | la cohorte n'écrit que ses quatre fichiers ; aucun chemin d'écriture vers la v1 |
 | Promotion | la ligue passée à la cohorte ressort identique |
 | Intake vidéo | relié ni au moteur, ni aux pages, ni aux workflows, ni à la publication |
 
 La v1 n'est gelée qu'après fusion : `main` la fait encore avancer à chaque cycle.
 
-## À compléter dans l'interface
+## Complété dans l'interface (`review/p0-cutoff-ui-registry`)
+
+Fait : les trois champs sont affichés et les tests `todo` sont devenus bloquants. Constat d'origine :
 
 `views6.js`, `d2Match()`. Les trois tests correspondants sont marqués `todo` : visibles, non bloquants.
 
@@ -78,3 +80,13 @@ Rejeté : remplacer tous les relevés par des clôtures de bougies. L'entrée re
 montent à 6,2–7,5 % quand l'objectif est serré. Polymarket garde ses seuls relevés : son témoin restera souvent « insuffisant ».
 Les bougies ne sont demandées qu'au cycle horaire, pour les comptes d'au moins 30 trades propres. Le tick rapide garde le dernier
 témoin avec son heure (`timing.at`).
+
+## Contre-expertise de f46ad73 (`review/p0-cutoff-ui-registry`)
+
+| Constat | Correction |
+|---|---|
+| Une cote postérieure à l'arrêt, dans la même heure, faisait passer p de 1 à 0,0033 et le gain de 0 à 3 000 $ | aucun relevé postérieur à l'arrêt ; bougies closes seulement ; cas exact en test |
+| Bougie à cheval sur l'entrée ou la détection comptée comme contact du stop | contact inconnu, ni prouvé ni exclu |
+| Résultat dépendant de l'ordre des lignes | moyenne par événement, tri fixe |
+| Au-delà de douze marchés Polymarket tenus sans cote récente, les derniers n'étaient jamais relus, donc jamais réglés (trouvé ici) | tour de rôle horaire (`review/resolution-rotation`) |
+| Interface simplifiée dbf9839 | intégrée sans conflit : match et météo dans l'archive repliée, historiques inchangés |

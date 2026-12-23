@@ -89,4 +89,5 @@ Non vérifié en réel : lecture du catalogue, des carnets et des résolutions P
 - `review/stop-fill-audit` : prix de sortie officiels contre bougies publiques, lecture seule. Voir `AUDIT_SORTIES.md`.
 - Interface : `history`, `warmup` et `scoredTrades` publiés mais pas affichés (trois tests `todo`).
 - `review/witness-public-candles`, posée sur la précédente : heures manquées du témoin comblées par les bougies horaires publiques.
-- `review/stop-cadence`, fin de pile : effet de la fréquence des relevés sur les sorties, recherche seule. Décision à prendre : ordre déposé ou ordre au marché.
+- `review/stop-cadence` : effet de la fréquence des relevés sur les sorties, recherche seule. Décidé : la cohorte v2 garde l'ordre au marché simulé.
+- `review/p0-cutoff-ui-registry`, **fin de pile** : P0 de la contre-expertise de f46ad73, interface simplifiée et trois champs, registre. Voir `REGISTRE_RECHERCHE.md`.

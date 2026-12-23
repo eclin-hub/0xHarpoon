@@ -53,3 +53,11 @@ test("match et météo retirés du parcours principal, mais accessibles sans eff
   assert.doesNotMatch(brief.match(/cockpit: \(S\) => .*$/m)[0], /weather|zephyr/);
   assert.match(brief, /zephyr: \(\) => \[weather\(\)/);
 });
+test("champs v2 : amorçage sans rendement ni score, trades retenus / total, défauts connus près de l'archive ; v1 inchangée", () => {
+  const f=(scored,ready)=>{const x=fixture(2,"V2");x.history=[{scope:"match D2 version 1",status:"non validé, gelé",defects:["cote répétée"]}];x.accounts.forEach(a=>Object.assign(a,{scoredTrades:scored,warmup:{bars:15,series:4,ready}}));return x;};
+  const cold=render(f(0,1),fixture(1,"OLD")), current=t(cold.children.slice(1,3));
+  assert.match(current,/amorçage/);assert.match(current,/0 \/ 3/);assert.match(current,/1\/4/);assert.match(current,/Amorçage en cours/);assert.doesNotMatch(current,/2\.00%/);
+  const archive=t(cold.children[3]);assert.match(archive,/match D2 version 1 · non validé, gelé : cote répétée/);assert.match(archive,/2\.00%/);assert.doesNotMatch(archive,/Séries prêtes|0 \/ 3/);
+  const warm=t(render(f(2,4),null));assert.match(warm,/2 \/ 3/);assert.match(warm,/2\.00%/);assert.match(warm,/comprend aussi les trades d'amorçage/);
+  const mixed=f(2,4);mixed.accounts[0].scoredTrades=0;assert.match(t(render(mixed,null)),/Amorçage en cours/);
+});

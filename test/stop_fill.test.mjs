@@ -41,3 +41,16 @@ test("cadence : contact d'avant l'entrée ignoré, trou ou niveau jamais revu : 
   const r = compareCadences([row("X", c(10, 4)), row("X", c(10, 4)), row("Y", c(20, null))], ["a", "b"], "a", { draws: 10 });
   assert.deepEqual([r.events, r.excluded, r.cadences.b.vsRefBp, r.cadences.b.ciBp], [1, 1, -6, null]); assert.equal(compareCadences([], ["a"], "a"), null);
 });
+test("bougie à cheval sur l'entrée ou la détection : ne prouve aucun contact, n'autorise pas « jamais touché »", () => {
+  const k4 = (l0, l1, l3) => [{ ...k(0, 100), l: l0 }, { ...k(1, 100), l: l1 }, k(2, 100), { ...k(3, 100), l: l3 }, k(4, 90)], t = T({ tOpen: M / 2, tClose: 3.5 * M }), f = (c) => auditExit(t, c, M, cfg);
+  assert.deepEqual([f(k4(90, 100, 100)).touched, f(k4(100, 100, 90)).touched, f(k4(100, 100, 100)).touched, f(k4(100, 90, 100)).touched], [null, null, false, true]);
+  assert.deepEqual([f(k4(90, 100, 100)).delayMin, f(k4(90, 90, 100)).delayMin], [null, 2.5]);
+  assert.equal(replayExit(T({ tOpen: 0, tClose: 3.5 * F }), five([100, 100, 100, 94, 90]), F, cfg, null), null);
+});
+test("agrégation : même résultat quel que soit l'ordre des lignes, valeurs moyennées dans l'événement", () => {
+  const row = (T0, tClose, gapBp, touched = true) => ({ T: T0, side: "long", tClose, gapBp, usd: 1, pnl: 1, touched, delayMin: gapBp, cad: { a: { bp: gapBp, usd: 1, delayMin: 0 }, b: { bp: 0, usd: 0, delayMin: 0 } } });
+  const rows = [row("X", 1, 10), row("X", 1, 40), row("Y", 1, 7), row("Z", 9e8, 3), row("X", 9e8, 5, false), row("X", 9e8, 6)], rng = () => { let i = 0; return () => ((i = (i * 7 + 3) % 101) / 101); };
+  const run = (r) => [summarize(r, { draws: 200, rng: rng() }), compareCadences(r, ["a", "b"], "a", { draws: 200, rng: rng() })], ref = run(rows);
+  for (const o of [[5, 4, 3, 2, 1, 0], [1, 0, 3, 2, 5, 4], [2, 5, 0, 3, 1, 4]]) assert.deepEqual(run(o.map((i) => rows[i])), ref);
+  assert.deepEqual([ref[0].events, ref[0].unknown, ref[0].meanBp, ref[1].cadences.a.usd], [4, 1, (25 + 7 + 3 + 5.5) / 4, 6]);
+});

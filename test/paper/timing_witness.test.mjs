@@ -65,7 +65,7 @@ test("une heure manquée tolérée ; panne de 5 h : trades et décalages qui la 
 });
 test("heures manquées comblées par l'ouverture de la bougie ; relevés jamais remplacés ; futur ignoré", () => {
   const k = (h, o) => ({ t: T0 + h * H, o, h: 99, l: 0.5, c: 77 }), tape = { t: [T0 + 600e3, T0 + 2 * H + 600e3], c: [10, 12] }, s = fillSeries(tape, [k(0, 1), k(1, 11), k(2, 1), k(3, 13), k(4, 14)], T0 + 3.5 * H);
-  assert.deepEqual([s.c, s.filled], [[10, 11, 12, 13], 2]); assert.deepEqual(s.t.map((t) => Math.floor((t - T0) / H)), [0, 1, 2, 3]);
+  assert.deepEqual([s.c, s.filled], [[10, 11, 12], 1]); assert.deepEqual(s.t.map((t) => Math.floor((t - T0) / H)), [0, 1, 2]);
   assert.deepEqual(tape.c, [10, 12]); assert.deepEqual(fillSeries(null, null, T0), { t: [], c: [], filled: 0 });
 });
 test("panne des relevés : témoin refusé sur les relevés, mesuré sur les bougies ; tick rapide : dernier témoin gardé", async () => {
@@ -86,4 +86,10 @@ test("panne des relevés : témoin refusé sur les relevés, mesuré sur les bou
 test("cycle horaire : les noms qu'il emploie pour lire les bougies sont bien importés", async () => {
   const src = (await readFile(new URL("../../scripts/paper.mjs", import.meta.url), "utf8")), imports = [...src.matchAll(/^import \{([^}]*)\}/gm)].flatMap((m) => m[1].split(",").map((x) => x.trim()));
   for (const n of ["COIN", "fetchOhlc", "witnessSeries", "saveCohort"]) assert.ok(imports.includes(n), n);
+});
+test("cote postérieure à l'arrêt, dans la même heure : ignorée ; p reste 1 et gain 0 (contre-expertise de f46ad73)", () => {
+  const n = 30, until = T0 + N * H, names = Array.from({ length: n }, (_, i) => "K" + i), mk = (late) => Object.fromEntries(names.map((T) => { const t = Array.from({ length: N + 1 }, (_, h) => T0 + h * H + 59e3), c = t.map(() => 100); t[N] = late ? until + 59e3 : until; c[N] = late ? 110 : 100; return [T, { t, c }]; }));
+  const trades = names.map((T) => tr(N - 1, { T })), o = { since: T0, until, hold: 1 }, a = timingWitness(trades, mk(false), o), b = timingWitness(trades, mk(true), o);
+  assert.deepEqual([a.status, a.p, a.grossUsd], ["mesuré", 1, 0]); assert.deepEqual(b, a);
+  assert.equal(timingWitness(trades, mk(true), { ...o, until: until + 60e3 }).grossUsd, 3000);   // une minute plus tard, la cote est connue
 });

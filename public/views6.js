@@ -126,18 +126,22 @@ function makeXAlpha(mode) { return (() => {
         ? `Sélection en cours : ${count(a.available?.a)}/6 titulaires et ${count(a.available?.b)}/6 challengers admissibles. Aucun score avant six de chaque côté.`
         : "Statut de cohorte non reconnu. Aucun résultat affiché."));
       const rows = Array.isArray(a.accounts) ? a.accounts : [];
+      // Champs v2 : trades d'après l'amorçage seulement ; absents (archive v1) : affichage inchangé.
+      const known = row => Number.isInteger(row.scoredTrades), warming = row => known(row) && row.scoredTrades === 0;
       const arms = ["A", "B"].map(key => {
         const roster = rows.filter(row => row.arm === key);
-        const comparable = roster.length === 6 && roster.every(row => Number.isFinite(row.totalReturn) && row.marketFrames > 0) && Number.isFinite(a.lastT);
+        const comparable = roster.length === 6 && roster.every(row => Number.isFinite(row.totalReturn) && row.marketFrames > 0 && !warming(row)) && Number.isFinite(a.lastT);
         const net = comparable ? roster.reduce((sum, row) => sum + row.totalReturn, 0) / 6 : null;
         return h("div", {},
           h("h3", {}, key === "A" ? "A · Réplique des titulaires" : "B · Challengers D1"),
-          h("p", { class: "muted" }, net == null ? "Couverture des prix encore insuffisante pour un score." : `${archived ? "Rendement historique figé" : "Rendement net indicatif"} depuis le départ commun : ${pctv(net, 2)}. Aucun vainqueur confirmé.`),
-          tbl(["Stratégie", "Source", "Trades", "Rendement net", "Max DD", "Barres disponibles"], roster.map(row => h("tr", {},
+          h("p", { class: "muted" }, net == null ? (roster.some(warming) ? "Amorçage en cours : aucun score d'équipe tant que chaque compte n'a pas de trade postérieur." : "Couverture des prix encore insuffisante pour un score.") : `${archived ? "Rendement historique figé" : "Rendement net indicatif"} depuis le départ commun : ${pctv(net, 2)}. Aucun vainqueur confirmé.`),
+          tbl(["Stratégie", "Source", "Trades", "Rendement net", "Max DD", "Barres disponibles", ...(archived ? [] : ["Séries prêtes"])], roster.map(row => h("tr", {},
             h("td", { title: row.strategyId || "" }, `${row.slot} · ${row.name}`), h("td", { class: "muted" }, row.source === "SSRN" ? "SSRN" : row.source === "D1 registry" ? (key === "A" ? "D2 officielle" : "Qualifiée D1") : row.source || "—"),
-            h("td", { class: "num" }, count(row.trades)), h("td", { class: "num" }, row.marketFrames > 0 && Number.isFinite(row.totalReturn) ? pctv(row.totalReturn, 2) : "—"),
+            h("td", { class: "num", title: known(row) ? "Trades retenus dans le bilan / tous les trades. Les trades ouverts pendant l'amorçage ne comptent pas." : null }, known(row) ? `${row.scoredTrades} / ${count(row.trades)}` : count(row.trades)),
+            h("td", { class: "num", title: known(row) && row.scoredTrades < row.trades ? "Le rendement du carnet comprend aussi les trades d'amorçage." : null }, warming(row) ? "amorçage" : row.marketFrames > 0 && Number.isFinite(row.totalReturn) ? pctv(row.totalReturn, 2) : "—"),
             h("td", { class: "num" }, row.marketFrames > 0 && Number.isFinite(row.maxDrawdown) ? pctv(row.maxDrawdown, 2) : "—"),
-            h("td", { class: "num" }, `${count(row.marketFrames)}/${Number.isInteger(row.marketFrames) && Number.isInteger(row.waitingFrames) ? count(row.marketFrames + row.waitingFrames) : "—"}`)))));
+            h("td", { class: "num" }, `${count(row.marketFrames)}/${Number.isInteger(row.marketFrames) && Number.isInteger(row.waitingFrames) ? count(row.marketFrames + row.waitingFrames) : "—"}`),
+            archived ? null : h("td", { class: "num", title: row.warmup ? `Une série est prête après ${count(row.warmup.bars)} relevés frais.` : null }, row.warmup ? `${count(row.warmup.ready)}/${count(row.warmup.series)}` : "—")))));
       });
       return h("div", {}, h("p", { class: "muted" }, provenance),
         h("p", { class: "muted" }, `Départ commun : ${when(a.since)} · Dernier relevé : ${when(a.lastT)} · ${Number.isFinite(a.capital) ? a.capital.toLocaleString("fr-FR") : "—"} $ virtuels par stratégie.`),
@@ -145,7 +149,8 @@ function makeXAlpha(mode) { return (() => {
     };
     return panel("D2 · Match 6 contre 6", { id: "league-match", sub, noteText: "V2 repart de zéro avec les règles corrigées. Pas de transfert du PnL ancien, pas de promotion automatique, aucun ordre réel." },
       h("h3", {}, "V2 · Cohorte actuelle"), renderCohort(current, false),
-      drawer("V1 · Archive gelée (non actuelle)", renderCohort(legacy, true)));
+      drawer("V1 · Archive gelée (non actuelle)", h("div", {}, renderCohort(legacy, true),
+        Array.isArray(current?.history) && current.history.length ? h("ul", { class: "muted" }, ...current.history.map(x => h("li", {}, `${x.scope} · ${x.status} : ${(x.defects || []).join(" ; ")}.`))) : null)));
   }
   function infinity() {
     const inf = D.x.infinity || {}, bps = inf.blueprints || [];
