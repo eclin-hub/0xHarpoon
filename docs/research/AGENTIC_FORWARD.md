@@ -7,6 +7,9 @@ La page et la trace du modèle appartiennent à Boussole (`AGENTIC_TRADING.md`) 
 
 ```sh
 node scripts/agentic_lab.mjs tick      # d'abord, à chaque cycle : quelques secondes
+node scripts/agentic_lab.mjs brief     # si tick annonce agentAttendu : dépêches scellées du créneau
+node scripts/agentic_lab.mjs decide <score> <confiance> "<raison>"   # 30 min au plus après l'ouverture du créneau
+node scripts/agentic_lab.mjs publish   # résumé public, branche agentic-public, lu par la page en ligne
 node scripts/agentic_lab.mjs verify    # chaîne intacte, décisions identiques au rejeu
 node scripts/agentic_lab.mjs report    # témoins, coûts ×1 et ×2, verdict
 node scripts/agentic_lab.mjs receipt   # à ajouter à agentic_receipts.jsonl une fois par jour
@@ -69,10 +72,10 @@ signaux fictifs −1,47 %, contre +0,65 % pour l'achat simple et +2,25 % pour la
 | Rang | Hypothèse | Alpha | État |
 |---|---|---|---|
 | 1 | Tendance 24 h sur BTC | 2,5 % | collecte ouverte |
-| 2 | libre. Financement étudié puis écarté avant enregistrement (`PUISSANCE_FINANCEMENT.md`) | 0,83 % | non enregistrée |
+| 2 | Agent sentiment sur dépêches, BTC (`agentic_h2.json`) | 0,83 % | enregistrée le 23/12 à 22 h 17 UTC, premier créneau le 24/12 à 0 h UTC |
 
 ## Suite
 
 1. Laisser courir la collecte ; un reçu par jour.
 2. Fournir la liste gelée des comptes dans un fichier privé, hors Git, pour ouvrir cette source.
-3. Écrire l'hypothèse n° 2 avant d'avoir regardé le résultat de la première, et seulement si un avantage plausible est visible en un an.
+3. L'hypothèse n° 2 est enregistrée à la demande de Lin (sentiment d'abord), en sachant qu'un an ne suffira pas à la certifier (`LIMITE_UN_AN.md`). Sa valeur proche : dire si l'agent fait mieux qu'un lexique fixe sur les mêmes dépêches.
