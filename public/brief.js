@@ -16,7 +16,13 @@ const Brief = (() => {
   }
   function weather() { const Z = P.zephyr; if (!Z) return null; const one = Z.league?.[0], can = (Z.signals || []).filter((s) => s.micro?.usd > 0).length; return `${pl((Z.signals || []).length, "écart")} de valorisation avec les prévisions, dont ${can} exécutable${can > 1 ? "s" : ""} compte tenu de la liquidité.${one?.micro ? ` Compte simulé de 1 000 $ : ${spct(one.micro.totalReturn, 1)}, ${pl(one.micro.trades, "position clôturée", "positions clôturées")}.` : ""}`; }
   function macro(S) { const m = S.x?.macro, g = m?.regime?.score; if (g == null) return null; return `Régime macro ${g > 0.15 ? "risk-on" : g < -0.15 ? "risk-off" : "neutre"} (score ${spct(g)}).`; }
-  const event = (S) => { const e = nextEvent(S); return e ? `${e.title} (${e.cur}), ${when(e.t)}.` : "Aucune publication majeure prévue cette semaine."; };
+  const event = (S) => {
+    const calendar = S.x?.calendar;
+    if (!Array.isArray(calendar?.events) || !Number.isFinite(calendar?.at) || S.errors?.["x.calendar"] || Date.now() - calendar.at > 6 * H)
+      return "Calendrier indisponible ou ancien : aucune conclusion sur les prochaines publications.";
+    const e = nextEvent(S);
+    return e ? `${e.title} (${e.cur}), ${when(e.t)}.` : "Aucune publication majeure restante dans le calendrier collecté.";
+  };
   const TEXT = {
     cockpit: (S) => [["Stratégies", leagues(), "ligues"], ["Positionnement", whales(S), "sent"], ["Régime macro", macro(S), "macro"], ["Marchés météo", weather(), "zephyr"], ["Prochaine publication", event(S), "cal"]],
     sent: (S) => [whales(S), "Échelle de −100 % (vendeur) à +100 % (acheteur). Le positionnement de ces comptes ne constitue pas une prévision."],
@@ -26,7 +32,7 @@ const Brief = (() => {
     shadowopt: () => { const L = P.shadow_opt?.pairs || [], T = L.filter((p) => p.source !== "témoin" && p.paired && p.paired.dReturn), up = T.filter((p) => p.paired.dReturn > 0).length; if (!L.length) return null; return [`${pl(L.length, "paire")} au total. Dans la plupart des cas, aucun paramétrage alternatif n'a satisfait le protocole : les deux versions sont identiques et servent de témoin.`, T.length ? `Lorsque les paramètres ont changé, la version modifiée a surperformé ${up} fois sur ${T.length}.` : null]; },
     macro: (S) => [macro(S), (() => { const c = (S.x?.cot?.markets || []).filter((m) => m.pctl != null && (m.pctl >= 0.9 || m.pctl <= 0.1)); return c.length ? `Positionnement CFTC extrême (centile inférieur à 10 ou supérieur à 90) sur ${pl(c.length, "marché")}.` : null; })()],
     xasset: (S) => { const M = (S.x?.candles?.coins || []).map((c) => (S.hl?.markets || []).find((m) => m.coin === c)).filter(Boolean); if (!M.length) return null; const s = [...M].sort((a, b) => b.chg - a.chg), up = M.filter((m) => m.chg > 0).length; return [`Sur 24 h, ${up} actifs sur ${M.length} en hausse. Plus forte performance : ${coinName(s[0].coin)} (${spct(s[0].chg, 1)}). Plus faible : ${coinName(s.at(-1).coin)} (${spct(s.at(-1).chg, 1)}).`]; },
-    cal: (S) => ["Prochaine publication majeure : " + event(S), (() => { const m = S.x?.odds?.movers?.[0]; return m ? `Plus forte variation de probabilité : « ${m.single ? m.title : m.q} », ${m.d1 > 0 ? "+" : "−"}${Math.abs(m.d1 * 100).toFixed(0)} points en un jour.` : null; })()],
+    cal: (S) => ["Calendrier : " + event(S), (() => { const m = S.x?.odds?.movers?.[0]; return m ? `Plus forte variation de probabilité : « ${m.single ? m.title : m.q} », ${m.d1 > 0 ? "+" : "−"}${Math.abs(m.d1 * 100).toFixed(0)} points en un jour.` : null; })()],
     globe: (S) => { const c = (S.x?.conflicts || []).filter((x) => x.level >= 3).map((x) => x.name), q = (S.x?.quakes?.list || [])[0]; return [c.length ? `Tensions les plus fortes : ${names(c.slice(0, 4))}.` : null, q ? `Séisme le plus fort de la semaine : magnitude ${frn(Math.max(...S.x.quakes.list.map((x) => x.mag)), 1)}.` : null]; },
     baleines: (S) => { const A = S.hl?.accounts || [], w = A.filter((a) => a.month?.pnl > 0).length; return A.length ? [`${w === A.length ? `Les ${w} comptes suivis sont tous en gain sur le mois.` : `${w} comptes suivis sur ${A.length} sont en gain sur le mois.`} Biais de sélection : l'échantillon est constitué sur la performance passée.`] : null; },
     alloc: () => { const n = (P.leagues?.entries || []).filter((e) => e.division === "D3").length; return P.leagues ? [n ? `${pl(n, "stratégie éligible", "stratégies éligibles")} à l'allocation.` : "Aucune stratégie ne satisfait les critères d'allocation : 100 % en réserve."] : null; },

@@ -225,17 +225,23 @@ App.views.juge = (() => {
 })();
 
 App.views.fonds = (() => {
-  const { nb, chip, bar } = LeagueJudge;
+  const { nb, chip, bar, VERDICT } = LeagueJudge;
   const IDEAS = [["Les flux contraints sont le signal le plus crédible", "Les ventes forcées fournissent la justification économique la plus solide. Notre propre test n'est pas concluant à ce stade.", "faible à moyenne"], ["Les coûts absorbent une large part des anomalies", "Le retournement des 1 500 plus grandes actions américaines : +0,62 % par semaine avant frais, −1,04 % après.", "moyenne"], ["Le ciblage de volatilité ne protège pas de tous les chocs", "Réduire l'exposition quand la volatilité monte a protégé en 2008, mais a fait manquer le rebond de 2020.", "faible à moyenne"], ["Le momentum dépend du régime de volatilité", "En Chine, il rapporte 1,27 % par mois en régime calme et perd 1,33 % en régime agité.", "faible, à tester"], ["Une prime de style peut masquer une exposition au marché", "Notre stratégie de momentum américaine était surtout une exposition au marché, coûts en plus.", "forte pour nos tests"], ["Non significatif ne veut pas dire nul", "Pour conclure à la disparition d'une anomalie, il faut tester la baisse elle-même.", "moyenne"], ["La contrepartie est rarement identifiée", "Sans contrepartie identifiée, la persistance d'une prime reste inexpliquée.", "forte"], ["Le texte et les tableaux divergent parfois", "Cinq articles vérifiés à la source, du Chili à l'Italie.", "forte sur ces cas"]];
   return {
     title: () => ["Fonds Alpha"], sub: "Projet de recherche associé, capital fictif. Chaque règle est figée avant le test ; seule la période postérieure à la publication de l'article est retenue. Rendements mensuels nets de coûts, en excès du taux sans risque.",
     init(box) {
-      const R = FundStudies.list.map((s) => ({ s, r: s })).sort((a, b) => (b.r?.force ?? -9) - (a.r?.force ?? -9)), ok = R.filter((x) => x.r?.verdict === "tient").length, v = R.filter((x) => x.s.conteste).length;
+      const R = FundStudies.list.map((s) => ({ s, r: s })).sort((a, b) => Number(!!a.s.conteste) - Number(!!b.s.conteste) || (b.r?.force ?? -9) - (a.r?.force ?? -9)), ok = R.filter((x) => x.r?.verdict === "tient").length, v = R.filter((x) => x.s.conteste).length;
       box.append(panel("Performance après publication de onze stratégies", { sub: "résultats au 22 décembre 2026, nets de coûts, en excès du taux sans risque" },
         h("p", { class: "lead" }, ok ? `Contrôles réussis avant revue des données : ${ok} sur ${R.length}.` : "Aucune stratégie ne satisfait les cinq contrôles. Les résultats suspendus sont exclus de toute décision."),
-        h("p", { class: "jverif review-alert" }, `${v} résultats sur ${R.length} sont suspendus : des anomalies ont été relevées dans les dividendes des séries de prix. L'effet n'est pas mesuré. Ils seront recalculés après correction des données, quel que soit le résultat.`),
+        h("p", { class: "jverif review-alert", id: "fonds-warning" }, `${v} résultats sur ${R.length} sont suspendus : des anomalies ont été relevées dans les dividendes des séries de prix. L'effet n'est pas mesuré. Ils seront recalculés après correction des données, quel que soit le résultat. Les chiffres historiques grisés et les anciens verdicts ne sont pas utilisables pour décider.`),
         h("div", { class: "scroll nolimit" }, h("table", {}, h("thead", {}, h("tr", {}, ["Stratégie", "Statut", "Historique", "Rendement excédentaire", "Alpha annualisé", "Statistique z (−4 à +4)"].map((t, i) => h("th", { scope: "col", class: i > 1 && i < 5 ? "num" : null }, t)))),
-          h("tbody", {}, R.map(({ s, r }) => h("tr", {}, h("td", { class: "wrap" }, h("b", {}, s.nom), s.conteste ? h("span", { class: "sub2 warn" }, "suspendu, données en cours de correction") : null), h("td", {}, chip(r.verdict)), h("td", { class: "num" }, nb(r.annees, 0) + " ans"), h("td", { class: "num " + cls(r.gain) }, LeagueJudge.sgn(r.gain * 100)), h("td", { class: "num " + cls(r.alpha ?? 0) }, r.alpha == null ? "—" : LeagueJudge.sgn(r.alpha * 100)), h("td", {}, bar(r)))))))),
+          h("tbody", {}, R.map(({ s, r }) => h("tr", { class: s.conteste ? "fund-suspended" : null, "aria-describedby": s.conteste ? "fonds-warning" : null },
+            h("td", { class: "wrap" }, h("b", {}, s.nom)),
+            h("td", {}, s.conteste ? h("div", {}, h("span", { class: "chip warn" }, "Suspendu"), h("small", { class: "sub2 muted" }, "Ancien : " + VERDICT[r.verdict][0])) : chip(r.verdict)),
+            h("td", { class: "num" }, nb(r.annees, 0) + " ans"),
+            h("td", { class: "num " + (s.conteste ? "historical" : cls(r.gain)) }, LeagueJudge.sgn(r.gain * 100)),
+            h("td", { class: "num " + (s.conteste ? "historical" : cls(r.alpha ?? 0)) }, r.alpha == null ? "—" : LeagueJudge.sgn(r.alpha * 100)),
+            h("td", { class: s.conteste ? "historical" : null }, bar(r)))))))),
         panel("Enseignements de la revue de littérature", { sub: "sept mécanismes, une soixantaine de sources en cinq langues" }, h("div", { class: "jidees" }, IDEAS.map(([a, b, c]) => h("div", {}, h("h3", {}, a), h("p", {}, b), h("small", { class: "muted" }, "Confiance : " + c))))));
     },
     update() {},
