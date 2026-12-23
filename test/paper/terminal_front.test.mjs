@@ -6,13 +6,13 @@ import vm from "node:vm";
 
 const rd = (f) => readFileSync(new URL("../../" + f, import.meta.url), "utf8");
 
-test("navigation : 5 espaces, chaque sous-onglet rattaché à un espace, anciennes adresses redirigées vers une route existante", () => {
+test("navigation : 3 espaces, chaque sous-onglet rattaché à un espace, anciennes adresses redirigées vers une route existante", () => {
   const core = rd("public/core.js");
   const ctx = vm.createContext({});
   vm.runInContext(core.match(/const SPACES = \[[\s\S]*?\];/)[0] + core.match(/const ROUTES = \[[\s\S]*?\];/)[0] + core.match(/const ALIAS = \{[\s\S]*?\};/)[0]
     + "\nglobalThis.out = { SPACES, ROUTES, ALIAS };", ctx);
   const { SPACES, ROUTES, ALIAS } = ctx.out;
-  assert.deepEqual([...SPACES.map((s) => s.id)], ["cockpit", "ligues", "baleines", "macro", "portefeuille"]);
+  assert.deepEqual([...SPACES.map((s) => s.id)], ["cockpit", "baleines", "ligues"]);
   for (const r of ROUTES) assert.ok(SPACES.some((s) => s.id === r.sp), r.id);
   for (const s of SPACES) assert.ok(ROUTES.some((r) => r.sp === s.id && !r.arch), s.id);
   const ids = new Set(ROUTES.map((r) => r.id));
@@ -57,7 +57,7 @@ test("Cockpit : frise narrative à 6 actifs et 4 fenêtres, trois calques de cat
   assert.match(idx, /views6\.js[\s\S]*cockpit\.js[\s\S]*main\.js/); assert.match(snap, /"views6\.js", "ligues\.js", "cockpit\.js"/);
   assert.match(ck, /candleSnapshot/);
   for (const c of ["xyz:GOLD", "xyz:CL", "xyz:SP500", "xyz:NVDA"]) assert.ok(ck.includes(`"${c}"`), c);
-  assert.match(ck, /\[30, "30 j"\]/); assert.match(ck, /h\("select"/);
+  assert.match(ck, /\[30, "30 j"\]/); assert.match(ck, /choice\(/);
   for (const l of ["Actualités", "Grands comptes & flux", "Macro & CFTC"]) assert.ok(ck.includes(l), l);
   assert.doesNotMatch(ck, /d3Trades|Trades D3/); assert.match(ck, /S\.catalysts/);
   assert.match(main, /fold\("cockpit", "dash"/);
@@ -95,7 +95,7 @@ test("pages fusionnées : Liquidité & Macro (courbe, CFTC et taux sur un écran
   const core = rd("public/core.js"), main = rd("public/main.js"), v4 = rd("public/views4.js"), bal = rd("public/baleines.js"), idx = rd("public/index.html"), snap = rd("scripts/snapshot.mjs");
   assert.doesNotMatch(main, /fold\("macro", "cot"/); assert.doesNotMatch(v4, /App\.views\.cot\b/);
   for (const k of ["Lecture croisée", "Courbe et taux clés", "Positionnement des fonds (CFTC)", "Moteurs de la liquidité nette"]) assert.ok(v4.includes(k), k);
-  assert.match(core, /\{ id: "baleines", t: "Grands comptes et mouvements", sp: "baleines" \}/); assert.match(core, /\{ id: "hl", [^}]*arch: true \}/);
+  assert.match(core, /\{ id: "baleines", t: "Grands comptes et mouvements", s: "Comptes", sp: "baleines" \}/); assert.match(core, /\{ id: "hl", [^}]*sp: "baleines" \}/);
   assert.match(bal, /Classement smart money/); assert.match(bal, /Fil des mouvements/); assert.match(bal, /onchain/);
   assert.match(idx, /cockpit\.js[\s\S]*baleines\.js[\s\S]*main\.js/); assert.match(snap, /"cockpit\.js", "baleines\.js"/);
 });

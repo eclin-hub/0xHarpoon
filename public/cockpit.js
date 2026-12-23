@@ -110,7 +110,7 @@ App.views.cockpit = (() => {
     const d3 = d3Entries(), m = d3.map((e) => e.d2?.metrics || {}), avg = (f) => (m.length ? m.reduce((a, x) => a + (f(x) ?? 0), 0) / m.length : null);
     const ret = avg((x) => x.totalReturn), pf = avg((x) => x.profitFactor);
     return h("div", { class: "ck-band" },
-      tile("Marché", "regime", rg?.regime ? h("span", { title: rg.regime }, REGIME_LBL[rg.regime] || rg.regime) : "—", rg?.at ? `posé le ${hhmm(Date.parse(rg.at))}` : base() ? "lecture de leagues.json…" : "visible en ligne"),
+      tile("Marché", "regime", rg?.regime ? h("span", { class: "txt", title: rg.regime }, REGIME_LBL[rg.regime] || rg.regime) : "—", rg?.at ? `posé le ${hhmm(Date.parse(rg.at))}` : base() ? "lecture de leagues.json…" : "visible en ligne"),
       tile("Carnets d'ordres", "phase", main ? (PHASE[main.phase]?.[0] || main.phase) : "—", [ph("BTC"), ph("ETH")].filter(Boolean).join(" · ") || "écologie des carnets non publiée", phTone),
       tile("Positionnement des grands comptes", "gindex", g == null ? "—" : sp(g, 0), g == null ? "" : label(g), toneOf(g ?? 0)),
       tile("Performance D3", "d3perf", ret == null ? "—" : sp(ret), d3.length ? `${d3.length} en D3 · PF moyen ${f2(pf)}` : "aucune stratégie retenue", ret > 0 ? "up" : ret < 0 ? "down" : ""));

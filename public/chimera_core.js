@@ -41,8 +41,8 @@ const ChimeraCore = (() => {
       dropped, loadings: sp?.loadings && typeof sp.loadings === "object" ? Object.entries(sp.loadings).map(([k, v]) => ({ asset: k, f1: num(v?.f1), f2: num(v?.f2), block: v?.block || "" })) : [] };
   }
   /* Project Dionysos : horloge thermodynamique, Hurst, pièges Lotka-Volterra, journal du Saboteur Red-Team */
-  const TEMP = { FROZEN: ["Gelé", "cyan"], COLD: ["Froid", "cyan"], WARM: ["Tiède", "neutral"], HOT: ["Chaud", "warn"], CRITICAL_SURGE: ["Poussée critique", "down"] };
-  const PHASE = { CRYSTALLINE: ["Cristallin", "up"], NOISE: ["Bruit", "neutral"], TRANSITION: ["Transition", "warn"], BALLISTIC: ["Balistique", "down"] };
+  const TEMP = { FROZEN: ["Gelé", "cyan"], COLD: ["Froid", "cyan"], WARM: ["Tiède", "neutral"], HOT: ["Chaud", "warn"], CRITICAL_SURGE: ["Poussée critique", "warn"] };
+  const PHASE = { CRYSTALLINE: ["Cristallin", "cyan"], NOISE: ["Bruit", "neutral"], TRANSITION: ["Transition", "warn"], BALLISTIC: ["Balistique", "warn"] };
   const ATTACK = { entropy: "entropique", trap: "piège", longshot: "longshot", lag: "retard", phantom: "corrélation fantôme", hypnosis: "concentration du discours" };
   const MAJORS = ["BTC", "ETH", "SOL", "HYPE", "XRP", "DOGE", "NVDA", "SOXL", "BRENTOIL"];
   function dionysosModel(x) {

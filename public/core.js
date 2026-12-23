@@ -88,7 +88,7 @@ function regimeBand(r) {
     h("span", { class: "l" }, "Marché"), h("b", { title: r.regime }, REGIME_LBL[r.regime] || r.regime),
     r.risk?.minConviction ? h("span", { class: "chip warn", title: "Nouvelles ouvertures : taille × " + r.risk.sizeMult + ", conviction minimale " + r.risk.minConviction }, `risque × ${r.risk.sizeMult} · conviction ≥ ${r.risk.minConviction}`) : null,
     h("span", { class: "sep" }), h("span", { class: "l" }, "Prochain événement"),
-    ev ? h("span", { class: "mono" + (r.calendar?.inWindow?.length ? " down" : ""), title: new Date(ev.t).toLocaleString("fr-FR") }, `${ev.cur} ${ev.title} · ${left(ev.t)}`) : h("span", { class: "muted" }, "aucun événement critique cette semaine"),
+    ev ? h("span", { class: "mono" + (r.calendar?.inWindow?.length ? " warn" : ""), title: new Date(ev.t).toLocaleString("fr-FR") }, `${ev.cur} ${ev.title} · ${left(ev.t)}`) : h("span", { class: "muted" }, "aucun événement critique cette semaine"),
     h("span", { class: "sep" }), h("span", { class: "chips" }, fam));
 }
 
@@ -309,7 +309,7 @@ const Tidy = (() => {
     "Stratégie|Trades|Réussite|PF|Sortino|Calmar / RF|PSR|Espérance / trade|Max DD|Rendement|Verdict après coûts": 1, "Actif|Micro − mid|Écart|Niveau 1|5 niveaux (1/k)|Pente de liquidité|MPS|Lecture": 1, "Actif|Sens / pari|Entrée → sortie|PnL réalisé|Motif|Clôture": 4,
     "Actif|Sens / pari|Entrée|Dernier prix|PnL latent|Taille virtuelle": 5, "Stratégie|Trades|PF|PSR|Max DD|Vers D3": 1, "Stratégie|Source|Trades|Rendement net|Max DD|Barres disponibles": 2, "Blueprint|Trades|PF|Max DD|Survie stress|Verdict": 1,
     "Marché|Net||4 sem.|Centile 3 ans": 2, "Série|Dernier|1 mois|1 an|Tendance": 2, "Portefeuille|Rendement|Drawdown max|Phases BTC|En baisse (moy.)|Pire phase": 5, "Actif|Top 20|Foule|Écart|Lecture": 1, "Échéance|Vol. implicite|Écart put − call|Puts / calls|Max pain|Open interest": 5,
-    "Actif|24 h|Funding / an|Open interest|Grands comptes|Lecture": 3, "Contrat|Stratégie|P météo|Ask|Edge|Profondeur|Ticket": 1, "Sujet|Vues hier|vs moyenne|45 jours": 1, "Marché|Comptes|Côté majoritaire|Total": 1, "Poche|Gain net|Coûts|Verdict": 2, "Heure||Catalyseur|+4 h|+24 h": 3,
+    "Indicateur|Dernier|1 mois|1 an|Tendance": 4, "Actif|24 h|Funding / an|Open interest|Grands comptes|Lecture": 3, "Contrat|Stratégie|P météo|Ask|Edge|Profondeur|Ticket": 1, "Sujet|Vues hier|vs moyenne|45 jours": 1, "Marché|Comptes|Côté majoritaire|Total": 1, "Poche|Gain net|Coûts|Verdict": 2, "Heure||Catalyseur|+4 h|+24 h": 3,
     "Actif|Volume 24 h|Participation|Coût A/R|dont impact|Saut p99|Ratio net / saut|Saut ex-ante|Asym. signée|Funding": 1,
   };
   const wide = new Set(), rowOpen = new Set(), clean = (t) => t.replace(/\s*[▲▼]\s*$/, "").replace(/^Ticket \(.*/, "Ticket").trim();

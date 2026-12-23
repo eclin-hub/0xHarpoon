@@ -125,7 +125,7 @@ App.views.pm = (() => {
         pm.boards?.[ui.pmCat]?.[ui.pmPer] || [], { rowKey: (r) => "pmt:" + ui.pmCat + ui.pmPer + r.addr, defaultSort: { k: "PnL $", dir: "desc" }, detail: (r) => { const w = whales.get(r.addr); return w ? pmPositions(w.positions) : h("div", { class: "muted" }, "Ce compte n'est pas dans l'échantillon suivi (top 35 du mois par catégorie)."); } }));
       // donut par catégorie
       const catSum = {}; for (const w of pm.whales) for (const p of w.positions) catSum[p.category] = (catSum[p.category] || 0) + p.value;
-      const CC = { sports: Ch.C.cyan, politics: Ch.C.violet, crypto: Ch.C.amber, finance: Ch.C.up, other: Ch.C.dim }, CL = { sports: "Sport", politics: "Politique", crypto: "Crypto", finance: "Finance", other: "Autre" };
+      const CC = { sports: Ch.C.cyan, politics: Ch.C.violet, crypto: Ch.C.amber, finance: "#8E9BEF", other: Ch.C.dim }, CL = { sports: "Sport", politics: "Politique", crypto: "Crypto", finance: "Finance", other: "Autre" };
       const parts = Object.entries(catSum).sort((a, b) => b[1] - a[1]).map(([k, v]) => ({ v, color: CC[k] || Ch.C.dim, label: CL[k] || k, fmt: usd }));
       z.donut.replaceChildren(Ch.donut(parts, { size: 170, thick: 20, center: usd(parts.reduce((s, p) => s + p.v, 0)) }), h("div", { class: "legend", style: "flex-direction:column" }, parts.map((p) => h("span", {}, h("i", { style: `background:${p.color}` }), p.label + " ", h("b", { class: "mono" }, usd(p.v))))));
       seg(z.mkt, MKT_CATS, ui.pmMktCat, (k) => (ui.pmMktCat = k));

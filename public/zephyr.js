@@ -45,7 +45,7 @@ App.views.zephyr = (() => {
     // ligue Zephyr
     z.league.replaceChildren(m.league.length ? h("div", { class: "feed" }, m.league.map((e) => h("div", { class: "orow", style: "align-items:flex-start" },
       h("div", {}, h("b", {}, e.name), small(`${m.scaleLabel} : équité ${e.equity} (${e.ret}) · ${e.trades} trades · PF ${e.pf} · DD max ${e.dd} · ${e.open} ouverte(s), exposition ${e.exposure}`), small(e.lab),
-        e.outReason ? small(e.outReason) : null, ...e.positions.map((p) => small("• " + p)), e.telemetry ? telem(e.telemetry) : null), h("span", { class: "chip " + e.tone }, e.division)))) : empty("Ligue Zephyr pas encore évaluée."));
+        e.outReason ? small(e.outReason) : null, ...e.positions.map((p) => small("• " + p)), e.telemetry ? telem(e.telemetry) : null), h("span", { class: "chip fix " + e.tone }, e.division)))) : empty("Ligue Zephyr pas encore évaluée."));
   }
   return {
     title: () => ["Zephyr · ", h("em", {}, "Arbitrage météo d'ensemble")],

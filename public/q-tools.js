@@ -11,7 +11,7 @@ const QT = (() => {
   function sankey(host, Q) {
     const cv = canvas(host, 580); let nodes = [], hover = null;
     function draw() {
-      const { ctx, w, h } = QC.fit(cv, cv._h), pf = Q.pf, st = Q.st, padT = 40, padB = 10, xL = Math.min(150, w * 0.17), xR = w - xL - 12, xC = w / 2 - 7, nodeW = 12;
+      const { ctx, w, h } = QC.fit(cv, cv._h), pf = Q.pf, st = Q.st, padT = 40, padB = 10, xL = Math.min(150, Math.max(78, w * 0.17)), xR = w - xL - 12, xC = w / 2 - 7, nodeW = 12;
       // flux gauche -> centre : part de chaque moteur de risque dans l'actif, pondérée par le capital
       const fin = A.map((_, i) => { const parts = st.L[i].map((l, k) => Math.abs(l) * st.fvol[k]); parts.push(st.idio[i]); const s = parts.reduce((a, b) => a + b, 0); return parts.map((p) => Q.w[i] * p / s); });
       // flux centre -> droite : contribution exacte à la variance (donc à la CVaR) par actif et par facteur
@@ -32,7 +32,7 @@ const QT = (() => {
         ctx.textAlign = "left"; if (hr >= 7 || outA[i] > 0.02) { ctx.fillStyle = pf.rcA[i] < 0 ? "#3fb950" : "#e6edf3"; ctx.fillText(`${A[i].t} ${pc(pf.rcA[i] * pf.es, 1)}`, xR + nodeW + 6, yR[i] + hr / 2 + 4); } }
       for (let k = 0; k <= K; k++) { ctx.fillStyle = col(k); ctx.shadowColor = col(k); ctx.shadowBlur = 12; ctx.fillRect(xC, yC[k], 14, Math.max(2, hc[k])); ctx.shadowBlur = 0; nodes.push({ type: "factor", k, x: xC - 40, y: yC[k], w: 94, h: Math.max(8, hc[k]) });
         ctx.fillStyle = "#e6edf3"; ctx.textAlign = "center"; ctx.fillText(k < K ? F[k].id : "SPÉCIFIQUE", xC + 7, yC[k] - 5); }
-      ctx.fillStyle = "#8b949e"; ctx.textAlign = "left"; ctx.fillText("CAPITAL INVESTI", 4, 12); ctx.textAlign = "center"; ctx.fillText("FACTEURS LATENTS  (entrée : exposition · sortie : risque)", w / 2, 12); ctx.textAlign = "right"; ctx.fillText("CONTRIBUTION À LA CVaR 99 %", w - 4, 12);
+      ctx.fillStyle = "#8b949e"; ctx.textAlign = "left"; const court = w < 700; ctx.fillText(court ? "CAPITAL" : "CAPITAL INVESTI", 4, 12); ctx.textAlign = "center"; ctx.fillText(court ? "FACTEURS" : "FACTEURS LATENTS  (entrée : exposition · sortie : risque)", w / 2, 12); ctx.textAlign = "right"; ctx.fillText(court ? "CVaR 99 %" : "CONTRIBUTION À LA CVaR 99 %", w - 4, 12);
       cv._d = { fin, fout, raw, inK, outK, outA };
     }
     cv.addEventListener("pointermove", (e) => { const r = cv.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top, n = nodes.find((n) => x >= n.x && x <= n.x + n.w && y >= n.y && y <= n.y + n.h), key = n ? n.type + (n.side || "") + (n.i ?? n.k) : null;

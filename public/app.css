@@ -677,6 +677,13 @@ table.hc1:not(.allcols) tr[data-x] > td:nth-child(2), table.hc1:not(.allcols) tr
 /* espace quantitatif : mêmes surfaces */
 .vault, .qpanel.qfocus, .qpanel:fullscreen { background: var(--bg); color: var(--fg); } .vault { background-image: none; } .qpanel, .qkpi { background: var(--panel); border-color: var(--line); border-radius: var(--r); } .qkpis { grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); } .qtable th { background: none; } .vsettings { box-shadow: none; } .vsettings, .vmini, .qfloat-body { background: var(--panel); } .qnum { color: var(--on); } .vtabs { flex-wrap: wrap; overflow: visible; } .vmini { flex-wrap: wrap; } .vlock, .vlock.open { color: var(--fg); border-color: var(--line-hi); background: var(--panel-2); transform: none; } .qbanner { background: var(--panel); border-color: var(--line); } .eq { border-left-color: var(--line-hi); background: var(--bg-2); }
 
+/* retouches après relecture des captures */
+.ck-tile .v .txt { font-family: var(--font-body); font-size: 16px; font-weight: 600; } .chip.fix { flex: none; } .orow > .chip { flex: none; } .orow > :first-child { min-width: 0; }
+@media (min-width: 761px) { .lab-heat th, .lab-heat td { padding: 4px 3px; } .lab-cell { min-width: 40px; } }
+.astrip { grid-template-rows: none; grid-auto-rows: auto; overflow: visible; }
+.vmini-s input, .vstress input { accent-color: var(--accent); }
+.amount { display: flex; gap: 8px; align-items: center; } .amount input { flex: 1 1 90px; min-width: 0; } .amount .choice { flex: none; flex-wrap: nowrap; } .amount .choice button { white-space: nowrap; }
+.foldcard > summary > div:first-child { flex: 1 1 0; min-width: 0; }
 @media (min-width: 761px) { table.full + .xbar, .scroll:has(> table.full) + .xbar { display: none; } table.full tr[data-x] { cursor: default; } table.full tr[data-x] > td:first-child::before { content: none; } table.full thead th:first-child, table.full tr[data-x] > td:first-child { padding-left: 8px; } }
 @media (max-width: 1100px) { .topbar { gap: 14px; } .topend { gap: 10px; } }
 @media (max-width: 760px) {
@@ -699,6 +706,11 @@ table.hc1:not(.allcols) tr[data-x] > td:nth-child(2), table.hc1:not(.allcols) tr
   #v-sent .dbar.sentrow { grid-template-columns: 22px minmax(0, 1fr) auto !important; gap: 10px !important; padding: 12px !important; align-items: start; } .sentrow > :nth-child(n+3):nth-child(-n+5) { grid-column: 2 / -1; } .sentrow > :nth-child(6) { grid-column: 3; grid-row: 1; }
   .caltab, .caltab tbody { display: block; } .caltab tr { display: grid; grid-template-columns: 56px 52px 70px minmax(0, 1fr); align-items: center; padding: 8px 0; border-bottom: 1px solid var(--line); } .caltab td { padding: 2px 0 !important; border: 0; width: auto !important; } .caltab td:nth-child(4) { grid-column: 1 / -1; } .caltab td:nth-child(5) { grid-column: 1 / 4; text-align: left; } .caltab td:nth-child(6) { grid-column: 4; text-align: left; } .caltab td:empty { display: none; }
   .matrix > .mh[style] { position: sticky; left: 0; z-index: 1; background: var(--panel); } .registry-breakdown { padding: 0 16px; }
-  .foldcard > summary .chips { margin-left: 0; } .filters { gap: 12px; } .filters .fld, .filters label { flex: 1 1 100%; } .status { flex-direction: column; align-items: flex-start; }
+  .foldcard > summary .chips { margin-left: 0; flex: 1 1 100%; padding-left: 20px; }
+  .lab-heat { table-layout: fixed; width: 100%; } .lab-heat th:first-child { width: 54px; } .stage .lab-heat th:not(:first-child) { overflow-wrap: anywhere; font-size: 9px; } .lab-heat td { font-size: 9.5px; }
+  .astrip { grid-template-columns: repeat(auto-fill, minmax(145px, 1fr)); column-gap: 10px; } .astrip > .wide { grid-column: 1 / -1; }
+  td .lnk { display: inline-block; padding: 12px 0; margin: -12px 0; } .ttable td, .ttable th { min-width: 0 !important; max-width: 150px; }
+  .ttable td { overflow-wrap: anywhere; } .ttable td.r { overflow-wrap: normal; }
+  .lab-qs { font-size: 12.5px; } .lab-qs td .chip { padding: 0; border: 0; background: none; text-align: left; font-size: 11.5px; font-weight: 500; color: var(--muted); } .lab-qs td.r:last-child { white-space: normal; text-align: left; } .filters { gap: 12px; } .filters .fld, .filters label { flex: 1 1 100%; } .status { flex-direction: column; align-items: flex-start; }
 }
 @media (max-width: 560px) { .jportes li { grid-template-columns: 90px minmax(0, 1fr); } .jportes li > :last-child { grid-column: 2; } .jbars div { grid-template-columns: 124px minmax(0, 1fr) 58px; gap: 8px; } .hero { grid-template-columns: minmax(0, 1fr); } }

@@ -150,7 +150,7 @@
         x.append(el('h3','X · Écart de prix en euros'),el('span','Arbitrage de prix théorique','prop-purpose prop-purpose-hedge'),
           el('p','Deux prix fictifs du même sous-jacent en EUR. On mesure si le rapprochement des prix paie les quatre passages de frais. Ce spread revient vers sa moyenne par construction ; aucun écart exécutable ni compte réel n’est testé.'),
           el('p',basis.paths.toLocaleString("fr-FR")+" trajectoires · "+f(basis.notionalPerLeg,eur)+" notionnels par jambe · hors funding, change et marge.",'prop-muted'));
-        const dl=el('dl');
+        const dl=el('dl',null,'prop-stack');
         for(const z of basis.costCases)dl.append(el('dt',z.sideCostBps+" pb par jambe et par exécution"),el('dd',f(z.meanNet,eur)+" nets moyens par trajectoire",z.meanNet>0?'prop-gain':z.meanNet<0?'prop-loss':'prop-neutral'));
         x.append(dl);cards.push(x);
       }
