@@ -14,6 +14,7 @@ oui ; aucune n'autorise une promotion ou un ordre réel. « Rapporté » : chiff
 | Idées tirées de vidéos | rapporté : 40 idées, 24 admises, 16 en quarantaine | 0 éligible à un test | hypothèses ; extraction faite hors de ce dépôt |
 | Agentic, décisions de modèles | rapporté : Boussole, données synthétiques | Dot −0,38 %, Claude −1,32 %, fusion −1,47 % ; achat simple +0,65 %, tendance fixe +2,25 % | aucun avantage |
 | Agentic, tendance 24 h sur BTC | collecte prospective ici (`AGENTIC_FORWARD.md`) | aucun résultat ; premier créneau le 23/12 à 20 h UTC | pré-enregistrée, collecte ouverte |
+| Agentic, financement BTC et ETH | mesuré ici, données publiques passées (`PUISSANCE_FINANCEMENT.md`) | portage : +0,45 pb par jour au-delà du Trésor au mieux, 1,25 nécessaire pour le voir en un an | non enregistrée : aucun verdict possible |
 | Prix de sortie des ligues | mesuré ici (`AUDIT_SORTIES.md`) | stops inscrits 43 pb trop favorablement | défaut de simulation, pas une piste |
 
 ## À lire avec prudence
@@ -25,6 +26,5 @@ oui ; aucune n'autorise une promotion ou un ordre réel. « Rapporté » : chiff
 
 ## Tâche suivante, une seule
 
-**Écrire l'hypothèse agentic n° 2 avant de regarder le résultat de la première.** Source autre que le prix : financement réglé, déjà
-collecté sur BTC et ETH. Dire d'abord, par le même calcul de puissance, quel avantage serait visible en un an ; si aucun avantage
-plausible ne l'est, ne pas l'enregistrer.
+**Combien de paris réellement indépendants offrent les perps liquides, marché retiré ?** Mesure sur bougies publiques, sans tester aucun
+signal. Au-dessus de 30, une hypothèse transversale devient jugeable en un an environ ; sinon, le dire et ne pas l'ouvrir.

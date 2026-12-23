@@ -50,6 +50,15 @@ jours pour 20. **Un avantage réaliste demandera donc plus d'un an.** Les premi�
 
 Un relevé dépend du cycle de 15 min, donc du poste allumé et du quota. Un trou de plus d'une heure retire la journée de l'évaluation.
 
+### Incidents de collecte
+
+| Date | Constat | Effet |
+|---|---|---|
+| 23/12/2026 | aucun relevé de 19 h 46 à 21 h 16 UTC : le cycle T3 n'a pas repris la main, cause non établie | premier créneau (20 h) en maintien pour retard ; journée d'ouverture, de toute façon incomplète |
+
+Le relevé ne consomme aucun modèle, mais il attend qu'un agent le lance. Une tâche planifiée du poste supprimerait cette dépendance ;
+elle n'est pas installée, car c'est une décision de Lin.
+
 ## Résultats déjà connus, à ne pas confondre
 
 Décisions de modèles sur données synthétiques, rapportées par Boussole : Dot −0,38 %, Claude Opus 5.6 −1,32 %, fusion de cinq
@@ -60,10 +69,10 @@ signaux fictifs −1,47 %, contre +0,65 % pour l'achat simple et +2,25 % pour la
 | Rang | Hypothèse | Alpha | État |
 |---|---|---|---|
 | 1 | Tendance 24 h sur BTC | 2,5 % | collecte ouverte |
-| 2 | réservé, source autre que le prix (financement ou algorithmes maison) | 0,83 % | non enregistrée |
+| 2 | libre. Financement étudié puis écarté avant enregistrement (`PUISSANCE_FINANCEMENT.md`) | 0,83 % | non enregistrée |
 
 ## Suite
 
 1. Laisser courir la collecte ; un reçu par jour.
 2. Fournir la liste gelée des comptes dans un fichier privé, hors Git, pour ouvrir cette source.
-3. Écrire l'hypothèse n° 2 avant d'avoir regardé le résultat de la première.
+3. Écrire l'hypothèse n° 2 avant d'avoir regardé le résultat de la première, et seulement si un avantage plausible est visible en un an.
