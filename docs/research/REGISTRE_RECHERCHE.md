@@ -11,6 +11,8 @@ oui ; aucune n'autorise une promotion ou un ordre réel. « Rapporté » : chiff
 | Consensus, moteur de poches | rapporté : prototype de 200 poches de 500 $, données synthétiques | 2,76 paris effectifs sur 200 ; rotation 163 k$ après compensation, 213 k$ avant | mécanique seulement, aucun résultat de marché |
 | Table des actifs Hyperliquid | mesuré ici, métadonnées publiques (`HL_ACTIFS.md`) | 12 jetons au comptant reliés à un perp, 31 risques partagés entre deux places HIP-3 | outil, pas une piste |
 | Idées tirées de vidéos | rapporté : 40 idées, 24 admises, 16 en quarantaine | 0 éligible à un test | hypothèses ; extraction faite hors de ce dépôt |
+| Agentic, décisions de modèles | rapporté : Boussole, données synthétiques | Dot −0,38 %, Claude −1,32 %, fusion −1,47 % ; achat simple +0,65 %, tendance fixe +2,25 % | aucun avantage |
+| Agentic, tendance 24 h sur BTC | collecte prospective ici (`AGENTIC_FORWARD.md`) | aucun résultat ; premier créneau le 23/12 à 20 h UTC | pré-enregistrée, collecte ouverte |
 | Prix de sortie des ligues | mesuré ici (`AUDIT_SORTIES.md`) | stops inscrits 43 pb trop favorablement | défaut de simulation, pas une piste |
 
 ## À lire avec prudence

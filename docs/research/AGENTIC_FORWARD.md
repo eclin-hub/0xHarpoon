@@ -1,0 +1,69 @@
+# Laboratoire agentic : collecte prospective et registre de reprise
+
+Papier seulement. Aucun ordre, aucune clé, aucun appel de modèle, aucune dépense, aucun branchement à `main`, aux ligues ou aux pages.
+La page et la trace du modèle appartiennent à Boussole (`AGENTIC_TRADING.md`) ; ce document couvre la collecte et la preuve.
+
+## Reprise (à lire en premier à chaque cycle)
+
+```sh
+node scripts/agentic_lab.mjs tick      # d'abord, à chaque cycle : quelques secondes
+node scripts/agentic_lab.mjs verify    # chaîne intacte, décisions identiques au rejeu
+node scripts/agentic_lab.mjs report    # témoins, coûts ×1 et ×2, verdict
+node scripts/agentic_lab.mjs receipt   # à ajouter à agentic_receipts.jsonl une fois par jour
+```
+
+- Journal : `~/.harpoon-lab/agentic/journal.jsonl`, hors de Git, ajout seul. Chaque ligne porte l'empreinte de la précédente.
+- Reçus publics : `agentic_receipts.jsonl`, empreinte de tête et couverture, sans donnée. Un reçu poussé date le journal.
+- Si `verify` échoue : ne rien réparer, ne rien réécrire, le signaler.
+- Une hypothèse enregistrée ne se modifie plus : le programme refuse un fichier changé. Nouvelle idée, nouvel identifiant, rang suivant.
+
+## Ce qui est enregistré
+
+| Source | État au 23/12/2026 |
+|---|---|
+| Marché BTC et ETH : carnet (10 niveaux), marque, oracle, volume, bougies horaires closes, financement réglé | actif, API publique Hyperliquid |
+| Macro : DGS2, DGS10, DFII10, VIX, communiqués monétaires de la Fed | actif. Première lecture horodatée, seule preuve de disponibilité ; les révisions antérieures sont inconnues |
+| Algorithmes maison : positions réelles D2 / D3 sur BTC et ETH | actif, état public publié, refusé au-delà de 90 min |
+| X : première réception, engagement et son heure de mesure | **manquant** : ni accès payant ni cookies. Format prêt (`socialItem`) |
+| Comptes Hyperliquid gelés, net comptant + perp et inconnus | **manquant** : la liste gelée n'est pas sur ce poste. Agrégat prêt (`cohortNet`, `HL_ACTIFS.md`) |
+| Polymarket | **exclu** tant que l'exécution bid / ask / frais n'est pas validée |
+
+À la première lecture, 200 bougies horaires réelles servent à amorcer le calcul de volatilité. Elles ne comptent dans aucun résultat.
+
+## Hypothèse n° 1 (`agentic_h1.json`, enregistrée le 23/12 à 19 h 31 UTC, premier créneau à 20 h UTC)
+
+Sur BTC, toutes les 4 h : acheteur si la hausse des 24 dernières heures dépasse la moitié de sa volatilité habituelle, vendeur si la
+baisse la dépasse, sinon liquidités. Moitié du capital de 10 000 $ fictifs. Aucun paramètre ajusté.
+
+- **Causalité** : la décision lit ce qui était enregistré avant elle et s'exécute au carnet du relevé suivant. Relevé en retard de plus de 30 min, bougie absente ou marché illisible : maintien, avec son motif.
+- **Coûts** : frais preneur 4,5 pb (barème public lu à la source), écart et profondeur du carnet observé, financement réglé. Frais et écart doublés en second calcul.
+- **Témoins** : liquidités ; toujours acheteur ; acheteur aux mêmes heures ; signal inversé ; tendance 4 h ; mêmes positions décalées dans le temps.
+- **Ablations** : sans zone neutre ; sans vente. La macro et les algorithmes maison sont lus, pas utilisés : aucune ablation possible à ce stade.
+- **Condition de réussite** : trois fenêtres successives de 28 jours, inédites et chacune positive ; bornes basses au-dessus de zéro face aux liquidités, à l'acheteur aux mêmes heures et au signal inversé ; tout cela à coûts simples et doublés. Réussite = réplication sur ETH, pas promotion.
+- **Essais multiples** : alpha de 2,5 % ici, puis 0,05 / (rang × (rang + 1)). Le total reste sous 5 % quel que soit le nombre d'hypothèses.
+- **Abandon** : après trois fenêtres, écart nul ou négatif à l'acheteur aux mêmes heures. La suivante devra reposer sur une autre source que le prix.
+
+## Ce qu'il faut attendre
+
+Avec une variation quotidienne de 120 pb, il faudrait environ 81 jours pour certifier 50 pb nets par jour, 218 jours pour 30 et 505
+jours pour 20. **Un avantage réaliste demandera donc plus d'un an.** Les premières semaines ne prouveront rien, dans un sens ou l'autre.
+
+Un relevé dépend du cycle de 15 min, donc du poste allumé et du quota. Un trou de plus d'une heure retire la journée de l'évaluation.
+
+## Résultats déjà connus, à ne pas confondre
+
+Décisions de modèles sur données synthétiques, rapportées par Boussole : Dot −0,38 %, Claude Opus 5.6 −1,32 %, fusion de cinq
+signaux fictifs −1,47 %, contre +0,65 % pour l'achat simple et +2,25 % pour la tendance fixe. Aucun avantage.
+
+## Registre des hypothèses
+
+| Rang | Hypothèse | Alpha | État |
+|---|---|---|---|
+| 1 | Tendance 24 h sur BTC | 2,5 % | collecte ouverte |
+| 2 | réservé, source autre que le prix (financement ou algorithmes maison) | 0,83 % | non enregistrée |
+
+## Suite
+
+1. Laisser courir la collecte ; un reçu par jour.
+2. Fournir la liste gelée des comptes dans un fichier privé, hors Git, pour ouvrir cette source.
+3. Écrire l'hypothèse n° 2 avant d'avoir regardé le résultat de la première.

@@ -92,3 +92,4 @@ Non vérifié en réel : lecture du catalogue, des carnets et des résolutions P
 - `review/stop-cadence` : effet de la fréquence des relevés sur les sorties, recherche seule. Décidé : la cohorte v2 garde l'ordre au marché simulé.
 - `review/p0-cutoff-ui-registry`, **à relire** : P0 de la contre-expertise de f46ad73, interface simplifiée et trois champs, registre. Voir `REGISTRE_RECHERCHE.md`.
 - `review/hl-asset-map`, fin de pile : table des actifs Hyperliquid, recherche seule, sans portefeuille. Voir `HL_ACTIFS.md`.
+- `review/agentic-forward-lab`, **fin de pile** : collecte prospective agentic, hypothèse pré-enregistrée. **Reprise prioritaire : `AGENTIC_FORWARD.md`.**
