@@ -23,10 +23,9 @@ La force du signal ne change pas la taille : elle décide seulement d'entrer. De
 | Manque | Conséquence | Contrôle proposé |
 |---|---|---|
 | Aucune limite liée au volume ou à la profondeur dans les ligues | 1 500 $ sont supposés exécutables partout | Refuser au-delà de 0,2 % du volume quotidien, seuil déjà utilisé par `capacity_scan.mjs` ; carnet observé pour Polymarket |
-| Quantité absente des trades clos | Effet de la taille impossible à isoler sans la reconstituer | Journaliser `qty`, cohorte future seulement |
 | Glissement perp fixe, 3 points de base par côté | Coût sous-estimé sur les actifs minces | Prix d'impact déjà collecté dans `perp_micro_tape.json` |
 
-**Isoler l'effet de la taille.** Garder les mêmes entrées et sorties et recalculer avec 1 000 $ par trade : `Σ pnl_i × 1000 / (qty_i × entrée_i)`. Si le résultat n'est positif qu'avec la taille d'origine, le gain vient de la taille, pas du signal.
+**Isoler l'effet de la taille.** Garder les mêmes entrées et sorties et recalculer avec 1 000 $ par trade : `Σ pnl_i × 1000 / (qty_i × entrée_i)`. Calculé dans `cohort_scores.json` (`fixedSize`) pour la cohorte séparée, qui journalise `qty` ; descriptif, sans effet sur les verdicts. Si le résultat n'est positif qu'avec la taille d'origine, le gain vient de la taille, pas du signal.
 
 ## 3. Témoin simple
 
@@ -68,7 +67,7 @@ Une donnée n'entre dans un test que si elle porte trois heures : événement, p
 
 ## 6. Ordre de travail
 
-1. `qty` et spread supposé / observé dans la cohorte suivante (changement de version, donc cohorte neuve).
+1. Fait : `qty` et résultat à taille constante. Reste le spread supposé / observé, à ajouter avant l'ouverture de la cohorte ; après, il faut une nouvelle version.
 2. Témoin au hasard, testé d'abord sur des séries synthétiques sans signal : 5 % de faux positifs au plus.
 3. Couverture et pente dans `cohort_scores.json`, sans effet sur les ligues.
 

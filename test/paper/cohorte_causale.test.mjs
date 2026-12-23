@@ -8,7 +8,7 @@ import { join } from "node:path";
 import { createHash } from "node:crypto";
 import { normalizeResolution, fetchResolutionProof } from "../../lib/pm.mjs";
 import { VERSION, HISTORY, MAX_LAG, initD2Challengers, stepD2Challengers, d2ChallengersView } from "../../lib/paper/d2_challengers.mjs";
-import { journalLines, newLines, saveCohort, cohortScores, warmupBars } from "../../lib/paper/cohort_ledger.mjs";
+import { journalLines, newLines, saveCohort, fixedSizeNet, cohortScores, warmupBars } from "../../lib/paper/cohort_ledger.mjs";
 import { newBook, stepBook, checkStops, settleBook, SIM } from "../../lib/paper/blueprint_eval.mjs";
 import { explicitPayout } from "../../lib/paper/quotes.mjs";
 import { updateLiveMarket } from "../../lib/paper/league_engine.mjs";
@@ -222,4 +222,15 @@ test("résolution gagnante et marque à .1 au même cycle : règlement à 1 $, a
   // lecture faite 10 min avant le cycle : jamais réglé avant l'heure du cycle
   assert.equal(B(step(c, null, NOW + 2 * H, { resolutions: proven(rawRes(true), NOW + 2 * H - 10 * MIN) }))[0].book.trades[0].tClose, NOW + 2 * H);
   assert.ok(B(step(c, null, NOW + 2 * H, o)).every((a) => a.book.trades[0].reason === "stop" && a.book.trades[0].exit <= 0.1));
+});
+
+test("taille constante : qty de l'entrée sur stop et règlement ; gain dû à la seule taille démasqué ; qty absente : inconnu", () => {
+  const c = opened(), q = B(c)[0].book.positions[K];
+  for (const o of [{ marks: { [K]: 0.1 } }, { resolutions: won(true) }]) {
+    const [t] = B(step(c, null, NOW + 2 * H, o))[0].book.trades; assert.equal(t.qty, q.qty); assert.ok(t.reason === "stop" || t.reason === "résolution");
+  }
+  const tr = [{ qty: 100, entry: 10, pnl: -50 }, { qty: 1, entry: 100, pnl: -5 }, { qty: 500, entry: 10, pnl: 100 }];   // +45 $ au total
+  assert.equal(fixedSizeNet(tr), -80); assert.equal(fixedSizeNet([]), 0); assert.equal(fixedSizeNet([...tr, { entry: 1, pnl: 1 }]), null);
+  const b = newBook(); b.positions.X = { dir: 1, qty: 1, entry: 100, fee: 0, stop: 95, tp: null, bars: 1, t0: NOW, equity0: 1e4 };
+  assert.equal("qty" in checkStops(b, { X: 90 }, NOW, SIM)[0], false);   // journal officiel : forme inchangée
 });
