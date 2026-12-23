@@ -1,31 +1,32 @@
 {
  "schema": 1,
  "kind": "prospective-paper",
- "generatedAt": 1798065061974,
+ "generatedAt": 1798065913495,
  "asset": "BTC",
  "capital": 10000,
  "collector": {
   "startAt": 1798056000000,
-  "lastTick": 1798065061795,
-  "ticks": 11,
+  "lastTick": 1798065841948,
+  "ticks": 13,
   "gaps": 1,
   "lastGapAt": 1798060562863,
   "validDays": 0,
   "needDays": 84,
-  "records": 14,
-  "head": "13ce941dddc37d1057c26a225b73c20d535f42157c65db7d6cbe11a6b58e01e7",
+  "records": 16,
+  "head": "bc0a14098e26af0d891511e2c309e24167279d15f755b678d20a09c5b240733b",
   "everyMin": 15
  },
  "price": {
-  "usd": 47148.5,
-  "at": 1798065060241
+  "usd": 47064.5,
+  "at": 1798065840331
  },
+ "riskFree": null,
  "sources": [
   {
    "id": "market",
    "label": "Cours et carnet BTC, ETH",
    "status": "ok",
-   "observedAt": 1798065061795,
+   "observedAt": 1798065841948,
    "note": "Hyperliquid",
    "use": "exécution et tendance"
   },
@@ -100,6 +101,14 @@
   {
    "id": "H2-sentiment-agent",
    "role": "agent",
+   "short": "Agent",
+   "asset": "BTC",
+   "influence": {
+    "factors": [
+     "dépêches"
+    ],
+    "changedPct": null
+   },
    "title": "Agent sentiment",
    "claim": "Sur BTC, la lecture par un agent des dépêches des 12 dernières heures choisit, après coûts, de meilleurs moments d'achat et de vente que d'être acheteur aux mêmes heures.",
    "rule": "score >= 0,3 : acheteur de la moitié du capital ; score <= -0,3 : vendeur de la moitié ; sinon liquidités. Pas de décision dans les 30 minutes, moins de 10 dépêches ou source de plus de 2 heures : maintien.",
@@ -121,6 +130,14 @@
   {
    "id": "H1-tendance-24h",
    "role": "témoin",
+   "short": "Tendance",
+   "asset": "BTC",
+   "influence": {
+    "factors": [
+     "tendance"
+    ],
+    "changedPct": null
+   },
    "title": "Tendance 24 h (règle fixe)",
    "claim": "Sur BTC, être acheteur après une hausse nette des 24 dernières heures et vendeur après une baisse nette rapporte plus, après coûts, que d'être acheteur aux mêmes heures.",
    "rule": "",
