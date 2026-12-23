@@ -12,7 +12,7 @@ const Paper = (() => {
 })();
 
 const LeagueJudge = (() => {
-  const VERDICT = { tient: ["Validée", "up"], confirmer: ["À confirmer", "cyan"], indecis: ["Non concluante", "warn"], ecarter: ["Rejetée", "down"], tot: ["Historique insuffisant", "neutral"], arret: ["Arrêtée", "neutral"] };
+  const VERDICT = { tient: ["Validée", "cyan"], confirmer: ["À confirmer", "violet"], indecis: ["Non concluante", "warn"], ecarter: ["Rejetée", "warn"], tot: ["Historique insuffisant", "neutral"], arret: ["Arrêtée", "neutral"] };
   const YEAR = 365 * 86400e3, nb = (v, d = 1) => (v == null || !Number.isFinite(v) ? "?" : v.toLocaleString("fr-FR", { minimumFractionDigits: d, maximumFractionDigits: d }).replace("-", "−"));
   const sgn = (v, d = 1) => (v > 0 ? "+" : "") + nb(v, d) + " %";
   const nameOfStrategy = (e) => (typeof LeagueText !== "undefined" && LeagueText.label ? LeagueText.label(e) : e.name);
@@ -74,14 +74,14 @@ const LeagueJudge = (() => {
         h("td", {}, chip(r.v)), h("td", { class: "num" }, r.ops), h("td", { class: "num " + cls(r.gain) }, sgn(r.gain)), h("td", {}, bar(r.r)), h("td", { class: "wrap muted clamp", title: missing(r) }, h("span", {}, missing(r))))));
       if (!S.length) body.append(h("tr", {}, h("td", { colspan: 6, class: "muted" }, "Aucune stratégie avec ces filtres.")));
     };
-    const sel = (k, l, o) => h("label", {}, l, h("select", { onchange: (e) => { F[k] = e.target.value; fill(); } }, o.map(([v, t]) => h("option", { value: v, selected: F[k] === v || null }, t))));
+    const sel = (k, l, o) => labelled(l, choice(o, { value: F[k], label: l, onchange: (v) => { F[k] = v; fill(); } }));
     const L = labReal(ledger), ready = live.filter((r) => r.v === "tient" || r.v === "confirmer").length;
     fill();
     const old = document.activeElement, typing = old && box.contains(old) && old.type === "search" ? old.selectionStart : null;
     box.replaceChildren(panel("Validation par stratégie", { sub: "significativité, tests multiples, coûts et longueur d'historique, sur les opérations simulées aux prix observés",
       noteText: `Les opérations ouvertes au même instant sont agrégées en une seule position. Les ${R.essais} stratégies du registre comptent toutes comme des essais dans le Sharpe déflaté (Bailey et López de Prado). Ce statut est informatif : il ne modifie pas la sélection. Les stratégies arrêtées gardent leur résumé, leurs opérations ne sont plus publiées. La comparaison avec le marché n'est pas mesurée ici.` },
       h("p", { class: "lead" }, live.length ? `${live.length} stratégies en simulation : ${ready ? `${ready} favorable${ready > 1 ? "s" : ""}` : "aucune validée"}${n("ecarter") ? `, ${n("ecarter")} rejetée${n("ecarter") > 1 ? "s" : ""}` : ""}${n("tot") ? `, ${n("tot")} à l'historique insuffisant` : ""}. Sélectionnez une stratégie pour ouvrir son analyse.` : "Aucune stratégie en simulation."),
-      h("div", { class: "filters" }, sel("v", "Statut", [["", "Tous"], ...Object.entries(VERDICT).filter(([k]) => n(k)).map(([k, t]) => [k, `${t[0]} (${n(k)})`])]), sel("fam", "Famille", [["", "Toutes"], ...Object.entries(FAMILY_LBL)]),
+      h("div", { class: "filters" }, sel("v", "Statut", [["", "Tous"], ...Object.entries(VERDICT).filter(([k]) => n(k)).map(([k, t]) => [k, `${t[0]} (${n(k)})`])]), sel("fam", "Famille", [["", "Toutes"], ...Object.entries(FAMILY_LBL).filter(([k]) => R.rows.some((r) => r.fam === k))]),
         h("label", {}, "Nom", h("input", { type: "search", value: F.q, oninput: (e) => { F.q = e.target.value; fill(); } })), count),
       h("div", { class: "scroll nolimit" }, h("table", {}, h("thead", {}, h("tr", {}, ["Stratégie", "Statut", "Opérations", "Rendement net", "Statistique z (−4 à +4)", "Commentaire"].map((t, i) => h("th", { scope: "col", class: i === 2 || i === 3 ? "num" : null }, t)))), body))),
       L ? panel("Laboratoire et prix observés : pouvoir prédictif", { sub: `${L.P.length} stratégies avec au moins 15 opérations simulées aux prix observés` },
@@ -153,7 +153,7 @@ App.views.juge = (() => {
     const T = { gain: ["Rendement excédentaire", `t-stat ${nb(R.t)} (seuil 2,0)`], chance: ["Sharpe déflaté", `Probabilité de ${nb(Math.min(99.9, R.deflate * 100))} % pour ${nb(n, 0)} essai${n > 1 ? "s" : ""} (seuil 95 %)`],
       marche: ["Alpha contre l'indice", R.alpha == null ? "Aucun indice de référence" : `${nb(R.alpha * 100)} % par an, bêta ${nb(R.beta, 2)}, t-stat ${nb(R.tAlpha)} (seuil 2,0)`],
       frais: ["Sensibilité aux coûts", s.connus || f ? `Sharpe ${nb(R.sharpe, 2)}, puis ${nb(R.sharpeStress, 2)} avec des coûts doublés` : "Coûts non renseignés"], recul: ["Longueur d'historique", R.annees < 1 ? `${nb(R.annees * 365, 0)} jours (minimum 3 ans)` : `${nb(R.annees)} ans (minimum 3 ans)`] };
-    z.portes.replaceChildren(...R.portes.map((p) => h("li", {}, h("b", { class: p.ok == null ? "muted" : p.ok ? "up" : "down" }, p.ok == null ? "Non mesuré" : p.ok ? "Validé" : "Échec"), h("span", {}, T[p.id][0]), h("span", { class: "muted" }, T[p.id][1]))));
+    z.portes.replaceChildren(...R.portes.map((p) => h("li", {}, h("b", { class: p.ok == null ? "muted" : p.ok ? "cyan" : "warn" }, p.ok == null ? "Non mesuré" : p.ok ? "Validé" : "Échec"), h("span", {}, T[p.id][0]), h("span", { class: "muted" }, T[p.id][1]))));
     draw();
   }
   function draw() {
@@ -172,7 +172,7 @@ App.views.juge = (() => {
   function choose(id) { z.choix.value = id; const s = S.list.find((q) => q.id === id); S.exact = s ? s.essais : 1; z.essais.value = cursor(S.exact); z.frais.value = 0; show(); }
   function options() {
     const G = [["Démonstration (données synthétiques)", (s) => s.demo], ["Stratégies en simulation", (s) => s.live]], cur = z.choix.value;
-    z.choix.replaceChildren(h("option", { value: "libre" }, "Importer une série…"), ...G.map(([g, f]) => { const l = S.list.filter(f); return l.length ? el("optgroup", { label: g }, l.map((s) => h("option", { value: s.id }, s.nom))) : null; }).filter(Boolean));
+    z.choix.setItems([...G.flatMap(([g, f]) => { const l = S.list.filter(f); return l.length ? [[null, g], ...l.map((s) => [s.id, s.nom])] : []; }), [null, "Vos données"], ["libre", "Importer une série…"]]);
     if (cur) z.choix.value = cur;
   }
   // la piste réelle la plus solide de la recherche du 22 décembre 2026 : chiffres de synthèse seulement, aucune série de prix
@@ -185,12 +185,12 @@ App.views.juge = (() => {
       ["Validé", "Stabilité récente", "Depuis 2017 : +2,6 % par an, t-stat 2,4 ; performance nulle de 2017 à 2022"]];
     return panel("Étude de cas : obligations catastrophe (cat bonds)", { sub: "sept fonds européens équipondérés, données au 22 décembre 2026", noteText: "Règle écrite avant de lire les rendements de ces fonds, calcul de l'indice reproduit de façon indépendante par un second modèle d'IA. L'étude n'est pas en aveugle : la bonne performance passée de ce marché était connue. Biais de survie : les fonds disparus ne sont pas inclus. Ce n'est pas un conseil d'investissement." },
       h("p", { class: "lead" }, "Quatre contrôles sur cinq satisfaits : la stratégie n'est pas validée. La prime rémunère le transfert du risque de catastrophe naturelle des assureurs vers les investisseurs, qui supportent la perte en capital si l'événement survient."),
-      h("ul", { class: "jportes" }, P.map(([a, b, c]) => h("li", {}, h("b", { class: a === "Validé" ? "up" : "down" }, a), h("span", {}, b), h("span", { class: "muted" }, c)))),
+      h("ul", { class: "jportes" }, P.map(([a, b, c]) => h("li", {}, h("b", { class: a === "Validé" ? "cyan" : "warn" }, a), h("span", {}, b), h("span", { class: "muted" }, c)))),
       h("p", { class: "jverif" }, "Risque de queue sous-représenté dans l'historique. Une perte unique de 30 points au pire moment ramènerait le rendement excédentaire à 1,4 % par an, non significatif."),
       h("p", {}, "L'indice du marché, plus long (2002 à 2025), satisfait les cinq contrôles, mais échoue de peu à deux tests complémentaires : la période récente et la correction du lissage des prix. Il n'est pas investissable directement."),
       h("p", { class: "muted" }, "Rejetés lors de la même étude : l'arbitrage de base sur bitcoin et ether, qui satisfait les cinq contrôles mais dont le rendement est presque nul depuis 2022, et quatre primes de risque actions mondiales, absorbées par les coûts."));
   }
-  const field = (l, ctl, note) => h("label", {}, h("span", {}, l), note ? h("small", {}, note) : null, ctl), pick = (o) => o.map(([v, t]) => h("option", { value: v }, t));
+  const field = (l, ctl, note) => h(ctl.classList.contains("choice") ? "div" : "label", { class: "fld" }, h("span", {}, l), note ? h("small", {}, note) : null, ctl);
   async function live() {
     const [lg, ld] = await Promise.all([Paper.get("leagues"), Paper.get("strategy_ledger")]); if (!lg) return;
     const n = ld?.strategies?.length || 1, L = (lg.entries || []).filter((e) => e.division === "D2" || e.division === "D3").map(LeagueJudge.subject).filter(Boolean).map((s) => ({ ...s, essais: n }));
@@ -201,8 +201,8 @@ App.views.juge = (() => {
     title: () => ["Validation statistique"], sub: "Sharpe déflaté (Bailey et López de Prado), t-stat de Newey-West, régression sur l'indice : mêmes formules que le moteur de recherche du Fonds Alpha. Les séries importées restent dans le navigateur.",
     init(box) {
       const on = (e) => { e.addEventListener("input", show); return e; };
-      z.choix = h("select", { onchange: (e) => { if (e.target.value === "libre") { S.exact = 1; z.essais.value = 0; show(); } else choose(e.target.value); } }); z.texte = on(h("textarea", { rows: 7, spellcheck: "false", placeholder: "2020-01-31 ; 1,8\n2020-02-29 ; -3,2" })); z.sorte = on(h("select", {}, pick([["pct", "Rendements en %"], ["cap", "Valeur liquidative"]])));
-      z.pas = on(h("select", {}, pick([["12", "Mensuelle"], ["52", "Hebdomadaire"], ["252", "Quotidienne"]]))); z.sansrisque = on(h("input", { type: "number", step: "0.1", value: "2" })); z.deja = on(h("input", { type: "number", step: "0.1", min: "0", value: "1" })); z.depuis = on(h("input", { type: "date" }));
+      z.choix = choice([], { list: true, label: "Stratégie", onchange: (v) => { if (v === "libre") { S.exact = 1; z.essais.value = 0; show(); } else choose(v); } }); z.texte = on(h("textarea", { rows: 7, spellcheck: "false", placeholder: "2020-01-31 ; 1,8\n2020-02-29 ; -3,2" })); z.sorte = on(choice([["pct", "Rendements en %"], ["cap", "Valeur liquidative"]], { label: "Format" }));
+      z.pas = on(choice([["12", "Mensuelle"], ["52", "Hebdomadaire"], ["252", "Quotidienne"]], { label: "Fréquence" })); z.sansrisque = on(h("input", { type: "number", step: "0.1", value: "2" })); z.deja = on(h("input", { type: "number", step: "0.1", min: "0", value: "1" })); z.depuis = on(h("input", { type: "date" }));
       const file = h("input", { type: "file", accept: ".csv,.txt", onchange: async (e) => { const f = e.target.files[0]; if (f) { z.texte.value = await f.text(); show(); } } });
       z.essais = h("input", { type: "range", min: 0, max: 100, value: 0, oninput: () => { S.exact = null; show(); } }); z.frais = on(h("input", { type: "range", min: 0, max: 8, step: 0.25, value: 0 }));
       z.oessais = h("output", {}); z.ofrais = h("output", {}); z.notessais = h("small", {});

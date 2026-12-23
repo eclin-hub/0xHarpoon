@@ -145,7 +145,7 @@ App.views.manuel = (() => {
         isPm ? field("Pari", h("div", { style: "display:flex;gap:8px;align-items:center;min-height:34px" }, betChip(s.key, "long"), h("span", { class: "muted", style: "font-size:.74rem" }, `achat de « ${s.outcome} » à ${(s.mark * 100).toFixed(1)} % ; pour l'autre issue, choisis-la dans la liste`)))
           : field("Sens", h("div", { class: "seg" }, ["long", "short"].map((k) => h("button", { type: "button", "aria-pressed": String(ui.side === k), onclick: () => { ui.side = k; render(); } }, k === "long" ? "LONG" : "SHORT")))),
         field(isPm ? "Levier (Polymarket : 1×)" : "Levier", h("div", { style: "display:flex;gap:8px;align-items:center" }, levIn, levOut)),
-        field("Montant engagé", h("div", { style: "display:flex;gap:6px" }, num("amount", "1000"), (() => { const sl = h("select", { "aria-label": "Unité" }, h("option", { value: "usd", selected: ui.unit === "usd" ? "" : null }, "$"), h("option", { value: "pct", selected: ui.unit === "pct" ? "" : null }, "% équité")); sl.addEventListener("change", () => { ui.unit = sl.value; render(); }); return sl; })())),
+        field("Montant engagé", h("div", { style: "display:flex;gap:6px" }, num("amount", "1000"), choice([["usd", "$"], ["pct", "% équité"]], { value: ui.unit === "pct" ? "pct" : "usd", label: "Unité", onchange: (v) => { ui.unit = v; render(); } }))),
         field("Stop-loss (prix, facultatif)", num("stop", "aucun")), field("Take-profit (prix, facultatif)", num("tp", "aucun"))),
       h("div", { style: "margin-top:10px" }, notes),
       h("div", { class: "toolbar", style: "margin-top:10px" }, h("button", { type: "button", class: "btn on", onclick: go }, "Ouvrir la position"),

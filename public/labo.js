@@ -65,7 +65,7 @@ App.views.labo = (() => {
     z.exp.replaceChildren(h("div", { class: "feed" },
       h("div", { class: "orow" }, h("div", {}, h("b", {}, "LevyPathLeadLag · aire de Lévy L2"), L.lab ? small(L.lab) : null, L.p35 ? small(L.p35) : null, L.live ? small(L.live) : null, L.reason ? small(L.reason) : null), h("span", { class: "chip " + L.tone }, L.division)),
       h("div", { class: "orow" }, h("div", {}, h("b", {}, "Chimera · signature de chemin"), small(`${lab.stats.pairs} couple(s) d'actifs · ${lab.stats.pmHl} marché(s) PM ↔ HL · ${lab.stats.books} carnet(s) L2 analysés`)), h("span", { class: "chip cyan" }, "actif")),
-      lab.rejected.map((r) => h("div", { class: "orow" }, h("div", {}, h("b", {}, r.name), small(r.text), small(r.why)), h("span", { class: "chip down" }, "non admise"))),
+      lab.rejected.map((r) => h("div", { class: "orow" }, h("div", {}, h("b", {}, r.name), small(r.text), small(r.why)), h("span", { class: "chip warn" }, "non admise"))),
       h("div", { class: "orow" }, h("div", {}, h("b", {}, "Collecte X (Twitter)"), small(lab.x.text), lab.x.free ? small(`Sources gratuites du dernier cycle : ${lab.x.free}`) : null), h("span", { class: "chip " + lab.x.tone }, lab.x.label))));
   }
 

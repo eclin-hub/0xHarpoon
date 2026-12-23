@@ -272,7 +272,7 @@ App.views.cockpit = (() => {
   function setUi(patch) { Object.assign(ui.cockpit, patch); save(); z.sel = null; LIVE.last = null; if (LIVE.feed) LIVE.feed.setCoin(asset()[1]); render(); loadCandles(asset()[1], ui.cockpit.days); }
   function tools() {
     const s = ui.cockpit, bar = h("div", { class: "ck-tools" });
-    const sel = h("select", { class: "ck-sel", "aria-label": "Actif", onchange: (e) => setUi({ asset: e.target.value }) }, ...ASSETS.map(([k, , l]) => h("option", { value: k, selected: k === s.asset || null }, l)));
+    const sel = choice(ASSETS.map(([k, , l]) => [k, l]), { value: s.asset, label: "Actif", onchange: (v) => setUi({ asset: v }) });
     bar.append(sel,
       h("div", { class: "seg" }, ...RANGES.map(([d, l]) => h("button", { type: "button", "aria-pressed": String(s.days === d), onclick: () => setUi({ days: d }) }, l))),
       h("div", { class: "seg ck-layers", role: "group", "aria-label": "Calques" }, ...LAYERS.map(([k, l, col]) => h("button", { type: "button", "aria-pressed": String(!!s.layers[k]),

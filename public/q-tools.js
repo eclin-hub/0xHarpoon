@@ -20,19 +20,19 @@ const QT = (() => {
       const avail = h - padT - padB, gapA = 3, gapC = 16, sc = Math.min((avail - gapA * (N - 1)), (avail - gapC * K) / inK.map((v, k) => Math.max(v, outK[k])).reduce((a, b) => a + b, 0));
       nodes = []; const yL = [], yR = [], yC = []; let y = padT; for (let i = 0; i < N; i++) { yL.push(y); y += Q.w[i] * sc + gapA; } y = padT; for (let i = 0; i < N; i++) { yR.push(y); y += outA[i] * sc + gapA; }
       const hc = inK.map((v, k) => Math.max(v, outK[k]) * sc), totC = hc.reduce((a, b) => a + b, 0) + gapC * K; y = padT + Math.max(0, (avail - totC) / 2); for (let k = 0; k <= K; k++) { yC.push(y); y += hc[k] + gapC; }
-      const col = (k) => (k < K ? F[k].color : "#7c87b8"), offL = new Array(N).fill(0), offCi = new Array(K + 1).fill(0), offCo = new Array(K + 1).fill(0), offR = new Array(N).fill(0);
+      const col = (k) => (k < K ? F[k].color : "#8b949e"), offL = new Array(N).fill(0), offCi = new Array(K + 1).fill(0), offCo = new Array(K + 1).fill(0), offR = new Array(N).fill(0);
       const ribbon = (x0, y0, x1, y1, t, color, a) => { if (t < 0.3) return; const mx = (x0 + x1) / 2; ctx.beginPath(); ctx.moveTo(x0, y0); ctx.bezierCurveTo(mx, y0, mx, y1, x1, y1); ctx.lineTo(x1, y1 + t); ctx.bezierCurveTo(mx, y1 + t, mx, y0 + t, x0, y0 + t); ctx.closePath(); ctx.globalAlpha = a; ctx.fillStyle = color; ctx.fill(); ctx.globalAlpha = 1; };
       const on = (i, k, side) => !hover || (hover.type === "asset" && hover.i === i && hover.side === side) || (hover.type === "factor" && hover.k === k);
       for (let i = 0; i < N; i++) for (let k = 0; k <= K; k++) { const t = fin[i][k] * sc; ribbon(xL + nodeW, yL[i] + offL[i], xC, yC[k] + offCi[k], t, col(k), on(i, k, "L") ? (hover ? 0.75 : 0.34) : 0.05); offL[i] += t; offCi[k] += t; }
-      for (let k = 0; k <= K; k++) for (let i = 0; i < N; i++) { const t = fout[i][k] * sc, neg = raw[i][k] < 0; ribbon(xC + 14, yC[k] + offCo[k], xR, yR[i] + offR[i], t, neg ? "#5a6490" : col(k), on(i, k, "R") ? (hover ? 0.8 : 0.4) : 0.05); offCo[k] += t; offR[i] += t; }
+      for (let k = 0; k <= K; k++) for (let i = 0; i < N; i++) { const t = fout[i][k] * sc, neg = raw[i][k] < 0; ribbon(xC + 14, yC[k] + offCo[k], xR, yR[i] + offR[i], t, neg ? "#6e7681" : col(k), on(i, k, "R") ? (hover ? 0.8 : 0.4) : 0.05); offCo[k] += t; offR[i] += t; }
       ctx.font = QC.FONT_S;
       for (let i = 0; i < N; i++) { const c = QM.CLS_COL[A[i].cls], hl = Math.max(1.5, Q.w[i] * sc), hr = Math.max(1.5, outA[i] * sc);
         ctx.fillStyle = c; ctx.fillRect(xL, yL[i], nodeW, hl); ctx.fillRect(xR, yR[i], nodeW, hr); nodes.push({ type: "asset", side: "L", i, x: 0, y: yL[i] - 1, w: xL + nodeW, h: hl + 3 }, { type: "asset", side: "R", i, x: xR, y: yR[i] - 1, w: w - xR, h: hr + 3 });
-        ctx.fillStyle = Q.w[i] > 0.004 ? "#e8ecff" : "#5a6490"; ctx.textAlign = "right"; if (hl >= 7 || Q.w[i] > 0.02) ctx.fillText(`${A[i].t} ${pc(Q.w[i], 0)}`, xL - 6, yL[i] + hl / 2 + 4);
-        ctx.textAlign = "left"; if (hr >= 7 || outA[i] > 0.02) { ctx.fillStyle = pf.rcA[i] < 0 ? "#2bffb0" : "#e8ecff"; ctx.fillText(`${A[i].t} ${pc(pf.rcA[i] * pf.es, 1)}`, xR + nodeW + 6, yR[i] + hr / 2 + 4); } }
+        ctx.fillStyle = Q.w[i] > 0.004 ? "#e6edf3" : "#6e7681"; ctx.textAlign = "right"; if (hl >= 7 || Q.w[i] > 0.02) ctx.fillText(`${A[i].t} ${pc(Q.w[i], 0)}`, xL - 6, yL[i] + hl / 2 + 4);
+        ctx.textAlign = "left"; if (hr >= 7 || outA[i] > 0.02) { ctx.fillStyle = pf.rcA[i] < 0 ? "#3fb950" : "#e6edf3"; ctx.fillText(`${A[i].t} ${pc(pf.rcA[i] * pf.es, 1)}`, xR + nodeW + 6, yR[i] + hr / 2 + 4); } }
       for (let k = 0; k <= K; k++) { ctx.fillStyle = col(k); ctx.shadowColor = col(k); ctx.shadowBlur = 12; ctx.fillRect(xC, yC[k], 14, Math.max(2, hc[k])); ctx.shadowBlur = 0; nodes.push({ type: "factor", k, x: xC - 40, y: yC[k], w: 94, h: Math.max(8, hc[k]) });
-        ctx.fillStyle = "#e8ecff"; ctx.textAlign = "center"; ctx.fillText(k < K ? F[k].id : "SPÉCIFIQUE", xC + 7, yC[k] - 5); }
-      ctx.fillStyle = "#a3acd6"; ctx.textAlign = "left"; ctx.fillText("CAPITAL INVESTI", 4, 12); ctx.textAlign = "center"; ctx.fillText("FACTEURS LATENTS  (entrée : exposition · sortie : risque)", w / 2, 12); ctx.textAlign = "right"; ctx.fillText("CONTRIBUTION À LA CVaR 99 %", w - 4, 12);
+        ctx.fillStyle = "#e6edf3"; ctx.textAlign = "center"; ctx.fillText(k < K ? F[k].id : "SPÉCIFIQUE", xC + 7, yC[k] - 5); }
+      ctx.fillStyle = "#8b949e"; ctx.textAlign = "left"; ctx.fillText("CAPITAL INVESTI", 4, 12); ctx.textAlign = "center"; ctx.fillText("FACTEURS LATENTS  (entrée : exposition · sortie : risque)", w / 2, 12); ctx.textAlign = "right"; ctx.fillText("CONTRIBUTION À LA CVaR 99 %", w - 4, 12);
       cv._d = { fin, fout, raw, inK, outK, outA };
     }
     cv.addEventListener("pointermove", (e) => { const r = cv.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top, n = nodes.find((n) => x >= n.x && x <= n.x + n.w && y >= n.y && y <= n.y + n.h), key = n ? n.type + (n.side || "") + (n.i ?? n.k) : null;
@@ -58,7 +58,7 @@ const QT = (() => {
       v3.surface(ctx, Z, null, 0.42);
       const order = np.map((q, i) => [v3.p(...q), i]).sort((a, b) => b[0][2] - a[0][2]); for (const [P, i] of order) { ctx.fillStyle = QC.ramp(np[i][2], 0.9); ctx.beginPath(); ctx.arc(P[0], P[1], 2.4, 0, 7); ctx.fill(); }
       const bins = 12, best = new Array(bins).fill(null); np.forEach((q) => { const b = Math.min(bins - 1, Math.floor(q[0] * bins)); if (!best[b] || q[2] > best[b][2]) best[b] = q; }); let run = -1; const env = best.filter(Boolean).filter((q) => (q[2] > run ? ((run = q[2]), true) : false));
-      v3.path(ctx, env, "#ffc247", 2.4); const m = nm(me); v3.dot(ctx, m[0], m[1], m[2], "#22e6ff", 7, "portefeuille actif");
+      v3.path(ctx, env, "#d29922", 2.4); const m = nm(me); v3.dot(ctx, m[0], m[1], m[2], "#58a6ff", 7, "portefeuille actif");
       cv._cap.textContent = `${cloud.length} portefeuilles simulés (points), nappe : meilleur rendement atteignable, trait ambre : trajectoire optimale. Glisser pour tourner.`;
     }
     return { draw };
@@ -94,7 +94,7 @@ const QT = (() => {
     }
     function draw() {
       compute(); const { ctx, w, h: hh } = QC.fit(cv, cv._h); v3.frame(w, hh);
-      if (!grid) { ctx.font = QC.FONT; ctx.fillStyle = "#ffc247"; ctx.textAlign = "center"; ctx.fillText("Surface indisponible : " + (failed || "calcul en cours"), w / 2, hh / 2); return; }
+      if (!grid) { ctx.font = QC.FONT; ctx.fillStyle = "#d29922"; ctx.textAlign = "center"; ctx.fillText("Surface indisponible : " + (failed || "calcul en cours"), w / 2, hh / 2); return; }
       const M = mode === "oos" ? grid.OOS : mode === "is" ? grid.IS : grid.GAP, c = clean(M), Z = c.Z.map((row) => row.map((v) => (v - c.lo) / (c.hi - c.lo)));
       v3.axes(ctx, { x: { label: "Fenêtre d'estimation des bêtas (jours)", min: WIN[0], max: WIN[G - 1] }, y: { label: "Glissement de corrélation", min: "−0,30", max: "+0,30" }, z: { label: mode === "gap" ? "Écart de ratio" : "Rendement / CVaR", min: c.lo.toFixed(2), max: c.hi.toFixed(2) } });
       v3.surface(ctx, Z);
@@ -123,12 +123,12 @@ const QT = (() => {
       const { ctx, w, h } = QC.fit(cv, cv._h), X = (p) => p.x * w, Y = (p) => p.y * h, tw = wave ? (performance.now() - wave.t0) / 520 : 0; if (wave && tw > 14) wave = null;
       QC.grid(ctx, 0, 0, w, h, 12, 8);
       for (const e of edges) { const a = pos[e.i], b = pos[e.j]; let lit = 0; if (wave) { const d0 = Math.min(wave.depth[e.i], wave.depth[e.j]); lit = Math.max(0, Math.min(1, tw - d0)); }
-        ctx.strokeStyle = e.rho >= 0 ? `rgba(34,230,255,${0.25 + 0.5 * Math.abs(e.rho)})` : `rgba(255,61,134,${0.3 + 0.5 * Math.abs(e.rho)})`; ctx.lineWidth = 1 + 2.5 * Math.abs(e.rho); ctx.beginPath(); ctx.moveTo(X(a), Y(a)); ctx.lineTo(X(b), Y(b)); ctx.stroke();
-        if (lit > 0) { const from = wave.depth[e.i] <= wave.depth[e.j] ? a : b, to = from === a ? b : a; ctx.strokeStyle = "#ffc247"; ctx.shadowColor = "#ffc247"; ctx.shadowBlur = 12; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(X(from), Y(from)); ctx.lineTo(QC.lerp(X(from), X(to), lit), QC.lerp(Y(from), Y(to), lit)); ctx.stroke(); ctx.shadowBlur = 0; } }
+        ctx.strokeStyle = e.rho >= 0 ? `rgba(88,166,255,${0.25 + 0.5 * Math.abs(e.rho)})` : `rgba(248,81,73,${0.3 + 0.5 * Math.abs(e.rho)})`; ctx.lineWidth = 1 + 2.5 * Math.abs(e.rho); ctx.beginPath(); ctx.moveTo(X(a), Y(a)); ctx.lineTo(X(b), Y(b)); ctx.stroke();
+        if (lit > 0) { const from = wave.depth[e.i] <= wave.depth[e.j] ? a : b, to = from === a ? b : a; ctx.strokeStyle = "#d29922"; ctx.shadowColor = "#d29922"; ctx.shadowBlur = 12; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(X(from), Y(from)); ctx.lineTo(QC.lerp(X(from), X(to), lit), QC.lerp(Y(from), Y(to), lit)); ctx.stroke(); ctx.shadowBlur = 0; } }
       const deg = new Array(N).fill(0); for (const e of edges) { deg[e.i]++; deg[e.j]++; } ctx.font = QC.FONT;
       for (let i = 0; i < N; i++) { const p = pos[i], c = QM.CLS_COL[A[i].cls], rad = Math.min(20, 5 + 1.1 * deg[i] + 14 * Q.w[i]), hit = wave && tw >= wave.depth[i];
-        ctx.shadowColor = hit ? "#ffc247" : c; ctx.shadowBlur = hit ? 22 : 10; ctx.fillStyle = hit ? "#ffc247" : c; ctx.beginPath(); ctx.arc(X(p), Y(p), rad, 0, 7); ctx.fill(); ctx.shadowBlur = 0; ctx.fillStyle = "#060911"; ctx.beginPath(); ctx.arc(X(p), Y(p), rad - 2.5, 0, 7); ctx.fill();
-        ctx.fillStyle = "#e8ecff"; ctx.textAlign = "center"; ctx.fillText(A[i].t, X(p), Y(p) - rad - 5); if (hit) { ctx.fillStyle = wave.imp[i] < 0 ? "#ff3d86" : "#2bffb0"; ctx.fillText((wave.imp[i] > 0 ? "+" : "") + (wave.imp[i] * 100).toFixed(1) + " %", X(p), Y(p) + rad + 14); } }
+        ctx.shadowColor = hit ? "#d29922" : c; ctx.shadowBlur = hit ? 22 : 10; ctx.fillStyle = hit ? "#d29922" : c; ctx.beginPath(); ctx.arc(X(p), Y(p), rad, 0, 7); ctx.fill(); ctx.shadowBlur = 0; ctx.fillStyle = "#0b0d10"; ctx.beginPath(); ctx.arc(X(p), Y(p), rad - 2.5, 0, 7); ctx.fill();
+        ctx.fillStyle = "#e6edf3"; ctx.textAlign = "center"; ctx.fillText(A[i].t, X(p), Y(p) - rad - 5); if (hit) { ctx.fillStyle = wave.imp[i] < 0 ? "#f85149" : "#3fb950"; ctx.fillText((wave.imp[i] > 0 ? "+" : "") + (wave.imp[i] * 100).toFixed(1) + " %", X(p), Y(p) + rad + 14); } }
       const len = edges.reduce((s, e) => s + e.d, 0), cap = `Longueur de l'arbre : ${len.toFixed(2)} (plus il est court, plus tout bouge ensemble). Cliquez un nœud pour simuler un choc de −10 % et voir sa propagation.`; if (cv._cap.textContent !== cap) cv._cap.textContent = cap;
     }
     cv.addEventListener("click", (e) => { const rc = cv.getBoundingClientRect(), x = (e.clientX - rc.left) / rc.width, y = (e.clientY - rc.top) / rc.height; let best = -1, bd = 0.004; pos.forEach((p, i) => { const d = (p.x - x) ** 2 + (p.y - y) ** 2 * (rc.height / rc.width) ** 2; if (d < bd) { bd = d; best = i; } }); if (best >= 0) start(best); });
@@ -143,11 +143,11 @@ const QT = (() => {
     function draw() {
       const { ctx, w, h } = QC.fit(cv, cv._h), calm = QM.state(0, QM.SCEN.none), str = QM.state(Math.max(Q.s, 1), Q.scen), Ca = basis === "assets" ? calm.corr : calm.fcorr, Cs = basis === "assets" ? str.corr : str.fcorr, labs = basis === "assets" ? A.map((a) => a.t) : F.map((f) => f.id), n = labs.length;
       const m = { l: 62, t: 46, r: 12, b: 12 }, sz = Math.min((w - m.l - m.r) / n, (h - m.t - m.b) / n), ox = m.l + ((w - m.l - m.r) - sz * n) / 2; cells = { ox, oy: m.t, sz, n, labs, Ca, Cs }; ctx.font = QC.FONT_S;
-      for (let i = 0; i < n; i++) { ctx.fillStyle = "#a3acd6"; ctx.textAlign = "right"; ctx.fillText(labs[i], ox - 6, m.t + i * sz + sz / 2 + 3); ctx.save(); ctx.translate(ox + i * sz + sz / 2 + 3, m.t - 6); ctx.rotate(-Math.PI / 4); ctx.textAlign = "left"; ctx.fillText(labs[i], 0, 0); ctx.restore();
+      for (let i = 0; i < n; i++) { ctx.fillStyle = "#8b949e"; ctx.textAlign = "right"; ctx.fillText(labs[i], ox - 6, m.t + i * sz + sz / 2 + 3); ctx.save(); ctx.translate(ox + i * sz + sz / 2 + 3, m.t - 6); ctx.rotate(-Math.PI / 4); ctx.textAlign = "left"; ctx.fillText(labs[i], 0, 0); ctx.restore();
         for (let j = 0; j < n; j++) { const v = regime === "calm" ? Ca[i][j] : regime === "stress" ? Cs[i][j] : Cs[i][j] - Ca[i][j]; ctx.fillStyle = i === j && regime !== "delta" ? "rgba(255,255,255,0.07)" : QC.diverge(regime === "delta" ? v * 1.6 : v, 0.95); ctx.fillRect(ox + j * sz + 1, m.t + i * sz + 1, sz - 2, sz - 2);
           if (sz > 30) { ctx.fillStyle = "rgba(255,255,255,0.85)"; ctx.textAlign = "center"; ctx.fillText((v >= 0 && regime === "delta" ? "+" : "") + v.toFixed(2), ox + j * sz + sz / 2, m.t + i * sz + sz / 2 + 3); } } }
       const off = []; for (let i = 0; i < n; i++) for (let j = i + 1; j < n; j++) off.push([Ca[i][j], Cs[i][j]]); const avg = (k) => off.reduce((s, o) => s + Math.abs(o[k]), 0) / off.length;
-      ctx.fillStyle = "#a3acd6"; ctx.textAlign = "left"; ctx.fillText(`|ρ| moyen : calme ${avg(0).toFixed(2)} → stress ${avg(1).toFixed(2)}`, 6, 12);
+      ctx.fillStyle = "#8b949e"; ctx.textAlign = "left"; ctx.fillText(`|ρ| moyen : calme ${avg(0).toFixed(2)} → stress ${avg(1).toFixed(2)}`, 6, 12);
     }
     cv.addEventListener("pointermove", (e) => { if (!cells) return; const r = cv.getBoundingClientRect(), j = Math.floor((e.clientX - r.left - cells.ox) / cells.sz), i = Math.floor((e.clientY - r.top - cells.oy) / cells.sz); if (i < 0 || j < 0 || i >= cells.n || j >= cells.n) return Ch.hideTip();
       tip(e, `${cells.labs[i]} × ${cells.labs[j]}`, [`Calme : ${cells.Ca[i][j].toFixed(3)}`, `Stress : ${cells.Cs[i][j].toFixed(3)}`, `Δ contagion : ${(cells.Cs[i][j] - cells.Ca[i][j] >= 0 ? "+" : "") + (cells.Cs[i][j] - cells.Ca[i][j]).toFixed(3)}`]); });
@@ -167,14 +167,14 @@ const QT = (() => {
       const qs = [0.01, 0.05, 0.25, 0.5, 0.75, 0.95], Qv = qs.map(() => new Float32Array(NS + 1)), tail = new Float32Array(NS + 1), hq = new Float32Array(NS + 1);
       for (let t = 0; t <= NS; t++) { const a = Float32Array.from(P[t]).sort(), b = Float32Array.from(Hd[t]).sort(); qs.forEach((q, i) => (Qv[i][t] = a[Math.floor(q * (NP - 1))])); let m = 0; const n1 = Math.max(1, Math.floor(NP * 0.01)); for (let i = 0; i < n1; i++) m += a[i]; tail[t] = m / n1; hq[t] = b[Math.floor(0.01 * (NP - 1))]; }
       const m = { l: 46, r: 12, t: 14, b: 26 }, lo = Math.max(0, Math.min(tail[NS], 60) - 5), hi = Math.min(400, Qv[5][NS] * 1.05), X = (t) => m.l + (t / NS) * (w - m.l - m.r), Y = (v) => m.t + (1 - (Math.min(hi, Math.max(lo, v)) - lo) / (hi - lo)) * (hh - m.t - m.b);
-      QC.grid(ctx, m.l, m.t, w - m.r, hh - m.b, 12, 5); ctx.font = QC.FONT_S; ctx.fillStyle = "#a3acd6"; ctx.textAlign = "right"; for (let i = 0; i <= 5; i++) { const v = lo + (hi - lo) * i / 5; ctx.fillText(v.toFixed(0), m.l - 6, Y(v) + 3); } ctx.textAlign = "center"; for (let mo = 0; mo <= 12; mo += 2) ctx.fillText(mo + " m", X(mo / 12 * NS), hh - 8);
+      QC.grid(ctx, m.l, m.t, w - m.r, hh - m.b, 12, 5); ctx.font = QC.FONT_S; ctx.fillStyle = "#8b949e"; ctx.textAlign = "right"; for (let i = 0; i <= 5; i++) { const v = lo + (hi - lo) * i / 5; ctx.fillText(v.toFixed(0), m.l - 6, Y(v) + 3); } ctx.textAlign = "center"; for (let mo = 0; mo <= 12; mo += 2) ctx.fillText(mo + " m", X(mo / 12 * NS), hh - 8);
       const band = (a, b, c) => { ctx.beginPath(); for (let t = 0; t <= NS; t++) ctx[t ? "lineTo" : "moveTo"](X(t), Y(Qv[b][t])); for (let t = NS; t >= 0; t--) ctx.lineTo(X(t), Y(Qv[a][t])); ctx.closePath(); ctx.fillStyle = c; ctx.fill(); };
-      band(1, 5, "rgba(34,230,255,0.10)"); band(2, 4, "rgba(34,230,255,0.22)"); const line = (arr, c, wd, dash) => { ctx.strokeStyle = c; ctx.lineWidth = wd; ctx.setLineDash(dash || []); ctx.shadowColor = c; ctx.shadowBlur = dash ? 0 : 8; ctx.beginPath(); for (let t = 0; t <= NS; t++) ctx[t ? "lineTo" : "moveTo"](X(t), Y(arr[t])); ctx.stroke(); ctx.setLineDash([]); ctx.shadowBlur = 0; };
-      line(Qv[3], "#22e6ff", 2.2); line(Qv[0], "#ff3d86", 1.4, [4, 3]); line(tail, "#ff3d86", 2); if (cov > 0) line(hq, "#2bffb0", 2.2);
-      if (pf.margin != null) { const yM = Y(100 * (1 - pf.margin)); ctx.strokeStyle = "#ff3344"; ctx.lineWidth = 1.5; ctx.setLineDash([8, 5]); ctx.beginPath(); ctx.moveTo(m.l, yM); ctx.lineTo(w - m.r, yM); ctx.stroke(); ctx.setLineDash([]); ctx.fillStyle = "#ff3344"; ctx.textAlign = "right"; ctx.fillText(`APPEL DE MARGE / LIQUIDATION (−${pc(pf.margin, 0)})`, w - m.r - 4, yM - 5); }
+      band(1, 5, "rgba(88,166,255,0.10)"); band(2, 4, "rgba(88,166,255,0.22)"); const line = (arr, c, wd, dash) => { ctx.strokeStyle = c; ctx.lineWidth = wd; ctx.setLineDash(dash || []); ctx.shadowColor = c; ctx.shadowBlur = dash ? 0 : 8; ctx.beginPath(); for (let t = 0; t <= NS; t++) ctx[t ? "lineTo" : "moveTo"](X(t), Y(arr[t])); ctx.stroke(); ctx.setLineDash([]); ctx.shadowBlur = 0; };
+      line(Qv[3], "#58a6ff", 2.2); line(Qv[0], "#f85149", 1.4, [4, 3]); line(tail, "#f85149", 2); if (cov > 0) line(hq, "#3fb950", 2.2);
+      if (pf.margin != null) { const yM = Y(100 * (1 - pf.margin)); ctx.strokeStyle = "#da3633"; ctx.lineWidth = 1.5; ctx.setLineDash([8, 5]); ctx.beginPath(); ctx.moveTo(m.l, yM); ctx.lineTo(w - m.r, yM); ctx.stroke(); ctx.setLineDash([]); ctx.fillStyle = "#da3633"; ctx.textAlign = "right"; ctx.fillText(`APPEL DE MARGE / LIQUIDATION (−${pc(pf.margin, 0)})`, w - m.r - 4, yM - 5); }
       let hitM = 0; if (pf.margin != null) { const lvl = 100 * (1 - pf.margin); for (let p = 0; p < NP; p++) { for (let t = 1; t <= NS; t++) if ((cov > 0 ? Hd : P)[t][p] <= lvl) { hitM++; break; } } }
       cv._info = { med: Qv[3][NS], q5: Qv[1][NS], tail: tail[NS], hq: hq[NS], hitM: hitM / NP, lam };
-      host._leg.replaceChildren(...[["#22e6ff", `Médiane ${Qv[3][NS].toFixed(0)}`], ["rgba(34,230,255,0.5)", "25–75 % et 5–95 %"], ["#ff3d86", `Queue 1 % : ${tail[NS].toFixed(0)}`], cov > 0 ? ["#2bffb0", `Avec puts : centile 1 % à ${hq[NS].toFixed(0)}`] : null, pf.margin != null ? ["#ff3344", `Liquidation sur 12 mois : ${pc(hitM / NP, 1)} des trajectoires`] : null].filter(Boolean).map(([c, t]) => h("span", {}, h("i", { style: `background:${c}` }), t)), h("span", { class: "dim" }, `${NP} trajectoires · ${lam.toFixed(1)} sauts/an attendus`));
+      host._leg.replaceChildren(...[["#58a6ff", `Médiane ${Qv[3][NS].toFixed(0)}`], ["rgba(88,166,255,0.5)", "25–75 % et 5–95 %"], ["#f85149", `Queue 1 % : ${tail[NS].toFixed(0)}`], cov > 0 ? ["#3fb950", `Avec puts : centile 1 % à ${hq[NS].toFixed(0)}`] : null, pf.margin != null ? ["#da3633", `Liquidation sur 12 mois : ${pc(hitM / NP, 1)} des trajectoires`] : null].filter(Boolean).map(([c, t]) => h("span", {}, h("i", { style: `background:${c}` }), t)), h("span", { class: "dim" }, `${NP} trajectoires · ${lam.toFixed(1)} sauts/an attendus`));
     }
     host._leg = h("div", { class: "legend", style: "margin-top:8px" }); host.append(host._leg);
     return { draw };

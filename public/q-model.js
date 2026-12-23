@@ -54,13 +54,13 @@ const QM = (() => {
     const g = () => { if (spare != null) { const s = spare; spare = null; return s; } let x, y, r; do { x = 2 * u() - 1; y = 2 * u() - 1; r = x * x + y * y; } while (r >= 1 || r === 0); const f = Math.sqrt(-2 * Math.log(r) / r); spare = y * f; return x * f; }; return { u, g }; };
 
   /* ---------- univers et structure factorielle ---------- */
-  const FACTORS = [{ id: "F_LIQ", name: "Liquidité globale", color: "#22e6ff" }, { id: "F_RATE", name: "Taux réels & pente", color: "#9a6bff" }, { id: "F_TECH", name: "Croissance / IA", color: "#2bffb0" }, { id: "F_ENER", name: "Énergie & géopolitique", color: "#ffc247" }, { id: "F_VOL", name: "Tension de queue / vol", color: "#ff3d86" }];
+  const FACTORS = [{ id: "F_LIQ", name: "Liquidité globale", color: "#58a6ff" }, { id: "F_RATE", name: "Taux réels & pente", color: "#a5b4c8" }, { id: "F_TECH", name: "Croissance / IA", color: "#3fb950" }, { id: "F_ENER", name: "Énergie & géopolitique", color: "#d29922" }, { id: "F_VOL", name: "Tension de queue / vol", color: "#f85149" }];
   //            ticker  classe                 μ     σε     LIQ   RATE  TECH  ENER  VOL    α (erreur de pricing annuelle, pour les tests du labo)
   const RAW = [["BTC", "Crypto", 0.35, 0.45, 2.6, -0.8, 1.2, 0.0, -1.6, 0.04], ["ETH", "Crypto", 0.38, 0.55, 3.0, -0.9, 1.5, 0.0, -1.9, 0], ["GOLD", "Matières", 0.07, 0.10, 0.5, -1.4, -0.1, 0.3, 0.5, 0], ["SILV", "Matières", 0.08, 0.20, 0.9, -1.3, 0.2, 0.5, -0.2, 0], ["WTI", "Matières", 0.06, 0.22, 0.5, 0.2, 0.0, 2.0, -0.6, 0], ["NGAS", "Matières", 0.04, 0.45, 0.2, 0.1, -0.1, 2.4, -0.2, -0.03],
     ["SPX", "Indice", 0.09, 0.04, 1.0, -0.6, 0.8, -0.1, -1.0, 0], ["NVDA", "Actions", 0.30, 0.30, 1.4, -1.1, 2.6, -0.2, -1.5, 0.03], ["AAPL", "Actions", 0.13, 0.16, 1.0, -0.7, 1.3, -0.1, -0.9, 0], ["MSFT", "Actions", 0.15, 0.14, 1.0, -0.8, 1.5, -0.1, -0.9, 0], ["AMZN", "Actions", 0.16, 0.20, 1.2, -0.9, 1.7, -0.2, -1.1, 0], ["GOOG", "Actions", 0.15, 0.18, 1.1, -0.7, 1.5, -0.1, -1.0, 0],
     ["META", "Actions", 0.18, 0.24, 1.2, -0.9, 1.9, -0.1, -1.2, 0], ["TSLA", "Actions", 0.20, 0.40, 1.8, -1.2, 2.2, -0.3, -1.7, -0.02], ["JPM", "Actions", 0.11, 0.14, 0.9, 0.9, 0.3, 0.1, -1.1, 0], ["XOM", "Actions", 0.09, 0.14, 0.4, 0.3, -0.1, 1.5, -0.5, 0], ["LLY", "Actions", 0.17, 0.22, 0.5, -0.3, 0.4, 0.0, -0.3, 0.02]];
   const ASSETS = RAW.map((r) => ({ t: r[0], cls: r[1], mu: r[2], idio: r[3], alpha: r[9] })), N = ASSETS.length, K = 5, L0 = RAW.map((r) => r.slice(4, 9));
-  const CLS_COL = { Crypto: "#ffc247", Matières: "#ff8a3d", Indice: "#e8ecff", Actions: "#22e6ff" };
+  const CLS_COL = { Crypto: "#d29922", Matières: "#e3b968", Indice: "#e6edf3", Actions: "#58a6ff" };
   const FV0 = [0.09, 0.07, 0.10, 0.14, 0.08], FV_STRESS = [0.9, 0.4, 0.4, 0.6, 1.5], L_STRESS = [0.35, 0.1, 0.0, 0.15, 0.45];
   const sym = (U) => { const C = eye(K); U.forEach(([i, j, v]) => (C[i][j] = C[j][i] = v)); return C; };
   const C0 = sym([[0, 1, -0.30], [0, 2, 0.35], [0, 4, -0.45], [1, 2, -0.30], [1, 3, 0.20], [2, 4, -0.40], [3, 4, -0.10], [0, 3, 0.05]]);

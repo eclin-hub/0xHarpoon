@@ -32,6 +32,24 @@ const colOf = (s) => (s >= 0.25 ? Ch.C.up : s <= -0.25 ? Ch.C.down : Ch.C.amber)
 function seg(el, items, cur, on) {
   el.replaceChildren(...items.map(([k, lab]) => h("button", { type: "button", "aria-pressed": String(k === cur), onclick: () => { on(k); save(); App.refresh(); } }, lab)));
 }
+/* choix en boutons (remplace les listes déroulantes) : se manipule comme un <select> (.value, événements input et change).
+   items = [[valeur, libellé], …] ; un élément [null, titre] pose un intertitre. */
+function choice(items, { value, label, onchange, list } = {}) {
+  const el = h("div", { class: "seg choice" + (list ? " list" : ""), role: "group", "aria-label": label || null }); let cur = value == null ? null : String(value), its = [];
+  const paint = () => { for (const b of el.querySelectorAll("button")) b.setAttribute("aria-pressed", String(b.dataset.v === cur)); };
+  el.setItems = (x) => { its = x; if (!its.some(([k]) => k != null && String(k) === cur)) cur = String(its.find(([k]) => k != null)?.[0] ?? "");
+    el.replaceChildren(...its.map(([k, l]) => k == null ? h("span", { class: "cap" }, l) : h("button", { type: "button", "data-v": String(k), onclick: () => { if (cur === String(k)) return; cur = String(k); paint(); el.dispatchEvent(new Event("input", { bubbles: true })); el.dispatchEvent(new Event("change", { bubbles: true })); } }, l))); paint(); };
+  Object.defineProperty(el, "value", { get: () => cur, set: (v) => { cur = String(v); paint(); } });
+  if (onchange) el.addEventListener("change", () => onchange(el.value));
+  el.setItems(items); return el;
+}
+const labelled = (label, ctl) => h("div", { class: "fld" }, h("span", {}, label), ctl);
+// bloc replié : l'état ouvert survit aux rafraîchissements
+const foldOpen = new Set();
+function foldCard(key, summary, cls, ...body) {
+  const d = h("details", { class: "foldcard " + (cls || ""), open: foldOpen.has(key) || null }, h("summary", {}, summary), h("div", { class: "in" }, body));
+  d.addEventListener("toggle", () => { d.open ? foldOpen.add(key) : foldOpen.delete(key); }); return d;
+}
 function bias(l, s) { const t = l + s || 1; return h("div", { class: "bias", title: `Long ${usd(l)} · Short ${usd(s)}` }, h("i", { class: "l", style: `width:${(l / t) * 100}%` }), h("i", { class: "s", style: `width:${(s / t) * 100}%` })); }
 function dbar(name, sub, score, valueText, onclick, extra) {
   const w = Math.min(1, Math.abs(score)) * 50, c = score >= 0 ? "var(--mint)" : "var(--rose)";
@@ -47,12 +65,12 @@ function panel(title, { sub, tools, noteText } = {}, ...body) {
     noteText ? h("details", { class: "note" }, h("summary", {}, "Méthode et précisions"), h("div", {}, noteText)) : null);
 }
 // Badges communs à toutes les pages : sens, division, flux, source, statut
-const TAG = { long: ["LONG", "up"], short: ["SHORT", "down"], D1: ["D1", "neutral"], D2: ["D2", "cyan"], D3: ["D3", "up"], eps: ["ε", "cyan"], inf: ["∞", "violet"],
-  x: ["X", "neutral"], arxiv: ["arXiv", "violet"], rss: ["RSS", "warn"], reddit: ["Reddit", "warn"], github: ["GitHub", "cyan"], substack: ["Substack", "warn"], hn: ["HN", "warn"], medium: ["Medium", "warn"], vault: ["Quant Vault", "up"], mutation: ["Gen-2", "violet"], hl: ["Hyperliquid", "cyan"], pm: ["Polymarket", "violet"] };
+const TAG = { long: ["LONG", "up"], short: ["SHORT", "down"], D1: ["D1", "neutral"], D2: ["D2", "cyan"], D3: ["D3", "cyan"], eps: ["ε", "cyan"], inf: ["∞", "violet"],
+  x: ["X", "neutral"], arxiv: ["arXiv", "violet"], rss: ["RSS", "warn"], reddit: ["Reddit", "warn"], github: ["GitHub", "cyan"], substack: ["Substack", "warn"], hn: ["HN", "warn"], medium: ["Medium", "warn"], vault: ["Quant Vault", "neutral"], mutation: ["Gen-2", "violet"], hl: ["Hyperliquid", "cyan"], pm: ["Polymarket", "violet"] };
 const tag = (k, text, title) => { const [t, c] = TAG[k] || [k, "neutral"]; return h("span", { class: "chip " + c, title: title || null }, text || t); };
 // Tiroir fermé par défaut (détails techniques, JSON, journaux)
 const drawer = (summary, ...body) => h("details", { class: "fold" }, h("summary", {}, summary), h("div", { class: "in" }, ...body));
-function kpi(l, v, s, tone) { const e = h("div", { class: "v " + (tone || "") }, v); return h("div", { class: "kpi" }, h("div", { class: "l" }, l), e, s ? h("div", { class: "s" }, s) : null); }
+function kpi(l, v, s, tone) { const e = h("div", { class: "v " + (tone || "") + (typeof v === "string" && !/\d|^[—–-]$/.test(v) ? " txt" : "") }, v); return h("div", { class: "kpi" }, h("div", { class: "l" }, l), e, s ? h("div", { class: "s" }, s) : null); }
 function empty(msg) { return h("div", { class: "empty" }, msg); }
 // Bandeau du régime macro (regime_agent.mjs, publié dans metrics.json et x_alpha.json) : régime actif, prochain événement
 // critique du calendrier avec compte à rebours, familles de stratégies autorisées et coupées. Une ligne, pas un indicateur.
@@ -63,12 +81,12 @@ function regimeBand(r) {
   if (!r?.regime) return null;
   const left = (iso) => { const m = Math.round((Date.parse(iso) - Date.now()) / 60e3); return m >= 0 ? `dans ${m >= 60 ? `${Math.floor(m / 60)} h ${String(m % 60).padStart(2, "0")}` : `${m} min`}` : `il y a ${-m} min`; };
   const ev = r.calendar?.inWindow?.[0] || r.calendar?.next;
-  const fam = (r.policy?.families || []).map((f) => h("span", { class: "chip " + (f.weight === 0 ? "down" : f.weight > 1 ? "up" : f.weight < 1 || f.cond ? "warn" : "neutral"),
+  const fam = (r.policy?.families || []).map((f) => h("span", { class: "chip " + (f.weight === 0 ? "warn" : f.weight > 1 ? "cyan" : f.weight < 1 || f.cond ? "warn" : "neutral"),
     title: `${f.status}${f.weight !== 1 && f.weight !== 0 ? ` (× ${f.weight})` : ""}${f.cond ? ` · ${f.cond}` : ""}` }, (f.weight === 0 ? "✕ " : "") + (FAMILY_LBL[f.family] || f.family)));
   const why = [...(r.reasons || []), r.llm?.rationale ? `${r.llm.model} : ${r.llm.rationale}` : null].filter(Boolean).join(" · ");
   return h("div", { class: "regime-band", title: why },
     h("span", { class: "l" }, "Marché"), h("b", { title: r.regime }, REGIME_LBL[r.regime] || r.regime),
-    r.risk?.minConviction ? h("span", { class: "chip down", title: "Nouvelles ouvertures : taille × " + r.risk.sizeMult + ", conviction minimale " + r.risk.minConviction }, `risque × ${r.risk.sizeMult} · conviction ≥ ${r.risk.minConviction}`) : null,
+    r.risk?.minConviction ? h("span", { class: "chip warn", title: "Nouvelles ouvertures : taille × " + r.risk.sizeMult + ", conviction minimale " + r.risk.minConviction }, `risque × ${r.risk.sizeMult} · conviction ≥ ${r.risk.minConviction}`) : null,
     h("span", { class: "sep" }), h("span", { class: "l" }, "Prochain événement"),
     ev ? h("span", { class: "mono" + (r.calendar?.inWindow?.length ? " down" : ""), title: new Date(ev.t).toLocaleString("fr-FR") }, `${ev.cur} ${ev.title} · ${left(ev.t)}`) : h("span", { class: "muted" }, "aucun événement critique cette semaine"),
     h("span", { class: "sep" }), h("span", { class: "chips" }, fam));
@@ -145,26 +163,29 @@ function evRow(e, fresh, compact) {
 const ASSET_LBL = { US_EQ: "Actions US", NDX: "Nasdaq", OIL: "Pétrole", GOLD: "Or", NATGAS: "Gaz", USD: "Dollar", BTC: "BTC", ETH: "ETH", NVDA: "Nvidia", SILVER: "Argent" };
 function newsRow(n, { net } = {}) {
   return h("div", { class: "nrow" + (n.hot ? " hot" : "") }, stamp(n.t, "publié le"), h("div", { class: "tx" }, n.url ? mkLink(n.url, n.title) : n.title,
-    h("div", { class: "meta" }, net && n.net ? h("span", { class: "chip cyan" }, n.net) : null, h("span", { class: "dim" }, n.src || ""), n.hot ? h("span", { class: "chip down" }, "urgent") : null, (n.assets || []).map((a) => h("span", { class: "chip neutral" }, ASSET_LBL[a] || a)))));
+    h("div", { class: "meta" }, net && n.net ? h("span", { class: "chip cyan" }, n.net) : null, h("span", { class: "dim" }, n.src || ""), n.hot ? h("span", { class: "chip warn" }, "urgent") : null, (n.assets || []).map((a) => h("span", { class: "chip neutral" }, ASSET_LBL[a] || a)))));
 }
 const X = () => App.S?.x || {};
 
 /* ---------- routeur ---------- */
-/* ---------- navigation : colonne de gauche, 5 groupes, toutes les pages visibles ----------
-   Chaque route reste une section #v-<id> ; sp = espace, arch = sous-onglet rangé dans « Archives & Expérimentations ».
-   Les anciennes adresses (#xasset, #news, #calc…) sont redirigées par ALIAS : aucun lien existant ne casse. */
+/* ---------- navigation : 3 onglets, toutes les pages visibles en pastilles sous l'onglet ----------
+   Chaque route reste une section #v-<id> ; sp = onglet, s = libellé court de la pastille, arch = travaux exploratoires (rangés après).
+   Les anciennes adresses (#xasset, #news, #calc…) sont redirigées par ALIAS, puis la page descend jusqu'au bloc visé. */
 const SPACES = [
-  { id: "cockpit", t: "Synthèse", k: "1" }, { id: "ligues", t: "Stratégies", k: "2", archT: "Travaux exploratoires" }, { id: "baleines", t: "Flux et positions", k: "3" },
-  { id: "macro", t: "Macro et marchés", k: "4" }, { id: "portefeuille", t: "Portefeuille", k: "5" },
+  { id: "cockpit", t: "Vue d'ensemble", k: "1", ic: "M4 13h6V4H4zM14 20h6V4h-6zM4 20h6v-3H4z" },
+  { id: "baleines", t: "Signaux", k: "2", ic: "M3 12h4l3-8 4 16 3-8h4" },
+  { id: "ligues", t: "Stratégies", k: "3", ic: "M4 20V10M10 20V4M16 20v-7M21 20H3" },
 ];
 const ROUTES = [
-  { id: "cockpit", t: "Vue d'ensemble", sp: "cockpit" }, { id: "dirs", t: "Signaux", sp: "cockpit" }, { id: "sent", t: "Boussole", sp: "cockpit" },
-  { id: "juge", t: "Validation statistique", sp: "ligues" }, { id: "ligues", t: "Ligues D1 → D3", sp: "ligues" }, { id: "fonds", t: "Fonds Alpha", sp: "ligues" }, { id: "shadowopt", t: "Shadow-Opt", sp: "ligues" }, { id: "zephyr", t: "Zéphyr", sp: "ligues" },
-  { id: "chimera", t: "Chimera", sp: "ligues", arch: true }, { id: "labo", t: "Labo Alpha", sp: "ligues", arch: true }, { id: "xalpha", t: "X Alpha", sp: "ligues", arch: true },
-  { id: "baleines", t: "Grands comptes et mouvements", sp: "baleines" }, { id: "flux", t: "Journal des flux", sp: "baleines" },
-  { id: "hl", t: "Hyperliquid en détail", sp: "baleines", arch: true }, { id: "pm", t: "Polymarket en détail", sp: "baleines", arch: true },
-  { id: "macro", t: "Liquidité & Macro", sp: "macro" }, { id: "xasset", t: "Marchés, Funding & Liquidations", sp: "macro" }, { id: "cal", t: "Calendrier & Probabilités", sp: "macro" }, { id: "globe", t: "Géopolitique", sp: "macro" },
-  { id: "alloc", t: "Allocation D3", sp: "portefeuille" }, { id: "manuel", t: "Mon Portefeuille", sp: "portefeuille" },
+  { id: "cockpit", t: "Vue d'ensemble", s: "Synthèse", sp: "cockpit" }, { id: "sent", t: "Boussole", s: "Positionnement", sp: "cockpit" },
+  { id: "macro", t: "Liquidité & Macro", s: "Taux et macro", sp: "cockpit" }, { id: "xasset", t: "Marchés, Funding & Liquidations", s: "Prix et funding", sp: "cockpit" },
+  { id: "cal", t: "Calendrier & Probabilités", s: "Calendrier", sp: "cockpit" }, { id: "globe", t: "Géopolitique", s: "Géopolitique", sp: "cockpit" },
+  { id: "dirs", t: "Signaux", s: "Par actif", sp: "baleines" }, { id: "baleines", t: "Grands comptes et mouvements", s: "Comptes", sp: "baleines" }, { id: "flux", t: "Journal des flux", s: "Flux", sp: "baleines" },
+  { id: "hl", t: "Hyperliquid en détail", s: "Hyperliquid", sp: "baleines" }, { id: "pm", t: "Polymarket en détail", s: "Polymarket", sp: "baleines" }, { id: "zephyr", t: "Zéphyr", s: "Météo", sp: "baleines" },
+  { id: "chimera", t: "Chimera", s: "Écarts", sp: "baleines", arch: true }, { id: "labo", t: "Labo Alpha", s: "Microstructure", sp: "baleines", arch: true },
+  { id: "ligues", t: "Ligues D1 → D3", s: "Suivi", sp: "ligues" }, { id: "juge", t: "Validation statistique", s: "Validation", sp: "ligues" }, { id: "alloc", t: "Allocation D3", s: "Allocation", sp: "ligues" },
+  { id: "manuel", t: "Mon Portefeuille", s: "Portefeuille", sp: "ligues" }, { id: "fonds", t: "Fonds Alpha", s: "Fonds Alpha", sp: "ligues" }, { id: "shadowopt", t: "Shadow-Opt", s: "Paramètres", sp: "ligues" },
+  { id: "xalpha", t: "X Alpha", s: "Veille", sp: "ligues", arch: true },
 ];
 // anciennes pages : intégrées à une autre (fold) ou retirées (paper : livre « Paper trading LLM » retiré le 11/12/2026 → Ligues & Labo)
 const ALIAS = { dash: "cockpit", funding: "xasset", histo: "sent", social: "flux", news: "flux", calc: "xasset", edge: "dirs", cot: "macro", opts: "xasset", liq: "xasset", odds: "cal", tape: "flux",
@@ -193,7 +214,7 @@ const INFO = {
   alloc: ["Allocation du capital", "Dimensionnement par stratégie et performance nette de coûts.", "Allocation D3"],
   manuel: ["Portefeuille discrétionnaire", "Décisions manuelles en capital fictif, comparées aux stratégies systématiques."],
 };
-const EXTRA = [["ledger.html", "Registre des stratégies"], ["studio.html", "Studio"]];
+const EXTRA = [["ledger.html", "Registre"], ["studio.html", "Studio"], ["prop-lab.html", "Prop firms"]];   // pages annexes, onglet Stratégies
 const nameOf = (id) => INFO[id]?.[0] || ROUTES.find((r) => r.id === id)?.t || id;
 const spaceOf = (id) => ROUTES.find((r) => r.id === id)?.sp || "cockpit";
 const lastIn = {};   // dernier sous-onglet visité par espace (mémoire de la session, rien n'est persisté)
@@ -207,34 +228,29 @@ function fold(parent, child, title, sub) {
   delete App.views[child];
 }
 
-function setTheme(t) { const e = document.documentElement; t ? (e.dataset.theme = t) : delete e.dataset.theme; try { t ? localStorage.setItem("wc-theme", t) : localStorage.removeItem("wc-theme"); } catch {} }
 function buildChrome() {
   for (let i = ROUTES.length - 1; i >= 0; i--) if (!App.views[ROUTES[i].id]) ROUTES.splice(i, 1);   // page sans vue chargée : masquée
   const top = $("rail"); document.body.prepend(h("a", { class: "skip", href: "#stage", onclick: (e) => { e.preventDefault(); $("stage").focus(); } }, "Aller au contenu"));
-  const logo = h("a", { class: "logo", href: "#cockpit" }, h("svg", { width: 26, height: 26, viewBox: "0 0 32 32", "aria-hidden": "true" },
-    h("circle", { cx: 16, cy: 16, r: 13, fill: "none", stroke: "currentColor", "stroke-width": 1.6 }), h("path", { d: "M16 5l3.2 9.2L16 16l-3.2-1.8z", fill: "var(--mark)" }), h("path", { d: "M16 27l-3.2-9.2L16 16l3.2 1.8z", fill: "currentColor" })), h("b", {}, "0xHarpoon"));
-  const spin = h("svg", { viewBox: "0 0 24 24", "aria-hidden": "true", class: "spin" }, h("path", { d: "M20 12a8 8 0 11-2.6-5.9M20 4v5h-5" }));
-  const menu = (on) => { top.classList.toggle("open", on); $("menuBtn").setAttribute("aria-expanded", String(on)); };
-  const link = (r) => h("a", { class: "nav", href: "#" + r.id, id: "nav-" + r.id, onclick: () => menu(false) }, nameOf(r.id), r.id === "flux" ? h("span", { class: "badge", id: "fluxBadge", hidden: "", title: "nouveaux mouvements" }) : null);
-  const groups = h("nav", { class: "groups", id: "groups", "aria-label": "Pages" }, ...SPACES.map((s) => {
-    const rs = ROUTES.filter((r) => r.sp === s.id), split = s.id === "ligues", main = split ? rs.filter((r) => !r.arch) : rs;
-    return h("div", { class: "grp", id: "sp-" + s.id, "data-k": s.k }, h("div", { class: "cap" }, s.t), ...main.map(link),
-      split ? h("details", { class: "more", id: "navMore" }, h("summary", {}, s.archT), ...rs.filter((r) => r.arch).map(link), ...EXTRA.map(([u, t]) => h("a", { class: "nav", href: u }, t)),
-        h("button", { class: "nav", type: "button", onclick: () => { menu(false); typeof Vault !== "undefined" && Vault.toggle(); } }, "Quant Vault")) : null);
-  }));
-  const cur = document.documentElement.dataset.theme || "";
-  const status = h("div", { class: "status" },
-    h("div", { class: "refresh-box" }, h("button", { class: "refresh", id: "refreshBtn", type: "button", onclick: () => App.requestRefresh && App.requestRefresh() }, spin, h("span", { id: "refreshLbl" }, "Actualiser")), h("div", { class: "refresh-age", id: "refreshAge" })),
-    h("details", { class: "foot" }, h("summary", {}, h("span", { class: "dot", id: "dot" }), h("span", { id: "liveTxt" }, "connexion…")),
-      h("div", { class: "ages-pop" }, h("b", {}, "Fraîcheur des sources"), h("div", { id: "ages" }))),
-    h("label", { class: "theme" }, "Affichage ", h("select", { "aria-label": "Affichage clair ou sombre", onchange: (e) => setTheme(e.target.value) }, ...[["", "Automatique"], ["light", "Clair"], ["dark", "Sombre"]].map(([v, t]) => h("option", { value: v, selected: v === cur || null }, t)))));
-  top.append(h("div", { class: "top-in" }, logo, h("span", { class: "here", id: "here" }), h("button", { class: "menu-btn", id: "menuBtn", type: "button", "aria-expanded": "false", "aria-controls": "groups", onclick: () => menu(!top.classList.contains("open")) }, "Menu")), groups, status);
+  const logo = h("a", { class: "logo", href: "#cockpit" }, h("svg", { width: 22, height: 22, viewBox: "0 0 32 32", "aria-hidden": "true" },
+    h("circle", { cx: 16, cy: 16, r: 13, fill: "none", stroke: "currentColor", "stroke-width": 1.6 }), h("path", { d: "M16 5l3.2 9.2L16 16l-3.2-1.8z", fill: "var(--accent)" }), h("path", { d: "M16 27l-3.2-9.2L16 16l3.2 1.8z", fill: "currentColor" })), h("b", {}, "0xHarpoon"));
+  const icon = (d) => h("svg", { viewBox: "0 0 24 24", "aria-hidden": "true" }, h("path", { d }));
+  // onglets : en haut sur ordinateur, barre fixe en bas sur téléphone (app.css) ; un onglet rouvre la dernière page vue
+  const tabs = h("nav", { class: "tabs", id: "tabs", "aria-label": "Navigation principale" }, ...SPACES.map((s) => h("a", { class: "tab", id: "sp-" + s.id, href: "#" + ROUTES.find((r) => r.sp === s.id).id, title: `Touche ${s.k}` }, icon(s.ic), h("span", {}, s.t))));
+  const badgeP = h("span", { class: "paper", title: "Argent fictif : aucun ordre réel n'est transmis" }, "PAPER");
+  top.append(logo, tabs, h("div", { class: "topend" }, badgeP, h("div", { class: "refresh-age", id: "refreshAge" }),
+    h("div", { class: "refresh-box" }, h("button", { class: "refresh", id: "refreshBtn", type: "button", onclick: () => App.requestRefresh && App.requestRefresh() }, icon("M20 12a8 8 0 11-2.6-5.9M20 4v5h-5"), h("span", { id: "refreshLbl" }, "Actualiser")))));
+  // pages de l'onglet : toutes visibles, à la ligne si besoin
+  const link = (r) => h("a", { class: "pill", href: "#" + r.id, id: "nav-" + r.id, title: nameOf(r.id) }, r.s, r.id === "flux" ? h("span", { class: "badge", id: "fluxBadge", hidden: "", title: "nouveaux mouvements" }) : null);
+  const sub = h("div", { class: "subnav", id: "subnav" }, ...SPACES.map((s) => { const rs = ROUTES.filter((r) => r.sp === s.id);
+    return h("nav", { class: "pills", id: "pages-" + s.id, "aria-label": "Pages : " + s.t, hidden: "" }, ...rs.map(link), ...(s.id === "ligues" ? [...EXTRA.map(([u, t]) => h("a", { class: "pill", href: u }, t, h("span", { class: "ext", "aria-hidden": "true" }, "↗"))),
+      h("button", { class: "pill", id: "vaultPill", type: "button", onclick: () => typeof Vault !== "undefined" && Vault.toggle() }, "Quant Vault")] : [])); }));
+  const stage = $("stage"); stage.prepend(sub);
   document.body.append(h("div", { class: "toast", id: "toast", role: "status", "aria-live": "polite" }), h("div", { class: "modal", id: "modal", hidden: "", role: "dialog", "aria-modal": "true", "aria-labelledby": "modalT" }));
-  const stage = $("stage");
   for (const r of ROUTES) stage.append(h("section", { class: "view", id: "v-" + r.id, hidden: "", "aria-labelledby": "h-" + r.id }));
-  // touches 1 → 5 : changer de groupe (hors champs de saisie et hors Quant Vault) ; Échap ferme le menu du téléphone
+  // état des sources : toujours visible en bas de page
+  stage.append(h("footer", { class: "status" }, h("span", { class: "live" }, h("span", { class: "dot", id: "dot" }), h("span", { id: "liveTxt" }, "connexion…")), h("b", {}, "Fraîcheur des sources"), h("div", { id: "ages" }), h("span", {}, "Capital fictif, aucun ordre réel.")));
+  // touches 1 à 3 : changer d'onglet (hors champs de saisie et hors Quant Vault)
   document.addEventListener("keydown", (e) => {
-    if (e.key === "Escape") return menu(false);
     if (e.ctrlKey || e.metaKey || e.altKey || /^(INPUT|TEXTAREA|SELECT)$/.test(e.target?.tagName || "") || e.target?.isContentEditable || document.documentElement.classList.contains("vault-open")) return;
     const s = SPACES.find((x) => x.k === e.key); if (s) location.hash = lastIn[s.id] || ROUTES.find((r) => r.sp === s.id).id;
   });
@@ -247,8 +263,7 @@ function route() {
   if (typeof Greek !== "undefined") Greek.close();
   App.cur = id; const sp = spaceOf(id); lastIn[sp] = id;
   for (const r of ROUTES) { $("v-" + r.id).hidden = r.id !== id; const n = $("nav-" + r.id); id === r.id ? n.setAttribute("aria-current", "page") : n.removeAttribute("aria-current"); }
-  if (ROUTES.find((r) => r.id === id).arch && sp === "ligues") $("navMore").open = true;
-  $("here").textContent = nameOf(id);
+  for (const s of SPACES) { const on = s.id === sp, t = $("sp-" + s.id); $("pages-" + s.id).hidden = !on; on ? t.setAttribute("aria-current", "true") : t.removeAttribute("aria-current"); if (on) t.href = "#" + id; }
   const v = App.views[id], box = $("v-" + id);
   if (v && !App.inited[id]) {
     const inf = INFO[id] || [], how = [v.sub, inf[2] ? `Nom interne du module : ${inf[2]}.` : null].filter(Boolean);
@@ -259,23 +274,67 @@ function route() {
   }
   if (id === "flux") { App.seenEv = App.S?.events.length ? App.S.events[0].t : Date.now(); badge(0); }
   if (typeof Brief !== "undefined") Brief.refresh(id);
-  if (App.S && v) v.update(App.S); window.scrollTo(0, 0); if (App.routed) $("h-" + id)?.focus({ preventScroll: true }); App.routed = true;
+  if (App.S && v) v.update(App.S); window.scrollTo(0, 0);
+  if (raw !== want) requestAnimationFrame(() => $("sub-" + raw)?.scrollIntoView({ block: "start", behavior: "auto" }));   // ancienne adresse : descendre jusqu'au bloc qui a repris la page
+  if (App.routed) $("h-" + id)?.focus({ preventScroll: true }); App.routed = true;
   document.title = nameOf(id) + " · 0xHarpoon";
 }
 function badge(n) { const b = $("fluxBadge"); if (!b) return; b.hidden = !n; b.textContent = n > 99 ? "99+" : n; }
 
 /* ---------- mise en ordre automatique de la vue affichée (toutes les pages) ----------
    Après chaque rendu : colonnes numériques alignées à droite (chiffres tabulaires), cellules longues coupées sur une ligne
-   avec le texte complet en infobulle, tableaux et listes au-delà de 15 entrées repliés derrière « Voir plus », sous-titre de
+   avec le texte complet en infobulle, tableaux réduits aux colonnes essentielles (le reste au clic), tableaux et listes au-delà de 15 entrées repliés derrière « Voir plus », sous-titre de
    page sur une ligne (clic pour le déplier). L'état « Voir plus » survit aux rafraîchissements en direct. */
 const Tidy = (() => {
   const NUM = /^[−+\-]?\s?[$€]?\s?[−+\-]?\d[\d\s\u202f\u00a0.,]*\s?(%|×|x|k|M|Md|\$|R|¢|pts?|h|j|min|s|bp|pb)?(\s?·.*)?$|^—$|^–$/;
-  const LIMIT = 15, expanded = new Set();
+  const LIMIT = 10, expanded = new Set();
+  // colonnes gardées à l'écran, par en-tête de tableau ; les autres passent dans le détail de la ligne (clic) ou « Toutes les colonnes »
+  const KEEP = {
+    "#|Compte|PnL mois|ROI mois|Capital|Biais|Plus grosses positions|Dernier mouvement": [1, 2, 4, 5], "Compte|Capital|PnL mois|ROI mois|Biais|Plus grosses positions": [0, 1, 2, 4], "#|Compte|PnL $|ROI|Capital|Volume": [1, 2, 3, 4], "#|Compte|PnL $|Volume": [1, 2, 3],
+    "Événement|Scénario principal|Probabilité|24 h|Volume 24 h": [0, 1, 2, 3], "Actif|Température|T|τ 24 h|Hurst H|Phase": [0, 1, 5], "Heure|Compte|Marché ou actif|Sens|Prix|Montant": [0, 2, 3, 5],
+    "Stratégie|Statut|Historique|Rendement excédentaire|Alpha annualisé|Statistique z (−4 à +4)": [0, 1, 3, 5], "Stratégie|Statut|Opérations|Rendement net|Statistique z (−4 à +4)|Commentaire": [0, 1, 3, 4],
+    "Stratégie|Trades|Réussite|PF|Sortino|Calmar / RF|PSR|Espérance / trade|Max DD|Rendement|Verdict après coûts": [0, 1, 9, 10], "Actif|Micro − mid|Écart|Niveau 1|5 niveaux (1/k)|Pente de liquidité|MPS|Lecture": [0, 1, 6, 7],
+    "Actif|Sens / pari|Entrée → sortie|PnL réalisé|Motif|Clôture": [0, 1, 3, 4], "Actif|Sens / pari|Entrée|Dernier prix|PnL latent|Taille virtuelle": [0, 1, 4, 5], "Stratégie|Trades|PF|PSR|Max DD|Vers D3": [0, 1, 2, 5],
+    "Actif|Volume 24 h|Participation|Coût A/R|dont impact|Saut p99|Ratio net / saut|Saut ex-ante|Asym. signée|Funding": [0, 1, 3, 6], "Stratégie|Source|Trades|Rendement net|Max DD|Barres disponibles": [0, 2, 3, 4], "Blueprint|Trades|PF|Max DD|Survie stress|Verdict": [0, 1, 2, 5],
+    "Marché|Net||4 sem.|Centile 3 ans": [0, 1, 2, 4], "Indicateur|Dernier|1 mois|1 an|Tendance": [0, 1, 2, 4], "Série|Dernier|1 mois|1 an|Tendance": [0, 1, 2, 4], "Taux|Dernier|1 mois|1 an|": [0, 1, 2, 4],
+    "Portefeuille|Rendement|Drawdown max|Phases BTC|En baisse (moy.)|Pire phase": [0, 1, 2, 5], "Compte|Catégories|PnL mois|Exposition|Positions actives": [0, 2, 3], "Actif|Top 20|Foule|Écart|Lecture": [0, 1, 3, 4], "Blueprint|Source|Statut|Intérêt|Compilé": [0, 2, 3],
+    "Échéance|Vol. implicite|Écart put − call|Puts / calls|Max pain|Open interest": [0, 1, 4, 5], "Actif|Prix|7 j|30 j|Volatilité 30 j|60 jours": [0, 1, 3, 5], "Actif|24 h|Funding / an|Open interest|Grands comptes|Lecture": [0, 2, 3, 5],
+    "Contrat|Stratégie|P météo|Ask|Edge|Profondeur|Ticket": [0, 1, 4, 6], "Tranche|Cote (ask)|P météo|Edge|Profondeur": [0, 1, 2, 3],
+  };
+  const wide = new Set(), rowOpen = new Set(), clean = (t) => t.replace(/\s*[▲▼]\s*$/, "").replace(/^Ticket \(.*/, "Ticket").trim();
+  const heads = (t) => [...(t.tHead?.rows[0]?.cells || [])].map((c) => clean(c.textContent));
+  function compact(t, key) {
+    if (!t.dataset.compact) {
+      const H = heads(t), keep = KEEP[H.join("|")]; t.dataset.compact = keep ? "1" : "0"; if (!keep) return;
+      H.forEach((_, i) => keep.includes(i) || t.classList.add("hc" + (i + 1)));
+      t.classList.add("compactable"); if (wide.has(key)) t.classList.add("allcols");
+      const btn = h("button", { type: "button", class: "linkbtn", "aria-pressed": String(wide.has(key)), onclick: () => { const on = t.classList.toggle("allcols"); on ? wide.add(key) : wide.delete(key); btn.setAttribute("aria-pressed", String(on)); btn.textContent = on ? "Colonnes essentielles" : "Toutes les colonnes"; } }, wide.has(key) ? "Colonnes essentielles" : "Toutes les colonnes");
+      (t.closest(".scroll") || t).after(h("div", { class: "xbar" }, h("span", {}, "Cliquez une ligne pour le détail"), btn));
+      const act = (e) => { if (e.target.closest("a, button, input, summary")) return; const tr = e.target.closest("tr[data-x]"); if (!tr) return; if (e.type === "keydown") { if (e.key !== "Enter" && e.key !== " ") return; e.preventDefault(); }
+        const k = key + tr.cells[0].textContent; tr.nextElementSibling?.classList.contains("xrow") ? (tr.nextElementSibling.remove(), rowOpen.delete(k), tr.setAttribute("aria-expanded", "false")) : (rowOpen.add(k), openRow(t, tr)); };
+      t.addEventListener("click", act); t.addEventListener("keydown", act);
+    }
+    if (t.dataset.compact !== "1") return;
+    for (const tr of t.tBodies[0]?.rows || []) {
+      if (tr.dataset.x != null || tr.classList.contains("xrow") || tr.classList.contains("detail") || tr.cells.length < 3) continue;
+      const det = tr.nextElementSibling?.classList.contains("detail") ? tr.nextElementSibling : null;
+      if (det) { if (!det.querySelector(".xrow")) det.cells[0].prepend(extras(t, tr)); continue; }
+      if (tr.classList.contains("row") || tr.onclick) continue;   // la ligne a déjà son propre détail, complété à l'ouverture
+      tr.dataset.x = ""; tr.tabIndex = 0; tr.setAttribute("aria-expanded", "false"); if (rowOpen.has(key + tr.cells[0].textContent)) openRow(t, tr);
+    }
+  }
+  // copie des cellules masquées ; les boutons copiés renvoient vers l'original
+  function extras(t, tr) {
+    const H = heads(t);
+    return h("dl", { class: "xrow xlist" }, ...H.map((l, i) => { const c = tr.cells[i]; if (!c || !t.classList.contains("hc" + (i + 1)) && c.scrollWidth <= c.clientWidth + 1) return null; const v = h("dd", {}, ...[...c.childNodes].map((n) => n.cloneNode(true)));
+      if (!v.textContent.trim() && !v.querySelector("svg")) return null; const o = c.querySelectorAll("button"); v.querySelectorAll("button").forEach((b, j) => { b.onclick = (e) => { e.stopPropagation(); o[j]?.click(); }; }); return h("div", {}, h("dt", {}, l || "Tendance"), v); }).filter(Boolean));
+  }
+  function openRow(t, tr) { tr.setAttribute("aria-expanded", "true"); tr.after(h("tr", { class: "xrow" }, h("td", { colspan: tr.cells.length }, extras(t, tr)))); }
   const isNum = (td) => { const t = td.textContent.trim(); return t !== "" && NUM.test(t) && !td.querySelector("button, a[href^='http']"); };
   function table(t, key) {
     if (t.dataset.tidy) return;
     t.dataset.tidy = "1";
-    const head = [...(t.tHead?.rows[0]?.cells || [])], rows = [...(t.tBodies[0]?.rows || [])].filter((r) => !r.classList.contains("detail"));
+    const head = [...(t.tHead?.rows[0]?.cells || [])], rows = [...(t.tBodies[0]?.rows || [])].filter((r) => !r.classList.contains("detail") && !r.classList.contains("xrow"));
     const ncol = Math.max(head.length, ...rows.slice(0, 30).map((r) => r.cells.length));
     for (let c = 0; c < ncol; c++) {
       const cells = rows.map((r) => r.cells[c]).filter((x) => x && x.colSpan === 1 && x.textContent.trim() !== "" && x.textContent.trim() !== "—");
@@ -299,7 +358,7 @@ const Tidy = (() => {
   function run(view) {
     if (!view || view.hidden) return;
     const id = view.id;
-    view.querySelectorAll("table").forEach((t, i) => table(t, `${id}:t${i}:${t.tHead?.textContent.slice(0, 40) || ""}`));
+    view.querySelectorAll("table").forEach((t, i) => { const key = `${id}:t${i}:${t.tHead?.textContent.slice(0, 40) || ""}`; table(t, key); compact(t, key); });
     view.querySelectorAll(".feed, .nlist, .evlist, ul.log").forEach((b, i) => list(b, `${id}:l${i}`));
     const p = view.querySelector(".pagehead p");
     if (p && !p.dataset.tidy) { p.dataset.tidy = "1"; p.title = "Cliquer pour lire la présentation complète"; p.onclick = () => p.classList.toggle("open"); }

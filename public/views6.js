@@ -9,7 +9,7 @@ const D1F = { ok: "", fam: "", q: "" };
 function D1Filter(table) {
   const rows = [...table.querySelectorAll("tbody tr")], n = h("span", { class: "muted", role: "status" });
   const apply = () => { let k = 0; for (const r of rows) { const ok = (!D1F.ok || r.dataset.ok === D1F.ok) && (!D1F.fam || r.dataset.fam === D1F.fam) && r.textContent.toLowerCase().includes(D1F.q.toLowerCase()); r.classList.toggle("off", !ok); k += ok; } n.textContent = `${k} sur ${rows.length}`; };
-  const sel = (key, label, opts) => h("label", {}, label, h("select", { onchange: (e) => { D1F[key] = e.target.value; apply(); } }, opts.map(([v, t]) => h("option", { value: v, selected: D1F[key] === v || null }, t))));
+  const sel = (key, label, opts) => labelled(label, choice(opts, { value: D1F[key], label, onchange: (v) => { D1F[key] = v; apply(); } }));
   const bar = h("div", { class: "filters" }, sel("ok", "Examen", [["", "Tous"], ["1", "Reçues"], ["0", "Recalées"]]),
     sel("fam", "Famille", [["", "Toutes"], ...Object.entries(FAMILY_LBL)]), h("label", {}, "Nom", h("input", { type: "search", value: D1F.q, oninput: (e) => { D1F.q = e.target.value; apply(); } })), n);
   apply(); return h("div", { class: "nolimit" }, bar, table);
@@ -17,7 +17,7 @@ function D1Filter(table) {
 function makeXAlpha(mode) { return (() => {
   const z = {}, D = { at: 0, x: null, err: null };
   const base = () => (App.PAGES ? "paper/" : App.SNAP ? null : "/api/paper/");
-  const STATUS = { "En attente D1": "neutral", "En test": "cyan", "Promu": "up", "Éliminé D1": "down", "Éliminé D2": "down" };
+  const STATUS = { "En attente D1": "neutral", "En test": "cyan", "Promu": "cyan", "Éliminé D1": "neutral", "Éliminé D2": "neutral" };
   const when = (iso) => (iso ? new Date(iso).toLocaleString("fr-FR", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" }) : "—");
   // source d'un post : X (@compte), presse (RSS) ou article arXiv
   const SRC = { x: "X", rss: "RSS", arxiv: "arXiv", reddit: "Reddit", github: "GitHub", substack: "Substack", hn: "HackerNews", medium: "Medium / TDS", vault: "Quant Vault" };
@@ -27,9 +27,9 @@ function makeXAlpha(mode) { return (() => {
   const f2 = (x) => (x == null || !Number.isFinite(x) ? "—" : x.toFixed(2).replace(".", ","));
   const ttl = (iso) => {
     const ms = Date.parse(iso) - Date.now();
-    if (!(ms > 0)) return h("span", { class: "chip down" }, "expiré");
+    if (!(ms > 0)) return h("span", { class: "chip neutral" }, "expiré");
     const m = Math.floor(ms / 60e3);
-    return h("span", { class: "chip " + (m < 30 ? "down" : m < 120 ? "cyan" : "up"), title: "Durée de vie restante du signal (4 h après le dernier post)" }, `${Math.floor(m / 60)} h ${String(m % 60).padStart(2, "0")}`);
+    return h("span", { class: "chip " + (m < 30 ? "warn" : m < 120 ? "neutral" : "cyan"), title: "Durée de vie restante du signal (4 h après le dernier post)" }, `${Math.floor(m / 60)} h ${String(m % 60).padStart(2, "0")}`);
   };
   // barre de biais : -1 (baissier, à gauche) → +1 (haussier, à droite)
   const biasBar = (b) => {
@@ -76,11 +76,11 @@ function makeXAlpha(mode) { return (() => {
     const models = Object.entries(c.models || {}).map(([m, n]) => `${m} ×${n}`).join(", ");
     const wait = (c.pending?.posts ?? 0) + (c.pending?.builders ?? 0);
     return h("div", { style: "font-size:.78rem;margin-top:6px;display:flex;flex-direction:column;gap:3px" },
-      h("div", {}, h("span", { class: "chip " + (c.made ? "up" : c.errors?.length ? "down" : "neutral") }, `${c.made} compilé(s)`), " ",
+      h("div", {}, h("span", { class: "chip " + (c.made ? "cyan" : c.errors?.length ? "warn" : "neutral") }, `${c.made} compilé(s)`), " ",
         h("span", { class: "muted" }, `au cycle de ${when(c.at)} (quota ${c.quota}) : ${c.builders} Builders + ${c.posts} posts ∞ · en attente dans le cache : ${wait} (${c.pending?.builders ?? 0} Builders, ${c.pending?.posts ?? 0} posts ∞ au seuil)`)),
       h("div", { class: "muted" }, `X · Builder : ${D.x?.builders?.counts?.x ?? 0} post(s) X collecté(s) au dernier relevé · ${c.x?.compiled ?? 0} compilé(s) au dernier cycle · ${c.x?.pending ?? 0} en file (prioritaires en D1)`),
       h("div", { class: "muted" }, `Modèle effectif : ${models || (c.available?.posts || c.available?.builders ? "aucun (rien compilé)" : "aucun disponible (clés DeepSeek / Groq absentes)")}`),
-      c.errors?.length ? h("ul", { class: "down", style: "font-size:.74rem;margin:2px 0 0 18px" }, c.errors.map((e) => h("li", {}, e))) : null);
+      c.errors?.length ? h("ul", { class: "warn", style: "font-size:.74rem;margin:2px 0 0 18px" }, c.errors.map((e) => h("li", {}, e))) : null);
   }
 
   // (bloc « Flux ε par actif » des 8 tickers retiré le 30/11/2026 : remplacé par le bandeau Flash Macro / Alpha)
@@ -305,12 +305,12 @@ function makeXAlpha(mode) { return (() => {
         d1.length ? D1Filter(tbl(["Blueprint", "Trades", "PF", "Max DD", "Survie stress", "Verdict"], d1.map((e) => { const x = d1s(e), ok = passed(e);
           return h("tr", { "data-ok": ok ? "1" : "0", "data-fam": e.family || "", title: ok ? `réussite ${pctv(x.winRate, 0)} · PSR ${f2(x.psr)}` : e.outReason || "" }, nameCell(e, false, true),
             h("td", { class: "num" }, x.trades), h("td", { class: "num" + (ok ? " up" : "") }, f2(x.profitFactor)), h("td", { class: "num" }, pctv(x.maxDrawdown)), h("td", { class: "num" }, pctv(x.stressSurvivalRate, 0)),
-            h("td", { class: "num" }, ok ? qualChip(e) : prog(e.d1?.progress, h("span", { class: "chip down" }, "éliminé")))); })))
+            h("td", { class: "num" }, ok ? qualChip(e) : prog(e.d1?.progress, h("span", { class: "chip neutral" }, "éliminé")))); })))
           : empty("Aucun Blueprint évalué pour l'instant.")));
   }
 
   /* ---------- Bandeau Flash Macro / Alpha (x_alpha.json → flash, filtre déterministe, 0 LLM) ---------- */
-  const CAT_TONE = { taux: "cyan", "énergie": "warn", liquidations: "down", "régulation": "violet", "géopolitique": "down", quant: "up" };
+  const CAT_TONE = { taux: "cyan", "énergie": "warn", liquidations: "warn", "régulation": "violet", "géopolitique": "warn", quant: "cyan" };
   const SRC_LBL = { news: "Presse", x: "X", hn: "HN", substack: "Substack", medium: "Medium", github: "GitHub", reddit: "Reddit" };
   function flashTape() {
     const f = D.x?.flash, items = (f?.items || []).slice(0, 30);

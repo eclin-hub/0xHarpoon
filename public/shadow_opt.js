@@ -29,9 +29,8 @@ App.views.shadowopt = (() => {
   }
   function card(r) {
     const row = (label, b, o, d, tone, title) => h("tr", {}, h("th", { scope: "row" }, label), h("td", { class: "r mono" }, b), h("td", { class: "r mono" }, o), h("td", { class: "r mono " + (tone || ""), title: title || "" }, d));
-    return h("div", { class: "panel shadow-pair" + (r.live ? "" : " frozen") },
-      h("div", { class: "shadow-head" }, h("div", {}, h("b", {}, r.parent), small(`${r.division} · t₀ ${r.t0}${r.hours != null ? ` · ${r.hours} h de live` : ""} · ${r.status}`)),
-        h("div", { class: "chips" }, h("span", { class: "chip " + r.sourceTone }, r.source), h("span", { class: "chip " + r.verdict.tone }, r.verdict.text))),
+    return foldCard("shadow:" + r.parent + r.t0, [h("div", {}, h("b", {}, r.parent), small(`${r.division} · t₀ ${r.t0}${r.hours != null ? ` · ${r.hours} h de live` : ""} · ${r.status}`)),
+        h("div", { class: "chips" }, h("span", { class: "chip " + r.sourceTone }, r.source), h("span", { class: "chip " + r.verdict.tone }, r.verdict.text))], "shadow-pair" + (r.live ? "" : " frozen"),
       h("div", { class: "chips", style: "margin:8px 0" }, r.diff.length ? r.diff.map((d) => h("span", { class: "chip neutral mono", title: d.block ? `bloc ${d.block}` : "" }, d.text)) : h("span", { class: "muted", style: "font-size:.78rem" }, "Paramètres identiques au parent : témoin de l'écart dû au seul hasard d'exécution.")),
       h("div", { class: "grid g2", style: "align-items:start" },
         h("table", { class: "lab-qs shadow-tbl" }, h("thead", {}, h("tr", {}, h("th", { scope: "col" }, ""), h("th", { scope: "col", class: "r" }, "Référence"), h("th", { scope: "col", class: "r" }, "Challenger"), h("th", { scope: "col", class: "r" }, "Δ"))),
@@ -42,7 +41,7 @@ App.views.shadowopt = (() => {
             row("Trades", String(r.base.trades), String(r.opt.trades), "", ""),
             row("Réussite", r.base.win, r.opt.win, "", ""),
             row("Corrélation", "", "", r.delta.corr, "", r.delta.corrTitle))),
-        h("div", {}, curves(r.curves), small("gris : référence · cyan : challenger · pointillé : 10 000 $"), small(r.selection))));
+        h("div", {}, curves(r.curves), small("gris : référence · bleu : challenger · pointillé : 10 000 $"), small(r.selection))));
   }
   function render() {
     const m = ShadowCore.pairsModel(D.data);

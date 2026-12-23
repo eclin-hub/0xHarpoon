@@ -42,7 +42,7 @@ App.views.globe = (() => {
     const iso = f.iso2; sel = { type: "country", iso };
     const geo = GEO.C[iso], blocs = GEO.blocsOf(iso), wb = X().wb?.countries?.[iso], confl = (X().conflicts || []).filter((c) => c.iso.includes(iso)), newsBox = h("div", {});
     const here = g?.pt(iso), arcs = [];
-    if (geo && here) { for (const a of geo.allies) { const p = g.pt(a); if (p) arcs.push({ a: here, b: p, color: "var(--mint)" }); } for (const r of geo.rivals) { const p = g.pt(r); if (p) arcs.push({ a: here, b: p, color: "var(--rose)" }); } }
+    if (geo && here) { for (const a of geo.allies) { const p = g.pt(a); if (p) arcs.push({ a: here, b: p, color: "var(--cyan)" }); } for (const r of geo.rivals) { const p = g.pt(r); if (p) arcs.push({ a: here, b: p, color: "var(--amber)" }); } }
     g?.overlay({ rel: geo ? { allies: new Set(geo.allies), rivals: new Set(geo.rivals) } : null, arcs, bloc: null });
     const fill = (list) => newsBox.replaceChildren(list?.length ? h("div", { class: "nlist" }, list.map((n) => newsRow(n))) : h("div", { class: "muted" }, "Pas d'info récente trouvée."));
     const pre = X().countryNews?.[iso] || cache[iso];
@@ -51,7 +51,7 @@ App.views.globe = (() => {
     put(back(), h("h2", { style: "margin-top:12px" }, f.nameFr || nameOf(iso)),
       blocs.length ? h("div", { class: "chips", style: "margin:8px 0" }, blocs.map((b) => h("button", { class: "chip cbtn", type: "button", style: `color:${b.color};border-color:${b.color}`, onclick: () => { setBloc(b.id); showBloc(b.id); } }, b.name))) : null,
       geo?.role ? h("p", { style: "margin:6px 0" }, geo.role) : null, geo?.sanctions ? h("p", { class: "warn", style: "margin:4px 0;font-size:.84rem" }, "Sanctions : " + geo.sanctions) : null,
-      geo && (geo.allies.length || geo.rivals.length) ? h("div", { class: "rel" }, geo.allies.length ? h("div", {}, h("div", { class: "dim lbl" }, "Alliés et partenaires proches"), h("div", { class: "chips" }, geo.allies.map((a) => cchip(a, "up")))) : null, geo.rivals.length ? h("div", {}, h("div", { class: "dim lbl" }, "Rivaux et adversaires"), h("div", { class: "chips" }, geo.rivals.map((r) => cchip(r, "down")))) : null) : !geo ? h("p", { class: "dim", style: "font-size:.8rem" }, "Pas de fiche géopolitique détaillée pour ce pays.") : null,
+      geo && (geo.allies.length || geo.rivals.length) ? h("div", { class: "rel" }, geo.allies.length ? h("div", {}, h("div", { class: "dim lbl" }, "Alliés et partenaires proches"), h("div", { class: "chips" }, geo.allies.map((a) => cchip(a, "cyan")))) : null, geo.rivals.length ? h("div", {}, h("div", { class: "dim lbl" }, "Rivaux et adversaires"), h("div", { class: "chips" }, geo.rivals.map((r) => cchip(r, "warn")))) : null) : !geo ? h("p", { class: "dim", style: "font-size:.8rem" }, "Pas de fiche géopolitique détaillée pour ce pays.") : null,
       wb ? h("div", { class: "kpis", style: "grid-template-columns:repeat(2,1fr);gap:8px;margin:12px 0" }, stat("PIB", wb.gdp, (v) => usd(v)), stat("Croissance", wb.gdpGrowth, (v) => spct(v / 100, 1)), stat("Inflation", wb.inflation, (v) => v.toFixed(1) + " %"), stat("Chômage", wb.unemployment, (v) => v.toFixed(1) + " %"), stat("Dette publique", wb.debt, (v) => v.toFixed(0) + " % du PIB")) : null,
       confl.length ? h("div", { style: "margin-bottom:12px" }, h("h3", { style: "margin-bottom:8px" }, "Foyers de tension liés"), h("div", { class: "chips" }, confl.map((c) => h("button", { class: "btn hot", type: "button", onclick: () => { g?.selectPoint(c); showConflict(c); } }, c.name)))) : null,
       h("h3", { style: "margin-bottom:8px" }, "Dernières infos"), newsBox, h("h3", { style: "margin:16px 0 8px" }, "Probabilités de marché"), oddsList(relatedOdds(iso)));
@@ -64,12 +64,12 @@ App.views.globe = (() => {
   }
   return {
     title: () => ["Géopolitique", Greek.omega("globe")],
-    sub: "Foyers de tension, camps et soutiens, blocs et alliances, rôle économique de chaque pays. Cliquez un pays pour voir ses alliés et rivaux (liens verts et roses), son poids économique, son actualité et les probabilités de marché.",
+    sub: "Foyers de tension, camps et soutiens, blocs et alliances, rôle économique de chaque pays. Cliquez un pays pour voir ses alliés et rivaux (liens bleus et ambre), son poids économique, son actualité et les probabilités de marché.",
     init(box) {
       z.globe = h("div", { class: "globe-host" }); z.side = h("div", { class: "globe-side" }); z.blocs = h("div", { class: "seg blocseg" }); z.cards = h("div", { class: "bloccards" });
       const lay = (k, lab) => h("button", { class: "btn on", type: "button", onclick: (e) => { const on = !e.currentTarget.classList.contains("on"); e.currentTarget.classList.toggle("on", on); g?.layers({ [k]: on }); } }, lab);
       const tools = h("div", { class: "toolbar" }, lay("conflicts", "Conflits"), lay("heat", "Pays sous tension"), lay("quakes", "Séismes"), h("button", { class: "btn", type: "button", onclick: () => g?.zoom(1.3), "aria-label": "Zoomer" }, "＋"), h("button", { class: "btn", type: "button", onclick: () => g?.zoom(0.77), "aria-label": "Dézoomer" }, "−"), h("button", { class: "btn", type: "button", onclick: () => g?.spin(true) }, "Rotation auto"));
-      const legend = h("div", { class: "legend", style: "margin-top:10px" }, Object.entries(KL).map(([k, l]) => h("span", {}, h("i", { style: `background:${Globe.KIND[k]};border-radius:50%` }), l)), h("span", {}, h("i", { style: "background:transparent;border:1.5px solid var(--amber);border-radius:50%" }), "Séisme"), h("span", {}, h("i", { style: "background:var(--mint)" }), "Allié"), h("span", {}, h("i", { style: "background:var(--rose)" }), "Rival"));
+      const legend = h("div", { class: "legend", style: "margin-top:10px" }, Object.entries(KL).map(([k, l]) => h("span", {}, h("i", { style: `background:${Globe.KIND[k]};border-radius:50%` }), l)), h("span", {}, h("i", { style: "background:transparent;border:1.5px solid var(--fg);border-radius:50%" }), "Séisme"), h("span", {}, h("i", { style: "background:var(--cyan)" }), "Allié"), h("span", {}, h("i", { style: "background:var(--amber)" }), "Rival"));
       box.append(h("div", { class: "toolbar" }, z.blocs), h("div", { class: "globe-grid" }, h("section", { class: "panel" }, h("div", { class: "body" }, tools, z.globe, legend, h("p", { class: "disclaimer", style: "margin:10px 0 0" }, "Foyers, alliances, rivalités et soutiens : base éditoriale arrêtée à mi-2026, simplifiée (les relations réelles sont plus nuancées). L'actualité, les chiffres économiques et les cotes sont chargés en direct."))), h("section", { class: "panel" }, h("div", { class: "body" }, z.side))),
         panel("Blocs et alliances", { sub: "poids dans l'économie mondiale · clic pour les voir sur le globe" }, z.cards));
       renderBlocSeg();
@@ -90,7 +90,7 @@ App.views.globe = (() => {
 /* ---------- CALENDRIER ---------- */
 App.views.cal = (() => {
   const z = {}; let imp = "med", cur = "all";
-  const IMP = { High: ["Fort", "down"], Medium: ["Moyen", "warn"], Low: ["Faible", "neutral"], Holiday: ["Férié", "neutral"] };
+  const IMP = { High: ["Fort", "warn"], Medium: ["Moyen", "neutral"], Low: ["Faible", "neutral"], Holiday: ["Férié", "neutral"] };
   return {
     title: () => ["Calendrier & ", h("em", {}, "probabilités"), Greek.omega("calendar")],
     sub: "Les publications de la semaine qui font bouger les taux, les devises et les actions : inflation, emploi, décisions de banques centrales. Heures affichées dans votre fuseau.",

@@ -46,7 +46,7 @@ App.views.sonar = (() => {
       h("div", { class: "sonar-head" }, h("b", {}, `${L.assetLabel} · ${L.sideLabel}`), h("span", { class: "muted mono" }, `échéance ${L.end} · ${L.days == null ? "—" : fr(L.days, 1)} j · σ ${pc(L.sigma, 0)}`)),
       plot(L),
       h("div", { class: "sonar-legend muted" }, h("span", {}, h("i", { class: "ck-sw", style: `background:${Ch.C.cyan}` }), "barreaux (bid / ask)"), h("span", {}, h("i", { class: "ck-sw", style: `background:${Ch.C.violet}` }), "enveloppe Kou-Wang"), L.kou ? h("span", {}, L.kou) : null),
-      L.pairs.length ? h("div", { class: "feed" }, L.pairs.map((p) => h("div", { class: "orow" }, h("span", {}, p.text), h("span", { class: "chip up" }, "niveau 1")))) : null,
+      L.pairs.length ? h("div", { class: "feed" }, L.pairs.map((p) => h("div", { class: "orow" }, h("span", {}, p.text), h("span", { class: "chip cyan" }, "niveau 1")))) : null,
       L.audit ? h("p", { class: "sonar-audit " + L.audit.tone }, L.audit.text) : null);
   }
   function render() {

@@ -16,7 +16,7 @@ App.views.zephyr = (() => {
   // télémétrie D2 : refus d'entrée cumulés par motif (dernier cycle en infobulle) et barre d'échantillon vers 30 trades live
   function telem(t) {
     const bar = h("div", { style: "height:4px;border-radius:2px;background:var(--line);margin:4px 0 2px;max-width:220px", role: "progressbar", "aria-valuemin": "0", "aria-valuemax": String(t.progress.target), "aria-valuenow": String(t.progress.n), "aria-label": "Échantillon live" },
-      h("div", { style: `height:100%;width:${(t.progress.pct * 100).toFixed(1)}%;border-radius:2px;background:${t.progress.done ? "var(--up)" : "var(--cyan)"}` }));
+      h("div", { style: `height:100%;width:${(t.progress.pct * 100).toFixed(1)}%;border-radius:2px;background:${"var(--cyan)"}` }));
     return h("div", { style: "margin-top:6px" },
       small(`Filtres d'entrée D2 · ${t.total} refus sur ${t.cycles} cycle(s) depuis le ${t.since}`),
       h("div", { style: "display:flex;flex-wrap:wrap;gap:4px 10px;font-size:.74rem;margin-top:2px" }, ...t.rows.map((r) => h("span", { class: "mono", title: `dernier cycle : ${r.last}` }, h("span", { class: "muted" }, r.label + " "), r.n, h("span", { class: "muted" }, ` (${r.share})`)))),
@@ -34,11 +34,10 @@ App.views.zephyr = (() => {
         h("td", { class: "r mono" }, s.p), h("td", { class: "r mono" }, s.ask), h("td", { class: "r mono" }, s.edge), h("td", { class: "r mono" }, s.depth), h("td", { class: "r mono", title: s.why }, s.ticket, s.why ? h("span", { class: "sub2" }, s.why) : null))))))
       : empty("Aucun signal pour l'instant : il faut un edge net d'au moins 12 points sur le meilleur ask (Zephyr-1) ou une anomalie sur-cotée qui se résorbe (Zephyr-2)."));
     // marchés détectés
-    z.markets.replaceChildren(...(m.markets.length ? m.markets.map((g) => h("div", { class: "panel", style: "margin-bottom:12px" },
-      h("div", { style: "display:flex;align-items:baseline;gap:10px;flex-wrap:wrap" }, h("b", {}, `${g.city} · ${g.date}`), h("span", { class: "muted", style: "font-size:.78rem" }, g.station),
-        h("span", { class: "chip " + (g.tradable ? "up" : "neutral") }, g.tradable ? `échéance ${g.lead}` : "hors fenêtre"),
+    z.markets.replaceChildren(...(m.markets.length ? m.markets.map((g) => foldCard("zephyr:" + g.city + g.date, [h("b", {}, `${g.city} · ${g.date}`), h("span", { class: "muted" }, g.station),
+        h("span", { class: "chip " + (g.tradable ? "cyan" : "neutral") }, g.tradable ? `échéance ${g.lead}` : "hors fenêtre"),
         h("span", { class: "chip neutral", title: g.models }, `Ensemble ${g.ensemble} ${g.sigma}`), h("span", { class: "chip neutral" }, `Consensus ECMWF + GFS ${g.consensus}`), h("span", { class: "chip neutral" }, `Normale ${g.normal}`),
-        g.zMkt != null ? h("span", { class: "chip " + (Math.abs(g.zMkt) > 2.2 ? "warn" : "neutral"), title: "anomalie implicite des cotes / de l'ensemble, en écarts-types de la normale" }, `z cotes ${g.zMkt.toFixed(1).replace(".", ",")} · z ensemble ${g.zEns.toFixed(1).replace(".", ",")}`) : null),
+        g.zMkt != null ? h("span", { class: "chip " + (Math.abs(g.zMkt) > 2.2 ? "warn" : "neutral"), title: "anomalie implicite des cotes / de l'ensemble, en écarts-types de la normale" }, `z cotes ${g.zMkt.toFixed(1).replace(".", ",")} · z ensemble ${g.zEns.toFixed(1).replace(".", ",")}`) : null], "",
       small(g.models ? `${g.members} membres · ${g.models}` : "pas d'ensemble"),
       h("div", { class: "scroll", style: "margin-top:8px" }, h("table", {}, h("thead", {}, h("tr", {}, ["Tranche", "Cote (ask)", "P météo", "Edge", "Profondeur"].map((t, i) => h("th", { scope: "col", class: i ? "r" : "" }, t)))),
         h("tbody", {}, g.bins.map((b) => h("tr", {}, h("td", {}, b.hot ? h("b", {}, b.label) : b.label), h("td", { class: "r mono" }, b.price), h("td", { class: "r mono" }, b.pMeteo),

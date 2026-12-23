@@ -49,7 +49,7 @@ App.views.alloc = (() => {
     const rows = T.rows.map((r) => { const d = byId[r.id];
       return h("tr", {}, h("td", {}, h("b", {}, r.name)), h("td", { class: "num" }, input(st.held[r.id], setHeld(r.id), { w: 100, step: 10, label: "Montant détenu sur " + r.name })),
         h("td", { class: "num" }, eur(d.tgtEur ?? r.eur)), h("td", { class: "num " + (d.out ? "warn" : "") }, spc(d.d)),
-        h("td", {}, d.held == null ? h("span", { class: "muted" }, "à saisir") : d.out ? h("span", { class: "chip warn" }, d.action > 0 ? `renforcer de ${eur(d.action)}` : `alléger de ${eur(-d.action)}`) : h("span", { class: "chip up" }, "dans la bande"))); });
+        h("td", {}, d.held == null ? h("span", { class: "muted" }, "à saisir") : d.out ? h("span", { class: "chip warn" }, d.action > 0 ? `renforcer de ${eur(d.action)}` : `alléger de ${eur(-d.action)}`) : h("span", { class: "chip cyan" }, "dans la bande"))); });
     rows.push(h("tr", { class: "muted" }, h("td", {}, h("b", {}, "Réserve")), h("td", { class: "num" }, input(st.held.reserve, setHeld("reserve"), { w: 100, step: 10, label: "Réserve détenue" })),
       h("td", { class: "num" }, eur(Dr.total > 0 ? T.reserve * Dr.total : T.reserveEur)), h("td", {}), h("td", {})));
     for (const o of Dr.orphans) rows.push(h("tr", {}, h("td", {}, h("b", {}, o.id), h("span", { class: "sub2" }, "n'est plus en D3")), h("td", { class: "num" }, eur(o.held)), h("td", { class: "num" }, "0 €"), h("td", {}),

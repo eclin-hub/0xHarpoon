@@ -13,7 +13,7 @@ const Globe = (() => {
     })();
     return loading;
   }
-  const KIND = { guerre: "#ff3d86", insurrection: "#ff8a3d", tension: "#ffc247", commerce: "#9a6bff" };
+  const KIND = { guerre: "#D29922", insurrection: "#E3B968", tension: "#A5B4C8", commerce: "#58A6FF" };
 
   function create(host, { onCountry, onPoint, onHover }) {
     const canvas = document.createElement("canvas"); canvas.setAttribute("role", "img"); canvas.setAttribute("aria-label", "Globe terrestre interactif"); canvas.style.cssText = "width:100%;display:block;touch-action:none;cursor:grab";
@@ -28,18 +28,18 @@ const Globe = (() => {
       const { w, h } = st, R = Math.min(w, h) / 2 * 0.92 * st.zoom, cx = w / 2, cy = h / 2, pulse = reduce ? 0.5 : ((now - st.t0) / 1800) % 1;
       proj.translate([cx, cy]).scale(R).rotate(st.rot); ctx.clearRect(0, 0, w, h);
       // halo et océan
-      const halo = ctx.createRadialGradient(cx, cy, R * 0.92, cx, cy, R * 1.22); halo.addColorStop(0, "rgba(34,230,255,0.28)"); halo.addColorStop(1, "rgba(34,230,255,0)"); ctx.fillStyle = halo; ctx.beginPath(); ctx.arc(cx, cy, R * 1.22, 0, 7); ctx.fill();
-      const sea = ctx.createRadialGradient(cx - R * 0.35, cy - R * 0.4, R * 0.1, cx, cy, R); sea.addColorStop(0, "#12224a"); sea.addColorStop(1, "#060a1c"); ctx.fillStyle = sea; ctx.beginPath(); path({ type: "Sphere" }); ctx.fill();
-      ctx.strokeStyle = "rgba(140,170,255,0.09)"; ctx.lineWidth = 0.6; ctx.beginPath(); path(grat); ctx.stroke();
+      const halo = ctx.createRadialGradient(cx, cy, R * 0.92, cx, cy, R * 1.22); halo.addColorStop(0, "rgba(88,166,255,0.10)"); halo.addColorStop(1, "rgba(88,166,255,0)"); ctx.fillStyle = halo; ctx.beginPath(); ctx.arc(cx, cy, R * 1.22, 0, 7); ctx.fill();
+      const sea = ctx.createRadialGradient(cx - R * 0.35, cy - R * 0.4, R * 0.1, cx, cy, R); sea.addColorStop(0, "#16202E"); sea.addColorStop(1, "#0B0D10"); ctx.fillStyle = sea; ctx.beginPath(); path({ type: "Sphere" }); ctx.fill();
+      ctx.strokeStyle = "rgba(139,148,158,0.10)"; ctx.lineWidth = 0.6; ctx.beginPath(); path(grat); ctx.stroke();
       // pays
       for (const f of world.feats) {
         const hot = st.layers.heat ? st.heat[f.iso2] || 0 : 0;
         ctx.beginPath(); path(f);
         const blc = st.bloc && st.bloc.set.has(f.iso2), ally = st.rel?.allies.has(f.iso2), riv = st.rel?.rivals.has(f.iso2), side = st.rel?.sides?.[f.iso2];
-        ctx.fillStyle = f === st.sel ? "rgba(34,230,255,0.55)" : f === st.hover ? "rgba(34,230,255,0.3)" : side ? side : ally ? "rgba(43,255,176,0.42)" : riv ? "rgba(255,61,134,0.42)" : blc ? st.bloc.fill : hot ? `rgba(255,${Math.round(150 - hot * 90)},${Math.round(134 - hot * 40)},${0.16 + hot * 0.4})` : "rgba(70,96,170,0.28)"; ctx.fill();
+        ctx.fillStyle = f === st.sel ? "rgba(88,166,255,0.55)" : f === st.hover ? "rgba(88,166,255,0.3)" : side ? side : ally ? "rgba(88,166,255,0.42)" : riv ? "rgba(210,153,34,0.42)" : blc ? st.bloc.fill : hot ? `rgba(210,153,34,${0.12 + hot * 0.4})` : "rgba(110,125,145,0.24)"; ctx.fill();
       }
-      ctx.strokeStyle = "rgba(120,160,255,0.35)"; ctx.lineWidth = 0.5; ctx.beginPath(); path(world.borders); ctx.stroke();
-      ctx.strokeStyle = "rgba(34,230,255,0.55)"; ctx.lineWidth = 1.2; ctx.beginPath(); path({ type: "Sphere" }); ctx.stroke();
+      ctx.strokeStyle = "rgba(139,148,158,0.35)"; ctx.lineWidth = 0.5; ctx.beginPath(); path(world.borders); ctx.stroke();
+      ctx.strokeStyle = "rgba(88,166,255,0.55)"; ctx.lineWidth = 1.2; ctx.beginPath(); path({ type: "Sphere" }); ctx.stroke();
       // liens animés (alliés, rivaux, soutiens)
       if (st.arcs.length) { ctx.save(); ctx.lineWidth = 1.7; ctx.setLineDash([7, 6]); ctx.lineDashOffset = reduce ? 0 : -((now / 45) % 13);
         for (const a of st.arcs) { ctx.strokeStyle = a.color; ctx.shadowColor = a.color; ctx.shadowBlur = 8; ctx.beginPath(); path({ type: "LineString", coordinates: [a.a, a.b] }); ctx.stroke(); }
@@ -48,14 +48,14 @@ const Globe = (() => {
         ctx.restore(); }
       // séismes
       st.scr = [];
-      if (st.layers.quakes) for (const q of st.quakes) { if (!visible(q.lon, q.lat)) continue; const [x, y] = proj([q.lon, q.lat]), r = 2 + (q.mag - 5) * 3; ctx.strokeStyle = "rgba(255,194,71,0.85)"; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.arc(x, y, r, 0, 7); ctx.stroke(); st.scr.push({ x, y, r: r + 4, d: q, type: "quake" }); }
+      if (st.layers.quakes) for (const q of st.quakes) { if (!visible(q.lon, q.lat)) continue; const [x, y] = proj([q.lon, q.lat]), r = 2 + (q.mag - 5) * 3; ctx.strokeStyle = "rgba(230,237,243,0.75)"; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.arc(x, y, r, 0, 7); ctx.stroke(); st.scr.push({ x, y, r: r + 4, d: q, type: "quake" }); }
       // foyers de tension : point lumineux et onde
       if (st.layers.conflicts) for (const c of st.points) {
         if (!visible(c.lon, c.lat)) continue; const [x, y] = proj([c.lon, c.lat]), col = KIND[c.kind] || "#fff", base = 3 + c.level * 1.6, act = c === st.hoverPt || c === st.selPt;
         ctx.strokeStyle = col; ctx.globalAlpha = (1 - pulse) * 0.8; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.arc(x, y, base + pulse * (10 + c.level * 6), 0, 7); ctx.stroke(); ctx.globalAlpha = 1;
         ctx.shadowColor = col; ctx.shadowBlur = act ? 26 : 14; ctx.fillStyle = col; ctx.beginPath(); ctx.arc(x, y, act ? base + 2 : base, 0, 7); ctx.fill(); ctx.shadowBlur = 0;
         ctx.fillStyle = "#fff"; ctx.beginPath(); ctx.arc(x, y, 1.4, 0, 7); ctx.fill();
-        if (act || (c.level === 3 && st.zoom >= 1)) { ctx.font = "600 11px Manrope, sans-serif"; ctx.fillStyle = "rgba(232,236,255,0.95)"; ctx.shadowColor = "#000"; ctx.shadowBlur = 6; ctx.fillText(c.name, x + base + 6, y + 4); ctx.shadowBlur = 0; }
+        if (act || (c.level === 3 && st.zoom >= 1)) { ctx.font = "600 11px Inter, system-ui, sans-serif"; ctx.fillStyle = "rgba(232,236,255,0.95)"; ctx.shadowColor = "#000"; ctx.shadowBlur = 6; ctx.fillText(c.name, x + base + 6, y + 4); ctx.shadowBlur = 0; }
         st.scr.push({ x, y, r: base + 8, d: c, type: "conflict" });
       }
     }

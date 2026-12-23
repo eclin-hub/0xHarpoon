@@ -88,10 +88,9 @@ const Vault = (() => {
     kids.filter((k) => k.classList.contains("qpanel")).forEach((sec, i) => { const id = "t" + (8 + i), fsBtn = h("button", { class: "btn qfs", type: "button", onclick: () => (focus === id ? exitFocus() : enterFocus(id)) }, "⛶ Plein écran"); sec.querySelector(".qhead").append(fsBtn); sec.dataset.id = id; const tab = h("button", { class: "vtab thesis", type: "button", role: "tab", onclick: () => show(id) }, h("b", {}, 8 + i), " " + SHORT[id]); z.tabs.append(tab); z.lab.append(sec); views.push({ id, sec, tab, fsBtn, thesis: true, rows: i === 0 ? 1 : 2 }); });
     if (!views.some((v) => v.id === cur)) cur = views[0].id;
     new ResizeObserver(() => (dirty = true)).observe(z.scroll); window.addEventListener("resize", () => (dirty = true));
-    for (const f of ["Unbounded", "Martian Mono"]) document.fonts?.load(`12px "${f}"`).then(() => (dirty = true)).catch(() => {});
   }
   function showVault() { if (!root) build(); open = true; root.hidden = false; document.documentElement.classList.add("vault-open"); recompute(); layout(); if (!raf) raf = requestAnimationFrame(frame); root.querySelector(".vlock").focus(); sync(); }
-  function close() { if (focus) exitFocus(); open = false; if (root) root.hidden = true; document.documentElement.classList.remove("vault-open"); Ch.hideTip(); sync(); $("vaultBtn")?.focus(); }
+  function close() { if (focus) exitFocus(); open = false; if (root) root.hidden = true; document.documentElement.classList.remove("vault-open"); Ch.hideTip(); sync(); $("vaultPill")?.focus(); }
   function sync() { const b = $("vaultBtn"); if (!b) return; b.classList.toggle("open", open); b.textContent = open ? "🔓 QUANT VAULT // FACTOR & RISK LAB" : "🔒 QUANT VAULT [LOCKED]"; b.setAttribute("aria-pressed", String(open)); }
   function toggle() { if (open) return close(); const b = $("vaultBtn"); b.classList.add("unlocking"); b.textContent = "🔓 DÉVERROUILLAGE…"; setTimeout(() => { b.classList.remove("unlocking"); showVault(); }, 380); }
   function install() { const box = document.querySelector(".refresh-box"); if (!box || $("vaultBtn")) return; box.after(h("div", { class: "vault-box" }, h("button", { class: "vlock", id: "vaultBtn", type: "button", "aria-pressed": "false", onclick: toggle }, "🔒 QUANT VAULT [LOCKED]"))); }
