@@ -1,0 +1,27 @@
+{
+ "id": "A1-ablation-historique",
+ "kind": "rejeu exploratoire : dimensionne et écarte, ne promeut rien",
+ "end": "2026-12-23T00:00:00Z",
+ "assets": { "BTC": { "feeBp": 4.5, "slipBp": 1 }, "ETH": { "feeBp": 4.5, "slipBp": 2 }, "xyz:GOLD": { "feeBp": 9, "slipBp": 3 }, "xyz:CL": { "feeBp": 9, "slipBp": 3 }, "xyz:SP500": { "feeBp": 9, "slipBp": 3 }, "xyz:XYZ100": { "feeBp": 9, "slipBp": 3 }, "xyz:NVDA": { "feeBp": 9, "slipBp": 3 } },
+ "barHours": 4,
+ "decision": "à chaque clôture de bougie de 4 h, avec les seules données disponibles à cette heure ; exécution à l'ouverture suivante, frais et glissement ajoutés, financement horaire payé sur la position tenue",
+ "groups": {
+  "prix": "tanh(z), z = variation sur 6 bougies divisée par la volatilité des 42 dernières fois racine de 6 ; suit la tendance",
+  "volatilite": "-tanh(ln(vol 12 bougies / vol 84 bougies) / 0,35) ; se méfie d'une volatilité qui monte",
+  "macro": "moyenne de -tanh(variation sur 5 relevés / écart-type de ces variations sur 250 relevés) pour le taux américain à 2 ans et le VIX, à leur heure de publication",
+  "financement": "-tanh((moyenne 24 h - moyenne 720 h) / écart-type 720 h) ; va contre la foule"
+ },
+ "unknown": { "actualités": "pas d'archive datée à la première réception", "réseaux": "pas d'archive datée", "algos maison": "pas de positions archivées à ces heures", "carnet": "pas d'archive gratuite" },
+ "rule": "S = somme(poids x score) / somme(poids) ; |S| >= 0,3 : moitié du capital dans le sens de S ; sinon liquidités. Un groupe demandé mais absent : position gardée.",
+ "size": 0.5,
+ "band": 0.3,
+ "weights": [0, 0.5, 1, 2],
+ "base": [1, 1, 1, 1],
+ "split": { "dev": 0.5, "validation": 0.25, "reserve": 0.25 },
+ "selection": "meilleur gain net sur dev parmi tous les poids ; lu ensuite sur validation ; la réserve n'est ouverte qu'une fois, pour la base et la variante choisie",
+ "witness": "achat permanent réduit à la même volatilité que la stratégie",
+ "placebo": { "shifts": 200, "minShiftBars": 42, "seed": 20261224 },
+ "bootstrap": { "blockBars": 42, "draws": 500 },
+ "multiple": "Holm sur toutes les paires groupe x actif ; maximum rééchantillonné sur tous les poids pour la meilleure variante",
+ "costs": [1, 2]
+}
