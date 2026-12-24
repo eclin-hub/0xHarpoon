@@ -79,6 +79,19 @@ Le relevé ne consomme aucun modèle, mais il attend qu'un agent le lance. Une t
 elle n'est pas installée, car c'est une décision de Lin.
 - Reçu du 24/12 à 0 h 01 UTC : `modelCalls` y vaut 0, valeur écrite en dur ; il y a eu 4 appels pour H3. Reçu laissé tel quel, compteur corrigé pour les suivants.
 
+### Corrections de lecture du 24/12/2026 (journal et moteur de rejeu inchangés)
+
+- **Taux sans risque daté.** La page appliquait le dernier taux à toute l'histoire : un taux de 5 % reçu à la fin changeait « Devant » en
+  « Derrière » pour un même gain. Chaque taux vaut maintenant à partir du relevé qui l'a reçu (DGS3MO, intérêt simple, jours sur 365).
+  Le premier taux date du 24/12 à 2 h 16 UTC, après le départ des trois essais : gain et taux partent donc de ce relevé, aucun taux n'est
+  supposé avant. Période non couverte, ou aucune lecture depuis 7 jours : ND.
+- **Sort des ordres.** Chaque décision publiée porte son sort (exécuté, expiré, inchangé, maintien, en attente), tiré du rejeu.
+- **Sources.** Trois faits séparés : flux lu, éléments éligibles au dernier créneau, éléments remis à un décideur qui a répondu.
+- **Horaires par lieu** (`lib/research/venue_hours.mjs`) : NYSE fermé à 18 h UTC le 24/12 et toute la journée du 25/12, d'après
+  https://www.nyse.com/trade/hours-calendars ; hors de ces deux dates, « inconnu ». Module testé, pas encore branché.
+- **Liste Hyperliquid 31–230** (figée le 23/12 à 18:57:39 UTC, empreinte `e9d60518…eb22a4`) : ni la liste ni son reçu ne sont sur ce poste.
+  Rien n'est importé ni recréé ; H3 est inchangée.
+
 ## Résultats déjà connus, à ne pas confondre
 
 Décisions de modèles sur données synthétiques, rapportées par Boussole : Dot −0,38 %, Claude Opus 5.6 −1,32 %, fusion de cinq
