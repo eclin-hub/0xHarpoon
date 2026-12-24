@@ -1,7 +1,7 @@
 {
  "schema": 1,
  "kind": "prospective-paper",
- "generatedAt": 1798101064679,
+ "generatedAt": 1798101423715,
  "asset": "BTC",
  "capital": 10000,
  "collector": {
@@ -21,9 +21,15 @@
   "at": 1798101062453
  },
  "riskFree": {
-  "pct": 4.45,
-  "at": "2026-12-22",
-  "observedAt": 1798101063687,
+  "ledger": [
+   {
+    "from": 1798078569267,
+    "pct": 4.45,
+    "observation": "2026-12-22"
+   }
+  ],
+  "seenAt": 1798101064295,
+  "convention": "chaque taux vaut à partir de sa réception, intérêt simple, jours sur 365",
   "series": "Bon du Trésor américain à 3 mois, FRED DGS3MO"
  },
  "sources": [
@@ -33,7 +39,11 @@
    "status": "ok",
    "observedAt": 1798101064295,
    "note": "Hyperliquid",
-   "use": "exécution et tendance"
+   "use": "exécution et tendance",
+   "lastEventAt": null,
+   "eligible": null,
+   "used": null,
+   "usedSlot": null
   },
   {
    "id": "news",
@@ -41,7 +51,11 @@
    "status": "ok",
    "observedAt": 1798095639756,
    "note": "58 dépêches lues",
-   "use": "décision de l'agent"
+   "use": "décision de l'agent",
+   "lastEventAt": 1798094820000,
+   "eligible": 58,
+   "used": 58,
+   "usedSlot": 1798099200000
   },
   {
    "id": "macro",
@@ -49,7 +63,11 @@
    "status": "ok",
    "observedAt": 1798101064295,
    "note": "FRED, première lecture horodatée",
-   "use": "contexte, non utilisé"
+   "use": "contexte, bras de H3",
+   "lastEventAt": null,
+   "eligible": 5,
+   "used": 5,
+   "usedSlot": 1798099200000
   },
   {
    "id": "fed",
@@ -57,7 +75,11 @@
    "status": "ok",
    "observedAt": 1798101064295,
    "note": "flux officiel",
-   "use": "contexte, non utilisé"
+   "use": "contexte, bras de H3",
+   "lastEventAt": 1797886800000,
+   "eligible": 1,
+   "used": 1,
+   "usedSlot": 1798099200000
   },
   {
    "id": "house",
@@ -65,7 +87,11 @@
    "status": "ok",
    "observedAt": 1798099870205,
    "note": "6 stratégies",
-   "use": "comparaison, non utilisé"
+   "use": "comparaison, non utilisé",
+   "lastEventAt": null,
+   "eligible": null,
+   "used": 0,
+   "usedSlot": null
   },
   {
    "id": "x",
@@ -73,7 +99,11 @@
    "status": "manquant",
    "observedAt": null,
    "note": "aucun accès payant",
-   "use": "non utilisé"
+   "use": "non utilisé",
+   "lastEventAt": null,
+   "eligible": null,
+   "used": 0,
+   "usedSlot": null
   },
   {
    "id": "cohort",
@@ -81,7 +111,11 @@
    "status": "manquant",
    "observedAt": null,
    "note": "liste non fournie",
-   "use": "non utilisé"
+   "use": "non utilisé",
+   "lastEventAt": null,
+   "eligible": null,
+   "used": 0,
+   "usedSlot": null
   },
   {
    "id": "polymarket",
@@ -89,7 +123,11 @@
    "status": "exclu",
    "observedAt": null,
    "note": "coûts d'exécution non validés",
-   "use": "non utilisé"
+   "use": "non utilisé",
+   "lastEventAt": null,
+   "eligible": null,
+   "used": 0,
+   "usedSlot": null
   }
  ],
  "sentiment": {
@@ -136,6 +174,7 @@
    "holds": 0,
    "verdict": "insuffisant",
    "books": null,
+   "reference": null,
    "decisions": [
     {
      "slot": 1798099200000,
@@ -143,7 +182,8 @@
      "target": 0,
      "score": 0.12,
      "confidence": 0.3,
-     "why": "Détente commerciale et géopolitique, pétrole en baisse et règles stablecoins clarifiées, mais ces nouvelles datent de plusieurs heures et l'inflation américaine élevée nourrit l'attente de hausses de taux"
+     "why": "Détente commerciale et géopolitique, pétrole en baisse et règles stablecoins clarifiées, mais ces nouvelles datent de plusieurs heures et l'inflation américaine élevée nourrit l'attente de hausses de taux",
+     "fate": "inchangé"
     },
     {
      "slot": 1798084800000,
@@ -151,7 +191,8 @@
      "target": 0,
      "score": 0.1,
      "confidence": 0.3,
-     "why": "Rien de neuf pour le bitcoin cette nuit : la trêve commerciale et le repli du pétrole restent porteurs mais datent de plusieurs heures, et les paris sur une hausse des taux américains les compensent en partie."
+     "why": "Rien de neuf pour le bitcoin cette nuit : la trêve commerciale et le repli du pétrole restent porteurs mais datent de plusieurs heures, et les paris sur une hausse des taux américains les compensent en partie.",
+     "fate": "inchangé"
     },
     {
      "slot": 1798070400000,
@@ -159,7 +200,8 @@
      "target": 0.5,
      "score": 0.35,
      "confidence": 0.35,
-     "why": "Détente commerciale entre Washington et Pékin, pétrole en repli, actions en hausse et règles favorables aux stablecoins penchent vers la hausse, mais ces nouvelles ont déjà deux à trois heures et les taux inquiètent."
+     "why": "Détente commerciale entre Washington et Pékin, pétrole en repli, actions en hausse et règles favorables aux stablecoins penchent vers la hausse, mais ces nouvelles ont déjà deux à trois heures et les taux inquiètent.",
+     "fate": "expiré"
     }
    ]
   },
@@ -190,6 +232,7 @@
    "holds": 1,
    "verdict": "insuffisant",
    "books": null,
+   "reference": null,
    "decisions": [
     {
      "slot": 1798099200000,
@@ -197,7 +240,8 @@
      "target": 0,
      "score": 0.2372,
      "confidence": null,
-     "why": "force de la tendance"
+     "why": "force de la tendance",
+     "fate": "inchangé"
     },
     {
      "slot": 1798084800000,
@@ -205,7 +249,8 @@
      "target": 0,
      "score": 0.0758,
      "confidence": null,
-     "why": "force de la tendance"
+     "why": "force de la tendance",
+     "fate": "inchangé"
     },
     {
      "slot": 1798070400000,
@@ -213,7 +258,8 @@
      "target": -0.5,
      "score": -0.5991,
      "confidence": null,
-     "why": "force de la tendance"
+     "why": "force de la tendance",
+     "fate": "expiré"
     },
     {
      "slot": 1798056000000,
@@ -221,7 +267,8 @@
      "target": null,
      "score": null,
      "confidence": null,
-     "why": "retard"
+     "why": "retard",
+     "fate": "maintien"
     }
    ]
   },
@@ -257,6 +304,7 @@
     "vsNumbers": null
    },
    "books": null,
+   "reference": null,
    "decisions": [
     {
      "slot": 1798099200000,
@@ -264,7 +312,8 @@
      "target": 0,
      "score": 0.15,
      "confidence": null,
-     "why": "La hausse récente et le carnet très acheteur penchent légèrement vers le haut, mais ces signaux ont peu de pouvoir prédictif à 4 heures, surtout en période de fêtes peu liquide."
+     "why": "La hausse récente et le carnet très acheteur penchent légèrement vers le haut, mais ces signaux ont peu de pouvoir prédictif à 4 heures, surtout en période de fêtes peu liquide.",
+     "fate": "inchangé"
     },
     {
      "slot": 1798084800000,
@@ -272,7 +321,8 @@
      "target": 0,
      "score": -0.05,
      "confidence": null,
-     "why": "Les variations récentes sont quasi nulles et le financement neutre, tandis que le carnet penché côté vendeur est un signal faible et bruité à 4 heures."
+     "why": "Les variations récentes sont quasi nulles et le financement neutre, tandis que le carnet penché côté vendeur est un signal faible et bruité à 4 heures.",
+     "fate": "inchangé"
     },
     {
      "slot": 1798070400000,
@@ -280,7 +330,8 @@
      "target": 0,
      "score": 0.05,
      "confidence": null,
-     "why": "Les éléments sont quasi neutres : le carnet très acheteur est un signal fragile et la variation récente est nulle, dans un marché de veille de Noël probablement peu actif."
+     "why": "Les éléments sont quasi neutres : le carnet très acheteur est un signal fragile et la variation récente est nulle, dans un marché de veille de Noël probablement peu actif.",
+     "fate": "inchangé"
     }
    ]
   },
@@ -316,6 +367,7 @@
     "vsNumbers": -0.002
    },
    "books": null,
+   "reference": null,
    "decisions": [
     {
      "slot": 1798099200000,
@@ -323,7 +375,8 @@
      "target": 0,
      "score": 0.2,
      "confidence": null,
-     "why": "L'élan récent et le carnet très acheteur penchent légèrement vers la hausse, mais ces signaux prédisent peu à 4 heures, surtout en période de fêtes, et les publications n'apportent rien de directionnel."
+     "why": "L'élan récent et le carnet très acheteur penchent légèrement vers la hausse, mais ces signaux prédisent peu à 4 heures, surtout en période de fêtes, et les publications n'apportent rien de directionnel.",
+     "fate": "inchangé"
     },
     {
      "slot": 1798084800000,
@@ -331,7 +384,8 @@
      "target": 0,
      "score": -0.05,
      "confidence": null,
-     "why": "Les variations récentes sont quasi nulles et aucune publication fraîche n'est un catalyseur clair ; seul le carnet penche vers la vente, un signal de très courte portée, dans un marché calme de veille de Noël."
+     "why": "Les variations récentes sont quasi nulles et aucune publication fraîche n'est un catalyseur clair ; seul le carnet penche vers la vente, un signal de très courte portée, dans un marché calme de veille de Noël.",
+     "fate": "inchangé"
     },
     {
      "slot": 1798070400000,
@@ -339,7 +393,8 @@
      "target": 0,
      "score": 0.05,
      "confidence": null,
-     "why": "Le carnet très acheteur penche légèrement à la hausse, mais la variation récente est nulle, le financement neutre et aucune publication fraîche n'apporte de signal net dans un marché de veille de Noël probablement calme."
+     "why": "Le carnet très acheteur penche légèrement à la hausse, mais la variation récente est nulle, le financement neutre et aucune publication fraîche n'apporte de signal net dans un marché de veille de Noël probablement calme.",
+     "fate": "inchangé"
     }
    ]
   },
@@ -375,6 +430,7 @@
     "vsNumbers": -0.002
    },
    "books": null,
+   "reference": null,
    "decisions": [
     {
      "slot": 1798099200000,
@@ -382,7 +438,8 @@
      "target": 0,
      "score": 0.15,
      "confidence": null,
-     "why": "La hausse récente et un carnet très acheteur penchent légèrement vers le haut, mais ces signaux sont peu fiables à 4 heures et les nouvelles, anciennes, sont probablement déjà intégrées dans une séance de veille de Noël peu liquide."
+     "why": "La hausse récente et un carnet très acheteur penchent légèrement vers le haut, mais ces signaux sont peu fiables à 4 heures et les nouvelles, anciennes, sont probablement déjà intégrées dans une séance de veille de Noël peu liquide.",
+     "fate": "inchangé"
     },
     {
      "slot": 1798084800000,
@@ -390,7 +447,8 @@
      "target": 0,
      "score": 0.03,
      "confidence": null,
-     "why": "Les éléments sont mitigés et sans catalyseur net : variations de prix quasi nulles, carnet penché vers la vente et messages peu susceptibles de bouger BTC en quatre heures dans un marché calme de veille de Noël."
+     "why": "Les éléments sont mitigés et sans catalyseur net : variations de prix quasi nulles, carnet penché vers la vente et messages peu susceptibles de bouger BTC en quatre heures dans un marché calme de veille de Noël.",
+     "fate": "inchangé"
     },
     {
      "slot": 1798070400000,
@@ -398,7 +456,8 @@
      "target": 0,
      "score": 0.05,
      "confidence": null,
-     "why": "Les éléments sont faibles et mêlés : carnet BTC très acheteur et ETH en léger rebond, mais momentum BTC plat, baisse sur 24 h et nouvelles sans effet directionnel clair à 4 h."
+     "why": "Les éléments sont faibles et mêlés : carnet BTC très acheteur et ETH en léger rebond, mais momentum BTC plat, baisse sur 24 h et nouvelles sans effet directionnel clair à 4 h.",
+     "fate": "inchangé"
     }
    ]
   },
@@ -435,6 +494,7 @@
     "vsNumbers": 0.0051
    },
    "books": null,
+   "reference": null,
    "decisions": [
     {
      "slot": 1798099200000,
@@ -442,7 +502,8 @@
      "target": 0,
      "score": 0.12,
      "confidence": null,
-     "why": "La hausse récente (+1,44 % sur 4 h) et un carnet très acheteur penchent légèrement vers le haut, mais ces signaux prédisent peu à 4 heures, en période de Noël peu liquide et sans nouvelle catalysante."
+     "why": "La hausse récente (+1,44 % sur 4 h) et un carnet très acheteur penchent légèrement vers le haut, mais ces signaux prédisent peu à 4 heures, en période de Noël peu liquide et sans nouvelle catalysante.",
+     "fate": "inchangé"
     },
     {
      "slot": 1798084800000,
@@ -450,7 +511,8 @@
      "target": 0,
      "score": 0,
      "confidence": null,
-     "why": "Les prix sont quasi plats avec une volatilité récente faible, le carnet penche vers la vente et les publications n'apportent aucun catalyseur net à 4 heures, d'où une probabilité très proche de la parité."
+     "why": "Les prix sont quasi plats avec une volatilité récente faible, le carnet penche vers la vente et les publications n'apportent aucun catalyseur net à 4 heures, d'où une probabilité très proche de la parité.",
+     "fate": "inchangé"
     },
     {
      "slot": 1798070400000,
@@ -458,7 +520,8 @@
      "target": 0,
      "score": 0.08,
      "confidence": null,
-     "why": "Le carnet de BTC penche nettement à l'achat, mais le prix est plat sur 4 h, le financement n'apporte pas de signal net et les publications n'offrent pas de catalyseur clair, d'où une probabilité proche de l'équilibre."
+     "why": "Le carnet de BTC penche nettement à l'achat, mais le prix est plat sur 4 h, le financement n'apporte pas de signal net et les publications n'offrent pas de catalyseur clair, d'où une probabilité proche de l'équilibre.",
+     "fate": "inchangé"
     }
    ]
   }
@@ -474,7 +537,11 @@
      "status": "ok",
      "observedAt": 1798101064295,
      "firstAt": 1798054273578,
-     "note": "Hyperliquid"
+     "note": "Hyperliquid",
+     "lastEventAt": null,
+     "eligible": null,
+     "used": null,
+     "usedSlot": null
     }
    ]
   },
@@ -489,7 +556,11 @@
      "status": "ok",
      "observedAt": 1798100163126,
      "firstAt": 1798066555104,
-     "note": ""
+     "note": "",
+     "lastEventAt": 1797886800000,
+     "eligible": 1,
+     "used": 1,
+     "usedSlot": 1798099200000
     },
     {
      "id": "ecb",
@@ -498,7 +569,11 @@
      "status": "ok",
      "observedAt": 1798100163133,
      "firstAt": 1798066555105,
-     "note": ""
+     "note": "",
+     "lastEventAt": 1798095600000,
+     "eligible": 3,
+     "used": 3,
+     "usedSlot": 1798099200000
     },
     {
      "id": "ecb_rate",
@@ -507,7 +582,11 @@
      "status": "ok",
      "observedAt": 1798100163864,
      "firstAt": 1798066557163,
-     "note": ""
+     "note": "",
+     "lastEventAt": null,
+     "eligible": 1,
+     "used": 1,
+     "usedSlot": 1798099200000
     },
     {
      "id": "boj",
@@ -516,7 +595,11 @@
      "status": "ok",
      "observedAt": 1798100163405,
      "firstAt": 1798066555430,
-     "note": ""
+     "note": "",
+     "lastEventAt": 1798095600000,
+     "eligible": 8,
+     "used": 8,
+     "usedSlot": 1798099200000
     },
     {
      "id": "bok",
@@ -525,7 +608,11 @@
      "status": "ok",
      "observedAt": 1798100165342,
      "firstAt": 1798066557203,
-     "note": ""
+     "note": "",
+     "lastEventAt": 1798059600000,
+     "eligible": 2,
+     "used": 2,
+     "usedSlot": 1798099200000
     }
    ]
   },
@@ -539,7 +626,11 @@
      "status": "ok",
      "observedAt": 1798101064295,
      "firstAt": 1798054273578,
-     "note": "première lecture horodatée"
+     "note": "première lecture horodatée",
+     "lastEventAt": null,
+     "eligible": 5,
+     "used": 5,
+     "usedSlot": 1798099200000
     },
     {
      "id": "alfred",
@@ -548,7 +639,11 @@
      "status": "ok",
      "observedAt": 1798100163495,
      "firstAt": 1798066555292,
-     "note": ""
+     "note": "",
+     "lastEventAt": null,
+     "eligible": 1,
+     "used": 1,
+     "usedSlot": 1798099200000
     },
     {
      "id": "bea",
@@ -557,7 +652,11 @@
      "status": "ok",
      "observedAt": 1798100163808,
      "firstAt": 1798066555819,
-     "note": ""
+     "note": "",
+     "lastEventAt": 1798032600000,
+     "eligible": 2,
+     "used": 2,
+     "usedSlot": 1798099200000
     },
     {
      "id": "bls",
@@ -565,7 +664,11 @@
      "status": "manquant",
      "observedAt": null,
      "firstAt": null,
-     "note": "accès automatique refusé (403)"
+     "note": "accès automatique refusé (403)",
+     "lastEventAt": null,
+     "eligible": null,
+     "used": 0,
+     "usedSlot": null
     }
    ]
   },
@@ -580,7 +683,11 @@
      "status": "ok",
      "observedAt": 1798100163732,
      "firstAt": 1798066555543,
-     "note": "perpétuels Hyperliquid, pas des contrats à terme"
+     "note": "perpétuels Hyperliquid, pas des contrats à terme",
+     "lastEventAt": null,
+     "eligible": null,
+     "used": 0,
+     "usedSlot": null
     },
     {
      "id": "cftc",
@@ -589,7 +696,11 @@
      "status": "ok",
      "observedAt": 1798100163890,
      "firstAt": 1798066555846,
-     "note": "hebdomadaire"
+     "note": "hebdomadaire",
+     "lastEventAt": null,
+     "eligible": null,
+     "used": 0,
+     "usedSlot": null
     },
     {
      "id": "sec",
@@ -598,7 +709,11 @@
      "status": "ok",
      "observedAt": 1798100163400,
      "firstAt": 1798066555505,
-     "note": ""
+     "note": "",
+     "lastEventAt": 1797458689000,
+     "eligible": null,
+     "used": 0,
+     "usedSlot": null
     },
     {
      "id": "eia",
@@ -606,7 +721,11 @@
      "status": "manquant",
      "observedAt": null,
      "firstAt": null,
-     "note": "accès automatique refusé"
+     "note": "accès automatique refusé",
+     "lastEventAt": null,
+     "eligible": null,
+     "used": 0,
+     "usedSlot": null
     },
     {
      "id": "usda",
@@ -614,7 +733,11 @@
      "status": "manquant",
      "observedAt": null,
      "firstAt": null,
-     "note": "accès automatique refusé (403)"
+     "note": "accès automatique refusé (403)",
+     "lastEventAt": null,
+     "eligible": null,
+     "used": 0,
+     "usedSlot": null
     },
     {
      "id": "futures",
@@ -622,7 +745,11 @@
      "status": "manquant",
      "observedAt": null,
      "firstAt": null,
-     "note": "pas de source gratuite avec carnet"
+     "note": "pas de source gratuite avec carnet",
+     "lastEventAt": null,
+     "eligible": null,
+     "used": 0,
+     "usedSlot": null
     }
    ]
   },
@@ -636,7 +763,11 @@
      "status": "ok",
      "observedAt": 1798095639756,
      "firstAt": 1798070477648,
-     "note": "Telegram, Truth Social, agences"
+     "note": "Telegram, Truth Social, agences",
+     "lastEventAt": 1798094820000,
+     "eligible": 58,
+     "used": 58,
+     "usedSlot": 1798099200000
     },
     {
      "id": "bluesky",
@@ -645,7 +776,11 @@
      "status": "ok",
      "observedAt": 1798100163619,
      "firstAt": 1798070463040,
-     "note": "comptes vérifiés, titres seulement, observation"
+     "note": "comptes vérifiés, titres seulement, observation",
+     "lastEventAt": 1798100109445,
+     "eligible": null,
+     "used": 0,
+     "usedSlot": null
     },
     {
      "id": "agencies",
@@ -653,7 +788,11 @@
      "status": "manquant",
      "observedAt": null,
      "firstAt": null,
-     "note": "licence payante"
+     "note": "licence payante",
+     "lastEventAt": null,
+     "eligible": null,
+     "used": 0,
+     "usedSlot": null
     },
     {
      "id": "x",
@@ -661,7 +800,11 @@
      "status": "manquant",
      "observedAt": null,
      "firstAt": null,
-     "note": "pas d'accès autorisé sans dépense"
+     "note": "pas d'accès autorisé sans dépense",
+     "lastEventAt": null,
+     "eligible": null,
+     "used": 0,
+     "usedSlot": null
     },
     {
      "id": "tiktok",
@@ -669,7 +812,11 @@
      "status": "manquant",
      "observedAt": null,
      "firstAt": null,
-     "note": "aucune fiche observée reçue"
+     "note": "aucune fiche observée reçue",
+     "lastEventAt": null,
+     "eligible": null,
+     "used": 0,
+     "usedSlot": null
     }
    ]
   }
