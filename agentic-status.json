@@ -1,24 +1,24 @@
 {
  "schema": 1,
  "kind": "prospective-paper",
- "generatedAt": 1798069564865,
+ "generatedAt": 1798070484705,
  "asset": "BTC",
  "capital": 10000,
  "collector": {
   "startAt": 1798056000000,
-  "lastTick": 1798069560219,
-  "ticks": 21,
+  "lastTick": 1798070462472,
+  "ticks": 22,
   "gaps": 1,
   "lastGapAt": 1798060562863,
   "validDays": 0,
   "needDays": 84,
-  "records": 26,
-  "head": "ca52729219384d7b91d83f4e9e9a6e6bf63d0474887517b7d8ebfe2f665e0e32",
+  "records": 36,
+  "head": "aa78b72d5b695e8d9d5bb11d13a237e1523c864bd293dfc342491e073068575a",
   "everyMin": 15
  },
  "price": {
-  "usd": 47011.5,
-  "at": 1798069558940
+  "usd": 47081.5,
+  "at": 1798070461001
  },
  "riskFree": null,
  "sources": [
@@ -26,16 +26,16 @@
    "id": "market",
    "label": "Cours et carnet BTC, ETH",
    "status": "ok",
-   "observedAt": 1798069560219,
+   "observedAt": 1798070462472,
    "note": "Hyperliquid",
    "use": "exécution et tendance"
   },
   {
    "id": "news",
    "label": "Dépêches et messages publics",
-   "status": "en attente",
-   "observedAt": null,
-   "note": "premier paquet au prochain créneau",
+   "status": "ok",
+   "observedAt": 1798067734020,
+   "note": "60 dépêches lues",
    "use": "décision de l'agent"
   },
   {
@@ -87,7 +87,13 @@
    "use": "non utilisé"
   }
  ],
- "sentiment": null,
+ "sentiment": {
+  "slot": 1798070400000,
+  "observedAt": 1798067734020,
+  "items": 60,
+  "lexicon": 0,
+  "fearGreed": 10
+ },
  "house": {
   "at": 1798068921794,
   "strategies": 6,
@@ -121,11 +127,20 @@
     "funding": 0,
     "fills": 0
    },
-   "decisionsCount": 0,
+   "decisionsCount": 1,
    "holds": 0,
    "verdict": "insuffisant",
    "books": null,
-   "decisions": []
+   "decisions": [
+    {
+     "slot": 1798070400000,
+     "at": 1798070484516,
+     "target": 0.5,
+     "score": 0.35,
+     "confidence": 0.35,
+     "why": "Détente commerciale entre Washington et Pékin, pétrole en repli, actions en hausse et règles favorables aux stablecoins penchent vers la hausse, mais ces nouvelles ont déjà deux à trois heures et les taux inquiètent."
+    }
+   ]
   },
   {
    "id": "H1-tendance-24h",
@@ -150,11 +165,19 @@
     "funding": 0,
     "fills": 0
    },
-   "decisionsCount": 0,
+   "decisionsCount": 1,
    "holds": 1,
    "verdict": "insuffisant",
    "books": null,
    "decisions": [
+    {
+     "slot": 1798070400000,
+     "at": 1798070462472,
+     "target": -0.5,
+     "score": -0.5991,
+     "confidence": null,
+     "why": "force de la tendance"
+    },
     {
      "slot": 1798056000000,
      "at": 1798060562863,
@@ -188,7 +211,7 @@
     "funding": 0,
     "fills": 0
    },
-   "decisionsCount": 0,
+   "decisionsCount": 1,
    "holds": 0,
    "verdict": null,
    "brier": {
@@ -197,7 +220,16 @@
     "vsNumbers": null
    },
    "books": null,
-   "decisions": []
+   "decisions": [
+    {
+     "slot": 1798070400000,
+     "at": 1798070474659,
+     "target": 0,
+     "score": 0.05,
+     "confidence": null,
+     "why": "Les éléments sont quasi neutres : le carnet très acheteur est un signal fragile et la variation récente est nulle, dans un marché de veille de Noël probablement peu actif."
+    }
+   ]
   },
   {
    "id": "H3-banc-quatre-bras:officiel",
@@ -222,7 +254,7 @@
     "funding": 0,
     "fills": 0
    },
-   "decisionsCount": 0,
+   "decisionsCount": 1,
    "holds": 0,
    "verdict": "insuffisant",
    "brier": {
@@ -231,7 +263,16 @@
     "vsNumbers": null
    },
    "books": null,
-   "decisions": []
+   "decisions": [
+    {
+     "slot": 1798070400000,
+     "at": 1798070474713,
+     "target": 0,
+     "score": 0.05,
+     "confidence": null,
+     "why": "Le carnet très acheteur penche légèrement à la hausse, mais la variation récente est nulle, le financement neutre et aucune publication fraîche n'apporte de signal net dans un marché de veille de Noël probablement calme."
+    }
+   ]
   },
   {
    "id": "H3-banc-quatre-bras:reseaux",
@@ -256,7 +297,7 @@
     "funding": 0,
     "fills": 0
    },
-   "decisionsCount": 0,
+   "decisionsCount": 1,
    "holds": 0,
    "verdict": "insuffisant",
    "brier": {
@@ -265,7 +306,16 @@
     "vsNumbers": null
    },
    "books": null,
-   "decisions": []
+   "decisions": [
+    {
+     "slot": 1798070400000,
+     "at": 1798070474924,
+     "target": 0,
+     "score": 0.05,
+     "confidence": null,
+     "why": "Les éléments sont faibles et mêlés : carnet BTC très acheteur et ETH en léger rebond, mais momentum BTC plat, baisse sur 24 h et nouvelles sans effet directionnel clair à 4 h."
+    }
+   ]
   },
   {
    "id": "H3-banc-quatre-bras:ensemble",
@@ -291,7 +341,7 @@
     "funding": 0,
     "fills": 0
    },
-   "decisionsCount": 0,
+   "decisionsCount": 1,
    "holds": 0,
    "verdict": "insuffisant",
    "brier": {
@@ -300,7 +350,16 @@
     "vsNumbers": null
    },
    "books": null,
-   "decisions": []
+   "decisions": [
+    {
+     "slot": 1798070400000,
+     "at": 1798070475252,
+     "target": 0,
+     "score": 0.08,
+     "confidence": null,
+     "why": "Le carnet de BTC penche nettement à l'achat, mais le prix est plat sur 4 h, le financement n'apporte pas de signal net et les publications n'offrent pas de catalyseur clair, d'où une probabilité proche de l'équilibre."
+    }
+   ]
   }
  ],
  "registry": [
@@ -312,7 +371,7 @@
      "id": "market",
      "label": "Prix, carnet et financement BTC, ETH",
      "status": "ok",
-     "observedAt": 1798069560219,
+     "observedAt": 1798070462472,
      "firstAt": 1798054273578,
      "note": "Hyperliquid"
     }
@@ -327,7 +386,7 @@
      "label": "Fed, communiqués",
      "maxAgeH": 3,
      "status": "ok",
-     "observedAt": 1798066555104,
+     "observedAt": 1798070462631,
      "firstAt": 1798066555104,
      "note": ""
     },
@@ -336,7 +395,7 @@
      "label": "BCE, communiqués",
      "maxAgeH": 3,
      "status": "ok",
-     "observedAt": 1798066555105,
+     "observedAt": 1798070462662,
      "firstAt": 1798066555105,
      "note": ""
     },
@@ -345,7 +404,7 @@
      "label": "BCE, taux de dépôt",
      "maxAgeH": 3,
      "status": "ok",
-     "observedAt": 1798066557163,
+     "observedAt": 1798070470882,
      "firstAt": 1798066557163,
      "note": ""
     },
@@ -354,7 +413,7 @@
      "label": "Banque du Japon",
      "maxAgeH": 3,
      "status": "ok",
-     "observedAt": 1798066555430,
+     "observedAt": 1798070462890,
      "firstAt": 1798066555430,
      "note": ""
     },
@@ -363,7 +422,7 @@
      "label": "Banque de Corée",
      "maxAgeH": 3,
      "status": "ok",
-     "observedAt": 1798066557203,
+     "observedAt": 1798070464894,
      "firstAt": 1798066557203,
      "note": ""
     }
@@ -386,7 +445,7 @@
      "label": "Inflation, version du jour (ALFRED)",
      "maxAgeH": 3,
      "status": "ok",
-     "observedAt": 1798066555292,
+     "observedAt": 1798070463263,
      "firstAt": 1798066555292,
      "note": ""
     },
@@ -395,7 +454,7 @@
      "label": "BEA, comptes nationaux",
      "maxAgeH": 3,
      "status": "ok",
-     "observedAt": 1798066555819,
+     "observedAt": 1798070463306,
      "firstAt": 1798066555819,
      "note": ""
     },
@@ -418,7 +477,7 @@
      "label": "Contrats perpétuels or, pétrole, indices, Nvidia",
      "maxAgeH": 3,
      "status": "ok",
-     "observedAt": 1798066555543,
+     "observedAt": 1798070463250,
      "firstAt": 1798066555543,
      "note": "perpétuels Hyperliquid, pas des contrats à terme"
     },
@@ -427,7 +486,7 @@
      "label": "CFTC, positions des fonds sur l'or",
      "maxAgeH": 3,
      "status": "ok",
-     "observedAt": 1798066555846,
+     "observedAt": 1798070463502,
      "firstAt": 1798066555846,
      "note": "hebdomadaire"
     },
@@ -436,7 +495,7 @@
      "label": "SEC, dépôts de Nvidia",
      "maxAgeH": 3,
      "status": "ok",
-     "observedAt": 1798066555505,
+     "observedAt": 1798070463078,
      "firstAt": 1798066555505,
      "note": ""
     },
@@ -473,18 +532,18 @@
     {
      "id": "news",
      "label": "Dépêches relayées",
-     "status": "en attente",
-     "observedAt": null,
-     "firstAt": null,
-     "note": "premier paquet au prochain créneau"
+     "status": "ok",
+     "observedAt": 1798067734020,
+     "firstAt": 1798070477648,
+     "note": "Telegram, Truth Social, agences"
     },
     {
      "id": "bluesky",
      "label": "Reuters, Bloomberg, NYT, WSJ sur Bluesky",
      "maxAgeH": 3,
-     "status": "en attente",
-     "observedAt": null,
-     "firstAt": null,
+     "status": "ok",
+     "observedAt": 1798070463040,
+     "firstAt": 1798070463040,
      "note": "comptes vérifiés, titres seulement, observation"
     },
     {
@@ -514,5 +573,5 @@
    ]
   }
  ],
- "nextSlot": 1798070400000
+ "nextSlot": 1798084800000
 }
