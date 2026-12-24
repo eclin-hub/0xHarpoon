@@ -2,7 +2,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync, existsSync } from "node:fs";
-import { valid, validBench, stance, say, freshness, sourceState, ago, riskFree, verdict, liveRows, benchRows, LIVE } from "../public/agentic-live.js";
+import { valid, validBench, stance, expired, say, freshness, sourceState, ago, riskFree, verdict, liveRows, benchRows, LIVE } from "../public/agentic-live.js";
 import { buildBench, replayParts } from "../scripts/agentic_bench.mjs";
 const rd = (p) => readFileSync(new URL("../" + p, import.meta.url), "utf8"), S = JSON.parse(rd("public/agentic-status.json")), MIN = 60e3;
 test("résumé joint valide, sans adresse, ni titre de dépêche, ni ligne de journal ; aucun gain avant un jour complet", () => {
@@ -46,4 +46,7 @@ test("rejeu d'ablation : réserve séparée, réseaux et actualités ND, fictif 
   for (const r of g.rows) { const a = Object.values(A.history.assets).find((x) => x.base.net === r.net); assert.ok(Math.abs(r.excess - (a.base.net - a.base.riskFree)) < 1e-9); }
   const t = R.tables.map((x) => x.note).join(" "); assert.match(t, /ND, aucune archive/); assert.match(t, /pas des essais d'agent/); assert.doesNotMatch(JSON.stringify(A), /"candles"|"funding":\[|cache\//); assert.equal(benchRows({ kind: "rejeu", days: 10, rows: [{ excess: 5, decisions: 99 }] })[0].word, "ND"); assert.equal(benchRows({ kind: "rejeu", days: 10, rows: [{ excess: -5, decisions: 99, days: 600 }] })[0].word, "Derrière");
   assert.match(rd("public/agentic-trading.html"), /id="fictive" hidden/);
+});
+test("ordre expiré : signalé après une heure sans exécution, jamais avant ni sans position connue", () => {
+  const h = (position, target = 0.5) => ({ position, decisions: [{ target, at: 0 }] }); assert.equal(expired(h(0), 61 * MIN), true); assert.equal(expired(h(0), 30 * MIN), false); assert.equal(expired(h(0.47), 300 * MIN), false); assert.equal(expired(h(null), 300 * MIN), false); assert.equal(expired(h(0, 0), 300 * MIN), false); assert.equal(expired({ position: 0, decisions: [] }, 300 * MIN), false); assert.equal(expired(h(0, -0.5), 61 * MIN), true);
 });
