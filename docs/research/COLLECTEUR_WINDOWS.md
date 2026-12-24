@@ -25,6 +25,7 @@ Sur batterie, le PC se met en veille après 3 min sans activité : la collecte s
 | Relevé, bougies, financement, macro, sources | oui | seulement si aucun relevé depuis 20 min, ou depuis l'ouverture du créneau |
 | H1, règle fixe calculée sur les relevés | oui | non |
 | H2 et les quatre bras de H3 | jamais | oui, dans les 30 min du créneau |
+| Carnet de veille (CARNET_VEILLE.md) | oui, registre et verrou à part | non |
 | Résumé public | après chaque relevé | après une décision |
 
 Sans la relève T3, H2 et H3 passent en maintien. Le collecteur ne décide jamais à leur place.

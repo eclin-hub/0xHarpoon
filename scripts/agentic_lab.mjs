@@ -9,6 +9,8 @@
 //   node scripts/agentic_lab.mjs decide <score> <confiance> "<raison>"   décision de l'agent, une par créneau, 30 min au plus
 //   node scripts/agentic_lab.mjs arms      quatre bras de l'hypothèse n° 3 (appelé par tick à l'ouverture du créneau) : sessions neuves, sans outil
 //   node scripts/agentic_lab.mjs publish   résumé public sans donnée privée, sur la branche agentic-public
+//   node scripts/agentic_lab.mjs noter "<lien | actif | fait ou opinion | langue | résumé>"   ajoute une observation humaine au carnet de veille
+//   node scripts/agentic_lab.mjs carnet    dernier carnet scellé ; refusé tant que la décision de H2 est attendue
 // Journal hors de Git : ~/.harpoon-lab/agentic (ou HARPOON_LAB_DIR).
 import { readFile, writeFile, appendFile, mkdtemp, rm } from "node:fs/promises";
 import { execFile } from "node:child_process";
@@ -22,9 +24,10 @@ import { sha256, canon, readLog, append, withLock } from "../lib/research/sealed
 import { packOf, refusal, agentSchedule, evaluateAgent, targetOf } from "../lib/research/agentic_sentiment.mjs";
 import { collectSources, seenIds } from "../lib/research/source_registry.mjs";
 import { marketBlock, officialBlock, socialBlock, question, armTarget, armRefusal, evaluateArms } from "../lib/research/agentic_arms.mjs";
+import { watchPass, notebookFor } from "../lib/research/watch.mjs";
 import { publicStatus } from "../lib/research/agentic_public.mjs";
 import { H, MIN, slotOf, schedule, evaluate, validDays } from "../lib/research/agentic_lab.mjs";
-const ROOT = path.resolve(import.meta.dirname, ".."), DIR = process.env.HARPOON_LAB_DIR || path.join(homedir(), ".harpoon-lab", "agentic"), FILE = path.join(DIR, "journal.jsonl");
+const ROOT = path.resolve(import.meta.dirname, ".."), DIR = process.env.HARPOON_LAB_DIR || path.join(homedir(), ".harpoon-lab", "agentic"), FILE = path.join(DIR, "journal.jsonl"), VEILLE = path.join(DIR, "..", "veille");
 const COINS = ["BTC", "ETH"], SERIES = ["DGS3MO", "DGS2", "DGS10", "DFII10", "VIXCLS"], sh = promisify(execFile), num = Number;
 const post = (body) => fetchJson("https://api.hyperliquid.xyz/info", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body), timeout: 12000 }, 2);
 const guard = async (f) => { try { return await f(); } catch (e) { return { status: "manquant", reason: String(e.message || e).slice(0, 120) }; } };
@@ -124,13 +127,15 @@ async function creneau() {
   let secours = null; if (Date.now() - (last()?.receivedAt ?? 0) > SILENT || (open(h2) && last().receivedAt < open(h2))) secours = await gather("agent, secours");
   const quatre = await guard(arms); if (quatre.bras || quatre.status) console.log(JSON.stringify(quatre));
   log = await readLog(FILE); const slot = open(h2);
-  return { agentAttendu: slot !== null && !log.records.some((r) => r.type === "agent_decision" && r.slot === slot), seq: log.seq, dernierRelevé: new Date(last().receivedAt).toISOString(), par: last().by ?? "agent", collecteSecours: secours };
+  // preuve d'ordre seulement : heure et empreinte du carnet déjà scellé, jamais son contenu (il ne fait partie ni de H2 ni de H3)
+  const c = await notebookFor(VEILLE, Date.now()).catch(() => null);
+  return { agentAttendu: slot !== null && !log.records.some((r) => r.type === "agent_decision" && r.slot === slot), seq: log.seq, dernierRelevé: new Date(last().receivedAt).toISOString(), par: last().by ?? "agent", collecteSecours: secours, carnet: c?.status === "ok" ? { scellé: new Date(c.at).toISOString(), empreinte: c.hash.slice(0, 16), x: c.x } : "manquant" };
 }
 // Résumé calculé et envoyé sous un verrou à part : le plus ancien ne peut pas remplacer le plus récent, et le journal reste libre pendant l'envoi.
 const publish = (target) => turn(FILE + ".publication", async () => {
   if (!target && process.env.HARPOON_LAB_DIR) return { publié: "non, dossier d'essai" };
   const log = await turn(FILE, () => readLog(FILE)), v = verify(log); if (v.decisionsDifferentes) throw new Error("journal à contrôler : rien n'est publié");
-  const ticks = ticksOf(log.records), h2 = agentSpecOf(log.records), body = JSON.stringify(publicStatus({ log, ticks, spec: v.spec, h1: evaluate(ticks, v.spec), h1Schedule: schedule(ticks, v.spec), agentSpec: h2, h2: evaluateAgent(ticks, log.records, h2, v.spec), armsSpec: armsSpecOf(log.records), h3: armsSpecOf(log.records) && evaluateArms(ticks, log.records, armsSpecOf(log.records)), days: validDays(ticks, v.spec) }), null, 1) + "\n";
+  const ticks = ticksOf(log.records), h2 = agentSpecOf(log.records), body = JSON.stringify(publicStatus({ log, ticks, spec: v.spec, h1: evaluate(ticks, v.spec), h1Schedule: schedule(ticks, v.spec), agentSpec: h2, h2: evaluateAgent(ticks, log.records, h2, v.spec), armsSpec: armsSpecOf(log.records), h3: armsSpecOf(log.records) && evaluateArms(ticks, log.records, armsSpecOf(log.records)), days: validDays(ticks, v.spec), veille: (await notebookFor(VEILLE, Date.now()).catch(() => null)) }), null, 1) + "\n";
   if (/0x[0-9a-f]{40}/i.test(body)) throw new Error("adresse dans le résumé public");
   if (target) { await writeFile(target, body); return { écrit: target }; }
     // branche à un seul fichier, ajout de commits, jamais de force : un refus laisse la version précédente en ligne
@@ -147,6 +152,8 @@ else if (cmd === "collect") {
   // une ligne par exécution, hors de Git : heure UTC, résultat, code de sortie (0 fait ou déjà fait, 1 relevé impossible, 2 relevé fait mais non publié)
   const startedAt = new Date().toISOString(), run = { startedAt, pid: process.pid }; let code = 0;
   try { Object.assign(run, await turn(FILE, () => gather("tâche Windows"))); } catch (e) { code = 1; run.error = String(e.message || e).slice(0, 200); }
+  // carnet de veille : registres et verrou à part ; une panne ici n'empêche ni le relevé ni sa publication
+  if (!code && !run.skipped) run.veille = await guard(() => watchPass(VEILLE));
   if (!code && !run.skipped) try { run.publié = (await publish()).publié; } catch (e) { code = 2; run.error = String(e.message || e).slice(0, 200); }
   const line = JSON.stringify({ ...run, endedAt: new Date().toISOString(), exit: code }); await appendFile(path.join(DIR, "..", "collecteur.log"), line + "\n"); console.log(line); process.exitCode = code;
 }
@@ -166,6 +173,15 @@ else if (cmd === "decide") await turn(FILE, async () => {
   const no = refusal(d, packs, log.records.filter((r) => r.type === "agent_decision"), h2); if (no) throw new Error("décision refusée : " + no);
   await append(FILE, [{ ...d, target: targetOf(d.score, h2) }]); console.log(JSON.stringify({ slot: new Date(slot).toISOString(), cible: targetOf(d.score, h2) }));
 });
+else if (cmd === "noter") {
+  const { humanLine } = await import("../lib/research/watch.mjs"), l = String(process.argv[3] ?? "").replace(/[\r\n]+/g, " ").trim(); humanLine(l, Date.now());
+  await turn(path.join(VEILLE, "saisie"), async () => { await watchPass(VEILLE, { open: false }).catch(() => null); await appendFile(path.join(VEILLE, "a-ajouter.txt"), "\n" + l + "\n"); });
+  console.log(JSON.stringify(await watchPass(VEILLE, { open: false }).catch(() => ({ noté: "la ligne sera lue au prochain passage du collecteur" }))));
+}
+else if (cmd === "carnet") {
+  const log = await turn(FILE, () => readLog(FILE)), h2 = agentSpecOf(log.records), slot = slotOf(Date.now(), h2); if (Date.now() - slot < h2.maxDelayMin * MIN && !log.records.some((r) => r.type === "agent_decision" && r.slot === slot)) throw new Error("décision de H2 attendue : le carnet n'est montré qu'après, il ne fait pas partie de son paquet");
+  const c = await notebookFor(VEILLE, Date.now()); console.log(JSON.stringify({ état: c.status, scellé: c.at && new Date(c.at).toISOString(), entrées: c.items?.length ?? 0, x: c.x })); for (const x of (c.items ?? []).slice(0, 40)) console.log([x.publishedAt ? new Date(x.publishedAt).toISOString().slice(5, 16) : "date inconnue", x.provenance, x.nature, x.assets.join(","), x.corroboration ? `rapproché de ${x.corroboration}` : "seul", x.summary, x.url].join(" | "));
+}
 else if (cmd === "publish") console.log(JSON.stringify(await publish(process.argv[3])));
 else {
   const log = await turn(FILE, () => readLog(FILE)), v = verify(log), ticks = ticksOf(log.records); if (!v.spec) throw new Error("aucune hypothèse enregistrée");
