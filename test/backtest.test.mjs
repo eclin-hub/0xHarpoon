@@ -34,3 +34,6 @@ test("même résultat que le moteur d'A1, écrit séparément, quand les bornes 
   const D = world(noise(7)); D.rate = D.rate.map((_, i) => ((i % 5) - 2) * 1e-5); const days = cal[0], tg = Array(400).fill(null); days.forEach((i, k) => (tg[i] = [0.5, -0.5, 0, 0.2][k % 4])); const end = days.at(-1) + 7, r = run(D, tg, 5.5, days[0], end), last = tg[days.at(-1)], net = Array.from(r.net); net[net.length - 1] -= Math.abs(last) * 5.5e-4;
   near(account(D, cal, (i) => tg[i], OPT).net, stats(net).net, 1e-9);
 });
+test("intérêts : même taux pour tous sur la part libre, rien par défaut", () => {
+  const D = world(() => 0); D.rf = Array(400).fill(1e-4); const go = (q, interest) => account(D, cal, () => q, { ...OPT, side: 0, interest }); near(go(0, "libre").net, go(0, "tout").net); near(go(0.5, "tout").net, go(0, "tout").net); near(go(0.5, "libre").interest / go(0, "libre").interest, 0.5, 2e-2); near(go(0.5, "libre").interest, go(-0.5, "libre").interest); assert.equal(go(0.5, null).net, 0);
+});

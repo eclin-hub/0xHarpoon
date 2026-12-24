@@ -4,7 +4,6 @@ import { mkdtempSync, rmSync, readFileSync, writeFileSync, appendFileSync, readd
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { link, humanLine, fromFeed, fromBluesky, corroboration, notebook, watchPass, notebookFor } from "../lib/research/watch.mjs";
-import { breakeven, proposal, portfolio } from "../lib/research/h4.mjs";
 import { readLog } from "../lib/research/sealed_log.mjs";
 const NOW = Date.UTC(2026, 11, 24, 14), H = 3600e3, MIN = 60e3, idAt = (t) => String((BigInt(t) - 1288834974657n) << 22n), X = `https://x.com/compte_fictif/status/${idAt(NOW - H)}`, line = (o = {}) => { const d = { l: X, a: "BTC", n: "opinion", g: "en", s: "avis fictif pour le test", ...o }; return [d.l, d.a, d.n, d.g, d.s, ...(d.p !== undefined || d.h ? [d.p ?? ""] : []), ...(d.h ? [d.h] : [])].join(" | "); };
 test("lien X : heure lue dans le numéro, suivi retiré, même post reconnu ; pages privées et formes inattendues refusées", () => {
@@ -35,8 +34,4 @@ test("passage : ajout seul, doublon et refus expliqués une fois, fichier de Lin
     const past = await notebookFor(dir, NOW + 1); assert.ok(past.status === "périmé" || past.items.length === 0); assert.ok(readdirSync(dir).every((f) => !f.endsWith(".lock")));
     writeFileSync(raw, readFileSync(raw, "utf8").replace('"seq":0', '"seq":9')); await assert.rejects(go(NOW + 60 * MIN), /chaîne rompue/);
   } finally { rmSync(root, { recursive: true, force: true }); }
-});
-test("H4 : seuil de rentabilité par régime, refus sans données, proposition sans position ni coût", () => {
-  const T = breakeven({ calme: Array(40).fill(30), agité: Array(40).fill(-100), court: [50], muet: undefined, sansCoût: Array(40).fill(50) }, { calme: 6, agité: 8, court: 6, muet: 6 }); assert.ok(Math.abs(T.calme.edge - 0.2) < 1e-12 && Math.abs(T.agité.edge - 0.08) < 1e-12); assert.deepEqual([T.court, T.muet, T.sansCoût], [null, null, null]);
-  const p = proposal({ slot: 1, at: 2, pUp: 0.62, evidence: ["a"], carnet: "h", position: 1, cost: 2 }); assert.deepEqual(Object.keys(p), ["type", "slot", "at", "pUp", "evidence", "carnet"]); assert.deepEqual([portfolio(p, { regime: "calme", table: T }).target, portfolio(p, { regime: "agité", table: T }).target, portfolio({ ...p, pUp: 0.3 }, { regime: "agité", table: T }).target, portfolio(p, { regime: "court", table: T }).target, portfolio(p, {}).target], [0, 0.5, -0.5, null, null]); assert.throws(() => proposal({ slot: 1, at: 2, pUp: NaN, evidence: [], carnet: "h" }));
 });

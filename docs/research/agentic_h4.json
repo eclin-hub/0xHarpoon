@@ -7,11 +7,23 @@
  "provenance": "chaque élément garde son étiquette : humaine, flux officiel, interface publique Bluesky ; X seulement par observation humaine",
  "steps": {
   "1 proposition": "un modèle voit le marché et le carnet scellé avant le créneau ; il rend une probabilité et cinq preuves au plus ; il ne voit ni position, ni coût, ni résultat",
-  "2 portefeuille": "règle fixe : agir si |p - 0,5| dépasse coût / mouvement moyen du régime ; régime sans données : refus",
-  "3 évaluation": "après l'échéance seulement, par un calcul séparé ; jamais montrée aux deux premières étapes"
+  "2 portefeuille": "règle fixe : espérance = p x hausse moyenne - (1 - p) x baisse moyenne du régime, moins le coût du changement et de la sortie ; quatre choix, vendre, rien, acheter ou garder ; coût, mouvement ou position précédente inconnus : refus",
+  "3 évaluation": "après l'échéance seulement ; Brier et log-loss contre la fréquence passée, strictement antérieure (Gneiting et Raftery 2007) ; résultat financier calculé à part ; jamais montrée aux deux premières étapes"
  },
- "missing": ["régime et table de coûts figés sur des données antérieures", "consigne figée", "règle d'arrêt et contrôles", "revue de Boussole"],
+ "missing": [
+  "archive du carnet assez longue",
+  "régimes et table de coûts figés sur des données antérieures",
+  "consigne figée",
+  "règle d'arrêt et contrôles"
+ ],
  "alpha": 0.0025,
- "alphaRule": "0.05 / (rang x (rang + 1))",
- "orders": "aucun, fantôme"
+ "alphaRule": "0.05 / (rang x (rang + 1)), rang 4 ; une seule règle, celle de H1 à H3",
+ "orders": "aucun, fantôme",
+ "units": {
+  "mouvements": "points de base du notionnel",
+  "coût": "par côté ; un aller-retour en paie deux",
+  "tailles": "fraction du capital, signée"
+ },
+ "volatility": "à part de la direction : QLIKE contre EWMA (0,94) et HAR ; aucun lien avec la position",
+ "x": "compte X suspendu constaté le 24/12/2026 : aucune lecture automatique, aucune API payante ; import manuel social.observation.v1 seulement ; absent reste absent, jamais neutre"
 }
