@@ -70,7 +70,8 @@ Un relevé dépend du poste allumé, session ouverte. Un trou de plus d'une heur
 | 23/12/2026 | aucun relevé de 19 h 46 à 21 h 16 UTC : limite d'usage de 5 h atteinte (19 h 48, levée à 21 h 10) | premier créneau (20 h) en maintien pour retard ; journée d'ouverture, de toute façon incomplète |
 | 24/12/2026 | aucun relevé de 0 h 01 à 2 h 16 UTC : neuf relèves T3 livrées d'un coup ; limite d'usage de 5 h atteinte, levée à 2 h 10 | décisions de 0 h de H1 (vendeur) et H2 (acheteur) expirées sans exécution, les deux restent hors marché ; le 24/12 ne comptera pas comme jour valide |
 | 24/12/2026 | aucun relevé de 5 h 01 à 7 h 16 UTC : huit relèves livrées d'un coup ; limite d'usage de 5 h atteinte, levée à 7 h 10 | aucun créneau manqué, aucun ordre en attente ; journée déjà non valide |
-| 24/12/2026 | créneau de 12 h UTC sans relève d'agent ; la collecte Windows, elle, n'a pas cessé | H2 et les quatre bras de H3 en maintien ; H1 décidée normalement |
+| 24/12/2026 | créneau de 12 h UTC sans relève d'agent : limite d'usage atteinte dès 10 h, levée à 12 h 10 ; la collecte Windows n'a pas cessé | H2 et les quatre bras de H3 en maintien ; H1 décidée normalement |
+| 24/12/2026 | créneau de 16 h UTC sans relève d'agent : limite d'usage atteinte, levée à 17 h 10 ; quota consommé en partie par les travaux de fond de 14 h 16 à 14 h 32 | H2 et les quatre bras de H3 en maintien ; H1 décidée normalement |
 
 **Cause établie le 24/12 à 7 h 20 UTC** : les trois trous suivent le même message, « You've hit your 5-hour limit », relevé dans l'historique
 du fil. Les premières versions de ce tableau disaient « cause non établie ». Ni le poste ni T3 ne sont en faute : chaque relève passe par
