@@ -20,8 +20,11 @@ oui ; aucune n'autorise une promotion ou un ordre réel. « Rapporté » : chiff
 | Agentic, agent sentiment sur dépêches BTC | collecte prospective ici (`agentic_h2.json`) | aucun résultat ; premier créneau le 24/12 à 0 h UTC | pré-enregistrée, prioritaire |
 | Agentic, quatre bras (chiffres, officiel, réseaux, ensemble) sur BTC | collecte prospective ici (`agentic_h3.json`) | aucun résultat ; premier créneau le 24/12 à 0 h UTC | pré-enregistrée, collecte ouverte |
 | Agentic, ablation de quatre sources sur sept actifs | mesuré ici, rejeu (`ABLATION_A1.md`) | poids égaux perdants partout ; 28 mesures, aucune sous 0,05 après correction (minimum 0,76) | aucun avantage ; réserve non ouverte |
+| Test nul de l'ablation A1 | mesuré ici, 600 mondes sans signal (`NULL_N1.md`) | A1 pas mieux que la même recherche sans signal ; p corrigé minimal 0,067 sur BTC ; Sharpe corrigé au mieux 0,18 pour 0,95 exigé | aucun avantage ; réserve non ouverte |
 | Agentic, influence des sources sur un modèle | mesuré ici, 192 réponses masquées (`ABLATION_A1.md`) | abstention à 100 % ; score déplacé de 0,02 à 0,04 pour 0,01 de bruit | influence réelle mais sans effet sur la décision |
 | Prix de sortie des ligues | mesuré ici (`AUDIT_SORTIES.md`) | stops inscrits 43 pb trop favorablement | défaut de simulation, pas une piste |
+
+Nombre d'essais de chaque recherche : `essais.jsonl`, ajout seul. Un test échoue si une hypothèse enregistrée y manque ou a changé.
 
 ## À lire avec prudence
 
