@@ -68,6 +68,7 @@ Un relevé dépend du cycle de 15 min, donc du poste allumé et du quota. Un tro
 | Date | Constat | Effet |
 |---|---|---|
 | 23/12/2026 | aucun relevé de 19 h 46 à 21 h 16 UTC : le cycle T3 n'a pas repris la main, cause non établie | premier créneau (20 h) en maintien pour retard ; journée d'ouverture, de toute façon incomplète |
+| 24/12/2026 | aucun relevé de 0 h 01 à 2 h 16 UTC : neuf relèves T3 livrées d'un coup ; aucune mise en veille au journal Windows, cause non établie | décisions de 0 h de H1 (vendeur) et H2 (acheteur) expirées sans exécution, les deux restent hors marché ; le 24/12 ne comptera pas comme jour valide |
 
 Le relevé ne consomme aucun modèle, mais il attend qu'un agent le lance. Une tâche planifiée du poste supprimerait cette dépendance ;
 elle n'est pas installée, car c'est une décision de Lin.
