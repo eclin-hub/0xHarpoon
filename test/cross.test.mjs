@@ -22,3 +22,9 @@ test("qualité, hasard et lots", () => {
   const B = lots([...Array(104).keys()], 8, rng(1)); assert.equal(B.length, 13); assert.equal(new Set(B.flat()).size, 104); for (const b of B) for (const x of b) for (const y of b) assert.ok(x === y || Math.abs(x - y) >= 13); assert.deepEqual(shuffle([1, 2, 3], rng(1)).sort(), [1, 2, 3]);
   const g = rng(8), a = Array.from({ length: 100 }, () => g() - 0.5); assert.ok(pairedP(a.map((x) => x + 1), a, rng(2)) < 0.01); assert.ok(pairedP(a.map((x) => x - 1), a, rng(2)) > 0.9);
 });
+import { build, ols, partialRank } from "../lib/research/cross.mjs";
+test("constructions : même exposition par côté, plafond, neutres et ex aequo", () => {
+  const s = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10], side = (w, sg) => w.reduce((a, x) => a + Math.max(0, sg * x), 0); for (const k of [2, 3, 4]) for (const scheme of ["égal", "rang"]) { const w = build(s, 5.5, { k, scheme }); near(side(w, 1), 0.3); near(side(w, -1), 0.3); assert.equal(w.filter(Boolean).length, 2 * k); assert.ok(Math.max(...w) <= 0.18 + 1e-12); }
+  const w = build(s, 5.5, { k: 2, scheme: "rang" }); near(w[9], 0.18); near(w[8], 0.12); near(build(s, 5.5, { k: 3, scheme: "rang" })[9], 0.15); const t = build([0.9, 0.7, 0.7, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.4], 0.5, { k: 2, scheme: "égal" }); near(t[0], 0.15); near(t[1], 0.075); near(t[9], -0.18); assert.equal(t[4], 0); assert.deepEqual(build(Array(10).fill(0.5), 0.5, { k: 3, scheme: "rang" }), Array(10).fill(0));
+});
+test("bêta, alpha et corrélation restante", () => { const g = rng(3), x = Array.from({ length: 200 }, () => g() - 0.5), o = ols(x.map((v) => 0.01 + 0.7 * v + (g() - 0.5) * 1e-6), x); near(o.beta, 0.7, 1e-5); near(o.alpha, 0.01, 1e-5); near(partialRank([1, 2, 3, 4], [2, 1, 4, 3], [1, 2, 3, 4]), 0); });

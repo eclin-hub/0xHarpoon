@@ -1,0 +1,12 @@
+{
+ "id": "B2.1-diagnostic",
+ "kind": "diagnostic descriptif sur les réponses de B2 déjà consommées ; aucun appel, aucune sélection, aucun verdict de promotion",
+ "after": "écrit après lecture de B2, avant le calcul de cette matrice",
+ "signals": { "agent B": ["dev", "validation"], "agent A": ["dev"], "hausse 7 j": ["dev", "validation"], "hausse 28 j": ["dev", "validation"] },
+ "constructions": { "k": [2, 3, 4], "weights": ["égal", "rang"], "gross": 0.6, "cap": 0.18, "rule": "30 % du capital par côté ; rang : poids k, k-1, ..., 1 ramenés à 30 % ; plafond de 18 % par actif, excédent réparti sur le même côté ; ex aequo : moyenne des places ; avis neutre jamais joué, le côté reste à 30 % si le plafond le permet" },
+ "witness": "hausse sur 7 jours, même construction, mêmes semaines, mêmes dix actifs",
+ "measures": ["net après coûts et intérêts, écart aux liquidités", "perte maximale", "frais", "échanges", "financement", "exposition brute", "bêta et alpha hebdomadaires contre BTC et contre le panier des dix", "corrélation de rang, et corrélation restante une fois retirée la hausse sur 7 jours", "coûts doublés", "un jour de retard"],
+ "tests": { "hasard": "mêmes poids mélangés entre les dix actifs, sans frais pour personne, 1 000 tirages communs aux six constructions", "contre témoin": "écart hebdomadaire apparié, blocs de 4 semaines, 5 000 tirages", "correction": "Holm sur les 18 cases d'agent (trois couples agent-période, six constructions), séparément pour chaque test" },
+ "seed": 20261228,
+ "forbidden": "choisir une construction d'après cette matrice ; ouvrir les 26 semaines réservées"
+}
