@@ -1,32 +1,37 @@
 {
  "schema": 1,
  "kind": "prospective-paper",
- "generatedAt": 1798070484705,
+ "generatedAt": 1798078591508,
  "asset": "BTC",
  "capital": 10000,
  "collector": {
   "startAt": 1798056000000,
-  "lastTick": 1798070462472,
-  "ticks": 22,
-  "gaps": 1,
-  "lastGapAt": 1798060562863,
+  "lastTick": 1798078569267,
+  "ticks": 23,
+  "gaps": 2,
+  "lastGapAt": 1798078569267,
   "validDays": 0,
   "needDays": 84,
-  "records": 36,
-  "head": "aa78b72d5b695e8d9d5bb11d13a237e1523c864bd293dfc342491e073068575a",
+  "records": 38,
+  "head": "f5be45b0a1a1f6ad2706a16e3b5a8b65df1c9a160f7891c90c15b9f6aa646e0c",
   "everyMin": 15
  },
  "price": {
-  "usd": 47081.5,
-  "at": 1798070461001
+  "usd": 47251.5,
+  "at": 1798078563862
  },
- "riskFree": null,
+ "riskFree": {
+  "pct": 4.45,
+  "at": "2026-12-22",
+  "observedAt": 1798078565137,
+  "series": "Bon du Trésor américain à 3 mois, FRED DGS3MO"
+ },
  "sources": [
   {
    "id": "market",
    "label": "Cours et carnet BTC, ETH",
    "status": "ok",
-   "observedAt": 1798070462472,
+   "observedAt": 1798078569267,
    "note": "Hyperliquid",
    "use": "exécution et tendance"
   },
@@ -42,7 +47,7 @@
    "id": "macro",
    "label": "Taux et VIX",
    "status": "ok",
-   "observedAt": 1798054273578,
+   "observedAt": 1798078569267,
    "note": "FRED, première lecture horodatée",
    "use": "contexte, non utilisé"
   },
@@ -50,7 +55,7 @@
    "id": "fed",
    "label": "Communiqués de la Fed",
    "status": "ok",
-   "observedAt": 1798068658832,
+   "observedAt": 1798078569267,
    "note": "flux officiel",
    "use": "contexte, non utilisé"
   },
@@ -58,7 +63,7 @@
    "id": "house",
    "label": "Algorithmes maison",
    "status": "ok",
-   "observedAt": 1798068921794,
+   "observedAt": 1798078246930,
    "note": "6 stratégies",
    "use": "comparaison, non utilisé"
   },
@@ -95,7 +100,7 @@
   "fearGreed": 10
  },
  "house": {
-  "at": 1798068921794,
+  "at": 1798078246930,
   "strategies": 6,
   "net": {
    "flat": 4,
@@ -371,7 +376,7 @@
      "id": "market",
      "label": "Prix, carnet et financement BTC, ETH",
      "status": "ok",
-     "observedAt": 1798070462472,
+     "observedAt": 1798078569267,
      "firstAt": 1798054273578,
      "note": "Hyperliquid"
     }
@@ -386,7 +391,7 @@
      "label": "Fed, communiqués",
      "maxAgeH": 3,
      "status": "ok",
-     "observedAt": 1798070462631,
+     "observedAt": 1798078569359,
      "firstAt": 1798066555104,
      "note": ""
     },
@@ -395,7 +400,7 @@
      "label": "BCE, communiqués",
      "maxAgeH": 3,
      "status": "ok",
-     "observedAt": 1798070462662,
+     "observedAt": 1798078569402,
      "firstAt": 1798066555105,
      "note": ""
     },
@@ -404,7 +409,7 @@
      "label": "BCE, taux de dépôt",
      "maxAgeH": 3,
      "status": "ok",
-     "observedAt": 1798070470882,
+     "observedAt": 1798078574125,
      "firstAt": 1798066557163,
      "note": ""
     },
@@ -413,7 +418,7 @@
      "label": "Banque du Japon",
      "maxAgeH": 3,
      "status": "ok",
-     "observedAt": 1798070462890,
+     "observedAt": 1798078569803,
      "firstAt": 1798066555430,
      "note": ""
     },
@@ -422,7 +427,7 @@
      "label": "Banque de Corée",
      "maxAgeH": 3,
      "status": "ok",
-     "observedAt": 1798070464894,
+     "observedAt": 1798078571668,
      "firstAt": 1798066557203,
      "note": ""
     }
@@ -436,7 +441,7 @@
      "id": "macro",
      "label": "Taux et VIX (FRED)",
      "status": "ok",
-     "observedAt": 1798054273578,
+     "observedAt": 1798078569267,
      "firstAt": 1798054273578,
      "note": "première lecture horodatée"
     },
@@ -445,7 +450,7 @@
      "label": "Inflation, version du jour (ALFRED)",
      "maxAgeH": 3,
      "status": "ok",
-     "observedAt": 1798070463263,
+     "observedAt": 1798078569804,
      "firstAt": 1798066555292,
      "note": ""
     },
@@ -454,7 +459,7 @@
      "label": "BEA, comptes nationaux",
      "maxAgeH": 3,
      "status": "ok",
-     "observedAt": 1798070463306,
+     "observedAt": 1798078570069,
      "firstAt": 1798066555819,
      "note": ""
     },
@@ -477,7 +482,7 @@
      "label": "Contrats perpétuels or, pétrole, indices, Nvidia",
      "maxAgeH": 3,
      "status": "ok",
-     "observedAt": 1798070463250,
+     "observedAt": 1798078569931,
      "firstAt": 1798066555543,
      "note": "perpétuels Hyperliquid, pas des contrats à terme"
     },
@@ -486,7 +491,7 @@
      "label": "CFTC, positions des fonds sur l'or",
      "maxAgeH": 3,
      "status": "ok",
-     "observedAt": 1798070463502,
+     "observedAt": 1798078570133,
      "firstAt": 1798066555846,
      "note": "hebdomadaire"
     },
@@ -495,7 +500,7 @@
      "label": "SEC, dépôts de Nvidia",
      "maxAgeH": 3,
      "status": "ok",
-     "observedAt": 1798070463078,
+     "observedAt": 1798078569661,
      "firstAt": 1798066555505,
      "note": ""
     },
@@ -542,7 +547,7 @@
      "label": "Reuters, Bloomberg, NYT, WSJ sur Bluesky",
      "maxAgeH": 3,
      "status": "ok",
-     "observedAt": 1798070463040,
+     "observedAt": 1798078569755,
      "firstAt": 1798070463040,
      "note": "comptes vérifiés, titres seulement, observation"
     },
