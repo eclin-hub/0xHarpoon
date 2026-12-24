@@ -2,7 +2,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync, existsSync } from "node:fs";
-import { valid, validBench, stance, expired, say, freshness, sourceState, ago, riskFree, verdict, liveRows, benchRows, LIVE } from "../public/agentic-live.js";
+import { valid, validBench, stance, expired, say, freshness, sourceState, ago, riskFree, accrued, lapsed, sourceFacts, verdict, liveRows, benchRows, LIVE } from "../public/agentic-live.js";
 import { buildBench, replayParts } from "../scripts/agentic_bench.mjs";
 const rd = (p) => readFileSync(new URL("../" + p, import.meta.url), "utf8"), S = JSON.parse(rd("public/agentic-status.json")), MIN = 60e3;
 test("résumé joint valide, sans adresse, ni titre de dépêche, ni ligne de journal ; aucun gain avant un jour complet", () => {
@@ -16,7 +16,7 @@ test("maintien : garde la dernière cible ; sans décision, hors marché", () =>
 });
 test("retard et sources : jamais « reçu » sans heure récente, manquants gardés", () => {
   const t = S.collector.lastTick; assert.equal(freshness(S, t + 20 * MIN).late, false); assert.equal(freshness(S, t + 61 * MIN).late, true); assert.equal(freshness(S, t - 10 * MIN).late, true);
-  assert.equal(sourceState({ id: "market", status: "ok", observedAt: 0 }, 3 * 3600e3), "ancien"); assert.equal(sourceState({ id: "market", status: "ok", observedAt: 0 }, MIN), "reçu"); assert.equal(sourceState({ id: "x", status: "manquant", observedAt: null }, 0), "manquant"); assert.equal(ago(null, 0), "jamais reçu");
+  assert.equal(sourceState({ id: "market", status: "ok", observedAt: 0 }, 3 * 3600e3), "ancien"); assert.equal(sourceState({ id: "market", status: "ok", observedAt: 0 }, MIN), "flux lu"); assert.equal(sourceState({ id: "x", status: "manquant", observedAt: null }, 0), "manquant"); assert.equal(ago(null, 0), "jamais reçu");
 });
 test("la page réelle ne lit aucune trace fictive et les essais se déclarent fictifs ; tous les liens et fichiers existent", () => {
   const live = rd("public/agentic-trading.html") + rd("public/agentic-live.js"), lab = rd("public/agentic-essais.html"), snap = rd("scripts/snapshot.mjs");
@@ -28,7 +28,7 @@ test("tableau comparatif : même durée que le taux sans risque, ND si l'échant
   const D = 864e5; assert.ok(Math.abs(riskFree(3.65, 0, 100 * D) - 1) < 1e-12); assert.equal(riskFree(null, 0, D), null); assert.equal(riskFree(3.65, D, D), null);
   assert.deepEqual([verdict({ excess: 5, days: 27, decisions: 99 }).word, verdict({ excess: 5, days: 99, decisions: 29 }).word, verdict({ excess: null, days: 99, decisions: 99 }).cls], ["ND", "ND", "nd"]);
   assert.deepEqual([verdict({ excess: 1, days: 28, decisions: 30 }).cls, verdict({ excess: -1, days: 28, decisions: 30 }).word], ["up", "Derrière"]);
-  const books = [{ name: "a", net: 100 }, { name: "toujours acheteur", net: -50 }], s = { ...S, capital: 10000, riskFree: { pct: 3.65 }, collector: { ...S.collector, startAt: 0, lastTick: 100 * D, validDays: 100 }, hypotheses: [{ ...S.hypotheses[0], startAt: 0, books, decisionsCount: 600 }] }, [r] = liveRows(s);
+  const books = [{ name: "a", net: 100 }, { name: "toujours acheteur", net: -50 }], s = { ...S, capital: 10000, riskFree: { ledger: [{ from: 0, pct: 3.65 }], seenAt: 100 * D }, collector: { ...S.collector, startAt: 0, lastTick: 100 * D, validDays: 100 }, hypotheses: [{ ...S.hypotheses[0], startAt: 0, reference: { at: 0, net: 0 }, books, decisionsCount: 600 }] }, [r] = liveRows(s);
   assert.deepEqual([r.net, Math.round(r.excess * 1e6) / 1e6, r.passive], [1, 0, 1.5]); assert.equal(liveRows({ ...s, riskFree: null })[0].excess, null); assert.equal(liveRows({ ...s, riskFree: null })[0].word, "ND");
   if (S.collector.validDays < 1) for (const x of liveRows(S)) assert.deepEqual([x.net, x.excess, x.passive, x.word], [null, null, null, "ND"]);
 });
@@ -49,4 +49,23 @@ test("rejeu d'ablation : réserve séparée, réseaux et actualités ND, fictif 
 });
 test("ordre expiré : signalé après une heure sans exécution, jamais avant ni sans position connue", () => {
   const h = (position, target = 0.5) => ({ position, decisions: [{ target, at: 0 }] }); assert.equal(expired(h(0), 61 * MIN), true); assert.equal(expired(h(0), 30 * MIN), false); assert.equal(expired(h(0.47), 300 * MIN), false); assert.equal(expired(h(null), 300 * MIN), false); assert.equal(expired(h(0, 0), 300 * MIN), false); assert.equal(expired({ position: 0, decisions: [] }, 300 * MIN), false); assert.equal(expired(h(0, -0.5), 61 * MIN), true);
+});
+test("taux sans risque daté : le dernier taux ne réécrit jamais le passé ; non couvert ou périmé, ND", () => {
+  const D = 864e5, mk = (ledger, o = {}) => liveRows({ ...S, capital: 10000, riskFree: ledger && { ledger, seenAt: 28 * D }, collector: { ...S.collector, startAt: 0, lastTick: 28 * D, validDays: 28 }, hypotheses: [{ ...S.hypotheses[0], startAt: 0, reference: { at: 0, net: 0 }, books: [{ name: "a", net: 35 }], decisionsCount: 30, ...o }] })[0];
+  // cas signalé : +0,350 % sur 28 jours ; un taux connu au départ décide seul du mot, un taux reçu à la fin ne le renverse pas
+  const four = mk([{ from: 0, pct: 4 }]), five = mk([{ from: 0, pct: 5 }]), late = mk([{ from: 0, pct: 4 }, { from: 28 * D - 1, pct: 5 }]); assert.deepEqual([four.word, five.word, late.word], ["Devant", "Derrière", "Devant"]); assert.ok(Math.abs(four.excess - 0.04315) < 1e-5 && Math.abs(five.excess + 0.03356) < 1e-5 && Math.abs(late.excess - four.excess) < 1e-6);
+  assert.ok(Math.abs(accrued({ ledger: [{ from: 0, pct: 4 }, { from: 14 * D, pct: 5 }], seenAt: 28 * D }, 0, 28 * D) - (4.5 * 28) / 365) < 1e-12);
+  for (const r of [mk(null), mk([]), mk([{ from: D, pct: 4 }]), mk([{ from: 0, pct: NaN }]), mk([{ from: 0, pct: 4 }, { from: 0, pct: 5 }]), mk([{ from: 0, pct: 4 }], { reference: null })]) assert.deepEqual([r.excess, r.word, r.cls], [null, "ND", "nd"]);
+  assert.equal(accrued({ ledger: [{ from: 0, pct: 4 }], seenAt: 0 }, 0, 28 * D), null); assert.equal(liveRows({ ...S, riskFree: { pct: 4 } })[0].word, "ND");
+  // gain et taux partent du même relevé : ce qui précède ne compte dans aucun des deux
+  assert.ok(Math.abs(mk([{ from: 0, pct: 0 }], { reference: { at: D, net: 35 } }).excess) < 1e-12);
+});
+test("source : heure absente ou future, jamais lue ; flux, événement et usage distincts", () => {
+  const now = 1e12, st = (o) => sourceState({ id: "fed", status: "ok", ...o }, now); assert.deepEqual([st({}), st({ observedAt: null }), st({ observedAt: NaN }), st({ observedAt: "hier" }), st({ observedAt: now + 6 * MIN }), st({ observedAt: now }), sourceState({}, now)], ["sans heure", "sans heure", "sans heure", "sans heure", "heure future", "flux lu", "manquant"]);
+  assert.deepEqual(sourceFacts({ lastEventAt: now - 50 * 3600e3, eligible: 0, used: 0, usedSlot: now }, now), ["dernier événement il y a 2 jours", "0 éligible au dernier créneau", "aucun remis à un décideur"]);
+  assert.deepEqual(sourceFacts({ used: 0, usedSlot: null }, now), ["jamais utilisé pour décider"]); assert.match(sourceFacts({ lastEventAt: now + 3600e3 }, now)[0], /future/); assert.deepEqual(sourceFacts({ eligible: 3, used: 2 }, now), ["3 éligibles au dernier créneau", "2 remis à un décideur"]);
+});
+test("historique : un ordre expiré reste marqué après une nouvelle décision", () => {
+  const old = { target: 0.5, at: 0, fate: "expiré" }, h = { position: 0, decisions: [{ target: 0, at: 1, fate: "inchangé" }, old, { target: null, at: 0, fate: "maintien" }] }; assert.deepEqual(h.decisions.map((d) => lapsed(h, d, 300 * MIN)), [false, true, false]);
+  const bare = { target: 0.5, at: 0 }; assert.equal(lapsed({ position: 0, decisions: [bare] }, bare, 61 * MIN), true);
 });
