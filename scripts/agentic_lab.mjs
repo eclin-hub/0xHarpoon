@@ -1,5 +1,7 @@
 // Collecte prospective du laboratoire agentic : un relevé par appel, papier seulement, aucune clé. Seule la commande arms appelle un modèle.
-//   node scripts/agentic_lab.mjs tick      relevé + décision si un créneau s'ouvre (moins d'une minute ; sans effet si le dernier a moins de 4 min)
+//   node scripts/agentic_lab.mjs collect   relevé déterministe, H1 (règle fixe) et résumé public, sans modèle : tâche planifiée Windows, voir docs/research/COLLECTEUR_WINDOWS.md
+//   node scripts/agentic_lab.mjs creneau   côté agent : bras de H3 et attente de H2 si un créneau est ouvert ; ne collecte que si le collecteur manque
+//   node scripts/agentic_lab.mjs tick      collect sans publication, puis creneau (sans nouveau relevé si le dernier a moins de 4 min)
 //   node scripts/agentic_lab.mjs verify    chaîne intacte, décisions identiques au rejeu
 //   node scripts/agentic_lab.mjs report    témoins, coûts simples et doublés, verdict
 //   node scripts/agentic_lab.mjs receipt   reçu public : empreinte de tête et couverture, sans donnée
@@ -8,7 +10,7 @@
 //   node scripts/agentic_lab.mjs arms      quatre bras de l'hypothèse n° 3 (appelé par tick à l'ouverture du créneau) : sessions neuves, sans outil
 //   node scripts/agentic_lab.mjs publish   résumé public sans donnée privée, sur la branche agentic-public
 // Journal hors de Git : ~/.harpoon-lab/agentic (ou HARPOON_LAB_DIR).
-import { readFile, writeFile, mkdtemp, rm } from "node:fs/promises";
+import { readFile, writeFile, appendFile, mkdtemp, rm } from "node:fs/promises";
 import { execFile } from "node:child_process";
 import { promisify } from "node:util";
 import { homedir, tmpdir } from "node:os";
@@ -28,7 +30,7 @@ const post = (body) => fetchJson("https://api.hyperliquid.xyz/info", { method: "
 const guard = async (f) => { try { return await f(); } catch (e) { return { status: "manquant", reason: String(e.message || e).slice(0, 120) }; } };
 const ticksOf = (recs) => recs.filter((r) => r.type === "tick");
 
-async function collect(ticks) {
+async function collect(ticks, by) {
   const startedAt = Date.now(), last = (f) => ticks.findLast((t) => f(t)), market = {}, candles = {}, fundings = {};
   const ctx = await guard(async () => { const [m, c] = await post({ type: "metaAndAssetCtxs" }); return Object.fromEntries(m.universe.map((u, i) => [u.name, c[i]])); });
   await Promise.all(COINS.map(async (coin) => {
@@ -61,7 +63,7 @@ async function collect(ticks) {
   });
   return { type: "tick", startedAt, market, candles, fundings, macro, house,
     x: { status: "manquant", reason: "désactivé : ni accès payant ni cookies" }, cohort: { status: "manquant", reason: "cohorte gelée non fournie à ce poste" }, polymarket: { status: "exclu", reason: "exécution bid/ask/frais non validée" },
-    modelCalls: 0, receivedAt: Date.now(), code: sha256(await readFile(path.join(ROOT, "lib/research/agentic_lab.mjs"), "utf8")).slice(0, 16) };
+    modelCalls: 0, by, receivedAt: Date.now(), code: sha256(await readFile(path.join(ROOT, "lib/research/agentic_lab.mjs"), "utf8")).slice(0, 16) };
 }
 const specFile = JSON.parse(await readFile(path.join(ROOT, "docs/research/agentic_h1.json"), "utf8"));
 const specOf = (recs) => { const r = recs.find((x) => x.type === "registration" && x.spec.id === specFile.id); if (r && r.specHash !== sha256(canon(specFile))) throw new Error("hypothèse modifiée après enregistrement : nouvel identifiant exigé"); return r ? { ...r.spec, startAt: r.startAt } : null; };
@@ -100,24 +102,56 @@ function verify(log) {
   return { spec, chain: "intacte", torn: !!log.torn, records: log.seq, head: log.head, decisions: said.length, decisionsAgent: agent.length, decisionsBras: ad.length, decisionsDifferentes: diff };
 }
 const cmd = process.argv[2] || "tick";
-if (cmd === "tick") await withLock(FILE, async () => {
+const FRESH = 4 * MIN, SILENT = 20 * MIN;   // rien de neuf avant 4 min ; au-delà de 20 min sans relevé, l'agent collecte à la place du collecteur
+// Verrou unique du journal : attendre son tour, jamais passer outre. Un second passage trouve alors un relevé récent et n'écrit rien.
+async function turn(file, fn, waitMs = 150e3) { for (const t0 = Date.now(); ; await new Promise((ok) => setTimeout(ok, 1500))) { let mine = false; try { return await withLock(file, () => { mine = true; return fn(); }); } catch (e) { if (mine || !/verrouillé/.test(e.message) || Date.now() - t0 > waitMs) throw e; } } }
+// Relevé, décision de la règle fixe H1 et lecture horaire des sources. Aucun modèle. Sous verrou.
+async function gather(by) {
   let log = await readLog(FILE);
-  if (!specOf(log.records)) { const now = Date.now(); log = await append(FILE, [{ type: "registration", at: now, spec: specFile, specHash: sha256(canon(specFile)), startAt: slotOf(now, specFile) + specFile.slotHours * H }]); }
-  if (!agentSpecOf(log.records)) { const now = Date.now(); log = await append(FILE, [{ type: "registration", at: now, spec: agentFile, specHash: sha256(canon(agentFile)), startAt: slotOf(now, agentFile) + agentFile.slotHours * H }]); }
-  if (!armsSpecOf(log.records)) { const now = Date.now(); log = await append(FILE, [{ type: "registration", at: now, spec: armsFile, specHash: sha256(canon(armsFile)), startAt: slotOf(now, armsFile) + armsFile.slotHours * H }]); }
+  for (const [of, file] of [[specOf, specFile], [agentSpecOf, agentFile], [armsSpecOf, armsFile]]) if (!of(log.records)) { const now = Date.now(); log = await append(FILE, [{ type: "registration", at: now, spec: file, specHash: sha256(canon(file)), startAt: slotOf(now, file) + file.slotHours * H }]); }
   const spec = specOf(log.records), before = ticksOf(log.records);
-  if (before.length && Date.now() - before.at(-1).receivedAt < 4 * MIN) return console.log(JSON.stringify({ skipped: "relevé de moins de 4 min", seq: log.seq }));
-  log = await append(FILE, [await collect(before)]);
+  if (before.length && Date.now() - before.at(-1).receivedAt < FRESH) return { skipped: "relevé de moins de 4 min", seq: log.seq };
+  log = await append(FILE, [await collect(before, by)]);
   const ticks = ticksOf(log.records), t = ticks.at(-1), d = schedule(ticks, spec).at(-1);
   if (d?.i === ticks.length - 1) log = await append(FILE, [{ type: "decision", hypothesis: spec.id, at: Date.now(), tick: t.hash, ...view(d), sources: { marché: t.market[spec.asset].status, macro: "lue, non utilisée", algos: `${t.house.status}, non utilisée`, x: "manquante", cohorte: "manquante" }, model: null }]);
   // registre des sources : une lecture par heure au plus, après le relevé de marché et sans pouvoir l'empêcher
   let sources = "déjà lues"; const lastSrc = log.records.findLast((r) => r.type === "sources"); if (!lastSrc || Date.now() - lastSrc.receivedAt >= 55 * MIN) { const r = await collectSources(seenIds(log.records)); log = await append(FILE, [r]); const v = Object.entries(r.sources); sources = `${v.filter(([, x]) => x.status === "ok").length} sur ${v.length}${v.some(([, x]) => x.status !== "ok") ? ", manquent " + v.filter(([, x]) => x.status !== "ok").map(([k]) => k).join(" ") : ""}`; }
-  const quatre = await guard(arms); if (quatre.bras || quatre.status) { log = await readLog(FILE); console.log(JSON.stringify(quatre)); }
-  const h2 = agentSpecOf(log.records), slot = slotOf(Date.now(), h2), due = slot >= h2.startAt && Date.now() - slot < h2.maxDelayMin * MIN && !log.records.some((r) => r.type === "agent_decision" && r.slot === slot);
-  console.log(JSON.stringify({ agentAttendu: due, seq: log.seq, head: log.head.slice(0, 16), durationMs: t.receivedAt - t.startedAt, market: Object.fromEntries(COINS.map((c) => [c, t.market[c].status])), newCandles: t.candles.BTC.length, fundings: t.fundings.BTC.length, macro: [t.macro.fed.status, t.macro.fred.status], house: t.house.status, sources, decision: d?.i === ticks.length - 1 ? view(d) : null, startAt: new Date(spec.startAt).toISOString() }));
+  return { seq: log.seq, head: log.head.slice(0, 16), par: by, durationMs: t.receivedAt - t.startedAt, market: Object.fromEntries(COINS.map((c) => [c, t.market[c].status])), newCandles: t.candles.BTC.length, fundings: t.fundings.BTC.length, macro: [t.macro.fed.status, t.macro.fred.status], house: t.house.status, sources, decision: d?.i === ticks.length - 1 ? view(d) : null };
+}
+// Créneau de décision, côté agent. Un relevé manquant depuis l'ouverture du créneau, ou depuis plus de 20 min, est fait ici.
+async function creneau() {
+  let log = await readLog(FILE); const h2 = agentSpecOf(log.records), h3 = armsSpecOf(log.records), last = () => ticksOf(log.records).at(-1), open = (h) => { const s = slotOf(Date.now(), h); return s >= h.startAt && Date.now() - s < h.maxDelayMin * MIN ? s : null; };
+  let secours = null; if (Date.now() - (last()?.receivedAt ?? 0) > SILENT || (open(h2) && last().receivedAt < open(h2))) secours = await gather("agent, secours");
+  const quatre = await guard(arms); if (quatre.bras || quatre.status) console.log(JSON.stringify(quatre));
+  log = await readLog(FILE); const slot = open(h2);
+  return { agentAttendu: slot !== null && !log.records.some((r) => r.type === "agent_decision" && r.slot === slot), seq: log.seq, dernierRelevé: new Date(last().receivedAt).toISOString(), par: last().by ?? "agent", collecteSecours: secours };
+}
+// Résumé calculé et envoyé sous un verrou à part : le plus ancien ne peut pas remplacer le plus récent, et le journal reste libre pendant l'envoi.
+const publish = (target) => turn(FILE + ".publication", async () => {
+  if (!target && process.env.HARPOON_LAB_DIR) return { publié: "non, dossier d'essai" };
+  const log = await turn(FILE, () => readLog(FILE)), v = verify(log); if (v.decisionsDifferentes) throw new Error("journal à contrôler : rien n'est publié");
+  const ticks = ticksOf(log.records), h2 = agentSpecOf(log.records), body = JSON.stringify(publicStatus({ log, ticks, spec: v.spec, h1: evaluate(ticks, v.spec), h1Schedule: schedule(ticks, v.spec), agentSpec: h2, h2: evaluateAgent(ticks, log.records, h2, v.spec), armsSpec: armsSpecOf(log.records), h3: armsSpecOf(log.records) && evaluateArms(ticks, log.records, armsSpecOf(log.records)), days: validDays(ticks, v.spec) }), null, 1) + "\n";
+  if (/0x[0-9a-f]{40}/i.test(body)) throw new Error("adresse dans le résumé public");
+  if (target) { await writeFile(target, body); return { écrit: target }; }
+    // branche à un seul fichier, ajout de commits, jamais de force : un refus laisse la version précédente en ligne
+    let ID = {}; const git = async (args, input) => { const c = sh("git", args, { cwd: ROOT, timeout: 60000, env: { ...process.env, GIT_TERMINAL_PROMPT: "0", GCM_INTERACTIVE: "never", ...ID } }); if (input !== undefined) c.child.stdin.end(input); return (await c).stdout.trim(); };
+    const mail = await git(["log", "-1", "--format=%ae", "origin/main"]); ID = { GIT_AUTHOR_NAME: "0xHarpoon lab", GIT_COMMITTER_NAME: "0xHarpoon lab", GIT_AUTHOR_EMAIL: mail, GIT_COMMITTER_EMAIL: mail };
+    await git(["fetch", "-q", "--no-write-fetch-head", "origin", "+refs/heads/agentic-public:refs/remotes/origin/agentic-public"]).catch(() => null);
+    const parent = await git(["rev-parse", "-q", "--verify", "refs/remotes/origin/agentic-public"]).catch(() => null), blob = await git(["hash-object", "-w", "--stdin"], body), tree = await git(["mktree"], `100644 blob ${blob}\tagentic-status.json\n`);
+    const commit = await git(["commit-tree", tree, ...(parent ? ["-p", parent] : []), "-m", "Relevé public " + new Date().toISOString().slice(0, 16) + "Z"]);
+    await git(["push", "-q", "origin", `${commit}:refs/heads/agentic-public`]); return { publié: commit.slice(0, 8), octets: body.length };
 });
-else if (cmd === "arms") await withLock(FILE, async () => console.log(JSON.stringify(await arms())));
-else if (cmd === "brief") await withLock(FILE, async () => {
+if (cmd === "tick") await turn(FILE, async () => { console.log(JSON.stringify(await gather("agent"))); console.log(JSON.stringify(await creneau())); });
+else if (cmd === "creneau") await turn(FILE, async () => console.log(JSON.stringify(await creneau())));
+else if (cmd === "collect") {
+  // une ligne par exécution, hors de Git : heure UTC, résultat, code de sortie (0 fait ou déjà fait, 1 relevé impossible, 2 relevé fait mais non publié)
+  const startedAt = new Date().toISOString(), run = { startedAt, pid: process.pid }; let code = 0;
+  try { Object.assign(run, await turn(FILE, () => gather("tâche Windows"))); } catch (e) { code = 1; run.error = String(e.message || e).slice(0, 200); }
+  if (!code && !run.skipped) try { run.publié = (await publish()).publié; } catch (e) { code = 2; run.error = String(e.message || e).slice(0, 200); }
+  const line = JSON.stringify({ ...run, endedAt: new Date().toISOString(), exit: code }); await appendFile(path.join(DIR, "..", "collecteur.log"), line + "\n"); console.log(line); process.exitCode = code;
+}
+else if (cmd === "arms") await turn(FILE, async () => console.log(JSON.stringify(await arms())));
+else if (cmd === "brief") await turn(FILE, async () => {
   let log = await readLog(FILE); const h2 = agentSpecOf(log.records), slot = slotOf(Date.now(), h2);
   if (slot < h2.startAt) return console.log(JSON.stringify({ rien: "premier créneau", startAt: new Date(h2.startAt).toISOString() }));
   if (Date.now() - slot > h2.maxDelayMin * MIN) return console.log(JSON.stringify({ rien: "créneau passé : maintien" }));
@@ -126,29 +160,15 @@ else if (cmd === "brief") await withLock(FILE, async () => {
   console.log(JSON.stringify({ créneau: new Date(slot).toISOString(), paquet: p.hash.slice(0, 16), état: p.pack.status, dépêches: p.pack.items.length })); console.log(h2.prompt);
   for (const x of p.pack.items) console.log(`${new Date(x.publishedAt).toISOString().slice(11, 16)} [${x.src}] ${x.title}`);
 });
-else if (cmd === "decide") await withLock(FILE, async () => {
+else if (cmd === "decide") await turn(FILE, async () => {
   const log = await readLog(FILE), h2 = agentSpecOf(log.records), at = Date.now(), slot = slotOf(at, h2), packs = log.records.filter((r) => r.type === "pack"), p = packs.find((x) => x.slot === slot);
   const d = { type: "agent_decision", hypothesis: h2.id, slot, at, pack: p?.hash ?? null, score: Number(process.argv[3]), confidence: Number(process.argv[4]), rationale: String(process.argv[5] ?? "").slice(0, 300), model: "claude-opus-5-6, relève T3, assisté", promptHash: sha256(h2.prompt) };
   const no = refusal(d, packs, log.records.filter((r) => r.type === "agent_decision"), h2); if (no) throw new Error("décision refusée : " + no);
   await append(FILE, [{ ...d, target: targetOf(d.score, h2) }]); console.log(JSON.stringify({ slot: new Date(slot).toISOString(), cible: targetOf(d.score, h2) }));
 });
-else if (cmd === "publish") {
-  const log = await readLog(FILE), v = verify(log); if (v.decisionsDifferentes) throw new Error("journal à contrôler : rien n'est publié");
-  const ticks = ticksOf(log.records), h2 = agentSpecOf(log.records), body = JSON.stringify(publicStatus({ log, ticks, spec: v.spec, h1: evaluate(ticks, v.spec), h1Schedule: schedule(ticks, v.spec), agentSpec: h2, h2: evaluateAgent(ticks, log.records, h2, v.spec), armsSpec: armsSpecOf(log.records), h3: armsSpecOf(log.records) && evaluateArms(ticks, log.records, armsSpecOf(log.records)), days: validDays(ticks, v.spec) }), null, 1) + "\n";
-  if (/0x[0-9a-f]{40}/i.test(body)) throw new Error("adresse dans le résumé public");
-  if (process.argv[3]) { await writeFile(process.argv[3], body); console.log("écrit", process.argv[3]); }
-  else {
-    // branche à un seul fichier, ajout de commits, jamais de force : un refus laisse la version précédente en ligne
-    let ID = {}; const git = async (args, input) => { const c = sh("git", args, { cwd: ROOT, timeout: 60000, env: { ...process.env, ...ID } }); if (input !== undefined) c.child.stdin.end(input); return (await c).stdout.trim(); };
-    const mail = await git(["log", "-1", "--format=%ae", "origin/main"]); ID = { GIT_AUTHOR_NAME: "0xHarpoon lab", GIT_COMMITTER_NAME: "0xHarpoon lab", GIT_AUTHOR_EMAIL: mail, GIT_COMMITTER_EMAIL: mail };
-    await git(["fetch", "-q", "--no-write-fetch-head", "origin", "+refs/heads/agentic-public:refs/remotes/origin/agentic-public"]).catch(() => null);
-    const parent = await git(["rev-parse", "-q", "--verify", "refs/remotes/origin/agentic-public"]).catch(() => null), blob = await git(["hash-object", "-w", "--stdin"], body), tree = await git(["mktree"], `100644 blob ${blob}\tagentic-status.json\n`);
-    const commit = await git(["commit-tree", tree, ...(parent ? ["-p", parent] : []), "-m", "Relevé public " + new Date().toISOString().slice(0, 16) + "Z"]);
-    await git(["push", "-q", "origin", `${commit}:refs/heads/agentic-public`]); console.log(JSON.stringify({ publié: commit.slice(0, 8), octets: body.length }));
-  }
-}
+else if (cmd === "publish") console.log(JSON.stringify(await publish(process.argv[3])));
 else {
-  const log = await readLog(FILE), v = verify(log), ticks = ticksOf(log.records); if (!v.spec) throw new Error("aucune hypothèse enregistrée");
+  const log = await turn(FILE, () => readLog(FILE)), v = verify(log), ticks = ticksOf(log.records); if (!v.spec) throw new Error("aucune hypothèse enregistrée");
   if (cmd === "verify") console.log(JSON.stringify({ ...v, spec: v.spec.id }));
   else if (cmd === "report") console.log(JSON.stringify([evaluate(ticks, v.spec), agentSpecOf(log.records) && evaluateAgent(ticks, log.records, agentSpecOf(log.records), v.spec), armsSpecOf(log.records) && evaluateArms(ticks, log.records, armsSpecOf(log.records))], null, 1));
   else if (cmd === "receipt") console.log(JSON.stringify({ at: new Date().toISOString(), hypothesis: v.spec.id, specHash: sha256(canon(specFile)), startAt: new Date(v.spec.startAt).toISOString(), seq: log.seq, head: log.head, ticks: ticks.length, from: new Date(ticks[0].receivedAt).toISOString(), to: new Date(ticks.at(-1).receivedAt).toISOString(), decisions: v.decisions, validDays: validDays(ticks, v.spec).length, marketOk: ticks.filter((t) => t.market.BTC.status === "ok").length, agentDecisions: v.decisionsAgent, modelCalls: log.records.filter((r) => r.type === "arm_decision" && !r.unavailable).length }));
