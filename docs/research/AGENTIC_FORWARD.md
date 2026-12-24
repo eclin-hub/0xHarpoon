@@ -71,6 +71,7 @@ Un relevé dépend du cycle de 15 min, donc du poste allumé et du quota. Un tro
 
 Le relevé ne consomme aucun modèle, mais il attend qu'un agent le lance. Une tâche planifiée du poste supprimerait cette dépendance ;
 elle n'est pas installée, car c'est une décision de Lin.
+- Reçu du 24/12 à 0 h 01 UTC : `modelCalls` y vaut 0, valeur écrite en dur ; il y a eu 4 appels pour H3. Reçu laissé tel quel, compteur corrigé pour les suivants.
 
 ## Résultats déjà connus, à ne pas confondre
 
