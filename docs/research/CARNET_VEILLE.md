@@ -55,5 +55,5 @@ Le site public ne reçoit que des comptes : ni lien, ni résumé, ni auteur.
 
 ## Avant chaque décision
 
-Le carnet est scellé vers la seconde 10 du créneau, la relève passe vers la seconde 51. `creneau` affiche l'heure et l'empreinte du carnet, pas son
+Le carnet est scellé dans les 20 premières secondes du créneau, la relève passe vers la seconde 51. `creneau` affiche l'heure et l'empreinte du carnet, pas son
 contenu. `node scripts/agentic_lab.mjs carnet` l'affiche, mais refuse tant que la décision de H2 est attendue, pour ne pas la contaminer.
