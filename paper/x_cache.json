@@ -234,25 +234,6 @@
    "quantHits": 3,
    "interest": 78
   },
-  "arxiv:2612.05866v2": {
-   "id": "arxiv:2612.05866v2",
-   "text": "The Consensus Trap: LLM-Driven Algorithmic Trading, Crowding, and Fragility in Digital Asset Markets. Institutional traders increasingly deploy foundation large language models (LLMs) to parse real-time news and execute low-latency algorithmic strategies, yet shared model architectures risk synchronizing order flows across the market. Exploiting the public launch of GPT4 as an exogenous shock in a 24/7 digital asset market free of trading halts, we employ a triple-difference (DDD) design across 20 major digital assets, comparing news-intensive to news-sparse digital assets during acute information arrivals. We uncover a fundamental efficiency-fragility trade-off: while foundation LLMs compress effective bid-ask spreads and accelerate intraday price discovery during news shocks, they simultaneously trigger a 48.30% surge in intraday flash crash tail risk. Using explainable machine learning, including Extreme Gradient Boosting (XGBoost) and Shapley Additive Explanations (SHAP), along with non-parametric bootstrap mediation, we show that non-linear cross-asset algorithmic crowding mediates 47.22% of the tail-risk amplification, whereas granular order splitting acts as a benign liquidity-provision mechanism. At the systemic level, unsupervised regime-switching and network structure analyses reveal that AI-driven synchronization increases latent contagion-regime occupancy, intensifies cross-group return co-movement, and expands multi-asset co-crash breadth by 54.57%. These findings remain robust to macroeconomic confounders, placebo falsifications, and alternative microstructure specifications. Finally, a friction-adjusted out-of-sample backtest demonstrates that conditioning market-making exposure on real-time crowding signals substantially mitigates flash-crash drawdowns. Overall, model homogeneity in AI trading acts as a novel channel of endogenous systemic fragility, underscoring the need for crowding-aware risk controls.",
-   "author": "Yiyao Yang",
-   "t": 1796310257000,
-   "src": "arxiv",
-   "likes": 0,
-   "reposts": 0,
-   "replies": 0,
-   "views": 0,
-   "url": "https://arxiv.org/abs/2612.05866v2",
-   "tickers": [],
-   "kind": "infinity",
-   "tier": 1,
-   "w": 1,
-   "bias": -0.33,
-   "quantHits": 9,
-   "interest": 90
-  },
   "arxiv:2612.31148v1": {
    "id": "arxiv:2612.31148v1",
    "text": "Beyond DeepLOB: Novel Deep Learning Architectures for Mid-Price Prediction of Limit Order Book. The prediction of short-term mid-price movements from the limit order book (LOB) data is a central problem in market microstructure. DeepLOB, a widely used reference architecture, processes LOB features through a shared convolutional pathway, without separate normalization of price and volume information, explicit conditioning on the instantaneous market state, or attention-based temporal aggregation. This paper investigates three novel architectures, each targeting one of these characteristics. Price volume separated LOB (PVSLOB) separates price, volume and derived features into independent streams with stream-specific normalization. Volatility gated LOB (VGLOB) conditions the learned representation on bid--ask spread and order book imbalance through feature-wise linear modulation. Sparse attention LOB (SAL) introduces sparse self-attention between the DeepLOB backbone and its recurrent layer. All models are evaluated on the FI-2010 dataset under a common protocol using seven training days, a three-day test set, prediction horizons of 10, 50 and 100 events, and three random seeds. We identify the models that perform the best across the three horizons. PVSLOB achieves the highest Macro-F1 of $92.41 \\pm 0.12$ at the 100-event horizon, compared with $89.18 \\pm 0.94$ for the baseline, while VGLOB achieves the largest improvement at the 10-event horizon.",
@@ -588,6 +569,26 @@
    "w": 0.6,
    "bias": 1,
    "quantHits": 0
+  },
+  "rss:181c95d": {
+   "id": "rss:181c95d",
+   "text": "Oil Gives Back War Premium After Tanker Attacks Spark Rally. Oil traders put the war premium back into crude this week after attacks on tankers and reported strikes on Saudi energy facilities raised the risk to Middle East supply. By Wednesday, sellers were taking some of it back out after President Donald Trump said the U.S. had no immediate plan for new military action against Iran. The pullback erased Tuesday’s gains in WTI and Brent, but February WTI remained slightly higher for the week. A surprise build in U.S. crude inventories and a firmer dollar added to Wednesday’s selling pressure.…",
+   "author": "OilPrice",
+   "t": 1798124880000,
+   "src": "rss",
+   "likes": 0,
+   "reposts": 0,
+   "replies": 0,
+   "views": 0,
+   "url": "https://oilprice.com/Energy/Oil-Prices/Oil-Gives-Back-War-Premium-After-Tanker-Attacks-Spark-Rally.html",
+   "tickers": [
+    "BRENTOIL"
+   ],
+   "kind": "epsilon",
+   "tier": 1,
+   "w": 0.6,
+   "bias": 0,
+   "quantHits": 0
   }
  },
  "keys": {
@@ -603,7 +604,6 @@
   "market making and informed trading leakage of information and adverse selection. we characterize the equilibrium between an informed trader and a monopolist mar": "arxiv:2612.18365v1",
   "adverse selection and fill timing in limit orders a dynamic competing risks framework. passive limit order execution exposes traders to adverse selection inform": "arxiv:2612.12087v1",
   "one order one vote how grpo s reward normalization reweights an execution desk measured exactly. reinforcement learning is widely used in quantitative finance f": "arxiv:2612.09851v1",
-  "the consensus trap llm driven algorithmic trading crowding and fragility in digital asset markets. institutional traders increasingly deploy foundation large la": "arxiv:2612.05866v2",
   "beyond deeplob novel deep learning architectures for mid price prediction of limit order book. the prediction of short term mid price movements from the limit o": "arxiv:2612.31148v1",
   "a kyle back mean field model with a large population of insiders. in this paper we study a continuous time kyle back model with a large number $n$ of insiders w": "arxiv:2612.30973v1",
   "the verified limit order book formal proofs new zero extraction tax and asynchronous shells for market simulation. errors in limit order book reconstruction suc": "arxiv:2612.29770v1",
@@ -620,7 +620,8 @@
   "here s what happened in crypto today. need to know what happened in crypto today here is the latest news on daily trends and events impacting bitcoin price bloc": "rss:1fpzen8",
   "bitcoin asian stocks find christmas cheer in us china trade truce. bitcoin and asian equities edged higher after the us and china extended their trade truce by ": "rss:12183zw",
   "russia s largest bank sberbank rolls out crypto trading. sberbank has launched bitcoin and ether trading in its banking app after receiving more than 40 000 cry": "rss:i9am6g",
-  "the year in solana 2026 faster than ever despite a brutal market. solana shipped the biggest upgrade in its history and won over western union but sol couldn t ": "rss:1cj073"
+  "the year in solana 2026 faster than ever despite a brutal market. solana shipped the biggest upgrade in its history and won over western union but sol couldn t ": "rss:1cj073",
+  "oil gives back war premium after tanker attacks spark rally. oil traders put the war premium back into crude this week after attacks on tankers and reported str": "rss:181c95d"
  },
  "done": {
   "arxiv:2612.21695v1": "2026-12-18T20:11:02.571Z",
@@ -1832,6 +1833,14 @@
    },
    "11qjowo": {
     "at": "2026-12-24T14:10:59.582Z",
+    "score": 0
+   },
+   "1pu4smm": {
+    "at": "2026-12-24T15:10:49.807Z",
+    "score": 0
+   },
+   "xxvcnp": {
+    "at": "2026-12-24T15:10:49.807Z",
     "score": 0
    }
   }
