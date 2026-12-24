@@ -154,5 +154,117 @@
     "B 12 2026-12-24T21:04:09.385Z dfab8d1 claude-sonnet-5-6 ae9a27f080aa01da 20c3a94fe64d232b 7f0d9c26568732f5 e1b5e3e5a8e7dcc6 4087"
    ]
   }
+ },
+ "validation": {
+  "semaines": 87,
+  "de": "2023-01-08",
+  "à": "2024-09-10",
+  "comptes": {
+   "liquidités": {
+    "état": "joué",
+    "net": 9.32,
+    "écart": 0,
+    "dd": 0,
+    "frais": 0,
+    "financement": 0,
+    "engagé": 0,
+    "échanges": 0
+   },
+   "panier acheteur": {
+    "état": "joué",
+    "net": 13.72,
+    "écart": 4.39,
+    "dd": 31.41,
+    "frais": 87.63,
+    "financement": 859.55,
+    "engagé": 60,
+    "échanges": 7.7
+   },
+   "règle fixe": {
+    "état": "joué",
+    "net": -1.68,
+    "écart": -11,
+    "dd": 15.39,
+    "frais": 423.14,
+    "financement": -209.71,
+    "engagé": 60,
+    "échanges": 42
+   },
+   "agent A": {
+    "état": "non joué : non retenu sur dev, aucun appel"
+   },
+   "agent B": {
+    "état": "joué",
+    "net": 21.75,
+    "écart": 12.43,
+    "dd": 9.44,
+    "frais": 626.3,
+    "financement": -287.12,
+    "engagé": 60,
+    "échanges": 55.6,
+    "verdict": "non prouvé"
+   }
+  },
+  "contrôles": {
+   "panier acheteur": {
+    "coutsDoubles": 3.52,
+    "sansFrais": 5.27,
+    "retard1j": 2.62,
+    "avantageVisible": 115.04
+   },
+   "règle fixe": {
+    "coutsDoubles": -15.06,
+    "sansFrais": -6.78,
+    "retard1j": -6.2,
+    "avantageVisible": 49.58,
+    "hasardMédian": -15.2,
+    "p": 0.3816
+   },
+   "agent B": {
+    "coutsDoubles": 5.83,
+    "sansFrais": 19.39,
+    "retard1j": 6.09,
+    "avantageVisible": 32.82,
+    "hasardMédian": -14.14,
+    "p": 0.0519,
+    "pContreRègle": 0.1416,
+    "pCorrigé": 0.0519
+   }
+  },
+  "prévisions": {
+   "agent B": {
+    "n": 870,
+    "brier": 0.249,
+    "gain": 0.001,
+    "neutral": 66,
+    "hitPct": 51.6169,
+    "ic": 0.0824,
+    "icT": 2.1234,
+    "écartMoyenA05": 0.0239
+   }
+  },
+  "choisi": null,
+  "appels": {
+   "faits": 11,
+   "attendus": 11,
+   "jetons": 44447,
+   "sortie": 5172,
+   "modèles": [
+    "claude-sonnet-5-6"
+   ],
+   "preuves": [
+    "B 0 2026-12-24T21:04:38.037Z 0eb2427 claude-sonnet-5-6 ae9a27f080aa01da 20c3a94fe64d232b 9b90ce55229bd019 e8ff645db73f80e0 4091",
+    "B 1 2026-12-24T21:04:37.648Z 0eb2427 claude-sonnet-5-6 ae9a27f080aa01da 20c3a94fe64d232b 862e9df80431a773 547f078157fb0b1b 4055",
+    "B 2 2026-12-24T21:04:38.308Z 0eb2427 claude-sonnet-5-6 ae9a27f080aa01da 20c3a94fe64d232b c92768ccfd510dfa 14454ef2ae632c9c 4094",
+    "B 3 2026-12-24T21:04:37.854Z 0eb2427 claude-sonnet-5-6 ae9a27f080aa01da 20c3a94fe64d232b 76c3260a66fe350b 8f21547115be93b2 4055",
+    "B 4 2026-12-24T21:04:37.724Z 0eb2427 claude-sonnet-5-6 ae9a27f080aa01da 20c3a94fe64d232b 5c845cad91dc6928 73099c505f935595 4054",
+    "B 5 2026-12-24T21:04:37.839Z 0eb2427 claude-sonnet-5-6 ae9a27f080aa01da 20c3a94fe64d232b a17885674c6afd08 10ff402b6f76a871 4055",
+    "B 6 2026-12-24T21:04:42.332Z 0eb2427 claude-sonnet-5-6 ae9a27f080aa01da 20c3a94fe64d232b b4676e51d4cc8394 de3840f78adde6dc 4099",
+    "B 7 2026-12-24T21:04:42.035Z 0eb2427 claude-sonnet-5-6 ae9a27f080aa01da 20c3a94fe64d232b a36af48e3d10a4c4 8541bc53790325e0 4055",
+    "B 8 2026-12-24T21:04:42.332Z 0eb2427 claude-sonnet-5-6 ae9a27f080aa01da 20c3a94fe64d232b e9a32b7928f697d8 8641350562188cec 4088",
+    "B 9 2026-12-24T21:04:42.271Z 0eb2427 claude-sonnet-5-6 ae9a27f080aa01da 20c3a94fe64d232b c5a6e67a6e0a31bd ed0b738462560952 4055",
+    "B 10 2026-12-24T21:04:42.359Z 0eb2427 claude-sonnet-5-6 ae9a27f080aa01da 20c3a94fe64d232b 8541528651d90c88 305a48149518cb25 3746"
+   ]
+  }
  }
 }

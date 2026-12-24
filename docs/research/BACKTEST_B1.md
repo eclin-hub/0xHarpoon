@@ -68,3 +68,28 @@ Demander une distribution règle donc le symptôme (192 abstentions), pas la cau
 ## Refaire le calcul
 
 `node scripts/research_backtest.mjs` recalcule tout à partir des réponses gardées dans `~/.harpoon-lab/cache/backtest_b1.jsonl` (hors Git). 40 appels réels, 186 775 jetons. Chaque preuve (heure, commit, modèle demandé, empreintes de la consigne, de l'entrée et de la réponse) est dans `backtest_b1_result.json`.
+
+## B1.1 : recalcul après revue indépendante
+
+Aucun appel, aucun réglage. Mêmes réponses, comparées une à une aux empreintes publiées. Écrit après lecture de B1 (`backtest_b1_1.json`). **Le rejet est confirmé.**
+
+- **Intérêts** : la part non investie de chaque compte touche le même bon du Trésor que les liquidités.
+- **Même exposition** : position constante égale à la moyenne signée du compte.
+- **Même risque** : achat constant ramené à la même volatilité.
+- **p = 0,5** : ni juste ni faux, compté à part.
+
+| Période | Compte | Net | Écart liquidités | Témoin même exposition | Témoin même risque | p | Verdict |
+|---|---|---|---|---|---|---|---|
+| Développement | A fraction | 10,32 | 9,18 | -2,37 | 6,29 | 0,19 | non prouvé |
+| Validation | Achat simple 50 % | -13,02 | -14,00 | | | | repère |
+| Validation | Tendance 24 h | -8,32 | -9,29 | | | | repère |
+| Validation | **A fraction** | **-6,22** | **-7,20** | -2,57 | -14,64 | 0,79 | **rejeté** |
+| Validation | A seuil | 8,01 | 7,03 | -1,50 | -11,74 | 0,17 | information seulement |
+| Validation | B bande, C seuil, C fraction, D seuil, D fraction | | | | | | non joués : aucun appel |
+
+Témoins et écarts en points contre les liquidités.
+
+- En validation, A fraction fait moins bien que les liquidités et que sa propre exposition moyenne. Il fait mieux que l'achat de même risque, car le marché baissait.
+- Sens juste, hors avis neutres : 57,5 % de 80 en développement, 45,6 % de 79 en validation. Les 48 % et 37,5 % de B1 comptaient les neutres comme faux.
+- A seuil est positif en validation, mais il n'avait pas été retenu. Le choisir maintenant reviendrait à choisir après avoir vu la réponse.
+- Si p = 0,5 vaut « aucune position », A fraction fait +0,36 point en validation au lieu de -7,20 : une bonne part de sa perte vient de positions prises ou gardées sans avis sur le sens.
