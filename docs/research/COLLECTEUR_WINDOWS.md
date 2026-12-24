@@ -66,5 +66,6 @@ Ne jamais mettre à jour dans les 30 min qui suivent l'ouverture d'un créneau.
 | 9 h 36 min 39 s | tâche, relancée aussitôt | code 0, `skipped`, journal identique à l'octet |
 | 9 h 37 min 01 s | tâche avec le lanceur définitif | code 0, `skipped` ; un code 1 provoqué à part est bien rendu |
 | 9 h 45 min 05 s | tâche, déclenchée seule | code 0, relevé scellé, résumé public `499974d3`, signe de vie public à 9 h 45 min 07 s |
+| 10 h 00 min 06 s | tâche, déclenchée seule, 15 min plus tard | code 0, relevé scellé, résumé public `52d85105` |
 
 Le premier lanceur (`conhost --headless`) rendait toujours 0, même en échec. Il a été remplacé avant le premier déclenchement automatique.
