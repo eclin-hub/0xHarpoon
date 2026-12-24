@@ -1,24 +1,24 @@
 {
  "schema": 1,
  "kind": "prospective-paper",
- "generatedAt": 1798083961277,
+ "generatedAt": 1798084871908,
  "asset": "BTC",
  "capital": 10000,
  "collector": {
   "startAt": 1798056000000,
-  "lastTick": 1798083961068,
-  "ticks": 29,
+  "lastTick": 1798084862479,
+  "ticks": 30,
   "gaps": 2,
   "lastGapAt": 1798078569267,
   "validDays": 0,
   "needDays": 84,
-  "records": 45,
-  "head": "338ab28de3261908fb0eebb7bd59acecd6085f26fde44b4105b93792420ddee4",
+  "records": 54,
+  "head": "9aa579fb0bc387344a81b626a73e4f78f6e462a408ddcfd34e1c3f65f74b7418",
   "everyMin": 15
  },
  "price": {
-  "usd": 47068.5,
-  "at": 1798083959579
+  "usd": 47136.5,
+  "at": 1798084860643
  },
  "riskFree": {
   "pct": 4.45,
@@ -31,7 +31,7 @@
    "id": "market",
    "label": "Cours et carnet BTC, ETH",
    "status": "ok",
-   "observedAt": 1798083961068,
+   "observedAt": 1798084862479,
    "note": "Hyperliquid",
    "use": "exécution et tendance"
   },
@@ -39,7 +39,7 @@
    "id": "news",
    "label": "Dépêches et messages publics",
    "status": "ok",
-   "observedAt": 1798067734020,
+   "observedAt": 1798081240603,
    "note": "60 dépêches lues",
    "use": "décision de l'agent"
   },
@@ -93,11 +93,11 @@
   }
  ],
  "sentiment": {
-  "slot": 1798070400000,
-  "observedAt": 1798067734020,
+  "slot": 1798084800000,
+  "observedAt": 1798081240603,
   "items": 60,
-  "lexicon": 0,
-  "fearGreed": 10
+  "lexicon": -0.03,
+  "fearGreed": 13
  },
  "house": {
   "at": 1798081852411,
@@ -132,11 +132,19 @@
     "funding": 0,
     "fills": 0
    },
-   "decisionsCount": 1,
+   "decisionsCount": 2,
    "holds": 0,
    "verdict": "insuffisant",
    "books": null,
    "decisions": [
+    {
+     "slot": 1798084800000,
+     "at": 1798084871682,
+     "target": 0,
+     "score": 0.1,
+     "confidence": 0.3,
+     "why": "Rien de neuf pour le bitcoin cette nuit : la trêve commerciale et le repli du pétrole restent porteurs mais datent de plusieurs heures, et les paris sur une hausse des taux américains les compensent en partie."
+    },
     {
      "slot": 1798070400000,
      "at": 1798070484516,
@@ -170,11 +178,19 @@
     "funding": 0,
     "fills": 0
    },
-   "decisionsCount": 1,
+   "decisionsCount": 2,
    "holds": 1,
    "verdict": "insuffisant",
    "books": null,
    "decisions": [
+    {
+     "slot": 1798084800000,
+     "at": 1798084862479,
+     "target": 0,
+     "score": 0.0758,
+     "confidence": null,
+     "why": "force de la tendance"
+    },
     {
      "slot": 1798070400000,
      "at": 1798070462472,
@@ -216,7 +232,7 @@
     "funding": 0,
     "fills": 0
    },
-   "decisionsCount": 1,
+   "decisionsCount": 2,
    "holds": 0,
    "verdict": null,
    "brier": {
@@ -226,6 +242,14 @@
    },
    "books": null,
    "decisions": [
+    {
+     "slot": 1798084800000,
+     "at": 1798084865890,
+     "target": 0,
+     "score": -0.05,
+     "confidence": null,
+     "why": "Les variations récentes sont quasi nulles et le financement neutre, tandis que le carnet penché côté vendeur est un signal faible et bruité à 4 heures."
+    },
     {
      "slot": 1798070400000,
      "at": 1798070474659,
@@ -259,7 +283,7 @@
     "funding": 0,
     "fills": 0
    },
-   "decisionsCount": 1,
+   "decisionsCount": 2,
    "holds": 0,
    "verdict": "insuffisant",
    "brier": {
@@ -269,6 +293,14 @@
    },
    "books": null,
    "decisions": [
+    {
+     "slot": 1798084800000,
+     "at": 1798084866192,
+     "target": 0,
+     "score": -0.05,
+     "confidence": null,
+     "why": "Les variations récentes sont quasi nulles et aucune publication fraîche n'est un catalyseur clair ; seul le carnet penche vers la vente, un signal de très courte portée, dans un marché calme de veille de Noël."
+    },
     {
      "slot": 1798070400000,
      "at": 1798070474713,
@@ -302,7 +334,7 @@
     "funding": 0,
     "fills": 0
    },
-   "decisionsCount": 1,
+   "decisionsCount": 2,
    "holds": 0,
    "verdict": "insuffisant",
    "brier": {
@@ -312,6 +344,14 @@
    },
    "books": null,
    "decisions": [
+    {
+     "slot": 1798084800000,
+     "at": 1798084866207,
+     "target": 0,
+     "score": 0.03,
+     "confidence": null,
+     "why": "Les éléments sont mitigés et sans catalyseur net : variations de prix quasi nulles, carnet penché vers la vente et messages peu susceptibles de bouger BTC en quatre heures dans un marché calme de veille de Noël."
+    },
     {
      "slot": 1798070400000,
      "at": 1798070474924,
@@ -346,7 +386,7 @@
     "funding": 0,
     "fills": 0
    },
-   "decisionsCount": 1,
+   "decisionsCount": 2,
    "holds": 0,
    "verdict": "insuffisant",
    "brier": {
@@ -356,6 +396,14 @@
    },
    "books": null,
    "decisions": [
+    {
+     "slot": 1798084800000,
+     "at": 1798084866239,
+     "target": 0,
+     "score": 0,
+     "confidence": null,
+     "why": "Les prix sont quasi plats avec une volatilité récente faible, le carnet penche vers la vente et les publications n'apportent aucun catalyseur net à 4 heures, d'où une probabilité très proche de la parité."
+    },
     {
      "slot": 1798070400000,
      "at": 1798070475252,
@@ -376,7 +424,7 @@
      "id": "market",
      "label": "Prix, carnet et financement BTC, ETH",
      "status": "ok",
-     "observedAt": 1798083961068,
+     "observedAt": 1798084862479,
      "firstAt": 1798054273578,
      "note": "Hyperliquid"
     }
@@ -538,7 +586,7 @@
      "id": "news",
      "label": "Dépêches relayées",
      "status": "ok",
-     "observedAt": 1798067734020,
+     "observedAt": 1798081240603,
      "firstAt": 1798070477648,
      "note": "Telegram, Truth Social, agences"
     },
@@ -578,5 +626,5 @@
    ]
   }
  ],
- "nextSlot": 1798084800000
+ "nextSlot": 1798099200000
 }
