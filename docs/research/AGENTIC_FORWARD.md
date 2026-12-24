@@ -61,7 +61,7 @@ baisse la dépasse, sinon liquidités. Moitié du capital de 10 000 $ fictifs. A
 Avec une variation quotidienne de 120 pb, il faudrait environ 81 jours pour certifier 50 pb nets par jour, 218 jours pour 30 et 505
 jours pour 20. **Un avantage réaliste demandera donc plus d'un an.** Les premières semaines ne prouveront rien, dans un sens ou l'autre.
 
-Un relevé dépend du cycle de 15 min, donc du poste allumé et du quota. Un trou de plus d'une heure retire la journée de l'évaluation.
+Un relevé dépend du poste allumé, session ouverte. Un trou de plus d'une heure retire la journée de l'évaluation.
 
 ### Incidents de collecte
 
@@ -75,8 +75,8 @@ Un relevé dépend du cycle de 15 min, donc du poste allumé et du quota. Un tro
 du fil. Les premières versions de ce tableau disaient « cause non établie ». Ni le poste ni T3 ne sont en faute : chaque relève passe par
 un modèle, donc un quota épuisé arrête aussi la collecte.
 
-Le relevé ne consomme aucun modèle, mais il attend qu'un agent le lance. Une tâche planifiée du poste supprimerait cette dépendance ;
-elle n'est pas installée, car c'est une décision de Lin.
+Depuis le 24/12 à 9 h 36 UTC, le relevé est fait par une tâche planifiée du poste, autorisée par Lin et indépendante du quota
+(COLLECTEUR_WINDOWS.md). H2 et H3 attendent toujours la relève d'un agent : quota épuisé au créneau, c'est un maintien.
 - Reçu du 24/12 à 0 h 01 UTC : `modelCalls` y vaut 0, valeur écrite en dur ; il y a eu 4 appels pour H3. Reçu laissé tel quel, compteur corrigé pour les suivants.
 
 ### Corrections de lecture du 24/12/2026 (journal et moteur de rejeu inchangés)
