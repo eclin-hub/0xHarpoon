@@ -1,0 +1,26 @@
+{
+ "id": "N1-test-nul-de-A1",
+ "kind": "contrôle : rejoue toute la recherche A1 sur des mondes sans signal ; ne cherche aucune stratégie, ne promeut rien",
+ "question": "Le meilleur résultat d'A1 dépasse-t-il ce que la même recherche trouve quand il n'y a rien à trouver ?",
+ "data": "mêmes bougies, financements et séries FRED qu'A1, coupés avant tout calcul au début de la réserve ; seule la longueur de la réserve est connue",
+ "world": "chaque rendement simple de bougie (écart d'ouverture et corps) est multiplié par un signe tiré au hasard, le même à une heure donnée pour les sept actifs. Gardés à l'identique : volatilité et ses grappes, corrélations entre actifs, heures, financement, macro. Détruits : tendance, dérive, lien entre un score et la suite.",
+ "search": "pour chaque monde et chaque actif : scores recalculés, 175 poids, choix du meilleur gain net sur dev, lecture sur validation ; et 28 mesures d'apport d'un groupe",
+ "statistics": {
+  "T1": "plus grand Sharpe net sur dev, sept actifs et 175 poids",
+  "T2": "plus grand Sharpe net sur validation parmi les sept variantes choisies sur dev",
+  "T3": "Sharpe net sur validation de la variante BTC choisie sur dev",
+  "T4": "plus grand score z des 28 apports de groupe, dev et validation"
+ },
+ "p": "(1 + mondes au moins aussi bons) / (1 + mondes), un côté ; Holm sur les quatre",
+ "worlds": 600,
+ "seed": 20261225,
+ "dsr": "Sharpe corrigé de Bailey et López de Prado (https://ssrn.com/abstract=2460551) sur dev, par actif : essais effectifs N = r + (1 - r) x 175, r = corrélation moyenne entre variantes ; aussi avec N = 175. Contrôle : part des mondes nuls où il dépasse 0,95, attendue à 5 % au plus.",
+ "reject": "A1 n'est distinguée du hasard que si un p corrigé est sous 0,05. Sinon la phrase publiée est : « pas mieux que la même recherche sans signal ».",
+ "limits": ["les signes communs gardent les corrélations du jour mais effacent aussi le lien réel entre prix et financement passés", "les 2 000 décalages témoins d'A1 ne sont pas rejoués dans chaque monde : T4 les remplace par un score z", "un effet d'autocorrélation réel mais trop petit pour payer les coûts n'est pas détecté ici"],
+ "costRegimes": {
+  "cells": "volatilité (12 bougies contre 84) haute ou basse, volume de la bougie au-dessus ou au-dessous de la médiane des 84 précédentes",
+  "breakeven": "coût par côté, en points de base, qui annule le gain brut de la variante de base : gain brut / rotation, dev et validation",
+  "minTrades": 30,
+  "refusal": "moins de 30 opérations : refus. Coût réel par régime : refus tant qu'aucune archive de carnet ne couvre la période ; le coût supposé d'A1 est constant et ne le remplace pas."
+ }
+}
