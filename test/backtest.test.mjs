@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { rng } from "../lib/research/ablation.mjs";
+import { rng, run, stats } from "../lib/research/ablation.mjs";
 import { account, batches, calendar, cashNet, checkForecast, edgeBp, forecastQuality, outcome, permuted, SIZING } from "../lib/research/backtest.mjs";
 const H4 = 4 * 3600e3, near = (a, b, e = 1e-9) => assert.ok(Math.abs(a - b) < e, `${a} ≠ ${b}`);
 const world = (f, n = 400) => { const candles = []; let c = 100; for (let i = 0; i < n; i++) { const o = c; c = o * (1 + f(i)); candles.push([i * H4, o, Math.max(o, c), Math.min(o, c), c, 1]); } return { candles, rate: Array(n).fill(0) }; };
@@ -29,4 +29,8 @@ test("qualité et permutation : une prévision parfaite bat la fréquence passé
   const D = world(noise(3), 900), C = [Array.from({ length: 60 }, (_, k) => 300 + 6 * k)], days = C[0], good = new Map(days.map((i) => [i, { p: outcome(D, i) > 0 ? 0.9 : 0.1, up: 1, down: 1 }])), flat = new Map(days.map((i) => [i, { p: 0.5, up: 0.8, down: 0.8 }])); const q = forecastQuality(D, days, good, 60), z = forecastQuality(D, days, flat, 60); assert.ok(q.brierGain > 0.15 && q.hitPct === 100); near(z.brier, 0.25); near(z.sizeErr, z.sizeErrFlat);
   const play = (F) => account(D, C, (i, was) => SIZING.seuil(F.get(i), { sd: 100, fund: 0, side: 1, max: 0.5, was }), { ...OPT, side: 1 }).net; assert.ok(permuted(days, good, play, play(good), 100, rng(1)) < 0.02); assert.equal(permuted(days, flat, play, play(flat), 20, rng(1)), 1);
   near(cashNet(D, [[300]], [[0, 3.65]]), 0.01, 1e-9); assert.equal(cashNet(D, [[300]], [[1e15, 4]]), null);
+});
+test("même résultat que le moteur d'A1, écrit séparément, quand les bornes de risque sont levées", () => {
+  const D = world(noise(7)); D.rate = D.rate.map((_, i) => ((i % 5) - 2) * 1e-5); const days = cal[0], tg = Array(400).fill(null); days.forEach((i, k) => (tg[i] = [0.5, -0.5, 0, 0.2][k % 4])); const end = days.at(-1) + 7, r = run(D, tg, 5.5, days[0], end), last = tg[days.at(-1)], net = Array.from(r.net); net[net.length - 1] -= Math.abs(last) * 5.5e-4;
+  near(account(D, cal, (i) => tg[i], OPT).net, stats(net).net, 1e-9);
 });
