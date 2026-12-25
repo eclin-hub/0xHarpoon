@@ -1,6 +1,6 @@
 {
  "version": 1,
- "updatedAt": "2026-12-25T16:11:05.094Z",
+ "updatedAt": "2026-12-25T17:10:48.272Z",
  "entries": [
   {
    "id": "zephyr-1",
@@ -85,8 +85,8 @@
      "profitFactor": 0.733,
      "psr": 0.375,
      "maxDrawdown": 0.006,
-     "equity": 9954.56,
-     "totalReturn": -0.0045,
+     "equity": 9953.66,
+     "totalReturn": -0.0046,
      "open": 11,
      "exposure": 134.19
     }
@@ -95,7 +95,7 @@
     "paper": {
      "capital": 10000,
      "cash": 9853.259999999998,
-     "equity": 9954.559769999998,
+     "equity": 9953.656369999999,
      "peak": 10003.5335,
      "maxDD": 0.00584232261530393,
      "positions": [
@@ -307,7 +307,7 @@
        "p": 0.6,
        "edge": 0.34,
        "openedAt": "2026-12-25T04:11:06.645Z",
-       "mark": 0.15
+       "mark": 0.13
       },
       {
        "id": "zephyr-1|0x02295a249f957975c6aa8689106c6be57b000b00000000000000000000000400|No",
@@ -1197,13 +1197,17 @@
       [
        "2026-12-25T16:11:05.094Z",
        9954.56
+      ],
+      [
+       "2026-12-25T17:10:48.272Z",
+       9953.66
       ]
      ]
     },
     "micro": {
      "capital": 1000,
      "cash": 932.6300000000001,
-     "equity": 977.7828300000001,
+     "equity": 977.2236300000001,
      "peak": 1002.8444,
      "maxDD": 0.045209436279446624,
      "positions": [
@@ -1352,7 +1356,7 @@
        "p": 0.6,
        "edge": 0.34,
        "openedAt": "2026-12-25T04:11:06.645Z",
-       "mark": 0.15
+       "mark": 0.13
       },
       {
        "id": "zephyr-1|0x02295a249f957975c6aa8689106c6be57b000b00000000000000000000000400|No",
@@ -2242,6 +2246,10 @@
       [
        "2026-12-25T16:11:05.094Z",
        977.78
+      ],
+      [
+       "2026-12-25T17:10:48.272Z",
+       977.22
       ]
      ]
     }
@@ -2253,8 +2261,8 @@
       "side": "No",
       "ok": false,
       "usd": null,
-      "capBy": null,
-      "why": "profondeur 98.73 $ < 150 $"
+      "capBy": "impact × 0.5",
+      "why": "ticket 2.11 $ < 5 $ (plafond : impact × 0.5)"
      },
      {
       "cid": "0x020786d8d6dc0d99364428327b91ff8cee000b00000000000000000000000400",
@@ -2262,31 +2270,23 @@
       "ok": false,
       "usd": null,
       "capBy": null,
-      "why": "profondeur 91.17 $ < 150 $"
-     },
-     {
-      "cid": "0x020786d8d6dc0d99364428327b91ff8cee000b00000000000000000000000300",
-      "side": "Yes",
-      "ok": false,
-      "usd": null,
-      "capBy": null,
-      "why": "profondeur 88.65 $ < 150 $"
+      "why": "profondeur 104.31 $ < 150 $"
      },
      {
       "cid": "0x028c8b7eddf8becd911774ebd18742d92e000b00000000000000000000000300",
       "side": "No",
       "ok": false,
       "usd": null,
-      "capBy": "impact × 0.5",
-      "why": "ticket 3.24 $ < 5 $ (plafond : impact × 0.5)"
+      "capBy": null,
+      "why": "profondeur 41.29 $ < 150 $"
      },
      {
-      "cid": "0x028c8b7eddf8becd911774ebd18742d92e000b00000000000000000000000400",
+      "cid": "0x028c8b7eddf8becd911774ebd18742d92e000b00000000000000000000000200",
       "side": "No",
       "ok": false,
       "usd": null,
       "capBy": null,
-      "why": "profondeur 91.32 $ < 150 $"
+      "why": "profondeur 115.39 $ < 150 $"
      },
      {
       "cid": "0x02d76aa953148a509912aaeaeda024207e000b00000000000000000000000600",
@@ -2294,7 +2294,15 @@
       "ok": false,
       "usd": null,
       "capBy": null,
-      "why": "profondeur 39.5 $ < 150 $"
+      "why": "profondeur 36.69 $ < 150 $"
+     },
+     {
+      "cid": "0x022da4a658d9210dc0b23db6f4ddcf2777000b00000000000000000000000600",
+      "side": "No",
+      "ok": false,
+      "usd": null,
+      "capBy": "impact × 0.5",
+      "why": "ticket 0.12 $ < 5 $ (plafond : impact × 0.5)"
      },
      {
       "cid": "0x027b81a9a4d6dfcea42e509a02ad48dab8000b00000000000000000000000600",
@@ -2305,12 +2313,28 @@
       "why": "déjà joué"
      },
      {
+      "cid": "0x028670b49ff36905269846a6168e2698e1000b00000000000000000000000600",
+      "side": "No",
+      "ok": false,
+      "usd": null,
+      "capBy": null,
+      "why": "profondeur 123.86 $ < 150 $"
+     },
+     {
+      "cid": "0x02676c15f69fa3e042b75ab8108b444527000b00000000000000000000000500",
+      "side": "No",
+      "ok": false,
+      "usd": null,
+      "capBy": null,
+      "why": "profondeur 22.06 $ < 150 $"
+     },
+     {
       "cid": "0x0231d811b6543b07a517715cdadcf73bc7000b00000000000000000000000500",
       "side": "No",
       "ok": false,
       "usd": null,
       "capBy": null,
-      "why": "profondeur 46.31 $ < 150 $"
+      "why": "profondeur 61.74 $ < 150 $"
      }
     ],
     "micro": [
@@ -2319,8 +2343,8 @@
       "side": "No",
       "ok": false,
       "usd": null,
-      "capBy": null,
-      "why": "profondeur 98.73 $ < 150 $"
+      "capBy": "impact × 0.5",
+      "why": "ticket 2.11 $ < 5 $ (plafond : impact × 0.5)"
      },
      {
       "cid": "0x020786d8d6dc0d99364428327b91ff8cee000b00000000000000000000000400",
@@ -2328,31 +2352,23 @@
       "ok": false,
       "usd": null,
       "capBy": null,
-      "why": "profondeur 91.17 $ < 150 $"
-     },
-     {
-      "cid": "0x020786d8d6dc0d99364428327b91ff8cee000b00000000000000000000000300",
-      "side": "Yes",
-      "ok": false,
-      "usd": null,
-      "capBy": null,
-      "why": "profondeur 88.65 $ < 150 $"
+      "why": "profondeur 104.31 $ < 150 $"
      },
      {
       "cid": "0x028c8b7eddf8becd911774ebd18742d92e000b00000000000000000000000300",
       "side": "No",
       "ok": false,
       "usd": null,
-      "capBy": "impact × 0.5",
-      "why": "ticket 3.24 $ < 5 $ (plafond : impact × 0.5)"
+      "capBy": null,
+      "why": "profondeur 41.29 $ < 150 $"
      },
      {
-      "cid": "0x028c8b7eddf8becd911774ebd18742d92e000b00000000000000000000000400",
+      "cid": "0x028c8b7eddf8becd911774ebd18742d92e000b00000000000000000000000200",
       "side": "No",
       "ok": false,
       "usd": null,
       "capBy": null,
-      "why": "profondeur 91.32 $ < 150 $"
+      "why": "profondeur 115.39 $ < 150 $"
      },
      {
       "cid": "0x02d76aa953148a509912aaeaeda024207e000b00000000000000000000000600",
@@ -2360,7 +2376,15 @@
       "ok": false,
       "usd": null,
       "capBy": null,
-      "why": "profondeur 39.5 $ < 150 $"
+      "why": "profondeur 36.69 $ < 150 $"
+     },
+     {
+      "cid": "0x022da4a658d9210dc0b23db6f4ddcf2777000b00000000000000000000000600",
+      "side": "No",
+      "ok": false,
+      "usd": null,
+      "capBy": "impact × 0.5",
+      "why": "ticket 0.12 $ < 5 $ (plafond : impact × 0.5)"
      },
      {
       "cid": "0x027b81a9a4d6dfcea42e509a02ad48dab8000b00000000000000000000000600",
@@ -2371,32 +2395,48 @@
       "why": "déjà joué"
      },
      {
+      "cid": "0x028670b49ff36905269846a6168e2698e1000b00000000000000000000000600",
+      "side": "No",
+      "ok": false,
+      "usd": null,
+      "capBy": null,
+      "why": "profondeur 123.86 $ < 150 $"
+     },
+     {
+      "cid": "0x02676c15f69fa3e042b75ab8108b444527000b00000000000000000000000500",
+      "side": "No",
+      "ok": false,
+      "usd": null,
+      "capBy": null,
+      "why": "profondeur 22.06 $ < 150 $"
+     },
+     {
       "cid": "0x0231d811b6543b07a517715cdadcf73bc7000b00000000000000000000000500",
       "side": "No",
       "ok": false,
       "usd": null,
       "capBy": null,
-      "why": "profondeur 46.31 $ < 150 $"
+      "why": "profondeur 61.74 $ < 150 $"
      }
     ]
    },
    "telemetry": {
     "since": "2026-12-18T20:11:02.571Z",
-    "cycles": 164,
+    "cycles": 165,
     "rejects": {
      "edge_insuffisant": 7,
      "spread_trop_large": 0,
-     "profondeur_L2": 422,
-     "hors_univers": 2646,
-     "autre": 1283
+     "profondeur_L2": 429,
+     "hors_univers": 2661,
+     "autre": 1286
     },
-    "at": "2026-12-25T16:11:05.094Z",
+    "at": "2026-12-25T17:10:48.272Z",
     "last": {
      "edge_insuffisant": 0,
      "spread_trop_large": 0,
-     "profondeur_L2": 6,
-     "hors_univers": 16,
-     "autre": 2
+     "profondeur_L2": 7,
+     "hors_univers": 15,
+     "autre": 3
     }
    },
    "verdict": {
@@ -3166,6 +3206,10 @@
       [
        "2026-12-25T16:11:05.094Z",
        10000
+      ],
+      [
+       "2026-12-25T17:10:48.272Z",
+       10000
       ]
      ]
     },
@@ -3825,6 +3869,10 @@
       [
        "2026-12-25T16:11:05.094Z",
        1000
+      ],
+      [
+       "2026-12-25T17:10:48.272Z",
+       1000
       ]
      ]
     }
@@ -3835,20 +3883,20 @@
    },
    "telemetry": {
     "since": "2026-12-18T20:11:02.571Z",
-    "cycles": 164,
+    "cycles": 165,
     "rejects": {
      "edge_insuffisant": 0,
      "spread_trop_large": 0,
      "profondeur_L2": 0,
-     "hors_univers": 1721,
+     "hors_univers": 1731,
      "autre": 0
     },
-    "at": "2026-12-25T16:11:05.094Z",
+    "at": "2026-12-25T17:10:48.272Z",
     "last": {
      "edge_insuffisant": 0,
      "spread_trop_large": 0,
      "profondeur_L2": 0,
-     "hors_univers": 9,
+     "hors_univers": 10,
      "autre": 0
     }
    },
@@ -40874,6 +40922,16 @@
     "mu": 14.78,
     "sigma": 1,
     "at": "2026-12-25T04:11:06.645Z"
+   },
+   "dallas|2026-12-26": {
+    "mu": 18.9,
+    "sigma": 1.05,
+    "at": "2026-12-25T17:10:48.272Z"
+   },
+   "nyc|2026-12-26": {
+    "mu": 7.27,
+    "sigma": 1.36,
+    "at": "2026-12-25T17:10:48.272Z"
    }
   }
  },
