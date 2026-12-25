@@ -1,29 +1,47 @@
 <!doctype html>
 <html lang="fr">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="theme-color" content="#0B1422">
-<title>Trading agentique · 0xHarpoon</title>
-<link rel="stylesheet" href="agentic-live.css">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="theme-color" content="#0D0E10">
+<title>Labo agents · 0xHarpoon</title>
+<link rel="stylesheet" href="ui.css"><link rel="stylesheet" href="agentic-live.css">
 </head>
-<body>
-<header><a class="home" href="index.html" aria-label="Retour au terminal 0xHarpoon">‹ 0xHarpoon</a><h1>Trading agentique</h1><span class="paper" title="Argent fictif, aucun ordre réel">PAPER</span></header>
+<body class="page">
+<header id="rail" data-shell="agentic-trading.html"></header>
 <main>
-  <section class="now" aria-label="Situation actuelle">
+  <div class="pagehead"><h1>Labo agents</h1><p id="state" class="state" role="status">Lecture du collecteur…</p></div>
+  <p id="conclusion" class="conclusion"></p>
+  <section class="now" aria-label="Situation actuelle de l'agent">
     <p class="act"><b id="target">Lecture…</b> <span id="why"></span></p>
     <dl id="facts"></dl>
-    <p id="state" class="state" role="status"></p>
   </section>
-  <section class="cmp" aria-labelledby="h-cmp"><h2 id="h-cmp" class="vh">Toutes les variantes</h2>
-    <table id="board" class="board"><thead><tr><th scope="col">Variante</th><th scope="col">Net %</th><th scope="col">Écart taux</th><th scope="col">Écart passif</th><th scope="col">Facteurs</th><th scope="col">État</th></tr></thead></table>
+  <section class="block" aria-labelledby="h-board">
+    <div class="block-head"><h2 id="h-board">Comptes en cours</h2><p id="common"></p></div>
+    <div id="sample" class="sample"></div>
+    <table id="board" class="board live"><thead><tr><th scope="col">Compte</th><th scope="col">Net %</th><th scope="col">Contre cash</th><th scope="col">Contre achat simple</th><th scope="col">Décisions</th><th scope="col">Coûts $</th><th scope="col">État</th></tr></thead></table>
+  </section>
+  <section class="block" id="rejeu" aria-labelledby="h-replay">
+    <div class="block-head"><h2 id="h-replay">Rejeu sur l'historique</h2><p id="replayNote"></p></div>
+    <p class="key" aria-hidden="true"><span><i class="m-net"></i>Net du compte</span><span><i class="m-cash"></i>Cash</span><span><i class="m-hold"></i>Achat simple</span></p>
+    <table id="replay" class="board past"><thead><tr><th scope="col">Compte</th><th scope="col" class="strip-h"><span class="vh">Position face au cash et à l'achat simple</span></th><th scope="col">Net %</th><th scope="col">Contre cash</th><th scope="col">Contre achat simple</th><th scope="col">Durée</th><th scope="col">Décisions</th><th scope="col">État</th></tr></thead></table>
   </section>
   <div class="tabs" role="tablist" aria-label="Détails">
-    <button role="tab" id="t-decisions" aria-controls="p-decisions">Décisions</button><button role="tab" id="t-sources" aria-controls="p-sources">Sources</button><button role="tab" id="t-comparatif" aria-controls="p-comparatif">Comparatif</button>
+    <button role="tab" id="t-decisions" aria-controls="p-decisions">Décisions</button><button role="tab" id="t-sources" aria-controls="p-sources">Sources</button><button role="tab" id="t-comparatif" aria-controls="p-comparatif">Influences et frais</button>
   </div>
-  <section role="tabpanel" id="p-decisions" aria-labelledby="t-decisions" tabindex="0"><div class="who" role="group" aria-label="Variante affichée" id="who"></div><ol id="decisions" class="decisions"></ol><details><summary>Règle et comptage</summary><p id="rule"></p></details></section>
+  <section role="tabpanel" id="p-decisions" aria-labelledby="t-decisions" tabindex="0"><div class="who" role="group" aria-label="Compte affiché" id="who"></div><ol id="decisions" class="decisions"></ol><details><summary>Règle et comptage</summary><p id="rule"></p></details></section>
   <section role="tabpanel" id="p-sources" aria-labelledby="t-sources" tabindex="0" hidden><div id="sentiment" class="kpis"></div><div id="sources"></div><details><summary>Santé de la collecte</summary><div id="collector" class="kpis"></div><p id="colNote"></p></details></section>
-  <section role="tabpanel" id="p-comparatif" aria-labelledby="t-comparatif" tabindex="0" hidden><div id="params"></div><details id="fictive" hidden><summary><b>Résultats sur données fictives</b></summary><table class="board"><thead><tr><th scope="col">Variante</th><th scope="col">Net %</th><th scope="col">Écart taux</th><th scope="col">Écart passif</th><th scope="col">Facteurs</th><th scope="col">État</th></tr></thead></table></details><div id="compare"></div><p id="house"></p><details><summary>Comment lire le tableau</summary><p>Net : gain ou perte après frais, écart de prix et financement. Écart taux : net moins le bon du Trésor américain à 3 mois sur les mêmes jours calendaires ; sur données fictives, net moins des liquidités à 0 %. Écart passif : net moins un achat simple. Une couleur donne le signe, pas une preuve. ND : trop peu de données ou référence manquante.</p></details><a class="button" href="agentic-essais.html">Essais sur données fictives</a></section>
+  <section role="tabpanel" id="p-comparatif" aria-labelledby="t-comparatif" tabindex="0" hidden><div id="compare"></div><p id="house"></p><div id="params"></div><details id="fictive" hidden><summary><b>Résultats sur données fictives</b></summary><table class="board"><thead><tr><th scope="col">Compte</th><th scope="col">Net %</th><th scope="col">Contre cash à 0 %</th><th scope="col">Contre achat simple</th><th scope="col">État</th></tr></thead></table></details><a class="button" href="agentic-essais.html">Ouvrir les essais fictifs</a></section>
+  <details class="legend"><summary>Comment lire ces tableaux</summary><dl>
+    <div><dt>Net</dt><dd>Gain ou perte après frais, écart de prix et financement.</dd></div>
+    <div><dt>Contre cash</dt><dd>Net moins le bon du Trésor américain à 3 mois sur les mêmes jours calendaires.</dd></div>
+    <div><dt>Contre achat simple</dt><dd>Net moins un achat gardé, sur les mêmes dates et le même capital.</dd></div>
+    <div><dt>ND</dt><dd>Trop peu de données ou référence manquante. Aucun chiffre n'est estimé à la place.</dd></div>
+    <div><dt>Exploitable</dt><dd>Protocole réussi puis répliqué. Aucun essai n'en est là.</dd></div>
+    <div><dt>Non prouvé</dt><dd>En cours, trop court, ou positif sans test statistique.</dd></div>
+    <div><dt>Rejeté</dt><dd>Derrière le cash après coûts sur un échantillon suffisant, ou abandonné par le protocole.</dd></div>
+  </dl></details>
 </main>
 <footer>Capital fictif, aucun ordre réel. Aucun avantage n'est démontré.</footer>
+<script defer src="vendor/gsap.min.js"></script><script defer src="motion.js"></script><script defer src="nav.js"></script>
 <script type="module" src="agentic-live.js"></script>
 </body>
 </html>

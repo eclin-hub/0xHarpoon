@@ -158,20 +158,20 @@ App.views.cockpit = (() => {
     if (!c) { host.append(empty("Chargement des bougies horaires…")); return { host, legend, list: [] }; }
     if (c.pts.length < 2) { host.append(empty("Aucun cours disponible pour " + lbl + ".")); return { host, legend, list: [] }; }
     const el = Ch.el, P = c.pts, t0 = P[0][0], t1 = Math.max(P.at(-1)[0] + c.step, Date.now() - H);
-    const W = Math.max(320, z.chartW || 900), HH = W < 640 ? 320 : 430, m = { l: 58, r: 14, t: 16, b: 52 };
+    const W = Math.max(280, z.chartW || 900), HH = W < 640 ? 340 : 442, m = { l: 8, r: 58, t: 14, b: 146 };   // m.b : axe des dates puis trois couloirs d'événements
     const all = catalysts(S, key, t0, t1), list = all.filter((e) => L[e.layer]);
     let lo = Math.min(...P.map((p) => p[1])), hi = Math.max(...P.map((p) => p[1]));   // clôtures : une mèche de liquidation n'écrase pas la courbe
-    const span = hi - lo || hi * 0.01; lo -= span * 0.16; hi += span * 0.16;   // place pour les piles de repères
+    const span = hi - lo || hi * 0.01; lo -= span * 0.05; hi += span * 0.05;
     const X = (t) => m.l + ((t - t0) / (t1 - t0 || 1)) * (W - m.l - m.r), Y = (v) => m.t + (1 - (v - lo) / (hi - lo)) * (HH - m.t - m.b);
     const svg = el("svg", { class: "chart", viewBox: `0 0 ${W} ${HH}`, height: HH, role: "img", "aria-label": `Cours horaire de ${lbl} sur ${days} jours et ${list.length} catalyseurs` });
     const g = el("g", { class: "grid" });
-    for (let i = 0; i <= 4; i++) { const v = lo + ((hi - lo) * i) / 4; g.append(el("line", { x1: m.l, x2: W - m.r, y1: Y(v), y2: Y(v) }), el("text", { x: m.l - 6, y: Y(v) + 3, "text-anchor": "end" }, px(v))); }
+    for (const v of d3.ticks(lo, hi, W < 640 ? 4 : 5)) g.append(el("line", { x1: m.l, x2: W - m.r, y1: Y(v), y2: Y(v) }), el("text", { x: W - m.r + 7, y: Y(v) + 3 }, px(v)));
     const nT = W < 640 ? 3 : 6;
     for (let i = 0; i <= nT; i++) { const t = t0 + ((t1 - t0) * i) / nT; g.append(el("text", { x: X(t), y: HH - m.b + 16, "text-anchor": i === 0 ? "start" : i === nT ? "end" : "middle" }, days > 3 ? dday(t) : hhmm(t))); }
     svg.append(g);
     // curseur : prix et heure au survol (sous les repères, pour qu'ils restent cliquables)
     const hit = el("rect", { x: m.l, y: m.t, width: W - m.l - m.r, height: HH - m.t - m.b, fill: "transparent" });
-    const cross = el("line", { y1: m.t, y2: HH - m.b, stroke: Ch.C.cyan, opacity: 0, "pointer-events": "none" }), dot = el("circle", { r: 3.5, fill: Ch.C.cyan, opacity: 0, "pointer-events": "none" });
+    const cross = el("line", { y1: m.t, y2: HH - m.b, stroke: "var(--muted)", opacity: 0, "pointer-events": "none" }), dot = el("circle", { r: 3.5, fill: "var(--fg)", opacity: 0, "pointer-events": "none" });
     hit.addEventListener("pointermove", (e) => {
       const rb = svg.getBoundingClientRect(), xx = ((e.clientX - rb.left) / rb.width) * W, t = t0 + ((xx - m.l) / (W - m.l - m.r)) * (t1 - t0);
       const p = P.reduce((a, q) => (Math.abs(q[0] - t) < Math.abs(a[0] - t) ? q : a), P[0]);
@@ -181,13 +181,15 @@ App.views.cockpit = (() => {
     hit.addEventListener("pointerleave", () => { cross.setAttribute("opacity", 0); dot.setAttribute("opacity", 0); Ch.hideTip(); });
     svg.append(hit);
     const tipOn = (node, e) => { const rows = () => tipRows(e, c, lbl); node.addEventListener("pointerenter", (ev) => Ch.showTip(ev, rows())); node.addEventListener("pointermove", (ev) => Ch.showTip(ev, rows())); node.addEventListener("pointerleave", Ch.hideTip);
-      node.addEventListener("click", (ev) => { ev.stopPropagation(); select(e); }); node.setAttribute("tabindex", "0"); node.setAttribute("role", "button"); node.setAttribute("aria-label", `${LBL[e.layer]} : ${e.title}${others(e) ? ` (+ ${others(e)} source${others(e) > 1 ? "s" : ""})` : ""}`);
+      node.addEventListener("click", (ev) => { ev.stopPropagation(); select(e); }); marks.push({ t: e.t, id: e.id, node }); node.setAttribute("role", "button"); node.setAttribute("aria-label", `${LBL[e.layer]} : ${e.title}${others(e) ? ` (+ ${others(e)} source${others(e) > 1 ? "s" : ""})` : ""}`);
       node.addEventListener("keydown", (ev) => { if (ev.key === "Enter" || ev.key === " ") { ev.preventDefault(); select(e); } }); return node; };
-    // Macro & CFTC : repères verticaux et carré dans la bande du bas
+    const LANE = { news: HH - 92, whales: HH - 52, macro: HH - 14 }, marks = [];   // ligne de base de chaque couloir
+    for (const [k, l] of [["news", "Actualités"], ["whales", "Comptes"], ["macro", "Macro"]]) if (L[k]) g.append(el("line", { class: "ck-lane", x1: m.l, x2: W - m.r, y1: LANE[k] + 7, y2: LANE[k] + 7 }), ...(W < 640 ? [] : [el("text", { x: W - m.r + 7, y: LANE[k] + 3, class: "ck-lane-t" }, l)]));
+    // Macro & CFTC : repères verticaux et carré dans leur couloir
     for (const e of list.filter((x) => x.layer === "macro")) {
       const x = X(e.t), on = z.sel === e.id, cftc = e.kind === "cftc";
-      svg.append(tipOn(el("g", { class: "ck-mk" + (on ? " on" : "") }, el("line", { x1: x, x2: x, y1: m.t, y2: HH - m.b, stroke: COL.macro, "stroke-dasharray": cftc ? "1 4" : "3 4", opacity: on ? 0.95 : 0.45 }),
-        el("rect", { x: x - 5, y: HH - m.b + 24, width: 10, height: 10, rx: cftc ? 5 : 2, fill: COL.macro, opacity: 0.9, stroke: on ? "var(--fg)" : "none" })), e));
+      svg.append(tipOn(el("g", { class: "ck-mk" + (on ? " on" : "") }, el("line", { x1: x, x2: x, y1: m.t, y2: HH - m.b, stroke: COL.macro, "stroke-dasharray": cftc ? "1 4" : "3 4", opacity: on ? 0.95 : 0.4 }),
+        el("rect", { x: x - 4, y: LANE.macro - 4, width: 8, height: 8, rx: cftc ? 4 : 1, fill: COL.macro, stroke: on ? "var(--fg)" : "none" })), e));
     }
     // SONAR : bascules confirmées de β̂ (repère vertical, triangle en haut du cadre)
     if (sonarOn()) for (const s of SonarCore.shifts(D.sonar, key, t0, t1)) {
@@ -201,35 +203,38 @@ App.views.cockpit = (() => {
     }
     // cours
     const d = P.map((p, i) => (i ? "L" : "M") + X(p[0]).toFixed(1) + "," + Y(p[1]).toFixed(1)).join(" ");
-    svg.append(el("path", { d: d + ` L${X(P.at(-1)[0]).toFixed(1)},${HH - m.b} L${X(P[0][0]).toFixed(1)},${HH - m.b} Z`, fill: Ch.C.cyan, opacity: 0.05, "pointer-events": "none" }),
-      el("path", { d, fill: "none", stroke: Ch.C.cyan, "stroke-width": 1.6, "stroke-linejoin": "round", "pointer-events": "none" }));
-    // News (au-dessus de la bougie) et Baleines (en dessous) : piles par tranche de 9 px, 4 repères visibles au plus
-    const near = (t) => { let best = P[0]; for (const p of P) { if (p[0] <= t) best = p; else break; } return best; };
-    for (const [layer, side] of [["news", -1], ["whales", 1]]) {
-      const evs = list.filter((x) => x.layer === layer).sort((a, b) => a.t - b.t), piles = new Map();
+    svg.append(el("path", { d: d + ` L${X(P.at(-1)[0]).toFixed(1)},${HH - m.b} L${X(P[0][0]).toFixed(1)},${HH - m.b} Z`, fill: "var(--fg)", opacity: 0.035, "pointer-events": "none" }),
+      el("path", { d, fill: "none", stroke: "var(--fg)", "stroke-width": 1.5, "stroke-linejoin": "round", "pointer-events": "none" }));
+    // Actualités et grands comptes : piles par tranche de 9 px, 3 repères visibles au plus, posées sur la base de leur couloir
+    for (const layer of ["news", "whales"]) {
+      const evs = list.filter((x) => x.layer === layer).sort((a, b) => a.t - b.t), piles = new Map(), more = [];
       for (const e of evs) { const k = Math.round(X(e.t) / 9); if (!piles.has(k)) piles.set(k, []); piles.get(k).push(e); }
       for (const pile of piles.values()) {
-        const p = near(pile[0].t), x = X(pile[0].t), n = Math.min(4, pile.length), room = (d) => (d < 0 ? Y(p[1]) - m.t : HH - m.b - Y(p[1])) - 11 - (n - 1) * 10 - 7;
-        const dir = room(side) >= 0 || room(-side) < room(side) ? side : -side, y0 = Y(p[1]) + dir * 11;   // pile retournée si elle sortirait du cadre
-        pile.slice(0, 4).forEach((e, i) => {
-          const y = y0 + dir * i * 10, on = z.sel === e.id, r = layer === "whales" ? Math.min(6.5, 3.2 + Math.log10(Math.abs(e.delta || 1e6) / 1e6 + 1) * 2.5) : Math.min(6, (e.hot ? 4.6 : 3.6) + 0.6 * others(e));
-          const shape = layer === "whales" ? el("path", { d: `M${x},${y - r} L${x + r},${y} L${x},${y + r} L${x - r},${y} Z`, fill: COL.whales, stroke: on ? "var(--fg)" : "var(--panel)", "stroke-width": on ? 1.6 : 1 })
-            : el("circle", { cx: x, cy: y, r, fill: COL.news, stroke: on ? "var(--fg)" : others(e) ? COL.news : "var(--panel)", "stroke-width": on ? 1.6 : others(e) ? 2.4 : 1, "stroke-opacity": others(e) && !on ? 0.45 : 1 });
-          svg.append(tipOn(el("g", { class: "ck-mk" + (on ? " on" : "") }, i === 0 ? el("line", { x1: x, x2: x, y1: Y(p[1]), y2: y0, stroke: COL[layer], opacity: 0.5, "pointer-events": "none" }) : null, shape), e));
+        const x = X(pile[0].t);
+        pile.slice(0, 3).forEach((e, i) => {
+          const y = LANE[layer] - i * 7.5, on = z.sel === e.id, r = layer === "whales" ? Math.min(4.6, 2.6 + Math.log10(Math.abs(e.delta || 1e6) / 1e6 + 1) * 1.8) : e.hot || others(e) ? 3.8 : 2.8;
+          const shape = layer === "whales" ? el("path", { d: `M${x},${y - r} L${x + r},${y} L${x},${y + r} L${x - r},${y} Z`, fill: COL.whales, stroke: on ? "var(--fg)" : "none", "stroke-width": 1.6 })
+            : el("circle", { cx: x, cy: y, r, fill: COL.news, stroke: on ? "var(--fg)" : "none", "stroke-width": 1.6 });
+          svg.append(tipOn(el("g", { class: "ck-mk" + (on ? " on" : "") }, on ? el("line", { x1: x, x2: x, y1: m.t, y2: y, stroke: COL[layer], opacity: 0.7, "pointer-events": "none" }) : null, el("rect", { x: x - 4.5, y: y - 3.75, width: 9, height: 7.5, fill: "transparent" }), shape), e));
         });
-        if (pile.length > 4) { const edge = x > W - m.r - 24; svg.append(el("text", { x: edge ? x - 8 : x + 6, y: y0 + dir * 3 * 10 + 3, fill: COL[layer], "font-size": 9, "text-anchor": edge ? "end" : "start" }, "+" + (pile.length - 4))); }
+        if (pile.length > 3) more.push([x, pile.length - 3]);
       }
+      // compteurs voisins (moins de 28 px) réunis en un seul, pour rester lisibles
+      const groups = []; for (const [x, n] of more.sort((a, b) => a[0] - b[0])) { const g0 = groups.at(-1); g0 && x - g0.to < 28 && x - g0.from < 60 ? (g0.to = x, g0.n += n) : groups.push({ from: x, to: x, n }); }
+      for (const q of groups) { const x = (q.from + q.to) / 2; svg.append(el("text", { x, y: LANE[layer] - 22, fill: COL[layer], "text-anchor": x > W - m.r - 14 ? "end" : "middle", class: "ck-more" }, "+" + q.n)); }
     }
+    // clavier : un seul arrêt de tabulation pour tous les repères, puis flèches gauche et droite dans l'ordre du temps
+    marks.sort((a, b) => a.t - b.t).forEach((k, i) => k.node.setAttribute("tabindex", (z.sel ? k.id === z.sel : i === marks.length - 1) ? "0" : "-1"));
+    svg.addEventListener("keydown", (ev) => { const i = marks.findIndex((k) => k.node === document.activeElement), n = marks[i + ({ ArrowLeft: -1, ArrowRight: 1 }[ev.key] || 0)]; if (i < 0 || !n || n === marks[i]) return; ev.preventDefault(); marks[i].node.setAttribute("tabindex", "-1"); n.node.setAttribute("tabindex", "0"); n.node.focus(); });
     svg.append(cross, dot);
     host.append(svg);
-    const cnt = (k) => all.filter((e) => e.layer === k).length;
-    legend.append(h("span", { class: "muted" }, c.src), ...LAYERS.map(([k, l, col]) => h("span", {}, h("i", { class: "ck-sw", style: `background:${col}` + (k === "whales" ? ";transform:rotate(45deg);border-radius:1px" : k === "macro" ? ";border-radius:2px" : "") }), `${l} : ${cnt(k)}${L[k] ? "" : " (masqué)"}`)));
+    legend.append(h("span", { class: "muted" }, c.src));
     if (sonarOn()) { const n = SonarCore.shifts(D.sonar, key, t0, t1).length; legend.append(h("span", {}, h("i", { class: "ck-sw", style: `background:${Ch.C.down}` }), `Tension de queue SONAR : ${n} bascule${n > 1 ? "s" : ""} confirmée${n > 1 ? "s" : ""}`)); }
     if (!Array.isArray(S?.catalysts)) legend.append(h("span", { class: "warn" }, "historique des catalyseurs pas encore publié par la collecte"));
     else { const old = S.catalysts.length ? Math.min(...S.catalysts.map((e) => e.t)) : null; if (old && old > t0 + DAY) legend.append(h("span", {}, `historique gardé depuis le ${dday(old)}`)); }
     const up = upcoming(S, key);
     if (up.length) legend.append(h("span", {}, "à venir : " + up.map((e) => `${e.title} (${hhmm(e.t)})`).join(" · ")));
-    return { host, legend, list, c, lbl };
+    return { host, legend, list, c, lbl, count: Object.fromEntries(LAYERS.map(([k]) => [k, all.filter((e) => e.layer === k).length])) };
   }
 
   // détail d'un catalyseur choisi (clic sur un repère ou une ligne du fil)
@@ -272,13 +277,13 @@ App.views.cockpit = (() => {
       onclick: () => { ui.cockpit.sonar = !ui.cockpit.sonar; save(); render(); } }, "Tension de queue SONAR");
   }
   function setUi(patch) { Object.assign(ui.cockpit, patch); save(); z.sel = null; LIVE.last = null; if (LIVE.feed) LIVE.feed.setCoin(asset()[1]); render(); loadCandles(asset()[1], ui.cockpit.days); }
-  function tools() {
+  function tools(R) {
     const s = ui.cockpit, bar = h("div", { class: "ck-tools" });
     const sel = choice(ASSETS.map(([k, , l]) => [k, l]), { value: s.asset, label: "Actif", onchange: (v) => setUi({ asset: v }) });
     bar.append(sel,
       h("div", { class: "seg" }, ...RANGES.map(([d, l]) => h("button", { type: "button", "aria-pressed": String(s.days === d), onclick: () => setUi({ days: d }) }, l))),
       h("div", { class: "seg ck-layers", role: "group", "aria-label": "Calques" }, ...LAYERS.map(([k, l, col]) => h("button", { type: "button", "aria-pressed": String(!!s.layers[k]),
-        onclick: () => { s.layers = { ...s.layers, [k]: !s.layers[k] }; save(); render(); } }, h("i", { class: "ck-sw", style: `background:${col}` }), l))),
+        onclick: () => { s.layers = { ...s.layers, [k]: !s.layers[k] }; save(); render(); } }, h("i", { class: "ck-sw", style: `background:${col}` }), l, R.count ? h("b", {}, String(R.count[k])) : null))),
       h("span", { class: "ck-sonar-wrap" }, sonarButton(), Greek.omega("sonar_kalman")),
       h("button", { type: "button", class: "btn ck-live" + (LIVE.on ? " on" : ""), "aria-pressed": String(LIVE.on),
         title: "Cours et bougie en cours en direct par le WebSocket public d'Hyperliquid (désactivé par défaut)",
@@ -291,18 +296,19 @@ App.views.cockpit = (() => {
   function render() {
     if (!z.box) return;
     const S = App.S; z.seen = S?.updatedAt; z.drawn = Date.now();
-    z.chartW = z.box.clientWidth ? z.box.clientWidth - 40 : z.chartW;
+    z.chartW = z.main.clientWidth ? z.main.clientWidth - 34 : z.chartW;
     const R = chart(S), [, , lbl] = asset();
-    z.box.replaceChildren(...[band(S),
-      panel(["Cours et catalyseurs", Greek.omega("chart")], { sub: `${lbl} · ${ui.cockpit.days} jours · heure de Paris · survolez ou cliquez un repère`, tools: tools() }, R.host, R.legend, R.c ? detail(R) : null),
+    z.band.replaceChildren(band(S));
+    z.main.replaceChildren(...[
+      panel(["Cours et catalyseurs", Greek.omega("chart")], { sub: `${lbl} · ${ui.cockpit.days} jours · heure de Paris · survolez ou cliquez un repère`, tools: tools(R) }, R.host, R.legend, R.c ? detail(R) : null),
       R.c ? panel(["Fil des catalyseurs", Greek.omega("catalysts")], { sub: `${R.list.length} sur ${lbl} dans la fenêtre · variation du cours 4 h et 24 h après` }, feed(R)) : null].filter(Boolean));
   }
   return {
     title: () => ["Cockpit"],
     sub: "Régime de marché, état des carnets, positionnement et performance D3 ; cours annoté des actualités, des flux et des publications macroéconomiques.",
     init(box) {
-      z.box = h("div", { class: "ck", style: "display:flex;flex-direction:column;gap:var(--gap)" }); box.append(z.box);
-      let rt = 0; new ResizeObserver(() => { clearTimeout(rt); rt = setTimeout(() => { const w = z.box.clientWidth - 40; if (Math.abs(w - (z.chartW || 0)) > 24 && App.cur === "cockpit") render(); }, 150); }).observe(z.box);
+      z.box = h("div", { class: "ck", style: "display:flex;flex-direction:column;gap:var(--gap)" }); z.band = h("div"); z.main = h("div", { class: "ck-col" }); z.box.append(z.band, h("div", { class: "ck-grid" }, z.main, h("aside", { class: "ck-side", id: "ck-side", "aria-label": "État de la recherche" }))); box.append(z.box);
+      let rt = 0; new ResizeObserver(() => { clearTimeout(rt); rt = setTimeout(() => { const w = z.main.clientWidth - 34; if (Math.abs(w - (z.chartW || 0)) > 24 && App.cur === "cockpit") render(); }, 150); }).observe(z.main);
       render(); loadPaper(); loadCandles(asset()[1], ui.cockpit.days);
     },
     // le direct met l'état à jour toutes les quelques secondes : on ne redessine que si les analyses ont changé (ou chaque minute),

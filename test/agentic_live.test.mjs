@@ -38,7 +38,7 @@ test("rejeux publiés : recalculés depuis le moteur, fictif toujours étiqueté
   assert.ok(rd("scripts/snapshot.mjs").includes('"agentic-bench.json"'));
 });
 test("terminal mobile : menu de pages, raccourcis de section et onglets accessibles", () => {
-  const core = rd("public/core.js"), html = rd("public/agentic-trading.html"); assert.match(core, /id: ?"pageMenu"|pageMenu/); assert.match(core, /Tout afficher/);
+  const nav = rd("public/nav.js"), html = rd("public/agentic-trading.html"); assert.match(nav, /id: "pageMenu"/); assert.match(html, /data-shell="agentic-trading.html"/); assert.match(rd("public/core.js"), /Tout afficher/);
   for (const t of ["decisions", "sources", "comparatif"]) { assert.match(html, new RegExp(`role="tab" id="t-${t}" aria-controls="p-${t}"`)); assert.match(html, new RegExp(`role="tabpanel" id="p-${t}" aria-labelledby="t-${t}"`)); }
 });
 test("rejeu d'ablation : réserve séparée, réseaux et actualités ND, fictif renvoyé dans l'onglet, aucune couleur sans échantillon", () => {

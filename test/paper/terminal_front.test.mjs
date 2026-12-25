@@ -1,27 +1,29 @@
 // Refonte « terminal » du site (05/12/2026) : 5 espaces, sous-onglets, anciennes adresses redirigées, tiroirs grecs.
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import vm from "node:vm";
 
 const rd = (f) => readFileSync(new URL("../../" + f, import.meta.url), "utf8");
 
-test("navigation : 5 espaces, chaque sous-onglet rattaché à un espace, anciennes adresses redirigées vers une route existante", () => {
+test("navigation : 7 familles, chaque vue rangée une seule fois, liens valides, anciennes adresses redirigées vers une route existante", () => {
   const core = rd("public/core.js");
   const ctx = vm.createContext({});
-  vm.runInContext(core.match(/const SPACES = \[[\s\S]*?\];/)[0] + core.match(/const ROUTES = \[[\s\S]*?\];/)[0] + core.match(/const LEAGUE_JUMPS = \{[\s\S]*?\};/)[0] + core.match(/const ALIAS = \{[\s\S]*?\};/)[0]
-    + "\nglobalThis.out = { SPACES, ROUTES, ALIAS, LEAGUE_JUMPS };", ctx);
-  const { SPACES, ROUTES, ALIAS, LEAGUE_JUMPS } = ctx.out;
-  assert.deepEqual([...SPACES.map((s) => s.id)], ["cockpit", "ligues", "baleines", "macro", "portefeuille"]);
-  assert.deepEqual([...SPACES.map((s) => s.k)], ["1", "2", "3", "4", "5"]);
+  vm.runInContext(rd("public/nav.js") + "\n" + core.match(/const ROUTES = \[[\s\S]*?\];/)[0] + core.match(/const LEAGUE_JUMPS = \{[\s\S]*?\};/)[0] + core.match(/const ALIAS = \{[\s\S]*?\};/)[0]
+    + "\nglobalThis.out = { Shell, SPACES: Shell.FAMILIES, ROUTES, ALIAS, LEAGUE_JUMPS };", ctx);
+  const { Shell, SPACES, ROUTES, ALIAS, LEAGUE_JUMPS } = ctx.out;
+  assert.deepEqual([...SPACES.map((s) => s.id)], ["cockpit", "agents", "ligues", "recherche", "macro", "baleines", "portefeuille"]);
+  assert.deepEqual([...SPACES.map((s) => s.k)], ["1", "2", "3", "4", "5", "6", "7"]);
   assert.deepEqual([...ROUTES.map((r) => r.id)].sort(), ["cockpit", "dirs", "sent", "ligues", "juge", "fonds", "shadowopt", "zephyr", "ligues-match", "chimera", "labo", "xalpha", "baleines", "flux", "hl", "pm", "macro", "xasset", "cal", "globe", "alloc", "manuel"].sort());
-  for (const r of ROUTES) assert.ok(SPACES.some((s) => s.id === r.sp), r.id);
+  for (const r of ROUTES) assert.deepEqual([...SPACES.filter((s) => s.pages.some((p) => p.u === "#" + r.id)).map((s) => s.id)], [r.sp], r.id);
+  for (const p of SPACES.flatMap((s) => [...s.pages])) p.u.startsWith("#") ? assert.ok(p.u === "#vault" || ROUTES.some((r) => "#" + r.id === p.u) || ALIAS[p.u.slice(1)], p.u) : assert.ok(existsSync(new URL("../../public/" + p.u.split("#")[0], import.meta.url)), p.u);
+  assert.ok(Shell.DOCK.every((id) => SPACES.some((s) => s.id === id)));
+  assert.equal(Shell.search("geopo")[0].u, "#globe"); assert.equal(Shell.search("zzz").length, 0); assert.equal(Shell.find("ledger.html#x").u, "ledger.html");
   for (const [hash, section] of Object.entries(LEAGUE_JUMPS)) { assert.equal(ALIAS[hash], "ligues"); assert.ok(rd("public/views6.js").includes(`id: "${section}"`), section); }
   assert.equal(ROUTES.find((r) => r.id === "macro").sp, "macro");
   assert.deepEqual([...ROUTES.filter((r) => r.archiveOnly).map((r) => r.id)].sort(), ["ligues-match", "zephyr"]);
   assert.ok(!LEAGUE_JUMPS["ligues-match"]);
   assert.equal(ROUTES.find((r) => r.id === "alloc").sp, "portefeuille");
-  for (const s of SPACES) assert.ok(ROUTES.some((r) => r.sp === s.id && !r.arch), s.id);
   const ids = new Set(ROUTES.map((r) => r.id));
   for (const [k, v] of Object.entries(ALIAS)) { assert.ok(ids.has(v), `${k} → ${v}`); assert.ok(!ids.has(k), k); }
   for (const old of ["news", "calc", "funding", "histo", "social", "edge", "cot", "opts", "liq", "odds", "tape"]) assert.ok(ALIAS[old], old);

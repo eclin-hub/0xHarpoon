@@ -55,7 +55,7 @@ test("fee arithmetic, funding unknown vs none, same-size passive controls",()=>{
 });
 test("entry point, site copy and module dependencies exist; no order/network calls in engine",()=>{
  const rd=p=>readFileSync(new URL("../"+p,import.meta.url),"utf8");
- assert.match(rd("public/core.js"),/id: "sp-agentic", href: "agentic-trading.html"/);
+ assert.match(rd("public/nav.js"),/u: "agentic-trading.html", t: "Comparaison"/);
  for(const f of ["agentic-live.css","agentic-live.js","agentic-status.json","agentic-essais.html"])assert.ok(rd("scripts/snapshot.mjs").includes('"'+f+'"'));
  for(const f of ["agentic-trading.html","agentic-trading.css","agentic-trading.js","agentic-engine.js","agentic-demo.json"]){assert.ok(rd("scripts/snapshot.mjs").includes('"'+f+'"'));assert.ok(rd("public/"+f).length>0);}
  assert.match(rd("public/agentic-essais.html"),/type="module" src="agentic-trading.js"/);assert.match(rd("public/agentic-trading.css"),/@media\(max-width:620px\)/);

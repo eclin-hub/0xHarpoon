@@ -37,14 +37,37 @@ const Brief = (() => {
     baleines: (S) => { const A = S.hl?.accounts || [], w = A.filter((a) => a.month?.pnl > 0).length; return A.length ? [`${w === A.length ? `Les ${w} comptes suivis sont tous en gain sur le mois.` : `${w} comptes suivis sur ${A.length} sont en gain sur le mois.`} Biais de sélection : l'échantillon est constitué sur la performance passée.`] : null; },
     alloc: () => { const n = (P.leagues?.entries || []).filter((e) => e.division === "D3").length; return P.leagues ? [n ? `${pl(n, "stratégie éligible", "stratégies éligibles")} à l'allocation.` : "Aucune stratégie ne satisfait les critères d'allocation : 100 % en réserve."] : null; },
   };
+  /* État des preuves : combien d'essais, et où ils en sont. Trois cases, jamais une moyenne. Le détail est à un clic.
+     Exploitable : les cinq contrôles statistiques sont passés. Rejeté : sorti des ligues ou perte significative. Non prouvé : tout le reste. */
+  function strategyProofs(lg, ledger) {
+    if (!lg || !Array.isArray(ledger?.strategies)) return null;
+    const live = new Map(LeagueJudge.rows(lg, ledger).rows.filter((r) => r.v !== "arret").map((r) => [r.id, r.v])), n = { ok: 0, open: 0, out: 0 };
+    for (const s of ledger.strategies) { const v = live.get(s.id); n[v === "tient" ? "ok" : v === "ecarter" || (!v && /_OUT$|RELEGATED$/.test(s.status)) ? "out" : "open"]++; }
+    return n;
+  }
+  let agents;   // résumé public du laboratoire, lu une fois puis à chaque rafraîchissement de la page
+  async function loadAgents() {
+    try {
+      const A = await import(new URL("agentic-core.js", document.baseURI)), get = async (u, ok) => { const r = await fetch(u + "?t=" + Math.floor(Date.now() / 6e4), { cache: "no-store" }), d = r.ok ? await r.json() : null; return ok(d) ? d : null; };
+      const [live, copy, bench] = await Promise.all([get(A.LIVE, A.valid).catch(() => null), get("agentic-status.json", A.valid).catch(() => null), get("agentic-bench.json", A.validBench).catch(() => null)]), S = live || copy;
+      agents = { paper: S ? A.tally(A.liveRows(S)) : null, replay: bench ? A.tally(bench.groups.filter((g) => g.kind === "rejeu").flatMap(A.benchRows)) : null, now: S ? A.positionNow(S) : null };
+    } catch { agents = {}; }
+  }
+  function proofs() {
+    const row = (name, to, n, note) => h("tr", {}, h("th", { scope: "row" }, h("a", { href: to }, name), h("small", {}, note)), ...(n ? [n.ok, n.open, n.out].map((x, i) => h("td", { class: "num" + (x ? "" : " zero") + (i === 0 && x ? " up" : "") }, frn(x))) : [h("td", { colspan: 3, class: "muted" }, agents || to[0] === "#" ? "indisponible" : "lecture…")]));
+    return h("section", { class: "proofs" }, h("h2", {}, "État des preuves"),
+      h("table", { "data-no-fold": "1" }, h("thead", {}, h("tr", {}, h("th", { scope: "col" }, "Essais"), h("th", { scope: "col", class: "num" }, "Exploi\u00adtables"), h("th", { scope: "col", class: "num" }, "Non prouvés"), h("th", { scope: "col", class: "num" }, "Rejetés"))),
+        h("tbody", {}, row("Stratégies des ligues", "#ligues", strategyProofs(P.leagues, P.strategy_ledger), "simulation, prix observés"), row("Agents en papier", "agentic-trading.html", agents?.paper, "décisions réelles, argent fictif"), row("Règle rejouée", "agentic-trading.html#rejeu", agents?.replay, "historique, un compte par actif"))),
+      agents?.now ? h("p", { class: "agent-now" }, "Agent : ", h("b", {}, agents.now.text), agents.now.late ? h("span", { class: "warn" }, " · collecte en retard") : null) : null);
+  }
   function draw(id) {
     const b = boxes[id], S = App.S; if (!b || !S || !TEXT[id]) return; let T = null; try { T = TEXT[id](S); } catch (e) { console.warn("En bref :", e); }
     T = (T || []).filter((x) => (Array.isArray(x) ? x[1] : x)); b.hidden = !T.length; if (!T.length) return;
-    b.replaceChildren(h("h2", {}, "Synthèse"), Array.isArray(T[0]) ? h("dl", {}, T.map(([k, t, to]) => h("div", {}, h("dt", {}, h("a", { href: "#" + to }, k)), h("dd", {}, t)))) : h("p", {}, T.join(" ")));
-    if (id === "cockpit" && P.leagues) {
-      const R = LeagueJudge.rows(P.leagues, P.strategy_ledger), L = R.rows.filter((r) => r.v !== "arret");
-      b.prepend(h("div", { class: "kpis research-kpis" }, kpi("Stratégies testées", frn(R.essais), "tous les essais sont comptés"), kpi("En simulation", String(L.length), "prix observés, paramètres gelés"), kpi("Validées", String(L.filter((r) => r.v === "tient").length), "cinq contrôles statistiques"), kpi("Capital engagé", "0 $", "aucun ordre réel")));
-    }
+    const list = Array.isArray(T[0]) ? h("dl", {}, T.map(([k, t, to]) => h("div", {}, h("dt", {}, h("a", { href: "#" + to }, k)), h("dd", {}, t)))) : null;
+    // accueil sur téléphone : la synthèse se replie pour laisser le graphique remonter ; l'état choisi survit aux rafraîchissements
+    const wasOpen = b.querySelector(".brief-fold")?.open ?? !matchMedia("(max-width: 760px)").matches;
+    b.replaceChildren(h("h2", {}, "Synthèse"), !list ? h("p", {}, T.join(" ")) : id === "cockpit" ? h("details", { class: "brief-fold", open: wasOpen ? "" : null }, h("summary", {}, "Synthèse des marchés"), list) : list);
+    if (id === "cockpit") b.prepend(proofs());
     if (id === "ligues" && Array.isArray(P.strategy_ledger?.strategies)) {
       const records = P.strategy_ledger.strategies;
       const labels = {D1_PENDING:"En attente", D1_QUALIFIED:"Qualifiées au laboratoire", D1_OUT:"Rejetées au laboratoire", D2_ACTIVE:"Actives en D2", D2_OUT:"Sorties de D2", D3_CHAMPION:"Retenues en D3", D3_RELEGATED:"Rétrogradées de D3"};
@@ -60,6 +83,6 @@ const Brief = (() => {
       b.append(detail);
     }
   }
-  async function refresh(id) { draw(id); const F = FILES[id] || []; if (!F.length) return; const R = await Promise.all(F.map((f) => Paper.get(f))); F.forEach((f, i) => (P[f] = R[i] || P[f])); draw(id); }
-  return { mount(id, box) { if (!TEXT[id]) return; boxes[id] = h("section", { class: "brief", "aria-label": "Synthèse", hidden: "" }); box.append(boxes[id]); refresh(id); }, refresh, TEXT };
+  async function refresh(id) { draw(id); if (id === "cockpit") loadAgents().then(() => draw(id)); const F = FILES[id] || []; if (!F.length) return; const R = await Promise.all(F.map((f) => Paper.get(f))); F.forEach((f, i) => (P[f] = R[i] || P[f])); draw(id); }
+  return { mount(id, box) { if (!TEXT[id]) return; boxes[id] = h("section", { class: "brief", "aria-label": "Synthèse", hidden: "" }); box.append(boxes[id]); refresh(id); }, refresh, TEXT, strategyProofs };
 })();

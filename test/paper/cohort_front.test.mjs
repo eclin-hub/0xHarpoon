@@ -40,9 +40,8 @@ test("data contract uses distinct files and clears current source on load failur
 test("match et météo retirés du parcours principal, mais accessibles sans effacer les expérimentations", () => {
   const rd = f => readFileSync(new URL("../../public/" + f, import.meta.url), "utf8");
   const core = rd("core.js"), brief = rd("brief.js");
-  assert.match(core, /main = rs.filter\(\(r\) => !r.arch && !r.archiveOnly\)/);
-  assert.match(core, /h\("details", \{ class: "archive-nav"[\s\S]*retired.map\(link\)/);
-  assert.match(core, /archived && \$\("archive-nav"\)\) \$\("archive-nav"\).open = true/);
+  for (const u of ["#ligues-match", "#zephyr"]) assert.match(rd("nav.js"), new RegExp(`u: "${u}", t: "[^"]+", retired: true`));
+  assert.match(core, /id: "zephyr"[^}]*archiveOnly: true/);
   assert.doesNotMatch(core, /jump\("ligues-match"/);
   assert.match(src, /App.views\["ligues-match"\] = makeXAlpha\("match"\)/);
   assert.match(src, /if \(mode === "match"\) return z.box.replaceChildren\(d2Match\(\)\)/);

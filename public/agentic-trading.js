@@ -7,11 +7,11 @@ const pct=x=>Number.isFinite(x)?(100*x).toFixed(2)+" %":"Inconnu";
 const node=(tag,text,klass)=>{const e=document.createElement(tag);e.textContent=text;if(klass)e.className=klass;return e};
 function rows(target,values){const body=$(target);body.replaceChildren(...values.map(row=>{const tr=document.createElement("tr");for(const v of row){const cell=node("td","");if(v instanceof Node)cell.append(v);else cell.textContent=String(v??"Inconnu");tr.append(cell);}return tr}));}
 function chart(r){
- const s=$("equity"),ns="http://www.w3.org/2000/svg", colors=["#77b7ff","#a9b5c3","#73d6a5","#e4b760"];
+ const s=$("equity"),ns="http://www.w3.org/2000/svg", colors=["#EEECE7","#8D8C88","#86BAD3","#E0AC4F"];
  s.replaceChildren();$("legend").replaceChildren();
  const all=r.runs.flatMap(x=>x.equity.map(y=>y.value)),min=Math.min(...all,r.cfg.capital),max=Math.max(...all,r.cfg.capital),dy=max-min||1;
  const add=(tag,attrs,text)=>{const el=document.createElementNS(ns,tag);for(const [k,v] of Object.entries(attrs))el.setAttribute(k,v);if(text)el.textContent=text;s.append(el);return el};
- for(let i=0;i<5;i++){const y=20+200*i/4;add("line",{x1:80,y1:y,x2:740,y2:y,stroke:"#303b46"});add("text",{x:5,y:y+4,fill:"#a9b5c3","font-size":11},money(max-dy*i/4));}
+ for(let i=0;i<5;i++){const y=20+200*i/4;add("line",{x1:80,y1:y,x2:740,y2:y,stroke:"#26292E"});add("text",{x:5,y:y+4,fill:"#A9A8A3","font-size":11},money(max-dy*i/4));}
  r.runs.forEach((v,i)=>{const data=v.equity.map((p,j)=>[80+j*660/(v.equity.length-1||1),20+200*(max-p.value)/dy].join(",")).join(" ");
  add("polyline",{points:data,fill:"none",stroke:colors[i],"stroke-width":i===0?3:2});const label=node("span",v.name);label.style.color=colors[i];$("legend").append(label);});
 }

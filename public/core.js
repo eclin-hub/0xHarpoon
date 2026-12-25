@@ -168,18 +168,12 @@ function newsRow(n, { net } = {}) {
 const X = () => App.S?.x || {};
 
 /* ---------- routeur ---------- */
-/* ---------- navigation : cinq espaces métier, raccourcis et codes de route historiques ---------- */
-const SPACES = [
-  { id: "cockpit", t: "Cockpit", short: "Cockpit", k: "1", ic: "M4 13h6V4H4zM14 20h6V4h-6zM4 20h6v-3H4z" },
-  { id: "ligues", t: "Ligues & Labo", short: "Ligues", k: "2", ic: "M4 20V10M10 20V4M16 20v-7M21 20H3" },
-  { id: "baleines", t: "Baleines & Flux", short: "Flux", k: "3", ic: "M3 12h4l3-8 4 16 3-8h4" },
-  { id: "macro", t: "Macro & Marchés", short: "Macro", k: "4", ic: "M3 18h18M4 15l5-5 4 3 6-7M15 6h4v4" },
-  { id: "portefeuille", t: "Portefeuille", short: "Alloc.", k: "5", ic: "M4 7h16v13H4zM8 7V4h8v3M4 12h16M10 12v3h4v-3" },
-];
+/* ---------- vues du terminal ----------
+   sp : famille de la vue. Le menu lui-même (familles, libellés, ordre) est dans nav.js, commun à toutes les pages. */
 const ROUTES = [
   { id: "cockpit", t: "Vue d'ensemble", s: "Synthèse", sp: "cockpit" }, { id: "dirs", t: "Signaux", s: "Signaux par actif", sp: "cockpit" }, { id: "sent", t: "Boussole", s: "Boussole · positionnement", sp: "cockpit" },
-  { id: "ligues", t: "Ligues D1 → D3", s: "Ligues D1 → D3", sp: "ligues" }, { id: "juge", t: "Validation statistique", s: "Validation", sp: "ligues" }, { id: "fonds", t: "Fonds Alpha", s: "Fonds Alpha", sp: "ligues" }, { id: "shadowopt", t: "Shadow-Opt", s: "Shadow-Opt", sp: "ligues" }, { id: "zephyr", t: "Zéphyr", s: "Zéphyr · météo", sp: "ligues", archiveOnly: true }, { id: "ligues-match", t: "Match expérimental D2", s: "Match 6×6", sp: "ligues", archiveOnly: true },
-  { id: "chimera", t: "Chimera", s: "Chimera · écarts", sp: "ligues", arch: true }, { id: "labo", t: "Labo Alpha", s: "Labo · microstructure", sp: "ligues", arch: true }, { id: "xalpha", t: "X Alpha", s: "X Alpha · veille", sp: "ligues", arch: true },
+  { id: "ligues", t: "Ligues D1 → D3", s: "Ligues D1 → D3", sp: "ligues" }, { id: "juge", t: "Validation statistique", s: "Validation", sp: "recherche" }, { id: "fonds", t: "Fonds Alpha", s: "Fonds Alpha", sp: "recherche" }, { id: "shadowopt", t: "Shadow-Opt", s: "Shadow-Opt", sp: "recherche" }, { id: "zephyr", t: "Zéphyr", s: "Zéphyr · météo", sp: "ligues", archiveOnly: true }, { id: "ligues-match", t: "Match expérimental D2", s: "Match 6×6", sp: "ligues", archiveOnly: true },
+  { id: "chimera", t: "Chimera", s: "Chimera · écarts", sp: "recherche", arch: true }, { id: "labo", t: "Labo Alpha", s: "Labo · microstructure", sp: "recherche", arch: true }, { id: "xalpha", t: "X Alpha", s: "X Alpha · veille", sp: "recherche", arch: true },
   { id: "baleines", t: "Grands comptes et mouvements", s: "Grands comptes", sp: "baleines" }, { id: "flux", t: "Journal des flux", s: "Journal des flux", sp: "baleines" }, { id: "hl", t: "Hyperliquid en détail", s: "Hyperliquid", sp: "baleines" }, { id: "pm", t: "Polymarket en détail", s: "Polymarket", sp: "baleines" },
   { id: "macro", t: "Liquidité & Macro", s: "Liquidité et taux", sp: "macro" }, { id: "xasset", t: "Marchés, Funding & Liquidations", s: "Prix et funding", sp: "macro" }, { id: "cal", t: "Calendrier & Probabilités", s: "Calendrier", sp: "macro" }, { id: "globe", t: "Géopolitique", s: "Géopolitique", sp: "macro" },
   { id: "alloc", t: "Allocation D3", s: "Allocation D3", sp: "portefeuille" }, { id: "manuel", t: "Mon Portefeuille", s: "Mon portefeuille", sp: "portefeuille" },
@@ -189,9 +183,8 @@ const LEAGUE_JUMPS = { "ligues-d1": "league-d1", "ligues-d2": "league-d2", "ligu
 let pendingSection = null;
 function scrollTarget(target, focus = false) {
   if (!target) return;
-  const sticky = $("subnav")?.offsetHeight || 0;
   if (focus) { const heading = target.querySelector("h2,summary") || target; heading.tabIndex = -1; heading.focus({ preventScroll: true }); }
-  window.scrollTo({ top: Math.max(0, target.getBoundingClientRect().top + window.scrollY - ($("rail")?.offsetHeight || 0) - sticky - 12), behavior: "instant" });
+  window.scrollTo({ top: Math.max(0, target.getBoundingClientRect().top + window.scrollY - ($("rail")?.offsetHeight || 0) - 12), behavior: "instant" });
 }
 function finishPendingSection() {
   if (!pendingSection || App.cur !== "ligues") return;
@@ -228,10 +221,7 @@ const INFO = {
   alloc: ["Allocation du capital", "Dimensionnement par stratégie et performance nette de coûts.", "Allocation D3"],
   manuel: ["Portefeuille discrétionnaire", "Décisions manuelles en capital fictif, comparées aux stratégies systématiques."],
 };
-const EXTRA = [["ledger.html", "Registre"], ["studio.html", "Studio"], ["prop-lab.html", "Prop firms"]];   // pages annexes, onglet Stratégies
 const nameOf = (id) => INFO[id]?.[0] || ROUTES.find((r) => r.id === id)?.t || id;
-const spaceOf = (id) => ROUTES.find((r) => r.id === id)?.sp || "cockpit";
-const lastIn = {};   // dernier sous-onglet visité par espace (mémoire de la session, rien n'est persisté)
 // intègre une vue dans une autre, sous un intertitre
 function fold(parent, child, title, sub) {
   const P = App.views[parent], C = App.views[child]; if (!P || !C) return;
@@ -244,85 +234,43 @@ function fold(parent, child, title, sub) {
 
 function buildChrome() {
   for (let i = ROUTES.length - 1; i >= 0; i--) if (!App.views[ROUTES[i].id]) ROUTES.splice(i, 1);   // page sans vue chargée : masquée
-  const top = $("rail"); document.body.prepend(h("a", { class: "skip", href: "#stage", onclick: (e) => { e.preventDefault(); $("stage").focus(); } }, "Aller au contenu"));
-  const logo = h("a", { class: "logo", href: "#cockpit" }, h("svg", { width: 22, height: 22, viewBox: "0 0 32 32", "aria-hidden": "true" },
-    h("circle", { cx: 16, cy: 16, r: 13, fill: "none", stroke: "currentColor", "stroke-width": 1.6 }), h("path", { d: "M16 5l3.2 9.2L16 16l-3.2-1.8z", fill: "var(--accent)" }), h("path", { d: "M16 27l-3.2-9.2L16 16l3.2 1.8z", fill: "currentColor" })), h("b", {}, "0xHarpoon"));
+  Shell.mount({ app: true, main: "#stage" });
   const icon = (d) => h("svg", { viewBox: "0 0 24 24", "aria-hidden": "true" }, h("path", { d }));
-  // onglets : en haut sur ordinateur, barre fixe en bas sur téléphone (app.css) ; un onglet rouvre la dernière page vue
-  const tabs = h("nav", { class: "tabs", id: "tabs", "aria-label": "Navigation principale" }, ...SPACES.map((s) => h("a", { class: "tab", id: "sp-" + s.id, href: "#" + ROUTES.find((r) => r.sp === s.id).id, title: `${s.t} · touche ${s.k}`, "aria-label": s.t }, icon(s.ic), h("span", { class: "tab-name" }, s.t), h("span", { class: "tab-short", "aria-hidden": "true" }, s.short))),
-    // page à part, pas une ligue : décisions de l'agent et collecte réelle
-    h("a", { class: "tab", id: "sp-agentic", href: "agentic-trading.html", title: "Trading agentique", "aria-label": "Trading agentique" }, icon("M12 3v3M7 6h10a2 2 0 012 2v8a2 2 0 01-2 2H7a2 2 0 01-2-2V8a2 2 0 012-2zM9 11v2M15 11v2M9 21h6"), h("span", { class: "tab-name" }, "Trading agentique"), h("span", { class: "tab-short", "aria-hidden": "true" }, "Agent")));
-  const badgeP = h("span", { class: "paper", title: "Argent fictif : aucun ordre réel n'est transmis" }, "PAPER");
-  top.append(logo, tabs, h("div", { class: "topend" }, badgeP, h("div", { class: "refresh-age", id: "refreshAge" }),
-    h("div", { class: "refresh-box" }, h("button", { class: "refresh", id: "refreshBtn", type: "button", onclick: () => App.requestRefresh && App.requestRefresh() }, icon("M20 12a8 8 0 11-2.6-5.9M20 4v5h-5"), h("span", { id: "refreshLbl" }, "Actualiser")))));
-  // Pages par espace : accès direct aux divisions et séparation explicite des expériences.
-  const link = (r) => h("a", { class: "pill", href: "#" + r.id, id: "nav-" + r.id, title: r.t }, r.s, r.id === "flux" ? h("span", { class: "badge", id: "fluxBadge", hidden: "", title: "nouveaux mouvements" }) : null);
-  const jump = (id, label) => h("a", { class: "pill jump-pill", id: "jump-" + id, href: "#" + id, onclick: (e) => {
-    if (location.hash === "#" + id) { e.preventDefault(); pendingSection = LEAGUE_JUMPS[id]; finishPendingSection(); }
-  } }, label);
-  const sub = h("div", { class: "subnav", id: "subnav" }, ...SPACES.map((s) => {
-    const rs = ROUTES.filter((r) => r.sp === s.id), main = rs.filter((r) => !r.arch && !r.archiveOnly), arch = rs.filter((r) => r.arch), retired = rs.filter((r) => r.archiveOnly);
-    return h("div", { id: "pages-" + s.id, hidden: "" },
-      h("nav", { class: "pills", "aria-label": "Pages : " + s.t }, ...main.map(link),
-        ...(s.id === "ligues" ? [h("span", { class: "nav-group" }, "Recherche"),
-          ...EXTRA.map(([u, t]) => h("a", { class: "pill", href: u }, t, h("span", { class: "ext", "aria-hidden": "true" }, "↗"))),
-          h("button", { class: "pill", id: "vaultPill", type: "button", onclick: () => typeof Vault !== "undefined" && Vault.toggle() }, "Quant Vault")] : []),
-        ...(arch.length ? [h("span", { class: "nav-group" }, "Expériences"), ...arch.map(link)] : [])),
-      s.id === "ligues" ? h("nav", { class: "league-jumps", "aria-label": "Accès direct aux divisions" },
-        h("span", { class: "nav-group" }, "Accès direct"), jump("ligues-d1", "D1 · Labo"), jump("ligues-d2", "D2 · Simulation"), jump("ligues-d3", "D3 · Sélection"),
-        h("details", { class: "archive-nav", id: "archive-nav" }, h("summary", {}, "Expériences retirées de l’accueil"), h("nav", { class: "archive-links", "aria-label": "Expériences retirées de l’accueil" }, ...retired.map(link)))) : null);
-  }));
-  // Téléphone : un menu déroulant liste toutes les pages, groupées par espace. Partout : raccourcis vers les blocs de la page ouverte.
-  const menu = h("details", { class: "pagemenu", id: "pageMenu" }, h("summary", { "aria-label": "Choisir une page" }, h("span", { id: "pageMenuT" }, "Pages")),
-    h("div", { class: "pagemenu-in" }, ...SPACES.map((s) => h("nav", { "aria-label": s.t }, h("b", {}, s.t),
-      ...ROUTES.filter((r) => r.sp === s.id && !r.archiveOnly).map((r) => h("a", { href: "#" + r.id, "data-page": r.id }, r.s)),
-      ...(s.id === "ligues" ? [...EXTRA.map(([u, t]) => h("a", { href: u }, t)), h("button", { type: "button", onclick: () => { $("pageMenu").open = false; typeof Vault !== "undefined" && Vault.toggle(); } }, "Quant Vault"),
-        ...ROUTES.filter((r) => r.archiveOnly).map((r) => h("a", { href: "#" + r.id, "data-page": r.id, class: "retired" }, r.s))] : []))),
-      h("nav", { "aria-label": "Trading agentique" }, h("b", {}, "Trading agentique"), h("a", { href: "agentic-trading.html" }, "Décisions, sources et comparatif"))));
-  menu.addEventListener("click", (e) => { if (e.target.closest("a")) menu.open = false; });
-  menu.addEventListener("keydown", (e) => { if (e.key === "Escape" && menu.open) { menu.open = false; menu.querySelector("summary").focus(); e.stopPropagation(); } });
-  document.addEventListener("click", (e) => { if (menu.open && !menu.contains(e.target)) menu.open = false; });
-  sub.append(h("div", { class: "quickbar" }, menu, h("nav", { class: "sections", id: "sections", "aria-label": "Sections de cette page", hidden: "" })));
-  const erratum = h("button", { class: "erratum-link", type: "button", onclick: () => {
-    const correction = $("erratum"); correction.open = true; scrollTarget(correction, true);
-  } }, "⚠ Simulation : erratum Polymarket du 23/12 · lire la correction");
-  const stage = $("stage"); stage.prepend(sub, erratum);
+  $("rail").querySelector(".rail-mid").append(h("nav", { class: "sections", id: "sections", "aria-label": "Sections de cette page", hidden: "" }));
+  $("rail").querySelector(".rail-end").append(h("div", { class: "refresh-age", id: "refreshAge" }),
+    h("div", { class: "refresh-box" }, h("button", { class: "refresh", id: "refreshBtn", type: "button", onclick: () => App.requestRefresh && App.requestRefresh() }, icon("M20 12a8 8 0 11-2.6-5.9M20 4v5h-5"), h("span", { id: "refreshLbl" }, "Actualiser"))));
+  const stage = $("stage");
   document.body.append(h("div", { class: "toast", id: "toast", role: "status", "aria-live": "polite" }), h("div", { class: "modal", id: "modal", hidden: "", role: "dialog", "aria-modal": "true", "aria-labelledby": "modalT" }));
   for (const r of ROUTES) stage.append(h("section", { class: "view", id: "v-" + r.id, hidden: "", "aria-labelledby": "h-" + r.id }));
   // état des sources : toujours visible en bas de page
   stage.append(h("footer", { class: "status" }, h("span", { class: "live" }, h("span", { class: "dot", id: "dot" }), h("span", { id: "liveTxt" }, "connexion…")), h("b", {}, "Fraîcheur des sources"), h("div", { id: "ages" }), h("span", {}, "Capital fictif, aucun ordre réel.")));
   stage.append(h("details", { class: "how", id: "erratum" }, h("summary", {}, "Correction du 23 décembre 2026 : contrats Polymarket mal lus"), h("p", {}, "Jusqu'au 23 décembre 2026, le robot, en argent fictif, lisait mal certains contrats Polymarket. “hit (LOW)” était pris pour une hausse, sur NVIDIA et aussi sur d'autres actifs comme l'or, l'argent ou le pétrole. Un chiffre d'affaires de NVIDIA était pris pour un cours. Sans date officielle, des contrats terminés pouvaient être reportés d'un an, et un contrat du type “December 21-27” était lu comme finissant le premier jour. Des signaux et des propositions d'achat ou de vente affichés avant cette date étaient donc faux. Les relevés et opérations passés sont conservés tels quels. Aucune opération retrouvée dans les ligues archivées ne portait directement sur les contrats “hit (LOW)” ou sur le chiffre d'affaires, mais au moins deux opérations fictives sur NVIDIA, les 15 et 22 décembre, ont été ouvertes à partir d'un signal lu à l'envers. L'effet complet sur les ligues, et l'effet sur le livre principal retiré le 11 décembre, n'ont pas été mesurés.")));
-  // touches 1 à 5 : changer d'onglet (hors champs de saisie et hors Quant Vault)
-  document.addEventListener("keydown", (e) => {
-    if (e.ctrlKey || e.metaKey || e.altKey || /^(INPUT|TEXTAREA|SELECT)$/.test(e.target?.tagName || "") || e.target?.isContentEditable || document.documentElement.classList.contains("vault-open")) return;
-    const s = SPACES.find((x) => x.k === e.key); if (s) location.hash = lastIn[s.id] || ROUTES.find((r) => r.sp === s.id).id;
-  });
 }
+// rappel de la correction du 23/12 : en tête de chaque page, sans occuper une rangée
+const erratumLink = () => h("button", { class: "erratum-link", type: "button", onclick: () => { const c = $("erratum"); c.open = true; scrollTarget(c, true); } }, "Erratum Polymarket du 23/12");
 App.refresh = () => { if (!App.S) return; const v = App.views[App.cur]; if (v) { App.keep(() => v.update(App.S)); } };
 App.keep = (fn) => { const y = window.scrollY; fn(); window.scrollTo({ top: y, behavior: "instant" }); };
 function route() {
+  // le Quant Vault s'ouvre par-dessus la page affichée ; au premier chargement, son script arrive après celui-ci
+  if (location.hash === "#vault") {
+    const go = () => typeof Vault !== "undefined" && Vault.toggle(); document.readyState === "complete" ? go() : window.addEventListener("load", go, { once: true });
+    history.replaceState(null, "", "#" + (App.cur || "cockpit")); if (App.cur) return;
+  }
   const raw = location.hash.slice(1), want = ALIAS[raw] || raw, id = ROUTES.some((r) => r.id === want && App.views[r.id]) ? want : "cockpit";
   const prev = App.cur; if (prev && prev !== id && App.views[prev]?.leave) App.views[prev].leave();
   if (typeof Greek !== "undefined") Greek.close();
-  App.cur = id; const sp = spaceOf(id); if (!ROUTES.find((r) => r.id === id)?.archiveOnly) lastIn[sp] = id;
-  const archived = ROUTES.find((r) => r.id === id)?.archiveOnly;
-  if (archived && $("archive-nav")) $("archive-nav").open = true;
+  App.cur = id;
   pendingSection = LEAGUE_JUMPS[raw] || null;
-  for (const jump of Object.keys(LEAGUE_JUMPS)) { const a = $("jump-" + jump); if (a) raw === jump ? a.setAttribute("aria-current", "location") : a.removeAttribute("aria-current"); }
-  for (const r of ROUTES) { $("v-" + r.id).hidden = r.id !== id; const n = $("nav-" + r.id); id === r.id ? n.setAttribute("aria-current", "page") : n.removeAttribute("aria-current"); }
-  for (const s of SPACES) { const on = s.id === sp, t = $("sp-" + s.id); $("pages-" + s.id).hidden = !on; on ? t.setAttribute("aria-current", "true") : t.removeAttribute("aria-current"); if (on) t.href = "#" + (archived ? (lastIn[sp] || sp) : id); }
+  for (const r of ROUTES) $("v-" + r.id).hidden = r.id !== id;
+  Shell.current("#" + (LEAGUE_JUMPS[raw] ? raw : id));
   const v = App.views[id], box = $("v-" + id);
   if (v && !App.inited[id]) {
     const inf = INFO[id] || [], how = [v.sub, inf[2] ? `Nom interne du module : ${inf[2]}.` : null].filter(Boolean);
-    box.append(h("div", { class: "pagehead" }, h("h1", { id: "h-" + id, tabindex: "-1" }, nameOf(id), ...v.title().filter((x) => x?.classList?.contains("greek"))), inf[1] ? h("p", {}, inf[1]) : null));
+    box.append(h("div", { class: "pagehead" }, h("h1", { id: "h-" + id, tabindex: "-1" }, nameOf(id), ...v.title().filter((x) => x?.classList?.contains("greek"))), erratumLink(), inf[1] ? h("p", {}, inf[1]) : null));
     if (typeof Brief !== "undefined" && id !== "cockpit") Brief.mount(id, box);
     if (how.length) box.append(h("details", { class: "how" }, h("summary", {}, "Méthodologie"), h("p", {}, how.join(" "))));
     v.init(box); App.inited[id] = true;
-    if (id === "cockpit" && typeof Brief !== "undefined") {
-      Brief.mount(id, box);   // priorité à la frise des cours, puis la synthèse de recherche
-      const summary = box.querySelector(".brief"), folded = $("sub-dash");
-      if (summary && folded?.parentNode === box) box.insertBefore(summary, folded);
-    }
+    if (id === "cockpit" && typeof Brief !== "undefined") Brief.mount(id, $("ck-side"));   // à côté du cours
   }
   if (id === "flux") { App.seenEv = App.S?.events.length ? App.S.events[0].t : Date.now(); badge(0); }
   if (typeof Brief !== "undefined") Brief.refresh(id);
@@ -330,11 +278,10 @@ function route() {
   if (pendingSection) requestAnimationFrame(finishPendingSection);
   else if (raw !== want) requestAnimationFrame(() => scrollTarget($("sub-" + raw)));   // ancienne adresse : bloc repris
   if (App.routed) $("h-" + id)?.focus({ preventScroll: true }); App.routed = true;
+  if (prev && prev !== id) Motion.view(box);
   document.title = nameOf(id) + " · 0xHarpoon";
-  $("pageMenuT").textContent = ROUTES.find((r) => r.id === id).s; $("pageMenu").open = false;
-  document.querySelectorAll("#pageMenu [data-page]").forEach((a) => (a.dataset.page === id ? a.setAttribute("aria-current", "page") : a.removeAttribute("aria-current")));
 }
-function badge(n) { const b = $("fluxBadge"); if (!b) return; b.hidden = !n; b.textContent = n > 99 ? "99+" : n; }
+function badge(n) { for (const b of document.querySelectorAll('[data-badge="flux"]')) { b.hidden = !n; b.textContent = n > 99 ? "99+" : n; } }
 
 /* ---------- mise en ordre automatique de la vue affichée (toutes les pages) ----------
    Après chaque rendu : colonnes numériques alignées à droite (chiffres tabulaires), cellules longues coupées sur une ligne
@@ -343,7 +290,7 @@ function badge(n) { const b = $("fluxBadge"); if (!b) return; b.hidden = !n; b.t
 /* ---------- raccourcis vers les blocs de la page ; sur téléphone, un bloc long est replié avec « Tout afficher » ---------- */
 const Sections = (() => {
   const narrow = window.matchMedia("(max-width: 760px)"), opened = new Set(), FOLD = 420; let last = "";
-  const title = (t) => { const c = t.cloneNode(true); c.querySelectorAll("button, .greek").forEach((x) => x.remove()); return c.textContent.trim().replace(/\s+/g, " "); };
+  const title = (t) => { const own = [...t.childNodes].filter((n) => n.nodeType === 3).map((n) => n.data).join(" ").trim().replace(/\s+/g, " "); if (own.length > 3) return own; const c = t.cloneNode(true); c.querySelectorAll("button, .greek").forEach((x) => x.remove()); return c.textContent.trim().replace(/\s+/g, " "); };
   const label = (t) => { const s = title(t).split(/ [:(]|, /)[0]; return s.length > 34 ? s.slice(0, 33).trimEnd() + "…" : s; };
   const open = (p, key) => { opened.add(key); p.classList.remove("clip"); p.querySelector(":scope > .unclip")?.remove(); };
   function fold(v) {
@@ -365,7 +312,7 @@ const Sections = (() => {
   }
   const mark = (b) => { for (const x of $("sections").children) x === b ? x.setAttribute("aria-current", "location") : x.removeAttribute("aria-current"); };
   let wait = false;
-  function spy() { wait = false; const bar = $("sections"); if (!bar || bar.hidden) return; const y = ($("rail")?.offsetHeight || 0) + ($("subnav")?.offsetHeight || 0) + 40, on = [...bar.children].findLast((b) => b._t.getBoundingClientRect().top <= y) || null;
+  function spy() { wait = false; const bar = $("sections"); if (!bar || bar.hidden) return; const y = ($("rail")?.offsetHeight || 0) + 40, on = [...bar.children].findLast((b) => b._t.getBoundingClientRect().top <= y) || null;
     if (on?.getAttribute("aria-current") === "location") return; mark(on); if (on) bar.scrollTo({ left: on.offsetLeft - bar.offsetLeft - 24 }); }
   window.addEventListener("scroll", () => { if (!wait) { wait = true; requestAnimationFrame(spy); } }, { passive: true });
   narrow.addEventListener("change", () => { last = ""; run(document.querySelector(".view:not([hidden])")); });

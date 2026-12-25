@@ -29,7 +29,7 @@ function tick() {
   else $("liveTxt").textContent = App.SNAP ? (App.PAGES ? "en ligne" : "instantané") : "en direct";   // l'âge des données est affiché une seule fois, sous « Actualiser »
   const age = Math.round((Date.now() - S.updatedAt) / 1000), a = $("refreshAge");
   const stamp = new Date(S.updatedAt), known = Number.isFinite(stamp.getTime()) && S.updatedAt != null;
-  a.textContent = known ? (App.PAGES ? "Analyses · " + stamp.toLocaleString("fr-FR",{day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit",timeZone:"UTC"}) + " UTC" : "Données · " + ago(S.updatedAt)) : "Horodatage indisponible";
+  a.textContent = known ? (App.PAGES ? (matchMedia("(max-width: 760px)").matches ? "" : "Analyses · ") + stamp.toLocaleString("fr-FR",{day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit",timeZone:"UTC"}) + " UTC" : "Données · " + ago(S.updatedAt)) : "Horodatage indisponible";
   a.title = known ? stamp.toISOString() : "";
   a.classList.toggle("stale", !known || age > (App.PAGES ? 7200 : App.SNAP ? 900 : 120));
   if (App.PAGES && typeof Live !== "undefined") { const L = Live.state; $("ages").replaceChildren(...[["Prix (direct)", L.mkAt], ["Positions HL (direct)", L.posAt], ["Analyses GitHub", S.updatedAt], ["Dernière vérification", App.checkedAt]].filter((x) => x[1]).map(([l, t]) => h("div", {}, l + " : ", h("span", { class: "mono" }, ago(t))))); return; }
