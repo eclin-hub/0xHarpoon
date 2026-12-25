@@ -1,6 +1,6 @@
 {
  "version": 1,
- "updatedAt": "2026-12-25T06:10:56.367Z",
+ "updatedAt": "2026-12-25T07:10:56.386Z",
  "lastMutationAt": "2026-12-24T14:10:59.582Z",
  "entries": [
   {
@@ -5429,6 +5429,10 @@
       [
        1798179056367,
        10128.04
+      ],
+      [
+       1798182656386,
+       10128.04
       ]
      ],
      "returns": [
@@ -7755,9 +7759,13 @@
       [
        1798179056367,
        0
+      ],
+      [
+       1798182656386,
+       0
       ]
      ],
-     "lastT": 1798179056367,
+     "lastT": 1798182656386,
      "capped": 1796
     },
     "metrics": {
@@ -7765,11 +7773,11 @@
      "winRate": 0.368,
      "profitFactor": 1.06,
      "psr": 0.616,
-     "sharpe": 2.757,
+     "sharpe": 2.754,
      "maxDrawdown": 0.101,
      "equity": 10128.037,
      "totalReturn": 0.013,
-     "sortino": 4.09,
+     "sortino": 4.086,
      "calmar": null,
      "recovery": 0.127,
      "expectancy": 1.472,
@@ -7797,8 +7805,8 @@
     "STRK",
     "XMR",
     "NEAR",
-    "VVV",
     "LIT",
+    "VVV",
     "ONDO",
     "INIT",
     "UNI"
@@ -7993,24 +8001,11 @@
     "since": "2026-12-03T15:10:45.040Z",
     "book": {
      "capital": 10000,
-     "cash": 10180.650221674097,
-     "equity": 10166.958820283811,
+     "cash": 10165.886661509125,
+     "equity": 10167.148543957117,
      "peak": 10580.084498571641,
      "maxDD": 0.046784754177622956,
      "positions": {
-      "ETH": {
-       "dir": -1,
-       "qty": 0.7898525131636147,
-       "entry": 1557.63257,
-       "fee": 0.43060499999999996,
-       "exec0": 0.36920076022800685,
-       "stop": 1582.2054141041315,
-       "tp": 1526.5069674681001,
-       "bars": 3,
-       "t0": 1798168266108,
-       "equity0": 10189.612844233152,
-       "theme": "ETH"
-      },
       "BTC": {
        "dir": 1,
        "qty": 0.02470457366921656,
@@ -8019,7 +8014,7 @@
        "exec0": 0.36861941417573657,
        "stop": 49063.70678476785,
        "tp": 50623.6592326274,
-       "bars": 0,
+       "bars": 1,
        "t0": 1798179056367,
        "equity0": 10172.623116179073,
        "theme": "BTC"
@@ -11414,6 +11409,20 @@
        "tClose": 1798168266108,
        "fees": 0.8556821980676397,
        "exec": 0.7334420406327624
+      },
+      {
+       "T": "ETH",
+       "side": "short",
+       "entry": 1557.63257,
+       "exit": 1575.7725899999998,
+       "pnl": -15.194165164973137,
+       "ret": -0.0014911425387052197,
+       "bars": 4,
+       "reason": "signal contraire",
+       "tOpen": 1798168266108,
+       "tClose": 1798182656386,
+       "fees": 0.8662247791350433,
+       "exec": 0.7424771594238847
       }
      ],
      "curve": [
@@ -13584,6 +13593,10 @@
       [
        1798179056367,
        10166.96
+      ],
+      [
+       1798182656386,
+       10167.15
       ]
      ],
      "returns": [
@@ -15754,26 +15767,30 @@
       [
        1798179056367,
        -0.0005568176300813077
+      ],
+      [
+       1798182656386,
+       0.00001866080867052311
       ]
      ],
-     "lastT": 1798179056367,
+     "lastT": 1798182656386,
      "capped": 69
     },
     "metrics": {
-     "trades": 256,
-     "winRate": 0.426,
-     "profitFactor": 1.107,
-     "psr": 0.742,
-     "sharpe": -3.287,
+     "trades": 257,
+     "winRate": 0.424,
+     "profitFactor": 1.097,
+     "psr": 0.724,
+     "sharpe": -3.282,
      "maxDrawdown": 0.047,
-     "equity": 10166.959,
+     "equity": 10167.149,
      "totalReturn": 0.017,
-     "sortino": -4.944,
+     "sortino": -4.936,
      "calmar": null,
      "recovery": 0.357,
-     "expectancy": 0.709,
+     "expectancy": 0.647,
      "expectancyPct": 0,
-     "payoff": 1.493
+     "payoff": 1.49
     }
    },
    "assets": [
@@ -15792,16 +15809,16 @@
     "xyz:GOOGL",
     "xyz:SMSN",
     "xyz:SNDK",
-    "xyz:SKHX",
     "xyz:SPCX",
+    "xyz:SKHX",
     "xyz:KORU",
     "xyz:MU",
     "xyz:SILVER",
     "xyz:META",
     "STRK",
-    "xyz:GOLD",
     "XMR",
-    "NEAR"
+    "NEAR",
+    "xyz:GOLD"
    ],
    "regimeWeight": 1,
    "capsV": 4,
@@ -15817,23 +15834,23 @@
     "until": "2026-12-12T05:10:43.685Z"
    },
    "verdict": {
-    "n": 256,
-    "trades": 256,
+    "n": 257,
+    "trades": 257,
     "priorStdBp": 100,
     "status": "INDETERMINE",
-    "meanNetBp": 0.709,
-    "csLowBp": -2.8794,
-    "csHighBp": 4.2974,
-    "eValueZero": 0.3769,
+    "meanNetBp": 0.6471,
+    "csLowBp": -2.9322,
+    "csHighBp": 4.2265,
+    "eValueZero": 0.3664,
     "promotable": false,
     "demote": false,
-    "tradesToCertify": 7788,
-    "perDay": 11.9068,
-    "daysToCertify": 655,
-    "netUsd": 181.511,
-    "feesUsd": 217.7748,
-    "execUsd": 186.6642,
-    "text": "pas encore prouvé : ~7 788 trades (≈ plus d'un an) pour confirmer le gain",
+    "tradesToCertify": 9542,
+    "perDay": 11.8615,
+    "daysToCertify": 805,
+    "netUsd": 166.3168,
+    "feesUsd": 218.6411,
+    "execUsd": 187.4067,
+    "text": "pas encore prouvé : ~9 542 trades (≈ plus d'un an) pour confirmer le gain",
     "tone": "muted"
    }
   },
@@ -18364,7 +18381,7 @@
     "book": {
      "capital": 10000,
      "cash": 10318.787207434132,
-     "equity": 10423.58094593106,
+     "equity": 10411.041204676982,
      "peak": 10626.33038150205,
      "maxDD": 0.03197415841518203,
      "positions": {
@@ -18376,7 +18393,7 @@
        "exec0": 0.22075581477734926,
        "stop": 0.1780757633782708,
        "tp": 0.24528885124345834,
-       "bars": 37,
+       "bars": 38,
        "t0": 1798049447573,
        "equity0": 10341.816936607149,
        "theme": "INIT"
@@ -18389,7 +18406,7 @@
        "exec0": 0.36448065580329686,
        "stop": 0.06291248016565663,
        "tp": 0.07088403466868673,
-       "bars": 8,
+       "bars": 9,
        "t0": 1798150263558,
        "equity0": 10431.307763146879,
        "theme": "STRK"
@@ -18402,7 +18419,7 @@
        "exec0": 0.36861941417573657,
        "stop": 49178.40917063987,
        "tp": 50898.944958720254,
-       "bars": 0,
+       "bars": 1,
        "t0": 1798179056367,
        "equity0": 10471.686608224047,
        "theme": "BTC"
@@ -20658,6 +20675,10 @@
       [
        1798179056367,
        10423.58
+      ],
+      [
+       1798182656386,
+       10411.04
       ]
      ],
      "returns": [
@@ -21480,23 +21501,27 @@
       [
        1798179056367,
        -0.004593879103983678
+      ],
+      [
+       1798182656386,
+       -0.001203016633067322
       ]
      ],
-     "lastT": 1798179056367,
-     "capped": 125
+     "lastT": 1798182656386,
+     "capped": 126
     },
     "metrics": {
      "trades": 102,
      "winRate": 0.382,
      "profitFactor": 1.375,
      "psr": 0.851,
-     "sharpe": 5.613,
+     "sharpe": 5.374,
      "maxDrawdown": 0.032,
-     "equity": 10423.581,
-     "totalReturn": 0.042,
-     "sortino": 7.823,
+     "equity": 10411.041,
+     "totalReturn": 0.041,
+     "sortino": 7.487,
      "calmar": null,
-     "recovery": 1.325,
+     "recovery": 1.286,
      "expectancy": 3.136,
      "expectancyPct": 0,
      "payoff": 2.221
@@ -24545,24 +24570,11 @@
     "since": "2026-12-22T06:11:02.599Z",
     "book": {
      "capital": 10000,
-     "cash": 10085.652266176625,
-     "equity": 10077.341582805673,
+     "cash": 10070.888706011652,
+     "equity": 10077.25999310008,
      "peak": 10116.204477999681,
      "maxDD": 0.010363038958756898,
      "positions": {
-      "ETH": {
-       "dir": -1,
-       "qty": 0.7898525131636147,
-       "entry": 1557.63257,
-       "fee": 0.43060499999999996,
-       "exec0": 0.36920076022800685,
-       "stop": 1583.8436037110737,
-       "tp": 1528.9642518785133,
-       "bars": 3,
-       "t0": 1798168266108,
-       "equity0": 10095.04633373568,
-       "theme": "ETH"
-      },
       "BTC": {
        "dir": 1,
        "qty": 0.02484706145173018,
@@ -24571,7 +24583,7 @@
        "exec0": 0.3691592522242592,
        "stop": 48800.87466198973,
        "tp": 50346.44447657373,
-       "bars": 1,
+       "bars": 2,
        "t0": 1798175460947,
        "equity0": 10080.22080156767,
        "theme": "BTC"
@@ -24584,7 +24596,7 @@
        "exec0": 0.3693808142442402,
        "stop": 88.81953360138456,
        "tp": 86.46856536411063,
-       "bars": 1,
+       "bars": 2,
        "t0": 1798175460947,
        "equity0": 10080.22080156767,
        "theme": "SNDK"
@@ -25150,6 +25162,20 @@
        "tClose": 1798168266108,
        "fees": 0.8556821980676397,
        "exec": 0.7334420406327624
+      },
+      {
+       "T": "ETH",
+       "side": "short",
+       "entry": 1557.63257,
+       "exit": 1575.7725899999998,
+       "pnl": -15.194165164973137,
+       "ret": -0.001505110988366363,
+       "bars": 4,
+       "reason": "signal contraire",
+       "tOpen": 1798168266108,
+       "tClose": 1798182656386,
+       "fees": 0.8662247791350433,
+       "exec": 0.7424771594238847
       }
      ],
      "curve": [
@@ -25448,6 +25474,10 @@
       [
        1798179056367,
        10077.34
+      ],
+      [
+       1798182656386,
+       10077.26
       ]
      ],
      "returns": [
@@ -25746,26 +25776,30 @@
       [
        1798179056367,
        0.00008784310200682377
+      ],
+      [
+       1798182656386,
+       -0.00000809635209075843
       ]
      ],
-     "lastT": 1798179056367,
+     "lastT": 1798182656386,
      "gated": 14
     },
     "metrics": {
-     "trades": 40,
-     "winRate": 0.475,
-     "profitFactor": 1.367,
-     "psr": 0.797,
-     "sharpe": -1.06,
+     "trades": 41,
+     "winRate": 0.463,
+     "profitFactor": 1.285,
+     "psr": 0.752,
+     "sharpe": -1.059,
      "maxDrawdown": 0.01,
-     "equity": 10077.342,
+     "equity": 10077.26,
      "totalReturn": 0.008,
-     "sortino": -1.597,
+     "sortino": -1.596,
      "calmar": null,
      "recovery": 0.746,
-     "expectancy": 2.174,
+     "expectancy": 1.75,
      "expectancyPct": 0,
-     "payoff": 1.511
+     "payoff": 1.487
     }
    },
    "assets": [
@@ -25784,37 +25818,37 @@
     "xyz:GOOGL",
     "xyz:SMSN",
     "xyz:SNDK",
-    "xyz:SKHX",
     "xyz:SPCX",
+    "xyz:SKHX",
     "xyz:KORU",
     "xyz:MU",
     "xyz:SILVER",
     "xyz:META",
     "STRK",
-    "xyz:GOLD",
     "XMR",
-    "NEAR"
+    "NEAR",
+    "xyz:GOLD"
    ],
    "regimeWeight": 1.25,
    "capsV": 4,
    "verdict": {
-    "n": 40,
-    "trades": 40,
+    "n": 41,
+    "trades": 41,
     "priorStdBp": 100,
     "status": "INDETERMINE",
-    "meanNetBp": 2.1736,
-    "csLowBp": -8.2554,
-    "csHighBp": 12.6026,
-    "eValueZero": 0.826,
+    "meanNetBp": 1.75,
+    "csLowBp": -8.4785,
+    "csHighBp": 11.9785,
+    "eValueZero": 0.7746,
     "promotable": false,
     "demote": false,
-    "tradesToCertify": 519,
-    "perDay": 13.9128,
-    "daysToCertify": 38,
-    "netUsd": 86.9445,
-    "feesUsd": 33.6858,
-    "execUsd": 28.8735,
-    "text": "pas encore prouvé : ~519 trades (≈ 38 j) pour confirmer le gain",
+    "tradesToCertify": 840,
+    "perDay": 13.4798,
+    "daysToCertify": 63,
+    "netUsd": 71.7503,
+    "feesUsd": 34.552,
+    "execUsd": 29.616,
+    "text": "pas encore prouvé : ~840 trades (≈ 63 j) pour confirmer le gain",
     "tone": "muted"
    }
   },
@@ -27611,6 +27645,10 @@
       [
        1798179056367,
        9971.04
+      ],
+      [
+       1798182656386,
+       9971.04
       ]
      ],
      "returns": [
@@ -27785,9 +27823,13 @@
       [
        1798179056367,
        0
+      ],
+      [
+       1798182656386,
+       0
       ]
      ],
-     "lastT": 1798179056367,
+     "lastT": 1798182656386,
      "gated": 9
     },
     "metrics": {
@@ -27795,11 +27837,11 @@
      "winRate": 0,
      "profitFactor": 0,
      "psr": null,
-     "sharpe": -13.969,
+     "sharpe": -13.81,
      "maxDrawdown": 0.003,
      "equity": 9971.036,
      "totalReturn": -0.003,
-     "sortino": -16.405,
+     "sortino": -16.217,
      "calmar": null,
      "recovery": null,
      "expectancy": null,
@@ -29693,24 +29735,11 @@
     "since": "2026-12-24T14:10:59.582Z",
     "book": {
      "capital": 10000,
-     "cash": 9984.024235616975,
-     "equity": 9975.711611388382,
+     "cash": 9969.270413267543,
+     "equity": 9975.62806266535,
      "peak": 10014.574542534985,
      "maxDD": 0.003968114488903995,
      "positions": {
-      "ETH": {
-       "dir": -1,
-       "qty": 0.789331538683778,
-       "entry": 1557.63257,
-       "fee": 0.4303209796137237,
-       "exec0": 0.3689572411268969,
-       "stop": 1583.8436037110737,
-       "tp": 1528.9642518785133,
-       "bars": 3,
-       "t0": 1798168266108,
-       "equity0": 9993.40415493837,
-       "theme": "ETH"
-      },
       "BTC": {
        "dir": 1,
        "qty": 0.024793876509315586,
@@ -29719,7 +29748,7 @@
        "exec0": 0.36836906970672073,
        "stop": 48800.87466198973,
        "tp": 50346.44447657373,
-       "bars": 1,
+       "bars": 2,
        "t0": 1798175460947,
        "equity0": 9978.595077523385,
        "theme": "BTC"
@@ -29732,7 +29761,7 @@
        "exec0": 0.3685901574749155,
        "stop": 88.81953360138456,
        "tp": 86.46856536411063,
-       "bars": 1,
+       "bars": 2,
        "t0": 1798175460947,
        "equity0": 9978.595077523385,
        "theme": "SNDK"
@@ -29808,6 +29837,20 @@
        "tClose": 1798168266108,
        "fees": 0.8544127051961654,
        "exec": 0.7323539036534896
+      },
+      {
+       "T": "ETH",
+       "side": "short",
+       "entry": 1557.63257,
+       "exit": 1575.7725899999998,
+       "pnl": -15.184143329046238,
+       "ret": -0.0015194165164973137,
+       "bars": 4,
+       "reason": "signal contraire",
+       "tOpen": 1798168266108,
+       "tClose": 1798182656386,
+       "fees": 0.8656534306918713,
+       "exec": 0.7419874329933488
       }
      ],
      "curve": [
@@ -29882,6 +29925,10 @@
       [
        1798179056367,
        9975.71
+      ],
+      [
+       1798182656386,
+       9975.63
       ]
      ],
      "returns": [
@@ -29956,25 +30003,29 @@
       [
        1798179056367,
        0.00008782572807364275
+      ],
+      [
+       1798182656386,
+       -0.000008375214349376492
       ]
      ],
-     "lastT": 1798179056367
+     "lastT": 1798182656386
     },
     "metrics": {
-     "trades": 5,
-     "winRate": 0.4,
-     "profitFactor": 0.544,
-     "psr": 0.331,
-     "sharpe": -26.578,
+     "trades": 6,
+     "winRate": 0.333,
+     "profitFactor": 0.369,
+     "psr": 0.22,
+     "sharpe": -25.923,
      "maxDrawdown": 0.004,
-     "equity": 9975.712,
+     "equity": 9975.628,
      "totalReturn": -0.002,
      "sortino": null,
      "calmar": null,
-     "recovery": -0.612,
-     "expectancy": -2.937,
+     "recovery": -0.614,
+     "expectancy": -4.978,
      "expectancyPct": 0,
-     "payoff": 0.816
+     "payoff": 0.739
     }
    },
    "assets": [
@@ -29993,37 +30044,37 @@
     "xyz:GOOGL",
     "xyz:SMSN",
     "xyz:SNDK",
-    "xyz:SKHX",
     "xyz:SPCX",
+    "xyz:SKHX",
     "xyz:KORU",
     "xyz:MU",
     "xyz:SILVER",
     "xyz:META",
     "STRK",
-    "xyz:GOLD",
     "XMR",
-    "NEAR"
+    "NEAR",
+    "xyz:GOLD"
    ],
    "regimeWeight": 1.25,
    "capsV": 4,
    "verdict": {
-    "n": 5,
-    "trades": 5,
+    "n": 6,
+    "trades": 6,
     "priorStdBp": 100,
     "status": "INDETERMINE",
-    "meanNetBp": -2.9371,
+    "meanNetBp": -4.9783,
     "csLowBp": null,
     "csHighBp": null,
-    "eValueZero": 0.9788,
+    "eValueZero": 0.9988,
     "promotable": false,
     "demote": false,
-    "tradesToCertify": 178,
-    "perDay": 10.9086,
-    "daysToCertify": 17,
-    "netUsd": -14.6857,
-    "feesUsd": 4.2767,
-    "execUsd": 3.6657,
-    "text": "pas encore prouvé : ~178 trades (≈ 17 j) pour confirmer la perte",
+    "tradesToCertify": 76,
+    "perDay": 9.6014,
+    "daysToCertify": 8,
+    "netUsd": -29.8698,
+    "feesUsd": 5.1424,
+    "execUsd": 4.4077,
+    "text": "pas encore prouvé : ~76 trades (≈ 8 j) pour confirmer la perte",
     "tone": "muted"
    },
    "universeV": 2
@@ -30103,7 +30154,7 @@
   }
  ],
  "meta": {
-  "at": "2026-12-25T06:10:56.367Z",
+  "at": "2026-12-25T07:10:56.386Z",
   "regime": "TREND_RISK_ON",
   "mainBook": "retiré",
   "champions": []
@@ -30432,10 +30483,10 @@
  ],
  "regime": {
   "regime": "TREND_RISK_ON",
-  "at": "2026-12-25T06:10:56.367Z"
+  "at": "2026-12-25T07:10:56.386Z"
  },
  "d1Queue": {
-  "at": "2026-12-25T06:10:56.367Z",
+  "at": "2026-12-25T07:10:56.386Z",
   "admitted24h": 2,
   "cap": 15,
   "waiting": 0,
