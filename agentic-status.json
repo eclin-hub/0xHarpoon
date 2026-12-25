@@ -1,7 +1,7 @@
 {
  "schema": 1,
  "kind": "prospective-paper",
- "generatedAt": 1798156813194,
+ "generatedAt": 1798156906132,
  "asset": "BTC",
  "capital": 10000,
  "collector": {
@@ -13,8 +13,8 @@
   "lastGapAt": 1798096607468,
   "validDays": 0,
   "needDays": 84,
-  "records": 164,
-  "head": "dc6fe93db4d4313a00d94c9e25327882cff5653a69d77267e092ff91ab9e3556",
+  "records": 171,
+  "head": "93b04f7cee2553e11cb19af9d58808779d682ef3a8d5efd15580fe37fea5b2ac",
   "everyMin": 15
  },
  "price": {
@@ -50,13 +50,13 @@
    "id": "news",
    "label": "Dépêches et messages publics",
    "status": "ok",
-   "observedAt": 1798138855863,
-   "note": "60 dépêches lues",
+   "observedAt": 1798156838463,
+   "note": "59 dépêches lues",
    "use": "décision de l'agent",
-   "lastEventAt": 1798137900000,
-   "eligible": 60,
-   "used": 60,
-   "usedSlot": 1798142400000
+   "lastEventAt": 1798152300000,
+   "eligible": 59,
+   "used": 59,
+   "usedSlot": 1798156800000
   },
   {
    "id": "macro",
@@ -68,7 +68,7 @@
    "lastEventAt": null,
    "eligible": 5,
    "used": 5,
-   "usedSlot": 1798142400000
+   "usedSlot": 1798156800000
   },
   {
    "id": "fed",
@@ -78,9 +78,9 @@
    "note": "flux officiel",
    "use": "contexte, bras de H3",
    "lastEventAt": 1797886800000,
-   "eligible": 1,
-   "used": 1,
-   "usedSlot": 1798142400000
+   "eligible": 0,
+   "used": 0,
+   "usedSlot": 1798156800000
   },
   {
    "id": "house",
@@ -132,11 +132,11 @@
   }
  ],
  "sentiment": {
-  "slot": 1798142400000,
-  "observedAt": 1798138855863,
-  "items": 60,
-  "lexicon": 0.33,
-  "fearGreed": 13
+  "slot": 1798156800000,
+  "observedAt": 1798156838463,
+  "items": 59,
+  "lexicon": 0.08,
+  "fearGreed": 15
  },
  "house": {
   "at": 1798153859664,
@@ -171,12 +171,21 @@
     "funding": 0,
     "fills": 0
    },
-   "decisionsCount": 4,
+   "decisionsCount": 5,
    "holds": 2,
    "verdict": "insuffisant",
    "books": null,
    "reference": null,
    "decisions": [
+    {
+     "slot": 1798156800000,
+     "at": 1798156905905,
+     "target": 0,
+     "score": -0.15,
+     "confidence": 0.3,
+     "why": "La loi sur les puces d'IA ravive le risque de guerre commerciale avec la Chine et la crainte d'une hausse de la Fed pèse, mais la trêve de Noël et l'ouverture du Bitcoin chez Sberbank compensent en partie, sans élément net pour 4 heures.",
+     "fate": "en attente"
+    },
     {
      "slot": 1798142400000,
      "at": 1798142478620,
@@ -359,7 +368,7 @@
     "funding": -0.25,
     "fills": 1
    },
-   "decisionsCount": 4,
+   "decisionsCount": 5,
    "holds": 2,
    "verdict": null,
    "brier": {
@@ -370,6 +379,15 @@
    "books": null,
    "reference": null,
    "decisions": [
+    {
+     "slot": 1798156800000,
+     "at": 1798156885813,
+     "target": 0,
+     "score": 0.1,
+     "confidence": null,
+     "why": "La hausse récente (4 h et 24 h) suggère un léger élan, mais le carnet penché côté vente et le jour férié à faible liquidité le compensent, ce qui laisse la probabilité proche de l'équilibre.",
+     "fate": "en attente"
+    },
     {
      "slot": 1798142400000,
      "at": 1798142473619,
@@ -449,7 +467,7 @@
     "funding": 0,
     "fills": 0
    },
-   "decisionsCount": 4,
+   "decisionsCount": 5,
    "holds": 2,
    "verdict": "insuffisant",
    "brier": {
@@ -460,6 +478,15 @@
    "books": null,
    "reference": null,
    "decisions": [
+    {
+     "slot": 1798156800000,
+     "at": 1798156886289,
+     "target": 0,
+     "score": 0.05,
+     "confidence": null,
+     "why": "La hausse récente (+1,8 % sur 4 h, +4,6 % sur 24 h) est contredite par un carnet nettement vendeur, et aucune publication n'apporte de catalyseur à court terme en ce jour férié, d'où une probabilité proche de l'équilibre.",
+     "fate": "en attente"
+    },
     {
      "slot": 1798142400000,
      "at": 1798142473309,
@@ -540,7 +567,7 @@
     "fills": 0
    },
    "decisionsCount": 3,
-   "holds": 3,
+   "holds": 4,
    "verdict": "insuffisant",
    "brier": {
     "n": 2,
@@ -550,6 +577,15 @@
    "books": null,
    "reference": null,
    "decisions": [
+    {
+     "slot": 1798156800000,
+     "at": 1798156882701,
+     "target": null,
+     "score": null,
+     "confidence": null,
+     "why": "indisponible, reseaux : insuffisant",
+     "fate": "maintien"
+    },
     {
      "slot": 1798142400000,
      "at": 1798142470130,
@@ -631,7 +667,7 @@
     "fills": 0
    },
    "decisionsCount": 3,
-   "holds": 3,
+   "holds": 4,
    "verdict": "insuffisant",
    "brier": {
     "n": 2,
@@ -641,6 +677,15 @@
    "books": null,
    "reference": null,
    "decisions": [
+    {
+     "slot": 1798156800000,
+     "at": 1798156882692,
+     "target": null,
+     "score": null,
+     "confidence": null,
+     "why": "indisponible, reseaux : insuffisant",
+     "fate": "maintien"
+    },
     {
      "slot": 1798142400000,
      "at": 1798142470120,
@@ -737,9 +782,9 @@
      "firstAt": 1798066555104,
      "note": "",
      "lastEventAt": 1797886800000,
-     "eligible": 1,
-     "used": 1,
-     "usedSlot": 1798142400000
+     "eligible": 0,
+     "used": 0,
+     "usedSlot": 1798156800000
     },
     {
      "id": "ecb",
@@ -752,7 +797,7 @@
      "lastEventAt": 1798095600000,
      "eligible": 1,
      "used": 1,
-     "usedSlot": 1798142400000
+     "usedSlot": 1798156800000
     },
     {
      "id": "ecb_rate",
@@ -765,7 +810,7 @@
      "lastEventAt": null,
      "eligible": 1,
      "used": 1,
-     "usedSlot": 1798142400000
+     "usedSlot": 1798156800000
     },
     {
      "id": "boj",
@@ -778,7 +823,7 @@
      "lastEventAt": 1798095600000,
      "eligible": 8,
      "used": 8,
-     "usedSlot": 1798142400000
+     "usedSlot": 1798156800000
     },
     {
      "id": "bok",
@@ -789,9 +834,9 @@
      "firstAt": 1798066557203,
      "note": "",
      "lastEventAt": 1798059600000,
-     "eligible": 2,
-     "used": 2,
-     "usedSlot": 1798142400000
+     "eligible": 1,
+     "used": 1,
+     "usedSlot": 1798156800000
     }
    ]
   },
@@ -809,7 +854,7 @@
      "lastEventAt": null,
      "eligible": 5,
      "used": 5,
-     "usedSlot": 1798142400000
+     "usedSlot": 1798156800000
     },
     {
      "id": "alfred",
@@ -822,7 +867,7 @@
      "lastEventAt": null,
      "eligible": 1,
      "used": 1,
-     "usedSlot": 1798142400000
+     "usedSlot": 1798156800000
     },
     {
      "id": "bea",
@@ -835,7 +880,7 @@
      "lastEventAt": 1798032600000,
      "eligible": 2,
      "used": 2,
-     "usedSlot": 1798142400000
+     "usedSlot": 1798156800000
     },
     {
      "id": "bls",
@@ -940,13 +985,13 @@
      "id": "news",
      "label": "Dépêches relayées",
      "status": "ok",
-     "observedAt": 1798138855863,
+     "observedAt": 1798156838463,
      "firstAt": 1798070477648,
      "note": "Telegram, Truth Social, agences",
-     "lastEventAt": 1798137900000,
-     "eligible": 60,
-     "used": 60,
-     "usedSlot": 1798142400000
+     "lastEventAt": 1798152300000,
+     "eligible": 59,
+     "used": 59,
+     "usedSlot": 1798156800000
     },
     {
      "id": "bluesky",
