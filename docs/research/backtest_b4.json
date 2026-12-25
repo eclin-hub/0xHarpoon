@@ -1,0 +1,21 @@
+{
+ "id": "B4-classement-residuel",
+ "kind": "règles fixes, aucun appel à un modèle ; ne promeut rien",
+ "claim": "Classer des actifs sur la part de leur hausse que les facteurs communs n'expliquent pas, rapportée à sa propre volatilité, prévoit la semaine suivante mieux que la hausse brute.",
+ "sources": ["Blitz, Huij et Martens, Residual Momentum, Journal of Empirical Finance 18(3), 2011, https://repub.eur.nl/pub/22252/", "Moskowitz et Grinblatt, Do Industries Explain Momentum?, Journal of Finance, 1999, https://doi.org/10.1111/0022-1082.00146", "Medhat et Schmeling, Short-term Momentum, Review of Financial Studies, 2022 : persistance des titres très échangés, retournement des autres"],
+ "adaptation": "Blitz et al. forment le signal sur 12 mois moins le dernier ; 7 et 28 jours sont une hypothèse nouvelle, pas une réplication ; leur horizon sert seulement de témoin positif sur les secteurs",
+ "seed": 20261230,
+ "data": { "C1": "0ac4d65d2356bc2e", "E": "051a7c169afe47bb", "C": "archive publique datée data.binance.vision, contrats USDT perpétuels, retirés compris", "Esource": "bibliothèque de Kenneth French, CRSP 202610 : 49 secteurs américains pondérés par la valeur, facteurs marché, taille, valeur et taux sans risque, quotidiens" },
+ "panels": {
+  "C": { "names": 30, "minNames": 30, "side": 6, "window": 90, "formations": { "7": [7, 0], "28": [28, 0] }, "sideBp": 10, "family": ["R7", "R28", "L7", "L28"], "factors": "BTC et panier équipondéré des 30 ; aucune étiquette de secteur datée n'existe pour les cryptos : le panier en tient lieu", "C1": "contrats hors cohorte B2, 03/2021 → 12/2022, les 30 plus échangés à la date : jamais testés", "C2": "cohorte B2 sans BTC, ETH ni DEFI, 10/2024 → 05/2026 : contrats exclus de la réserve de B3, dates postérieures à B2 ; fermée jusqu'à l'admission d'un signal" },
+  "E": { "hold": 5, "minNames": 40, "side": 10, "window": 756, "formations": { "7": [5, 0], "28": [20, 0] }, "sideBp": 5, "family": ["R7", "R28"], "factors": "marché, taille, valeur", "periods": { "E1": ["19700102", "20091231"], "E2": ["20100104", "20260529"] }, "E2note": "postérieure aux données de l'article ; fermée jusqu'à l'admission ; s'arrête avant la réserve d'A1", "tradable": "non : portefeuilles théoriques ; 5 pb par côté est une hypothèse et le coût d'emprunt est inconnu ; au mieux un indice en faveur du signal" }
+ },
+ "signals": { "R": "somme des résidus de la fenêtre de formation / écart-type des résidus ; régression avec constante sur la fenêtre passée, constante non comptée, comme Blitz et al.", "L": "R si l'actif s'échange plus que d'habitude (volume 7 j / 90 j au-dessus de la médiane), -R sinon", "M": "témoin : hausse brute", "V": "témoin : hausse brute / volatilité (la mesure v7 vue par les agents B2 et B3)" },
+ "portfolio": "mêmes nombre de positions, montant (60 %) et rythme pour signaux et témoins ; poids égaux ; décision à la clôture, exécution un jour après ; tenue 7 jours ou 5 séances",
+ "accounting": "gain hebdomadaire après frais et financement, sans intérêts : la mesure vaut contre un placement sans risque rémunéré à l'identique sur le même capital",
+ "tests": { "principal": "gain hebdomadaire moyen après frais > 0, Newey-West 4 retards, un côté ; Holm sur la famille du panel", "même risque": "écart au témoin brut après mise à la même volatilité", "facteurs": "bêtas réalisés multiples, avec le momentum brut 28 comme facteur ; corrélation de rang avec la suite totale et avec la suite résiduelle", "hasard": "cryptos : poids redistribués entre les 30, 500 tirages sans frais" },
+ "admission": { "p": 0.1, "rule": "sur C1 ou E1 : gain net positif, corrélation de rang positive, gain net supérieur au témoin brut de même durée, et p brut < 0,10" },
+ "verdict": "sur C2 ou E2, Holm sur les signaux admis : à confirmer si les trois conditions tiennent, p corrigé < 0,05 et gain positif avec frais doublés ; rejeté si le gain net est négatif ou nul ; non prouvé sinon",
+ "agent": "aucun appel au modèle sur B4 si aucun signal n'est confirmé",
+ "forbidden": "changer fenêtre, durée, nombre de positions ou condition de volume après lecture ; inverser un signal perdant ; ouvrir les réserves de B2, B3 ou A1"
+}
