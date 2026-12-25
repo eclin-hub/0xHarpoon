@@ -1,4 +1,4 @@
-import { test } from "node:test";
+import { test, beforeEach, afterEach, mock } from "node:test";
 import assert from "node:assert/strict";
 import { mkdtempSync, rmSync, readFileSync, writeFileSync, appendFileSync, readdirSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -6,6 +6,8 @@ import path from "node:path";
 import { link, humanLine, fromFeed, fromBluesky, corroboration, notebook, watchPass, notebookFor } from "../lib/research/watch.mjs";
 import { readLog } from "../lib/research/sealed_log.mjs";
 const NOW = Date.UTC(2026, 11, 24, 14), H = 3600e3, MIN = 60e3, idAt = (t) => String((BigInt(t) - 1288834974657n) << 22n), X = `https://x.com/compte_fictif/status/${idAt(NOW - H)}`, line = (o = {}) => { const d = { l: X, a: "BTC", n: "opinion", g: "en", s: "avis fictif pour le test", ...o }; return [d.l, d.a, d.n, d.g, d.s, ...(d.p !== undefined || d.h ? [d.p ?? ""] : []), ...(d.h ? [d.h] : [])].join(" | "); };
+// Horloge figée à la date des exemples : le carnet est scellé à l'heure réelle, et ces exemples expirent après 24 heures.
+beforeEach(() => mock.timers.enable({ apis: ["Date"], now: NOW })); afterEach(() => mock.timers.reset());
 test("lien X : heure lue dans le numéro, suivi retiré, même post reconnu ; pages privées et formes inattendues refusées", () => {
   const a = link(X + "?s=20&t=abc"), b = link(X.replace("x.com", "twitter.com").replace("compte_fictif", "Autre") + "/photo/1"); assert.equal(a.publishedAt, NOW - H); assert.equal(a.url, X); assert.equal(a.key, b.key);
   for (const l of ["http://x.com/a/status/1234567890123456789", "https://x.com/a", "https://x.com/messages/1", "https://x.com/i/bookmarks", "https://t.me/+abc", "https://t.me/c/12/3", "https://discord.com/channels/1", "https://a:b@site.com/x", "https://127.0.0.1/x", "https://localhost/x", "https://site.com:8080/x", "javascript:alert(1)", "rien"]) assert.throws(() => link(l), Error, l);
