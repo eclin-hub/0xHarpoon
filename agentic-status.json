@@ -1,25 +1,25 @@
 {
  "schema": 1,
  "kind": "prospective-paper",
- "generatedAt": 1798213511117,
+ "generatedAt": 1798214411660,
  "asset": "BTC",
  "capital": 10000,
  "collector": {
   "startAt": 1798056000000,
-  "lastTick": 1798213508724,
+  "lastTick": 1798214409155,
   "by": "tâche Windows",
-  "ticks": 166,
+  "ticks": 167,
   "gaps": 3,
   "lastGapAt": 1798096607468,
   "validDays": 0,
   "needDays": 84,
-  "records": 274,
-  "head": "08c5fabe3e17c8790f50213e1f3add87076a0c792dc42717a38608bd43c76aaa",
+  "records": 276,
+  "head": "586837c82388a2005c0266ef727be223290fbac9d1e64ed3f4dd34633671aadf",
   "everyMin": 15
  },
  "price": {
-  "usd": 49207.5,
-  "at": 1798213507341
+  "usd": 49402.5,
+  "at": 1798214407526
  },
  "riskFree": {
   "ledger": [
@@ -38,7 +38,7 @@
    "id": "market",
    "label": "Cours et carnet BTC, ETH",
    "status": "ok",
-   "observedAt": 1798213508724,
+   "observedAt": 1798214409155,
    "note": "Hyperliquid",
    "use": "exécution et tendance",
    "lastEventAt": null,
@@ -164,11 +164,11 @@
    "rule": "score >= 0,3 : acheteur de la moitié du capital ; score <= -0,3 : vendeur de la moitié ; sinon liquidités. Pas de décision dans les 30 minutes, moins de 10 dépêches ou source de plus de 2 heures : maintien.",
    "startAt": 1798070400000,
    "slotHours": 4,
-   "position": 0.489,
+   "position": 0.491,
    "costs": {
     "fees": 2.25,
     "slippage": 0.05,
-    "funding": 0.15,
+    "funding": 0.21,
     "fills": 1
    },
    "decisionsCount": 8,
@@ -289,15 +289,24 @@
    "costs": {
     "fees": 2.25,
     "slippage": 0.05,
-    "funding": 1.62,
+    "funding": 1.69,
     "fills": 1
    },
-   "decisionsCount": 10,
+   "decisionsCount": 11,
    "holds": 1,
    "verdict": "insuffisant",
    "books": null,
    "reference": null,
    "decisions": [
+    {
+     "slot": 1798214400000,
+     "at": 1798214409155,
+     "target": 0,
+     "score": 0.0546,
+     "confidence": null,
+     "why": "force de la tendance",
+     "fate": "en attente"
+    },
     {
      "slot": 1798200000000,
      "at": 1798200008905,
@@ -906,7 +915,7 @@
   }
  ],
  "watch": {
-  "at": 1798213511041,
+  "at": 1798214411592,
   "entries": 21,
   "human": 0,
   "x": "manquant",
@@ -921,7 +930,7 @@
      "id": "market",
      "label": "Prix, carnet et financement BTC, ETH",
      "status": "ok",
-     "observedAt": 1798213508724,
+     "observedAt": 1798214409155,
      "firstAt": 1798054273578,
      "note": "Hyperliquid",
      "lastEventAt": null,
@@ -1207,5 +1216,5 @@
    ]
   }
  ],
- "nextSlot": 1798214400000
+ "nextSlot": 1798228800000
 }
