@@ -45,6 +45,13 @@ test("vitrine : fichiers présents et publiés avec le site", () => {
   for (const f of ["signal", "decision", "validation", "m-signal", "m-decision", "m-validation"]) for (const e of ["mp4", "webp"]) assert.ok(readFileSync(new URL(`../public/media/${f}.${e}`, import.meta.url)).length > 1000, f + "." + e);
 });
 
+test("pistes explorées : 8 à 15 intitulés, statut nommé ; celles du registre suivent le registre", () => {
+  const h = rd("public/vitrine.html").match(/<section class="trails"[\s\S]*?<\/section>/)[0], T = { out: "Rejeté", live: "En cours", open: "Non confirmé", done: "Testé" }, li = [...h.matchAll(/<li><b>(.+?)<\/b><span>(.+?)<\/span><i data-s="(\w+)"(?: data-trail="(\w+)")?>(.+?)<\/i><\/li>/g)];
+  assert.equal(li.length, h.match(/<li>/g).length); assert.ok(li.length >= 8 && li.length <= 15); for (const m of li) { assert.equal(T[m[3]], m[5]); if (m[4]) assert.ok(Crible.TRAILS[m[4]], m[4]); } assert.match(h, /href="ledger\.html"/);
+  const x = (status, name) => ({ ...s(name, status, 1), family: "trend_breakout" }), at = (...S) => Crible.trail({ strategies: S }, "tendance");
+  assert.equal(at(x("D1_OUT", "a"), x("D2_OUT", "b")), "out"); assert.equal(at(x("D1_OUT", "a"), x("D1_QUALIFIED", "b")), "live"); assert.equal(at(), null); assert.equal(Crible.trail(null, "tendance"), null);
+});
+
 test("crible : en cours = en simulation + reléguées suivies ; les désillusions ont perdu sur prix observés ; le parcours se referme", () => {
   const f = Crible.funnel(L); assert.equal(f.running, 1); assert.equal(f.lab + f.wait + f.simEver, f.total); assert.equal(f.sim + f.running + f.held, f.simEver);
   const P = Crible.path(f); assert.equal(P.length, 4); assert.equal(P[0][1], f.total); assert.equal(P[3][1], f.held);

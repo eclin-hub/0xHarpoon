@@ -16,6 +16,7 @@ function fill(L) {
   $("#origins").textContent = f.origins.filter(([k]) => k !== "autres").slice(0, 4).map(([k, n]) => `${k} (${fr(n)})`).join(", ");
   const F = Crible.fallen(Crible.threads(L)), pf = (x) => x.toLocaleString("fr-FR", { minimumFractionDigits: 2, maximumFractionDigits: 2 }); $("#fallen").hidden = !F.length;
   $("#fallen").replaceChildren(...F.map((t) => { const li = document.createElement("li"), n = document.createElement("span"), a = document.createElement("b"), b = document.createElement("b"), s = document.createElement("small"); n.textContent = t.name; a.textContent = pf(t.pf); b.textContent = pf(t.livePf); s.textContent = `gains / pertes au laboratoire, puis sur prix observés après ${fr(t.liveTrades)} opérations`; li.append(n, a, " ", b, s); return li; }));
+  for (const e of $$("[data-trail]")) { const s = Crible.trail(L, e.dataset.trail); if (s) { e.dataset.s = s; e.textContent = s === "live" ? "En cours" : "Rejeté"; } }
   const box = $("#names"), kids = []; for (const t of Crible.threads(L)) { const e = document.createElement(Crible.isOut(t.stop) ? "s" : "strong"); e.textContent = t.name; kids.push(e, "  "); } box.prepend(...kids);
 }
 function doors() { if (!globalThis.Shell) return; $("#doors").replaceChildren(...Shell.FAMILIES.map((f) => { const li = document.createElement("li"), a = document.createElement("a"), n = document.createElement("small"); a.href = (f.pages[0].u[0] === "#" ? "index.html" : "") + f.pages[0].u; a.textContent = f.t; n.textContent = `touche ${f.k}`; li.append(a, small.matches ? "" : n); return li; }));
@@ -42,6 +43,7 @@ const ease = "power1.inOut", flat = () => { const i = $("img[data-src]"); if (i)
 async function dive(L) {
   const gl = (() => { try { return !!document.createElement("canvas").getContext("webgl2"); } catch { return false; } })(), T = L ? Crible.threads(L) : [];
   if (quiet.matches || !gl || !T.length || typeof ScrollTrigger === "undefined") return flat();
+  await new Promise((r) => requestAnimationFrame(() => setTimeout(r))); // la page s'affiche d'abord, la 3D se prépare ensuite
   const { createScene, GATES } = await import("./vitrine-scene.js"), low = small.matches || (navigator.hardwareConcurrency || 8) <= 4, who = $("#who"), tags = $("#tags"), box = $(".dive"), sea = $(".sea");
   let sc; try { sc = createScene($("#sea"), T, { low, onHover }); } catch { return flat(); }
   // contexte graphique perdu (veille, pilote) : l'image fixe prend le relais, la scène est libérée

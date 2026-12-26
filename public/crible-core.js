@@ -25,6 +25,12 @@ const Crible = (() => {
   const fallen = (T, k = 3) => { const seen = new Set(); return T.filter((t) => t.stop === "sim" && fin(t.pf) && t.livePf < 1 && fin(t.livePf)).sort((a, b) => b.pf - a.pf).filter((t) => !seen.has(t.name) && seen.add(t.name)).slice(0, k); };
   // Le parcours en quatre étapes : combien entrent, combien tombent.
   const path = (f) => [["Laboratoire", f.total, `${f.lab} rejetées, ${f.wait} en attente`], ["Simulation", f.simEver, `${f.sim} rejetées, ${f.running} en cours`], ["Sélection", f.selEver, `${f.selEver - f.held} reléguées`], ["En place", f.held, "aujourd'hui"]];
-  return { STOP, LABEL, isOut, level, threads, funnel, fallen, path };
+  // Pistes suivies dans le registre : « live » si au moins une version est encore en lice, « out » si toutes sont rejetées, null si aucune n'y figure.
+  const TRAILS = {
+    tendance: (s) => s.family === "trend_breakout", reversion: (s) => s.family === "mean_reversion" || /pair|cointegration/i.test(s.name), portage: (s) => /carry|portage|funding capture|funding.?arbitrage/i.test(s.name),
+    carnet: (s) => /order.?(book|flow)|\bLOB\b|micro.?price/i.test(s.name), avance: (s) => /lead.?lag/i.test(s.name), volatilite: (s) => s.family === "volatility_squeeze", cotes: (s) => /(polymarket|\bpm|prediction market|negrisk).*arb/i.test(s.name),
+  };
+  const trail = (ledger, k) => { const S = (ledger?.strategies || []).filter((s) => STOP[s.status] && TRAILS[k]?.(s)); return S.length ? (S.some((s) => !isOut(STOP[s.status])) ? "live" : "out") : null; };
+  return { TRAILS, trail, STOP, LABEL, isOut, level, threads, funnel, fallen, path };
 })();
 globalThis.Crible = Crible;

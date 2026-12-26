@@ -748,3 +748,5 @@ table { font-size: 13.5px; font-variant-numeric: tabular-nums; } td, table.compa
 /* verdict compact : phrase et barre à gauche, comptes à droite ; le graphique remonte */
 @media (min-width: 761px) { .stage .proofs.slab { grid-template-columns: minmax(0, 1.25fr) minmax(360px, .8fr); gap: 12px clamp(24px, 3.4vw, 52px); padding: 18px 22px 12px; } .proofs.slab .crible { grid-column: 1; grid-row: 2; } .proofs.slab table { grid-column: 2; grid-row: 1 / 3; } .proofs.slab .slab-say h2 { font-size: clamp(38px, 3.7vw, 56px) !important; } .proofs.slab .slab-say p { margin-top: 8px; } .stage .proofs.slab th, .stage .proofs.slab td { padding-top: 6px; padding-bottom: 6px; } #v-cockpit .ck-tile { padding-top: 10px; padding-bottom: 10px; } }
 @media (max-width: 760px) { .ck-tools .seg { flex-wrap: wrap !important; overflow: visible !important; } }
+/* place réservée avant le chargement : la page ne saute pas quand la barre et le verdict arrivent */
+.rail-boot { min-height: 49px; } #ck-proofs { min-height: 218px; } @media (max-width: 1099px) { .rail-boot { min-height: 88px; } } @media (max-width: 760px) { #ck-proofs { min-height: 480px; } }
