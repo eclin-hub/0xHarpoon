@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="fr">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="theme-color" content="#0b1118">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="theme-color" content="#111817">
 <title>0xHarpoon · Atlas de recherche quantitative</title>
 <meta name="description" content="Recherche quantitative, prix observés, vérification après frais.">
 <link rel="preload" href="fonts/archivo.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="vitrine.css">
@@ -9,19 +9,34 @@
 <body>
 <a class="skip" href="index.html">Ouvrir le terminal</a>
 <header class="top">
-  <a class="brand" href="#debut" aria-label="0xHarpoon, haut de page"><svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="13" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M16 5l3.2 9.2L16 16l-3.2-1.8z" fill="currentColor"/><path d="M16 27l-3.2-9.2L16 16l3.2 1.8z" fill="currentColor" opacity=".45"/></svg><b>0xHarpoon</b></a>
+  <a class="brand" href="#debut" aria-label="0xHarpoon, haut de page"><svg viewBox="0 0 36 36" aria-hidden="true"><path d="M5 31 27 9M12 24l-5-1 6-6 7 0M19 17l-1-7 6-6 1 5 7-5-5 7 5 1-6 6-7-1" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="square" stroke-linejoin="miter"/><path d="M2 32h6M4 28v8" stroke="currentColor" stroke-width="1"/></svg><b><span>0x</span>HARPOON</b><small>RESEARCH / 01</small></a>
   <nav aria-label="Accès rapides"><a href="agentic-trading.html">Labo agents</a><a href="ledger.html">Registre</a></nav>
   <a class="go" href="index.html">Terminal <span aria-hidden="true">↗</span></a>
 </header>
 <main id="debut">
   <section class="intro">
-    <div class="intro-copy">
-      <div class="kicker"><span class="square"></span> LABORATOIRE / REGISTRE</div>
-      <div class="atlas-title"><h1>Atlas de recherche<span>.</span></h1><p>Comparer ce qui a été testé, ce qui résiste aux prix observés et ce qui reste à prouver.</p></div>
-      <div class="acts"><a class="cta" href="index.html">Terminal ↗</a><a href="agentic-trading.html">Comparer les agents →</a><a href="ledger.html">Registre →</a><small>Capital fictif, aucun ordre réel.</small></div>
+    <div class="signature">
+      <div class="intro-copy">
+        <p class="kicker"><span class="square"></span> RECHERCHE QUANTITATIVE <span class="edition">/ PROTOCOLE OUVERT</span></p>
+        <h1>Isoler le signal.<br><em>Éprouver l’alpha.</em></h1>
+        <p class="manifesto">Un laboratoire des marchés, des agents et de la preuve. Les stratégies sont jugées sur les résultats observés, après coûts.</p>
+        <div class="acts"><a class="cta" href="index.html">Ouvrir le terminal <span aria-hidden="true">↗</span></a><a href="ledger.html">Inspecter les essais ↗</a></div>
+        <small class="practice">Capital fictif, aucun ordre réel</small>
+      </div>
+      <figure class="sounder" aria-label="Carte du parcours des stratégies, données du registre">
+        <div class="sounder-top"><span><i></i> SONDE DE VALIDATION</span><span id="sonarAsOf">REGISTRE / ND</span></div>
+        <div class="sonar-flex">
+          <div class="sonar-chart" id="sonarChart"><p>Lecture du registre…</p></div>
+          <div class="sonar-metric"><span class="metric-label">STRATÉGIES EN PLACE</span><b data-n="held">ND</b><span class="sonar-note">Sélection actuelle<br>≠ alpha certifié</span>
+            <div class="sonar-meta"><span><b data-n="total">ND</b> étudiées</span><span><b data-n="out">ND</b> rejetées</span><span><b data-n="open">ND</b> encore suivies</span></div>
+          </div>
+        </div>
+        <figcaption>Une trajectoire par stratégie. Distance = étape atteinte ; angle = ordre d’arrivée. Touchez ou survolez un fil.</figcaption><div class="sonar-selection"><span id="sonarRead" class="sonar-read" aria-live="polite">01 Labo · 02 Simulation · 03 Sélection · 04 En place</span><a id="sonarLink" href="ledger.html" hidden>Fiche ↗</a></div>
+        <div class="sounder-key"><span><i class="key-reject"></i> Rejetée</span><span><i class="key-watch"></i> Encore suivie</span><a href="#atlasOverview">Voir les quatre étapes ↓</a></div>
+      </figure>
     </div>
-    <div class="atlas" aria-labelledby="hAtlas">
-      <div class="atlas-head"><div><small>01 / PARCOURS DES STRATÉGIES</small><h2 id="hAtlas">Le crible</h2></div><div class="atlas-actions"><b id="asof">Registre en lecture</b><button id="enable3d" type="button" disabled>Explorer en 3D</button></div></div>
+    <div class="atlas" id="atlasOverview" aria-labelledby="hAtlas">
+      <div class="atlas-head"><div><small>01 / IMMERSION</small><h2 id="hAtlas">Le crible de validation<span>.</span></h2></div><div class="atlas-actions"><b id="asof">Registre en lecture</b><button id="enable3d" type="button" disabled>Explorer en 3D</button></div></div>
       <div class="stage-tabs" id="stageTabs" aria-label="Étapes de recherche">
         <button type="button" data-shot="0" aria-pressed="true"><b data-n="total">ND</b><span>Laboratoire</span></button>
         <button type="button" data-shot="1" aria-pressed="false"><b data-n="simEver">ND</b><span>Simulation</span></button>
@@ -49,7 +64,11 @@
     <div id="failures" hidden><h3>Le coût du passage aux vrais prix</h3><p>Facteur de profit au laboratoire, puis en simulation sur prix observés.</p><ul id="fallen"></ul></div>
     <p class="note">En place ne signifie pas automatiquement que l'avantage est prouvé statistiquement. Le verdict est dans le registre.</p>
   </section>
-  <section class="workbench" aria-label="Accès rapides"><nav class="atlas-jumps"><a href="index.html#cockpit"><b>01 / Observer</b><span>Cours &amp; catalyseurs ↗</span></a><a href="agentic-trading.html"><b>02 / Comparer</b><span>Comptes des agents ↗</span></a><a href="ledger.html"><b>03 / Vérifier</b><span>Registre des essais ↗</span></a></nav></section>
+  <section class="workbench" aria-label="Accès rapides"><div class="section-head"><div><small>03 / INSTRUMENTS</small><h2>À bord du terminal<span>.</span></h2></div></div><nav class="atlas-jumps">
+    <a href="index.html#cockpit"><span class="instrument-no">01 / FLUX</span><b>Observer</b><span>Cours &amp; catalyseurs <i>↗</i></span></a>
+    <a href="agentic-trading.html"><span class="instrument-no">02 / AGENTS</span><b>Comparer</b><span>Comptes et décisions <i>↗</i></span></a>
+    <a href="ledger.html"><span class="instrument-no">03 / PREUVES</span><b>Vérifier</b><span>Le registre des essais <i>↗</i></span></a>
+  </nav></section>
   <section class="trails" aria-labelledby="h-trails">
     <h2 id="h-trails">Pistes explorées</h2>
     <ul>

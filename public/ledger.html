@@ -44,7 +44,7 @@ const SORTS = [["date", "Date", (s) => Date.parse(s.dates?.createdAt || 0)], ["p
 const PAGE = 25;
 // badge d'origine (X · Builder, Reddit · Quant, GitHub, arXiv, Mutation)
 const SRC_TONE = { x: "neutral", arxiv: "violet", reddit: "warn", github: "cyan", substack: "warn", hn: "warn", medium: "warn", vault: "neutral", rss: "warn", mutation: "violet" };
-const st = { wide: false, filter: (FILTERS.find(([k]) => k === new URLSearchParams(location.search).get("etat")) || ["all"])[0], sort: "date", q: "", shown: PAGE, open: new Set() }, D = { L: null };
+const strategyParam=new URLSearchParams(location.search).get("strategie"), st = { focus:strategyParam, wide: false, filter: (FILTERS.find(([k]) => k === new URLSearchParams(location.search).get("etat")) || ["all"])[0], sort: "date", q: "", shown: PAGE, open: new Set(strategyParam?[strategyParam]:[]) }, D = { L: null };
 
 async function load() {
   // GitHub Pages : paper/strategy_ledger.json à côté de la page ; serveur local : /api/paper/
@@ -65,18 +65,19 @@ function kpis(all) {
     kpi("Meilleur PF Labo D1", best ? f2(best.d1Stats.profitFactor) : "—", best ? best.name : null));
 }
 
+function clearFocus(){if(!st.focus)return;st.focus=null;document.getElementById("clearStrategy")?.remove();const u=new URL(location.href);u.searchParams.delete("strategie");history.replaceState(null,"",u);}
 function toolbar() {
-  const seg = (items, key) => h("div", { class: "seg", role: "group" }, items.map(([k, label]) => h("button", { type: "button", "aria-pressed": String(st[key] === k), onclick: () => { st[key] = k; st.shown = PAGE; render(); } }, label)));
+  const seg = (items, key) => h("div", { class: "seg", role: "group" }, items.map(([k, label]) => h("button", { type: "button", "aria-pressed": String(st[key] === k), onclick: () => { if(key==="filter")clearFocus();st[key] = k; st.shown = PAGE; render(); } }, label)));
   const search = h("input", { type: "search", class: "search", placeholder: "Nom ou ticker (BTC, NVDA…)", value: st.q, "aria-label": "Rechercher une stratégie" });
-  search.addEventListener("input", () => { st.q = search.value; st.shown = PAGE; renderTable(); });
-  return h("div", { class: "toolbar" }, seg(FILTERS, "filter"), search, h("span", { class: "muted", style: "font-size:.78rem" }, "Tri"), seg(SORTS, "sort"));
+  search.addEventListener("input", () => { clearFocus();st.q = search.value; st.shown = PAGE; renderTable(); });
+  return h("div", { class: "toolbar" }, st.focus?h("button",{id:"clearStrategy",class:"linkbtn",type:"button",onclick:()=>{clearFocus();st.shown=PAGE;render();}},"Voir toute la base"):null,seg(FILTERS, "filter"), search, h("span", { class: "muted", style: "font-size:.78rem" }, "Tri"), seg(SORTS, "sort"));
 }
 
 const match = (s, q) => { if (!q) return true; const t = q.trim().toLowerCase(); return s.name.toLowerCase().includes(t) || (s.blueprint?.universe || []).some((u) => u.toLowerCase() === t || u.toLowerCase().includes(t)) || (s.author || "").toLowerCase().includes(t); };
 
 function rows() {
   const f = FILTERS.find((x) => x[0] === st.filter)[2], key = SORTS.find((x) => x[0] === st.sort)[2];
-  return (D.L.strategies || []).filter((s) => f(s) && match(s, st.q)).sort((a, b) => key(b) - key(a));
+  return (D.L.strategies || []).filter((s) => (!st.focus||s.id===st.focus) && f(s) && match(s, st.q)).sort((a, b) => key(b) - key(a));
 }
 
 function detail(s) {
@@ -129,6 +130,7 @@ function render() {
     h("section", { class: "panel" }, h("div", { class: "head" }, h("h2", {}, "Toutes les stratégies"), count, h("span", { class: "muted", style: "margin-left:auto;font-size:.74rem" }, `mis à jour ${when(D.L.updatedAt) || "—"}`)),
       h("div", { class: "body", style: "display:flex;flex-direction:column;gap:12px" }, toolbar(), table, h("div", { class: "xbar" }, h("span", {}, "Cliquez une ligne pour la fiche complète"), h("button", { type: "button", class: "linkbtn", "aria-pressed": String(st.wide), onclick: () => { st.wide = !st.wide; render(); } }, st.wide ? "Colonnes essentielles" : "Toutes les colonnes")), more)));
   renderTable();
+  if(st.focus) requestAnimationFrame(()=>tbody.querySelector("tr.row")?.scrollIntoView({block:"start"}));
 }
 load();
 </script>

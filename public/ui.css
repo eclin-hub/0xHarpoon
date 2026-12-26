@@ -134,3 +134,25 @@ body {font-size:13px;font-variant-numeric:tabular-nums;}
   .sections button{min-height:32px;font-size:11.5px;} .dock a,.dock button{font-size:11px;gap:3px;}
   .path {padding:11px 9px;} .path li{padding-inline:7px;min-width:0;} .path b {font-size:26px;} .path small {font-size:10px;overflow-wrap:anywhere;}
 }
+
+/* HARPOON / instrument system. The warm paper verdict is the recurring proof surface.
+   Accent copper marks interactions, not return signs. */
+:root{--bg:#111817;--bg-2:#151e1b;--panel:#1b2823;--panel-solid:var(--panel);--panel-2:#26362e;--line:#35463d;--line-hi:#526a5d;--fg:#e9e9de;--muted:#b1beb2;--dim:#8b9b8e;--on:#111817;--up:#8cdbb1;--down:#ff9b90;--amber:#e5c27b;--cyan:#9ecbc2;--accent:#eab97c;--mark:#eab97c;--r:3px;--side:208px;}
+body{background:var(--bg);color:var(--fg);}
+.logo{font-size:21px;gap:8px;letter-spacing:-.05em}.logo b{font-stretch:82%;font-weight:820;letter-spacing:-.04em}.logo .mark{width:28px;height:28px;color:var(--mark)}.word-hex{font:500 13px var(--font-mono);color:var(--accent);margin-right:2px;letter-spacing:-.08em}
+.side{background:#0d1411;border-right:1px solid var(--line-hi);padding-inline:11px}.side .logo{margin-bottom:9px;min-height:55px}.nav-caption{font:600 9px var(--font-mono);letter-spacing:.12em;color:var(--dim);padding:0 9px 10px}.side-find{border-color:var(--line-hi);border-radius:1px;min-height:33px}.side nav > ul > li > a{min-height:37px;border-radius:1px}.side nav > ul > li > a[aria-current]{background:linear-gradient(90deg,#293428,#18211c);box-shadow:inset 3px 0 var(--accent);color:var(--accent)}.side nav li li a[aria-current]{color:var(--accent)}.side nav li li a{border-radius:0;}
+.rail{background:#0d1411;border-bottom:1px solid var(--line-hi)}.sections button[aria-current],.dock a[aria-current]{color:var(--accent)}.dock{background:#0d1411}.dock a[aria-current]{box-shadow:inset 0 3px var(--accent)}.paper{border-color:#ae945b;color:#e5c27b;border-radius:0;font:600 10px var(--font-mono);letter-spacing:.09em}
+:focus-visible{outline-color:var(--accent)}.desk-link{color:var(--accent)}.stage h1,main h1,.pagehead h1{font-stretch:83%;font-weight:790;letter-spacing:-.025em;font-size:clamp(25px,2.8vw,41px);line-height:1.1}.stage h2,main h2,.stage .panel h2{font-stretch:85%;font-weight:720;letter-spacing:-.01em;}
+.slab{--fg:#16211b;--muted:#485b4e;--dim:#5b6d60;--line:#bbc6b8;--line-hi:#91a392;--bg:#e9e4d6;--panel:#e5e2d4;--panel-2:#d5dacd;--down:#a53e33;--up:#136943;--amber:#81631d;--cr:#aa443a;--cyan:#285e4d;--accent:#79602d;background:#e9e4d6;color:var(--fg);}
+.slab .cr-open{stroke:#285e4d}.path b{font-stretch:75%;font-weight:780}.menu{background:#141e19;border-radius:3px}.menu-top input{border-radius:1px}.menu-close{border-radius:1px}
+@media(max-width:760px){.logo{font-size:19px}.logo .mark{width:25px;height:25px}.word-hex{font-size:12px}.stage h1,main h1,.pagehead h1{font-size:28px}.stage h2,main h2,.stage .panel h2{font-size:16px}.rail .sections button{font-size:11.5px}}
+
+/* Native mobile section picker: any block in two taps, without horizontal scrolling. */
+.section-picker{display:none}
+@media(max-width:760px){
+  .rail .logo{font-size:17px;gap:4px;flex:none}.rail .logo .mark{width:21px;height:21px}.rail .word-hex{font-size:10px}
+  .rail-end{gap:6px;min-width:0}.rail .refresh-age{max-width:79px;line-height:1.15!important;white-space:normal;font-size:10px!important}.rail .paper{font-size:9px;padding-inline:4px}.rail .refresh{min-width:38px;min-height:40px}
+  .rail .sections{display:none}
+  .rail .section-picker:not([hidden]){display:block;width:100%;margin:0 0 4px;min-height:33px;padding:4px 9px;border:1px solid var(--line-hi);border-radius:1px;background:var(--panel);color:var(--fg);font:500 11.5px var(--font-body)}
+  .rail-mid:has(.section-picker[hidden]){display:none}
+}

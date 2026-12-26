@@ -19,6 +19,11 @@ const Crible = (() => {
     if (!Array.isArray(ledger?.strategies) || stage === 0) return ledger;
     return {...ledger, strategies: ledger.strategies.filter(s => stage === 1 ? was(s, /^D[23]_/) : stage === 2 ? was(s, /^D3_/) : s.status === "D3_CHAMPION")};
   }
+  // Sonde : étape la plus lointaine documentée ; quatrième cercle = en sélection actuellement.
+  function sounder(ledger) {
+    const sets = [1,2,3].map(i=>new Set(threads(stageLedger(ledger,i)).map(t=>t.id)));
+    return threads(ledger).map((t,i)=>({t,i,stage:sets[2].has(t.id)?3:sets[1].has(t.id)?2:sets[0].has(t.id)?1:0}));
+  }
   function funnel(ledger) {
     const T = threads(ledger); if (!T.length) return null; const n = (k) => T.filter((t) => t.stop === k).length, S = ledger.strategies, by = {};
     for (const t of T) by[t.from] = (by[t.from] || 0) + 1;
@@ -35,6 +40,6 @@ const Crible = (() => {
     carnet: (s) => /order.?(book|flow)|\bLOB\b|micro.?price/i.test(s.name), avance: (s) => /lead.?lag/i.test(s.name), volatilite: (s) => s.family === "volatility_squeeze", cotes: (s) => /(polymarket|\bpm|prediction market|negrisk).*arb/i.test(s.name),
   };
   const trail = (ledger, k) => { const S = (ledger?.strategies || []).filter((s) => STOP[s.status] && TRAILS[k]?.(s)); return S.length ? (S.some((s) => !isOut(STOP[s.status])) ? "live" : "out") : null; };
-  return { TRAILS, trail, STOP, LABEL, isOut, level, threads, stageLedger, funnel, fallen, path };
+  return { TRAILS, trail, STOP, LABEL, isOut, level, threads, stageLedger, sounder, funnel, fallen, path };
 })();
 globalThis.Crible = Crible;

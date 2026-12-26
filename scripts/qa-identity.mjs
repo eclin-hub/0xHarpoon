@@ -1,0 +1,88 @@
+
+import {createServer} from "node:http";
+import {spawn} from "node:child_process";
+import fs from "node:fs/promises";
+import path from "node:path";
+import os from "node:os";
+import {fileURLToPath} from "node:url";
+const root=fileURLToPath(new URL("../",import.meta.url)), site=path.join(root,"site");
+const out=path.join(root,"docs","ui-refonte","identity"); await fs.mkdir(out,{recursive:true});
+const types={".html":"text/html; charset=utf-8",".js":"application/javascript; charset=utf-8",".css":"text/css; charset=utf-8",".json":"application/json",".woff2":"font/woff2",".svg":"image/svg+xml",".webp":"image/webp"};
+const server=createServer(async(req,res)=>{try {const name=decodeURIComponent(new URL(req.url,"http://127.0.0.1").pathname),file=path.resolve(site,"."+name);if(!file.startsWith(site+path.sep))throw Error("path");const data=await fs.readFile(file);res.writeHead(200,{"content-type":types[path.extname(file)]||"application/octet-stream"});res.end(data);}catch{if(!res.headersSent)res.writeHead(404);res.end();}});
+await new Promise(r=>server.listen(0,"127.0.0.1",r)); const url="http://127.0.0.1:"+server.address().port;
+const profile=await fs.mkdtemp(path.join(os.tmpdir(),"harpoon-identity-edge-"));
+const edge=spawn(process.env.EDGE_EXE || (process.platform==="win32"?String.raw`C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe`:"microsoft-edge"),["--headless=new","--disable-extensions","--no-first-run","--disable-background-networking","--remote-debugging-port=0","--enable-unsafe-swiftshader","--use-angle=swiftshader","--user-data-dir="+profile,"about:blank"],{windowsHide:true,stdio:"ignore"});
+const pause=ms=>new Promise(r=>setTimeout(r,ms));
+let port;for(let i=0;i<100;i++){try{port=+(await fs.readFile(path.join(profile,"DevToolsActivePort"),"utf8")).split("\n")[0];break}catch{await pause(100);}}
+if(!port)throw Error("No devtools port");
+const list=await (await fetch("http://127.0.0.1:"+port+"/json")).json();const ws=new WebSocket(list.find(x=>x.type==="page").webSocketDebuggerUrl);
+await new Promise((r,j)=>{ws.addEventListener("open",r,{once:true});ws.addEventListener("error",j,{once:true})});
+let id=0;const pending=new Map(),errors=[];ws.onmessage=ev=>{const m=JSON.parse(ev.data);if(m.id){const p=pending.get(m.id);pending.delete(m.id);if(m.error)p.reject(m.error);else p.resolve(m.result);}else if(m.method==="Runtime.exceptionThrown")errors.push(m.params.exceptionDetails.text+" "+(m.params.exceptionDetails.exception?.description??""));};
+const send=(method,params={})=>new Promise((resolve,reject)=>{pending.set(++id,{resolve,reject});ws.send(JSON.stringify({id,method,params}))});
+const ev=async expression=>{const r=await send("Runtime.evaluate",{expression,returnByValue:true,awaitPromise:true});if(r.exceptionDetails)throw Error(r.exceptionDetails.exception?.description||r.exceptionDetails.text);return r.result.value;};
+const until=async(expr,timeout=14000)=>{for(let i=0;i<timeout;i+=200){try{if(await ev(expr))return}catch{}await pause(200);}throw Error("timeout "+expr)};
+const ss=async name=>{await pause(500);const r=await send("Page.captureScreenshot",{format:"png",fromSurface:true});await fs.writeFile(path.join(out,name+".png"),Buffer.from(r.data,"base64"));};
+const checks=[];
+try {
+await send("Page.enable");await send("Runtime.enable");await send("Network.enable");await send("Network.setBlockedURLs",{urls:["https://*"]});
+await send("Emulation.setEmulatedMedia",{features:[{name:"prefers-reduced-motion",value:"no-preference"}]});
+for(const w of [360,390,1440]){
+const h=w===1440?1000:844;
+await send("Emulation.setDeviceMetricsOverride",{width:w,height:h,deviceScaleFactor:1,mobile:false});
+for(const [name,route,ready] of [
+["signature","vitrine.html","document.querySelectorAll('.sonar-rays line').length>0 && document.querySelector('#stageFacts dd')?.textContent!=='ND'"],
+["terminal","index.html#cockpit","document.querySelector('.proof-stat b')?.textContent && document.querySelector('.ck-tile .v')?.textContent"],
+["agents","agentic-trading.html","document.querySelectorAll('#board tbody tr:not(.det)').length>0"],
+["leagues","index.html#ligues","document.querySelector('#v-ligues') && !document.querySelector('#v-ligues').hidden"],
+["ledger","ledger.html","document.readyState==='complete' && document.querySelector('tbody')"]] ){
+let errCount=errors.length;
+await send("Page.navigate",{url:url+"/"+route});
+await until(ready);
+await ev("document.fonts.ready.then(()=>true)");await pause(350);
+const dimensions=await ev("({sw:document.documentElement.scrollWidth,w:innerWidth,sh:document.documentElement.scrollHeight,h:innerHeight})");
+if(dimensions.sw>dimensions.w+1)throw Error(name+" overflow "+JSON.stringify(dimensions));
+if(name==="signature"){
+ const real=await ev("({n:document.querySelectorAll('.sonar-rays line').length,total:Number(document.querySelector('[data-n=total]').textContent),counts:[0,1,2,3].map(i=>[...document.querySelectorAll('.sonar-rays line')].filter(e=>+e.dataset.stage>=i).length),stageCounts:[...document.querySelectorAll('[data-shot] b')].map(e=>Number(e.textContent))})");
+ if(real.n!==real.total||JSON.stringify(real.counts)!==JSON.stringify(real.stageCounts))throw Error("sonar mismatch "+JSON.stringify(real));
+await ss("signature-"+w);
+await ev("document.querySelector('#sonarChart svg').focus()");
+await send("Input.dispatchKeyEvent",{type:"keyDown",key:"End",code:"End",windowsVirtualKeyCode:35});
+await send("Input.dispatchKeyEvent",{type:"keyUp",key:"End",code:"End",windowsVirtualKeyCode:35});
+await until("document.querySelector('#sonarChart svg').getAttribute('aria-valuenow') === document.querySelector('#sonarChart svg').getAttribute('aria-valuemax') && document.querySelector('.ray-focus')");
+await ev("document.querySelector('#sonarChart svg').blur();window.scrollTo(0,0)");
+if(w===1440)await ss("signature-ray-"+w);
+
+}
+if(name!=="signature")await ss(name+"-"+w);
+checks.push({name,w,dimensions,errors:errors.slice(errCount)});
+if(name==="signature"){
+await ev("document.querySelector('#stageTabs button:nth-child(2)').click()");await until("document.querySelector('#stageHeading').textContent==='Simulation'");
+const after=await ev("document.querySelector('#chartScope').textContent");if(!after.includes("25"))throw Error("wrong cohort "+after);
+await ev("document.querySelector('#stageTabs button:nth-child(4)').click()");await until("document.querySelector('#atlas2d .chart-empty')");
+await ev("document.querySelector('#stageTabs button:nth-child(1)').click()");
+if(w===1440){
+ await ev("document.querySelector('#enable3d').click()");await until("!document.querySelector('#sea').hidden || document.querySelector('#enable3d').textContent==='Vue 2D disponible'");
+ const active=await ev("!document.querySelector('#sea').hidden");
+ if(active){await ev("document.querySelector('#atlasOverview').scrollIntoView()");await pause(900);await ss("immersion-3d-1440");await ev("document.querySelector('#stageTabs button:nth-child(2)').click()");await pause(850);if(!await ev("(()=>{const a=document.querySelector('#atlasGrid').getBoundingClientRect();return [...document.querySelectorAll('#atlasLabels span:not([hidden])')].every(e=>{const r=e.getBoundingClientRect();return r.left>=a.left&&r.right<=a.right+1&&r.top>=a.top&&r.bottom<=a.bottom+1});})()"))throw Error("3D gate label clipping");await ss("immersion-3d-simulation-1440");await ev("document.querySelector('#enable3d').click()");}
+ checks.push({name:"3D",active});
+ await send("Emulation.setEmulatedMedia",{features:[{name:"prefers-reduced-motion",value:"reduce"}]});
+ await until("document.querySelector('#enable3d').disabled && document.querySelector('#sea').hidden");
+ await send("Emulation.setEmulatedMedia",{features:[{name:"prefers-reduced-motion",value:"no-preference"}]});
+}
+ const to=await ev("document.querySelector('#sonarLink').href"), sid=new URL(to).searchParams.get("strategie");
+ await send("Page.navigate",{url:to}); await until("document.querySelectorAll('tbody tr.row').length===1 && document.querySelector('tbody tr.row').getAttribute('aria-expanded')==='true'");
+ const target=await ev("document.querySelector('tbody tr.row').dataset.id"); if(target!==sid)throw Error("wrong strategy "+target+" / "+sid);
+ if(w===1440)await ss("ledger-ray-1440");
+ await ev("Array.from(document.querySelectorAll('button')).find(b=>b.textContent==='Voir toute la base').click()");await until("document.querySelectorAll('tbody tr.row').length>1");
+ checks.push({name:"sonar deep link",w,exact:true,reset:true});
+}
+if(name==="agents"){
+ await ev("document.querySelector('#board tbody th button')?.click()");await until("document.querySelector('#board tbody th button[aria-expanded=true]')");await ss("agent-open-"+w);
+ await ev("document.querySelector('#t-sources').click()");await until("!document.querySelector('#p-sources').hidden");
+}
+if(name==="terminal" && w===390){await until("document.querySelector(\'#sectionPicker\').options.length>2");await ev("(()=>{const p=document.querySelector(\'#sectionPicker\');p.value=\'1\';p.dispatchEvent(new Event(\'change\', {bubbles:true}));return true;})()");await pause(900);const target=await ev("({active:document.querySelector(\'#sections button[aria-current]\')?.textContent,index:document.querySelector(\'#sectionPicker\').selectedIndex,y:scrollY})");if(target.y<100)throw Error("picker did not scroll "+JSON.stringify(target));checks.push({name:"section picker",...target});await ev("window.scrollTo(0,0)");await pause(500);await ev("document.querySelector('.dock button').click()");await until("document.querySelector('#pageMenu').open");await ss("menu-"+w);await ev("document.querySelector('.menu-close').click()");}
+}
+}
+await fs.writeFile(path.join(out,"qa.json"),JSON.stringify({checks,errors},null,2));
+console.log(JSON.stringify({checks,errors},null,2));
+}finally{ws.close();server.close();edge.kill();}

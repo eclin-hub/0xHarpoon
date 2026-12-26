@@ -236,7 +236,9 @@ function buildChrome() {
   for (let i = ROUTES.length - 1; i >= 0; i--) if (!App.views[ROUTES[i].id]) ROUTES.splice(i, 1);   // page sans vue chargée : masquée
   Shell.mount({ app: true, main: "#stage" });
   const icon = (d) => h("svg", { viewBox: "0 0 24 24", "aria-hidden": "true" }, h("path", { d }));
-  $("rail").querySelector(".rail-mid").append(h("nav", { class: "sections", id: "sections", "aria-label": "Sections de cette page", hidden: "" }));
+  $("rail").querySelector(".rail-mid").append(
+    h("nav", { class: "sections", id: "sections", "aria-label": "Sections de cette page", hidden: "" }),
+    h("select", { class:"section-picker", id:"sectionPicker", "aria-label":"Aller à un bloc de cette page", hidden:"", onchange:e=>{const i=Number(e.target.value);if(i>=0)$("sections").children[i]?.click();} }));
   $("rail").querySelector(".rail-end").append(h("div", { class: "refresh-age", id: "refreshAge" }),
     h("div", { class: "refresh-box" }, h("button", { class: "refresh", id: "refreshBtn", type: "button", onclick: () => App.requestRefresh && App.requestRefresh() }, icon("M20 12a8 8 0 11-2.6-5.9M20 4v5h-5"), h("span", { id: "refreshLbl" }, "Actualiser"))));
   const stage = $("stage");
@@ -307,10 +309,10 @@ const Sections = (() => {
     const bar = $("sections"); if (!v || !bar) return; fold(v);
     const L = [...v.querySelectorAll(".panel > .head h2, .sechead h2")].filter((t) => t.getClientRects().length && title(t)), key = v.id + "|" + L.map(label).join("|");
     if (key === last && L.every((t, i) => bar.children[i]?._t === t)) return;
-    last = key; bar.hidden = L.length < 3;
+    last = key; bar.hidden = L.length < 3; const picker=$("sectionPicker"); if(picker){picker.hidden=bar.hidden;picker.replaceChildren(h("option",{value:"-1"},"Aller à un bloc…"),...L.map((t,i)=>h("option",{value:String(i)},title(t))));}
     bar.replaceChildren(...L.map((t) => { const b = h("button", { type: "button", title: title(t), onclick: () => { const p = t.closest(".panel") || t.closest(".view.sub") || t; if (p.classList.contains("clip")) open(p, v.id + "|" + title(t)); scrollTarget(p, true); mark(b); } }, label(t)); b._t = t; return b; })); bar.scrollLeft = 0; spy();
   }
-  const mark = (b) => { for (const x of $("sections").children) x === b ? x.setAttribute("aria-current", "location") : x.removeAttribute("aria-current"); };
+  const mark = (b) => { const buttons=[...$("sections").children];for (const x of buttons) x === b ? x.setAttribute("aria-current", "location") : x.removeAttribute("aria-current");const picker=$("sectionPicker");if(picker)picker.value=String(buttons.indexOf(b)); };
   let wait = false;
   function spy() { wait = false; const bar = $("sections"); if (!bar || bar.hidden) return; const y = ($("rail")?.offsetHeight || 0) + 40, on = [...bar.children].findLast((b) => b._t.getBoundingClientRect().top <= y) || null;
     if (on?.getAttribute("aria-current") === "location") return; mark(on); if (on) bar.scrollTo({ left: on.offsetLeft - bar.offsetLeft - 24 }); }

@@ -72,3 +72,12 @@ test("atlas: stage cohorts follow historical admission, and empty stage stays em
   assert.ok(Crible.stageLedger(L,2).strategies.some(s=>s.id==="e"));
   assert.equal(Crible.stageLedger(L,3).strategies.length,0);
 });
+
+test("sonde: one strategy per ray, gates preserve ledger membership without fabricated counts", () => {
+  const rays=Crible.sounder(L); assert.equal(rays.length,Crible.funnel(L).total);
+  assert.equal(new Set(rays.map(r=>r.t.id)).size,rays.length);
+  assert.deepEqual(Array.from([0,1,2,3], i=>rays.filter(r=>r.stage>=i).length),[5,2,1,0]);
+  assert.equal(Crible.sounder(null).length,0);
+  assert.equal(rays.find(r=>r.t.id==="a").stage,0);
+  assert.equal(rays.find(r=>r.t.id==="e").stage,2);
+});
