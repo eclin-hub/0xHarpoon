@@ -75,7 +75,7 @@ export function createScene(canvas, threads, { low = false, onHover } = {}) {
   scene.add(...G, ribbon, tips);
 
   /* état piloté par le défilement */
-  const S = { cx: 0, cy: 0, cz: 0, lx: 0, ly: 0, lz: 0, sx: 0, sy: 0, tx: 0, head: 60, tone: 0, dim: 1 }, light = [new Color("#14181A"), new Color("#D8321A")], dark = [new Color("#EAB97C"), new Color("#FF9B90")], tmp = new Vector3(), look = new Vector3();
+  const S = { cx: 0, cy: 0, cz: 0, lx: 0, ly: 0, lz: 0, sx: 0, sy: 0, tx: 0, head: 60, tone: 0, dim: 1 }, light = [new Color("#181818"), new Color("#D8321A")], dark = [new Color("#D0D0D0"), new Color("#FF9B90")], tmp = new Vector3(), look = new Vector3();
   let w = 1, h = 1, dpr = 1, maxDpr = low ? 1.5 : 2, run = false, raf = 0, last = 0, time = 0, mouse = null, hover = -1, still = false, slow = 0, frames = 0, mx = 0, my = 0; const ms = [];
   function size() { w = canvas.clientWidth || 1; h = canvas.clientHeight || 1; dpr = Math.min(devicePixelRatio || 1, maxDpr); renderer.setPixelRatio(dpr); renderer.setSize(w, h, false); uni.uRes.value.set(w * dpr, h * dpr); uni.uDpr.value = dpr; draw(); }
   function pose() {

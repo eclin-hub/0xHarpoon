@@ -1,7 +1,7 @@
 <!doctype html>
-<html lang="fr">
+<html lang="fr" data-theme="hadal">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="theme-color" content="#061019">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="theme-color" content="#090909">
 <title>0xHarpoon · Atlas de recherche quantitative</title>
 <meta name="description" content="Recherche quantitative, prix observés, vérification après frais.">
 <link rel="preload" href="fonts/archivo.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="vitrine.css">
@@ -9,36 +9,34 @@
 <body>
 <a class="skip" href="index.html">Ouvrir le terminal</a>
 <header class="top">
-  <a class="brand" href="#debut" aria-label="0xHarpoon, haut de page"><svg viewBox="0 0 36 36" aria-hidden="true"><path d="M5 31 21 15M21 15 31 4 25 19 20 17 13 20 18 11 31 4" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="square" stroke-linejoin="miter"/><path d="M3 32q0-5 5-5" stroke="currentColor" stroke-width="1"/></svg><b><span>0x</span>HARPOON</b><small>ABYSS / 01</small></a>
+  <a class="brand" href="#debut" aria-label="0xHarpoon, haut de page"><svg viewBox="0 0 36 36" aria-hidden="true"><path d="M5 31 21 15M21 15 31 4 25 19 20 17 13 20 18 11 31 4" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="square" stroke-linejoin="miter"/><path d="M3 32q0-5 5-5" stroke="currentColor" stroke-width="1"/></svg><b><span>0x</span>HARPOON</b></a>
   <nav aria-label="Accès rapides"><a href="agentic-trading.html">Labo agents</a><a href="ledger.html">Registre</a></nav>
   <a class="go" href="index.html">Terminal <span aria-hidden="true">↗</span></a>
 </header>
 <main id="debut">
-  <section class="abyss" id="abyssHero" data-mode="poster" aria-labelledby="abyssTitle">
-    <div class="abyss-media" id="abyssMedia" aria-hidden="true">
-      <picture id="abyssPoster"><source media="(max-width:760px)" srcset="media/abyss-portrait.webp"><img src="media/abyss-wide.webp" alt="" width="1540" height="730" fetchpriority="high"></picture>
-      <canvas id="abyssCanvas" hidden></canvas>
+  <section class="hadal" id="hadalHero" aria-labelledby="hadalTitle">
+    <div class="hadal-head">
+      <p class="hadal-edition">REGISTRE OUVERT <span>01</span></p>
+      <h1 id="hadalTitle">Recherche<br>quantitative.</h1>
+      <p class="hadal-desc"><strong>Chaque stratégie doit survivre à la preuve.</strong> Registre ouvert des hypothèses et des échecs, après coûts.</p>
+      <p class="hadal-paper"><b>PAPER</b> Capital fictif, aucun ordre réel</p>
+      <div class="hadal-actions"><a class="hadal-cta" href="index.html">Ouvrir le terminal <span aria-hidden="true">↗</span></a><a href="ledger.html">Registre des essais ↗</a></div>
+      <p class="hadal-source">Relevé du registre <time id="surveyDate">ND</time> <span>UTC</span></p>
     </div>
-    <div class="abyss-index"><span>0X / ABYSS</span><button id="abyssPlay" type="button" aria-pressed="false">Animer la scène</button></div>
-    <div class="abyss-copy">
-      <p class="abyss-kicker"><span></span> LABORATOIRE QUANTITATIF / ABYSS</p>
-      <h1 id="abyssTitle"><span>0x</span>HARPOON</h1>
-      <p class="abyss-line">Chercher l'alpha.<br> Le soumettre à la preuve.</p>
-      <p class="abyss-desc">Marchés, agents et stratégies. Chaque hypothèse traverse le crible des coûts et des prix observés.</p>
-      <div class="abyss-actions"><a class="abyss-cta" href="index.html">Ouvrir le terminal <span aria-hidden="true">↗</span></a><a href="ledger.html">Registre des essais ↗</a></div>
-      <small>Capital fictif, aucun ordre réel</small>
-    </div>
-    <div class="abyss-stats"><div><b data-n="total">ND</b><span>Hypothèses étudiées</span></div><div><b class="loss" data-n="out">ND</b><span>Rejetées</span></div><div><b data-n="held">ND</b><span>En place / non certifiées</span></div></div>
-    <p class="abyss-state" id="abyssStatus" role="status">Illustration 3D · aucun indicateur de marché</p>
+    <figure class="hadal-survey">
+      <div class="survey-image"><picture aria-hidden="true"><source media="(max-width:760px)" srcset="media/hadal-mobile.webp"><img id="hadalPhoto" src="media/hadal-wide.webp" alt="" width="1672" height="941" fetchpriority="high"></picture><span class="survey-image-label">Illustration / sous la surface</span></div>
+      <div class="survey-over"><p class="survey-title">Coupe du registre <span id="surveyScale">Dernière étape documentée</span></p><div id="surveyChart"><p>Lecture du registre…</p></div><div id="surveyMobile" aria-label="Étapes atteintes, appuyez pour inspecter les essais"><p>Lecture du registre…</p></div><div class="survey-legend"><span>× Rejetée</span><span>○ Encore suivie</span><span>◆ En place</span></div></div>
+      <figcaption class="survey-caption"><span id="surveyRead" role="status">Une marque par stratégie. Rang chronologique; décalage vertical pour la lisibilité.</span><a id="surveyLink" href="ledger.html" hidden>Ouvrir la fiche ↗</a></figcaption>
+    </figure>
+    <dl class="hadal-counts" aria-label="État du registre">
+      <div><dt>Étudiées</dt><dd data-n="total">ND</dd></div><div><dt>Rejetées</dt><dd data-n="out">ND</dd></div><div><dt>Encore suivies</dt><dd data-n="followed">ND</dd></div><div><dt>En place</dt><dd data-n="held">ND</dd></div>
+    </dl>
+    <p class="hadal-breakdown"><span><b data-n="wait">ND</b> avant simulation</span><span><b data-n="live">ND</b> en simulation</span><span><b data-n="down">ND</b> sorties de sélection, suivies</span><span>En place ≠ alpha prouvé.</span></p>
   </section>
   <section class="intro" aria-label="Le parcours de la preuve">
-    <div class="signature">
-      <div class="intro-copy">
-        <p class="kicker"><span class="square"></span> 01 / SONDE DE VALIDATION</p>
-        <h2>Du signal<br> à la preuve<span>.</span></h2>
-        <p class="manifesto">Un fil par stratégie. La profondeur du parcours révèle ce qui survit aux tests, et non ce qui paraît prometteur sur une courbe.</p>
-        <div class="acts"><a href="ledger.html">Inspecter les essais ↗</a></div>
-      </div>
+    <details class="survey-detail" id="surveyDetail">
+      <summary><span>Inspecter la sonde</span><span>Comparer deux essais, filtrer par étape ↘</span></summary>
+      <div class="signature">
       <figure class="sounder" aria-label="Carte du parcours des stratégies, données du registre">
         <div class="sounder-top"><span><i></i> SONDE DE VALIDATION</span><div class="sounder-controls"><span id="sonarAsOf">REGISTRE / ND</span><button type="button" id="sonarSweep" aria-pressed="false" disabled>Balayer</button></div></div>
         <div class="sonar-flex">
@@ -57,16 +55,17 @@
         <p id="pairHint" role="status">Choisissez deux essais distincts.</p><div id="pairResult"></div>
         <p class="note">PF labo et PF sur prix observés sont deux expériences différentes. Les nombres d’opérations sont indiqués ; ND signifie résultat absent, pas zéro.</p>
       </section>
-    </div>
+      </div>
+    </details>
     <div class="atlas" id="atlasOverview" aria-labelledby="hAtlas">
       <div class="atlas-head"><div><small>01 / IMMERSION</small><h2 id="hAtlas">Le crible de validation<span>.</span></h2></div><div class="atlas-actions"><b id="asof">Registre en lecture</b><button id="enable3d" type="button" disabled>Explorer en 3D</button></div></div>
       <div class="stage-tabs" id="stageTabs" aria-label="Étapes de recherche">
         <button type="button" data-shot="0" aria-pressed="true"><b data-n="total">ND</b><span>Laboratoire</span></button>
-        <button type="button" data-shot="1" aria-pressed="false"><b data-n="simEver">ND</b><span>Simulation</span></button>
-        <button type="button" data-shot="2" aria-pressed="false"><b data-n="selEver">ND</b><span>Sélection</span></button>
+        <button type="button" data-shot="1" aria-pressed="false"><b data-n="simEver">ND</b><span>Simulation atteinte</span></button>
+        <button type="button" data-shot="2" aria-pressed="false"><b data-n="selEver">ND</b><span>Sélection atteinte</span></button>
         <button type="button" data-shot="3" aria-pressed="false"><b data-n="held">ND</b><span>En place</span></button>
       </div>
-      <p class="path-caption">Longueur des traits : part du registre. Dernière colonne : en place aujourd’hui.</p>
+      <p class="path-caption">Comptes cumulés : étape atteinte au moins une fois. Dernière colonne : en place aujourd’hui.</p>
     <div class="atlas-display"><div class="atlas-chart"><div class="atlas-grid" id="atlasGrid">
         <div class="atlas-fallback" id="atlas2d"><p>Chargement du registre...</p></div>
         <canvas id="sea" aria-label="Vue en perspective des étapes du registre" hidden></canvas>
@@ -121,5 +120,5 @@
 <footer><span>0xHarpoon · Analyse quantitative, expérience simulée.</span><a href="index.html">Terminal ↗</a></footer>
 <script defer src="crible-core.js"></script><script defer src="crible.js"></script><script defer src="vendor/gsap.min.js"></script>
 <script defer src="vendor/ScrollTrigger.min.js"></script>
-<script type="module" src="vitrine.js"></script><script type="module" src="abyss.js"></script>
+<script type="module" src="vitrine.js"></script>
 </body></html>

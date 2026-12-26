@@ -6,7 +6,7 @@ import path from "node:path";
 import os from "node:os";
 import {fileURLToPath} from "node:url";
 const root=fileURLToPath(new URL("../",import.meta.url)), site=path.join(root,"site");
-const out=path.join(root,"docs","ui-refonte","abyss"); await fs.mkdir(out,{recursive:true});
+const out=path.join(root,"docs","ui-refonte","hadal"); await fs.mkdir(out,{recursive:true});
 const types={".html":"text/html; charset=utf-8",".js":"application/javascript; charset=utf-8",".css":"text/css; charset=utf-8",".json":"application/json",".woff2":"font/woff2",".svg":"image/svg+xml",".webp":"image/webp"};
 const server=createServer(async(req,res)=>{try {const name=decodeURIComponent(new URL(req.url,"http://127.0.0.1").pathname),file=path.resolve(site,"."+name);if(!file.startsWith(site+path.sep))throw Error("path");const data=await fs.readFile(file);res.writeHead(200,{"content-type":types[path.extname(file)]||"application/octet-stream"});res.end(data);}catch{if(!res.headersSent)res.writeHead(404);res.end();}});
 await new Promise(r=>server.listen(0,"127.0.0.1",r)); const url="http://127.0.0.1:"+server.address().port;
@@ -29,10 +29,11 @@ try{
  for(const w of [360,390,1440]){
   await send("Emulation.setDeviceMetricsOverride",{width:w,height:w===1440?1000:844,deviceScaleFactor:1,mobile:false});
   await send("Page.navigate",{url:url+"/vitrine.html"});
-  await until("document.querySelector('#abyssPoster img').naturalWidth>0 && document.querySelector('[data-n=total]').textContent!=='ND'");
+  await until("document.querySelector('#hadalPhoto').naturalWidth>0 && document.querySelector('[data-n=total]').textContent!=='ND'");
   await ev("document.fonts.ready.then(()=>true)");
-  if(w===1440){await until("document.querySelector('#abyssHero').dataset.mode==='live'",25000);await until("Number(document.querySelector('#abyssHero').dataset.frames)>4");}
+  await until("document.querySelectorAll('.survey-point').length>0");
   await ss("hero-"+w);
+  await ev("document.querySelector('.hadal-survey').scrollIntoView({block:'center'})");await pause(450);await ss("survey-"+w);
  }
  console.log("errors",errors);
 }finally{ws.close();server.close();edge.kill();}

@@ -35,7 +35,7 @@ test("vitrine : présentation facultative et accès direct au terminal", () => {
 test("vitrine : Three.js à la demande, repli 2D sans WebGL ou si le système limite les animations, boucle arrêtée hors écran", () => {
   const h = rd("public/vitrine.html"), j = rd("public/vitrine.js"), sc = rd("public/vitrine-scene.js");
   assert.doesNotMatch(h, /three/); assert.match(j, /await import\("\.\/vitrine-scene\.js"\)/); assert.match(j, /prefers-reduced-motion/); assert.match(j, /IntersectionObserver/); assert.match(j, /document\.hidden/); assert.match(sc, /cancelAnimationFrame/);
-  assert.equal((h.match(/<canvas/g) || []).length, 2); assert.doesNotMatch(h + j + sc, /https?:\/\/(?!www\.w3\.org)/);
+  assert.equal((h.match(/<canvas/g) || []).length, 1); assert.doesNotMatch(h + j + sc, /https?:\/\/(?!www\.w3\.org)/);
 });
 
 test("vitrine : fichiers présents et publiés avec le site", () => {
@@ -101,10 +101,20 @@ test("sonde: pair reports real PF and counts, keeps missing as null and zero as 
   assert.equal(Crible.sounderPair(rays,"a","a"),null);assert.equal(Crible.sounderPair(rays,"a","missing"),null);
 });
 
-test("abyss: poster first, finite GSAP motion, no dependency in the terminal",()=>{
- const h=rd("public/vitrine.html"), j=rd("public/abyss.js"), i=rd("public/index.html"),snap=rd("scripts/snapshot.mjs");
- assert.match(h,/id="abyssHero" data-mode="poster"/);assert.match(h,/id="abyssCanvas" hidden/);
- assert.match(j,/import\("\.\/abyss-scene\.js"\)/);assert.match(j,/prefers-reduced-motion/);assert.match(j,/IntersectionObserver/);assert.match(j,/document\.hidden/);assert.match(j,/timeline\.to\(state,\{time:15,duration:12/);
- assert.match(j,/ScrollTrigger\.create/);assert.match(j,/webglcontextlost/);assert.doesNotMatch(i,/abyss-scene|abyss\.js/);
- for(const f of ["abyss.js","abyss-scene.js","media/abyss-wide.webp","media/abyss-portrait.webp","media/abyss-plate.webp"]){assert.ok(existsSync(new URL("../public/"+f,import.meta.url)));assert.ok(snap.includes(f));}
+
+test("hadal: documentary survey has a mark per actual ledger record and disjoint statuses",async()=>{
+ const {surveyRecords}=await import("../public/survey.js"),r=surveyRecords(L,Crible),f=Crible.funnel(L);
+ assert.equal(r.length,f.total);assert.equal(new Set(r.map(x=>x.id)).size,f.total);
+ assert.equal(r.filter(x=>x.kind==="out").length,f.out);assert.equal(r.filter(x=>x.kind==="followed").length,f.followed);
+ assert.equal(r.filter(x=>x.kind==="held").length,f.held);assert.equal(f.out+f.followed+f.held,f.total);
+ assert.deepEqual(Array.from([0,1,2,3],i=>r.filter(x=>x.stage>=i).length),[f.total,f.simEver,f.selEver,f.held]);
+ assert.equal(surveyRecords(null,Crible).length,0);
+});
+test("hadal: snapshots, accessible paper warning, lazy Three.js only in the actual data atlas",()=>{
+ const h=rd("public/vitrine.html"), j=rd("public/survey.js"), index=rd("public/index.html"),snap=rd("scripts/snapshot.mjs");
+ assert.match(h,/id="hadalHero"/);assert.match(h,/Capital fictif, aucun ordre réel/);assert.match(h,/id="surveyDate">ND/);
+ assert.ok(h.indexOf("hadal-cta")<h.indexOf("hadal-survey"));
+ assert.doesNotMatch(h,/abyss\.js|abyssCanvas/);assert.doesNotMatch(index,/survey\.js|hadal-wide/);
+ assert.match(j,/prefers-reduced-motion/);assert.match(j,/document\.hidden/);assert.match(j,/ledger\.html\?strategie/);
+ for(const f of ["survey.js","media/hadal-wide.webp","media/hadal-mobile.webp"]){assert.ok(existsSync(new URL("../public/"+f,import.meta.url)));assert.ok(snap.includes(f));}
 });

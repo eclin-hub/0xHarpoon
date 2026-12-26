@@ -11,7 +11,7 @@ Copiées dans le dépôt, versions figées, aucune requête vers un CDN. Emprein
 
 ```
 // entry.js
-export { WebGLRenderer, Scene, PerspectiveCamera, Mesh, Points, LineSegments, BufferGeometry, BufferAttribute, ShaderMaterial, Color, Vector2, Vector3, Vector4, Float32BufferAttribute, Group, InstancedMesh, Object3D, MeshStandardMaterial, MeshBasicMaterial, PMREMGenerator, PlaneGeometry, ExtrudeGeometry, LatheGeometry, CylinderGeometry, TorusGeometry, OctahedronGeometry, CatmullRomCurve3, TubeGeometry, IcosahedronGeometry, Shape, FogExp2, HemisphereLight, DirectionalLight, PointLight, DoubleSide, AdditiveBlending, SRGBColorSpace, ACESFilmicToneMapping, ShapeGeometry, TextureLoader, CanvasTexture, RepeatWrapping } from "three";
+export { WebGLRenderer, Scene, PerspectiveCamera, Mesh, Points, LineSegments, BufferGeometry, BufferAttribute, ShaderMaterial, Color, Vector2, Vector3, Vector4 } from "three";
 ```
 
 `esbuild entry.js --bundle --minify --format=esm --target=es2021 --legal-comments=none --outfile=three.min.js`

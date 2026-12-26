@@ -83,7 +83,7 @@ const Shell = (() => {
     const paper = () => el("span", { class: "paper", title: "Argent fictif : aucun ordre réel n'est transmis" }, "PAPER");
     const fam = (f, name) => el("a", { href: href(f.pages[0].u), "data-fam": f.id, title: `Touche ${f.k}` }, icon(f.ic), el("span", {}, name));
     const side = el("div", { class: "side" }, el("a", { class: "logo", href: href("#cockpit") }, mark(), el("b", {}, el("span", { class:"word-hex" }, "0x"), "HARPOON")),
-      el("div", { class:"nav-caption" }, "ABYSS / RECHERCHE"), el("button", { type: "button", class: "side-find", onclick: () => open(true) }, el("span", {}, "Aller à…"), el("kbd", {}, "Ctrl K")),
+      el("div", { class:"nav-caption" }, "REVUE / RECHERCHE"), el("button", { type: "button", class: "side-find", onclick: () => open(true) }, el("span", {}, "Aller à…"), el("kbd", {}, "Ctrl K")),
       el("nav", { "aria-label": "Familles de pages" }, el("ul", {}, ...FAMILIES.map((f) => el("li", {}, fam(f, f.t), el("ul", { "data-pages": f.id, hidden: true }, ...f.pages.map((p) => el("li", {}, link(p)))))))),
       el("p", { class: "side-foot" }, paper(), " Capital fictif, aucun ordre réel. ", el("a", { href: "vitrine.html" }, "Présentation")));
     const rail = document.getElementById("rail");

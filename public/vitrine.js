@@ -1,3 +1,4 @@
+import {mountSurvey} from "./survey.js";
 // Atlas V3. Les nombres sont lus du registre. La scène est facultative.
 const $ = q => document.querySelector(q), $$ = q => [...document.querySelectorAll(q)];
 const quiet = matchMedia("(prefers-reduced-motion: reduce)"), small = matchMedia("(max-width: 760px)");
@@ -163,7 +164,7 @@ function drawSonar() {
 function stageDetail(){
   const labels=["Laboratoire","Simulation","Sélection","En place"], rows=f?[
     [["Rejetées",f.lab,"loss"],["En attente",f.wait,"wait"],["Ont atteint simulation",f.simEver,"next"]],
-    [["Rejetées",f.sim,"loss"],["Encore suivies",f.running,"wait"],["Ont atteint sélection",f.selEver,"next"]],
+    [["Rejetées",f.sim,"loss"],["En simulation",f.live,"wait"],["Reléguées, suivies",f.down,"wait"],["Ont atteint sélection",f.selEver,"next"]],
     [["Sorties de sélection",f.selEver-f.held,"loss"],["En place",f.held,"next"]],
     [["En place",f.held,"next"]]
   ][active]:[["Données",null,"wait"]];
@@ -174,7 +175,7 @@ function description(){
   if(!f) return "Registre indisponible.";
   return [
     `${fr(f.total)} stratégies recensées · ${fr(f.lab)} rejetées au laboratoire, ${fr(f.wait)} en attente.`,
-    `${fr(f.simEver)} ont atteint la simulation · ${fr(f.sim)} sorties, ${fr(f.running)} encore suivies.`,
+    `${fr(f.simEver)} ont atteint la simulation · ${fr(f.sim)} sorties, ${fr(f.live)} en simulation, ${fr(f.down)} reléguées et encore suivies.`,
     `${fr(f.selEver)} ont atteint la sélection · ${fr(f.selEver-f.held)} en sont sorties.`,
     `${fr(f.held)} en place. Ce statut ne prouve pas à lui seul un avantage économique.`
   ][active];
@@ -233,6 +234,7 @@ if(f){
     li.append(name,tape,stat);$("#fallen").append(li);
   }
 } else for(const e of $$("[data-trail]")) {e.dataset.s="open";e.textContent="ND";}
+mountSurvey(L,f,Crible);
 drawSonar();
 choose(0);
 $$("[data-shot]").forEach(b=>b.addEventListener("click",()=>choose(Number(b.dataset.shot))));

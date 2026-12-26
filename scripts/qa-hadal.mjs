@@ -6,7 +6,7 @@ import path from "node:path";
 import os from "node:os";
 import {fileURLToPath} from "node:url";
 const root=fileURLToPath(new URL("../",import.meta.url)), site=path.join(root,"site");
-const out=path.join(root,"docs","ui-refonte","abyss"); await fs.mkdir(out,{recursive:true});
+const out=path.join(root,"docs","ui-refonte","hadal"); await fs.mkdir(out,{recursive:true});
 const types={".html":"text/html; charset=utf-8",".js":"application/javascript; charset=utf-8",".css":"text/css; charset=utf-8",".json":"application/json",".woff2":"font/woff2",".svg":"image/svg+xml",".webp":"image/webp"};
 const server=createServer(async(req,res)=>{try {const name=decodeURIComponent(new URL(req.url,"http://127.0.0.1").pathname),file=path.resolve(site,"."+name);if(!file.startsWith(site+path.sep))throw Error("path");const data=await fs.readFile(file);res.writeHead(200,{"content-type":types[path.extname(file)]||"application/octet-stream"});res.end(data);}catch{if(!res.headersSent)res.writeHead(404);res.end();}});
 await new Promise(r=>server.listen(0,"127.0.0.1",r)); const url="http://127.0.0.1:"+server.address().port;
@@ -45,29 +45,27 @@ if(name==="signature"){
  const real=await ev("({n:document.querySelectorAll('.sonar-rays line').length,total:Number(document.querySelector('[data-n=total]').textContent),counts:[0,1,2,3].map(i=>[...document.querySelectorAll('.sonar-rays line')].filter(e=>+e.dataset.stage>=i).length),stageCounts:[...document.querySelectorAll('[data-shot] b')].map(e=>Number(e.textContent))})");
  if(real.n!==real.total||JSON.stringify(real.counts)!==JSON.stringify(real.stageCounts))throw Error("sonar mismatch "+JSON.stringify(real));
 await until("document.querySelector('#sonarSweep').getAttribute('aria-pressed')==='false'");
+await until("document.querySelectorAll('.survey-point').length>0 && document.querySelector('#hadalPhoto').naturalWidth>0");
+const survey=await ev("(()=>{const E=[...document.querySelectorAll('.survey-point')],C=document.querySelector('.hadal-counts');let v={n:E.length,unique:new Set(E.map(e=>e.dataset.id)).size,statuses:['out','followed','held'].map(k=>E.filter(e=>e.dataset.kind===k).length),counts:[...C.querySelectorAll('dd')].map(e=>Number(e.textContent)),stages:[0,1,2,3].map(i=>E.filter(e=>+e.dataset.stage>=i).length),stageCounts:[...document.querySelectorAll('[data-shot] b')].map(e=>Number(e.textContent)),cta:document.querySelector('.hadal-cta').getBoundingClientRect().toJSON(),title:document.querySelector('#hadalTitle').getBoundingClientRect().toJSON(),paper:document.querySelector('.hadal-paper').getBoundingClientRect().toJSON(),paperSize:parseFloat(getComputedStyle(document.querySelector('.hadal-paper')).fontSize)};return v;})()");
+if(survey.n!==survey.unique||survey.n!==survey.counts[0]||JSON.stringify(survey.statuses)!==JSON.stringify(survey.counts.slice(1))||JSON.stringify(survey.stages)!==JSON.stringify(survey.stageCounts)||survey.statuses.reduce((a,b)=>a+b,0)!==survey.n)throw Error("survey mismatch "+JSON.stringify(survey));
+if(w<761&&(survey.cta.top>500||survey.cta.height<48||survey.title.top>200||survey.paperSize<14||survey.paper.bottom>survey.cta.top))throw Error("paper/CTA placement "+JSON.stringify(survey));
+await pause(1700);await ss("hero-"+w);
 if(w===1440){
- await until("document.querySelector('#abyssHero').dataset.mode==='live'",25000);
- await until("Number(document.querySelector('#abyssHero').dataset.frames)>4");
- await ss("hero-1440");
- await ev("document.querySelector('#abyssPlay').click()");
- const frames=await ev("document.querySelector('#abyssHero').dataset.frames");await pause(500);
- if(await ev("document.querySelector('#abyssHero').dataset.frames")!==frames)throw Error("pause did not stop frames");
- checks.push({name:"abyss 3D",frames,paused:true});
- }else{
- await until("document.querySelector('#abyssPoster img').naturalWidth>0");
- if(await ev("document.querySelector('#abyssHero').dataset.mode")!=="poster")throw Error("mobile autoplay");
- await ss("hero-"+w);
- if(w===390){
-  await ev("document.querySelector('#abyssPlay').click()");
-  await until("document.querySelector('#abyssHero').dataset.mode==='live'",25000);
-  await until("Number(document.querySelector('#abyssHero').dataset.frames)>4");
-  await ss("hero-live-390");await ev("document.querySelector('#abyssPlay').click()");
-  const f=await ev("document.querySelector('#abyssHero').dataset.frames");await pause(450);
-  if(await ev("document.querySelector('#abyssHero').dataset.frames")!==f)throw Error("mobile pause");
-  checks.push({name:"abyss mobile opt in",frames:f,paused:true});
- }
-
- }
+ await ev("document.querySelector('#surveyChart svg').focus()");
+ await send("Input.dispatchKeyEvent",{type:"keyDown",key:"End",code:"End",windowsVirtualKeyCode:35});
+ await send("Input.dispatchKeyEvent",{type:"keyUp",key:"End",code:"End",windowsVirtualKeyCode:35});
+}else{
+ const mobileCounts=await ev("[...document.querySelectorAll('.survey-mobile-stage summary b')].map(e=>Number(e.textContent))");
+ if(JSON.stringify(mobileCounts)!==JSON.stringify(survey.stageCounts))throw Error("mobile cohort mismatch");
+ await ev("document.querySelector('.survey-mobile-stage[data-stage=\"2\"]').open=true");
+ await ev("(()=>{const s=document.querySelector('.survey-mobile-stage[data-stage=\"2\"] select');s.selectedIndex=s.options.length-1;s.dispatchEvent(new Event('change',{bubbles:true}))})()");
+ await ev("document.querySelector('#surveyMobile').scrollIntoView({block:'center'})");await pause(450);await ss("survey-open-"+w);
+}
+await until("document.querySelector('.survey-point.selected') && !document.querySelector('#surveyLink').hidden");
+const selection=await ev("({id:document.querySelector('.survey-point.selected').dataset.id,url:new URL(document.querySelector('#surveyLink').href).searchParams.get('strategie')})");
+if(selection.id!==selection.url)throw Error("survey link mismatch");
+checks.push({name:"survey chapter",w,survey,selection});
+await ev("document.querySelector('#surveyDetail').open=true");
  await ev("document.querySelector('.signature').scrollIntoView({block:'start'})");await pause(750);
  await ss("signature-"+w);
 await ev("(()=>{const s=document.querySelector('#sonarFilter');s.value='stage:1';s.dispatchEvent(new Event('change',{bubbles:true}))})()");
@@ -113,7 +111,7 @@ if(w===1440){
  checks.push({name:"3D",active});
  await send("Emulation.setEmulatedMedia",{features:[{name:"prefers-reduced-motion",value:"reduce"}]});
  await until("document.querySelector('#enable3d').disabled && document.querySelector('#sea').hidden && document.querySelector('#sonarSweep').disabled");
- await until("document.querySelector('#abyssCanvas').hidden && document.querySelector('#abyssPlay').disabled");
+ await until("document.querySelector('#hadalPhoto').style.transform===''");
  await send("Emulation.setEmulatedMedia",{features:[{name:"prefers-reduced-motion",value:"no-preference"}]});
 }
  const to=await ev("document.querySelector('#sonarLink').href"), sid=new URL(to).searchParams.get("strategie");
@@ -150,7 +148,15 @@ await send("Emulation.setDeviceMetricsOverride",{width:390,height:844,deviceScal
 await send("Emulation.setTouchEmulationEnabled",{enabled:true,maxTouchPoints:1});
 await send("Emulation.setEmulatedMedia",{features:[{name:"prefers-reduced-motion",value:"reduce"}]});
 await send("Page.navigate",{url:url+"/vitrine.html"});
-await until("document.querySelectorAll('.sonar-rays line').length && document.querySelector('#sonarSweep').disabled && document.querySelector('#abyssCanvas').hidden && document.querySelector('#abyssPlay').disabled");
+await until("document.querySelectorAll('.survey-point').length && document.querySelector('#sonarSweep').disabled");
+await ev("document.querySelector('#surveyMobile').scrollIntoView({block:'center'})");await pause(550);
+const surveyTouch=await ev("(()=>{const r=document.querySelector('.survey-mobile-stage[data-stage=\"1\"] summary').getBoundingClientRect();return {x:r.left+r.width*.5,y:r.top+r.height*.5}})()");
+await send("Input.dispatchTouchEvent",{type:"touchStart",touchPoints:[surveyTouch]});await send("Input.dispatchTouchEvent",{type:"touchEnd",touchPoints:[]});
+await until("document.querySelector('.survey-mobile-stage[data-stage=\"1\"]').open");
+await ev("(()=>{const s=document.querySelector('.survey-mobile-stage[data-stage=\"1\"] select');s.selectedIndex=1;s.dispatchEvent(new Event('change',{bubbles:true}))})()");
+await until("document.querySelector('.survey-point.selected') && !document.querySelector('#surveyLink').hidden");
+checks.push({name:"emulated touch survey",selected:await ev("document.querySelector('#surveyRead').textContent")});
+await ev("document.querySelector('#surveyDetail').open=true");
 await ev("document.querySelector('#sonarChart').scrollIntoView({block:'center'})");await pause(750);
 const rayPoint=await ev("(()=>{const s=document.querySelector('#sonarChart svg'),r=s.getBoundingClientRect();return {x:r.left+r.width*.5,y:r.top+r.height*.22}})()");
 await send("Input.dispatchTouchEvent",{type:"touchStart",touchPoints:[rayPoint]});await send("Input.dispatchTouchEvent",{type:"touchEnd",touchPoints:[]});
@@ -166,7 +172,7 @@ checks.push({name:"emulated touch market",period:"14 j",height:await ev("documen
 await ss("market-touch-390");
 await send("Network.setBlockedURLs",{urls:["https://*","*strategy_ledger.json*"]});
 await send("Page.navigate",{url:url+"/vitrine.html"});
-await until("document.querySelector('#sonarChart').textContent==='Registre indisponible'");
+await until("document.querySelector('#sonarChart').textContent==='Registre indisponible' && document.querySelector('#surveyChart').textContent==='Registre indisponible' && document.querySelector('#surveyDate').textContent==='ND' && document.querySelector('#surveyMobile').textContent==='Registre indisponible'");
 if(!await ev("document.querySelector('#sonarCompare').disabled && document.querySelector('#sonarFilter').disabled && document.querySelector('#sonarSweep').disabled && [...document.querySelectorAll('[data-n]')].every(e=>e.textContent==='ND')"))throw Error("missing ledger fail-open");
 checks.push({name:"missing ledger",allND:true,controlsDisabled:true});
 await fs.writeFile(path.join(out,"qa.json"),JSON.stringify({checks,errors},null,2));

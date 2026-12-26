@@ -41,7 +41,7 @@ const Crible = (() => {
   function funnel(ledger) {
     const T = threads(ledger); if (!T.length) return null; const n = (k) => T.filter((t) => t.stop === k).length, S = ledger.strategies, by = {};
     for (const t of T) by[t.from] = (by[t.from] || 0) + 1;
-    return { total: T.length, lab: n("lab"), wait: n("wait"), sim: n("sim"), live: n("live"), down: n("down"), held: n("held"), running: n("live") + n("down"), out: n("lab") + n("sim"), open: T.length - n("lab") - n("sim"),
+    return { total: T.length, lab: n("lab"), wait: n("wait"), sim: n("sim"), live: n("live"), down: n("down"), held: n("held"), running: n("live") + n("down"), followed: n("wait") + n("live") + n("down"), out: n("lab") + n("sim"), open: T.length - n("lab") - n("sim"),
       simEver: S.filter((s) => was(s, /^D[23]_/)).length, selEver: S.filter((s) => was(s, /^D3_/)).length, origins: Object.entries(by).sort((a, b) => b[1] - a[1]), at: Date.parse(ledger.updatedAt) || null };
   }
   // Les désillusions : stratégies les mieux notées au laboratoire, puis perdantes sur prix observés. Une seule fiche par nom.
