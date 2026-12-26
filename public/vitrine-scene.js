@@ -52,7 +52,7 @@ export function createScene(canvas, threads, { low = false, onHover } = {}) {
         float on=1.-step(.5,abs(aId-uHover)), keep=1.-aEnd.z, w=clamp(mix(20.,34.,keep)/c.w,.85,mix(3.2,5.,keep))*uDpr; w=mix(w,max(w,3.*uDpr),on);
         c.xy+=vec2(-dir.y,dir.x)*aSide*(w*.5+uDpr)/uRes*2.*c.w; gl_Position=c; vS=aSide*(w*.5+uDpr); vW=w*.5; 
         float hot=aEnd.z*smoothstep(0.,1.5,uHead-aEnd.y)*(1.-smoothstep(0.,3.4,aEnd.y-x)); vHot=max(hot,on);
-        vA=mix(mix(.46,.98,keep),1.,on)*(1.-.86*smoothstep(uFar.x,uFar.y,c.w))*smoothstep(0.,.12,aT)*step(aEnd.x,uHead)*smoothstep(1.,3.5,c.w); vA=max(vA,hot*.9*(1.-.7*smoothstep(uFar.x,uFar.y,c.w))); }`,
+        vA=mix(mix(.46,.98,keep),1.,on)*(1.-.48*smoothstep(uFar.x,uFar.y,c.w))*smoothstep(0.,.12,aT)*step(aEnd.x,uHead)*smoothstep(1.,3.5,c.w); vA=max(vA,hot*.9*(1.-.7*smoothstep(uFar.x,uFar.y,c.w))); }`,
     fragmentShader: `uniform vec3 uInk,uHot; uniform float uDim,uDpr; varying float vS,vA,vW,vHot; ${MASK} void main(){ float e=1.-smoothstep(vW-.5*uDpr,vW+.5*uDpr,abs(vS)); gl_FragColor=vec4(mix(uInk,uHot,vHot),vA*e*uDim*calm());
 #include <colorspace_fragment>
  }` }));
@@ -68,14 +68,14 @@ export function createScene(canvas, threads, { low = false, onHover } = {}) {
   tips.frustumCulled = false;
   /* filtres : quatre cadres. Dans le premier, deux traits : l'équilibre (gains = pertes) et le seuil d'admission (1,15). */
   const frame = new ShaderMaterial({ uniforms: uni, transparent: true, depthWrite: false, depthTest: false, vertexShader: "void main(){ gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); }",
-    fragmentShader: `uniform vec3 uInk; uniform float uDpr; ${MASK} void main(){ gl_FragColor=vec4(uInk,.6*calm());
+    fragmentShader: `uniform vec3 uInk; uniform float uDpr; ${MASK} void main(){ gl_FragColor=vec4(uInk,.82*calm());
 #include <colorspace_fragment>
  }` });
   const G = GATES.map((x, i) => { const y = H + 0.6, z = D + 0.5, c = [[-y, -z], [-y, z], [y, z], [y, -z]], p = []; for (let k = 0; k < 4; k++) p.push(x, ...c[k], x, ...c[(k + 1) % 4]); if (i === 0) for (const v of [0, Crible.level(1.15) * (H - 0.6)]) p.push(x, v, -z, x, v, z); const g = new BufferGeometry(); put(g, "position", new Float32Array(p), 3); const l = new LineSegments(g, frame); l.renderOrder = -1; return l; });
   scene.add(...G, ribbon, tips);
 
   /* état piloté par le défilement */
-  const S = { cx: 0, cy: 0, cz: 0, lx: 0, ly: 0, lz: 0, sx: 0, sy: 0, tx: 0, head: 60, tone: 0, dim: 1 }, light = [new Color("#14181A"), new Color("#D8321A")], dark = [new Color("#EEECE7"), new Color("#FF6B4F")], tmp = new Vector3(), look = new Vector3();
+  const S = { cx: 0, cy: 0, cz: 0, lx: 0, ly: 0, lz: 0, sx: 0, sy: 0, tx: 0, head: 60, tone: 0, dim: 1 }, light = [new Color("#14181A"), new Color("#D8321A")], dark = [new Color("#8DDDEA"), new Color("#FF8976")], tmp = new Vector3(), look = new Vector3();
   let w = 1, h = 1, dpr = 1, maxDpr = low ? 1.5 : 2, run = false, raf = 0, last = 0, time = 0, mouse = null, hover = -1, still = false, slow = 0, frames = 0, mx = 0, my = 0; const ms = [];
   function size() { w = canvas.clientWidth || 1; h = canvas.clientHeight || 1; dpr = Math.min(devicePixelRatio || 1, maxDpr); renderer.setPixelRatio(dpr); renderer.setSize(w, h, false); uni.uRes.value.set(w * dpr, h * dpr); uni.uDpr.value = dpr; draw(); }
   function pose() {

@@ -64,3 +64,11 @@ test("V3: comparaison nette et deux temoins visibles, justification a la demande
   assert.match(h, /Net %<\/th><th scope="col">Vs cash<\/th><th scope="col">Vs achat<\/th>/);
   assert.match(css, /\.live tr:not\(\.det\)>:nth-child\(5\)\{display:block;\}/);
 });
+test("atlas: stage cohorts follow historical admission, and empty stage stays empty", () => {
+  const f=Crible.funnel(L), counts=[f.total,f.simEver,f.selEver,f.held];
+  assert.deepEqual([0,1,2,3].map(i=>Crible.threads(Crible.stageLedger(L,i)).length),counts);
+  assert.equal(Crible.stageLedger(null,2),null);
+  assert.ok(Crible.stageLedger(L,1).strategies.some(s=>s.id==="d"));
+  assert.ok(Crible.stageLedger(L,2).strategies.some(s=>s.id==="e"));
+  assert.equal(Crible.stageLedger(L,3).strategies.length,0);
+});

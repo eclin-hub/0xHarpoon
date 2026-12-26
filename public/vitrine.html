@@ -16,49 +16,40 @@
 <main id="debut">
   <section class="intro">
     <div class="intro-copy">
-      <div class="kicker"><span class="square"></span> ATLAS DE RECHERCHE · PAPER</div>
-      <h1>La preuve<br>avant le trade<span>.</span></h1>
-      <p>Un signal n'est pas une stratégie rentable. 0xHarpoon rapproche les prix, les flux et les hypothèses, puis mesure ce qui tient après les coûts.</p>
-      <div class="acts"><a class="cta" href="index.html">Ouvrir le terminal ↗</a><a href="agentic-trading.html">Comparer les agents →</a></div>
-      <small>Capital fictif, aucun ordre réel.</small>
+      <div class="kicker"><span class="square"></span> LABORATOIRE / REGISTRE</div>
+      <div class="atlas-title"><h1>Atlas de recherche<span>.</span></h1><p>Comparer ce qui a été testé, ce qui résiste aux prix observés et ce qui reste à prouver.</p></div>
+      <div class="acts"><a class="cta" href="index.html">Terminal ↗</a><a href="agentic-trading.html">Comparer les agents →</a><a href="ledger.html">Registre →</a><small>Capital fictif, aucun ordre réel.</small></div>
     </div>
     <div class="atlas" aria-labelledby="hAtlas">
-      <div class="atlas-head"><div><small>01 / PARCOURS DES STRATÉGIES</small><h2 id="hAtlas">Le crible</h2></div><b id="asof">Registre en lecture</b></div>
-      <div class="atlas-grid" id="atlasGrid">
-        <div class="atlas-fallback" id="atlas2d"><p>Chargement du registre...</p></div>
-        <canvas id="sea" aria-label="Vue en perspective des étapes du registre" hidden></canvas>
-        <div id="atlasLabels" aria-hidden="true"></div>
-        <div id="who" hidden></div>
-      </div>
+      <div class="atlas-head"><div><small>01 / PARCOURS DES STRATÉGIES</small><h2 id="hAtlas">Le crible</h2></div><div class="atlas-actions"><b id="asof">Registre en lecture</b><button id="enable3d" type="button" disabled>Explorer en 3D</button></div></div>
       <div class="stage-tabs" id="stageTabs" aria-label="Étapes de recherche">
         <button type="button" data-shot="0" aria-pressed="true"><b data-n="total">ND</b><span>Laboratoire</span></button>
         <button type="button" data-shot="1" aria-pressed="false"><b data-n="simEver">ND</b><span>Simulation</span></button>
         <button type="button" data-shot="2" aria-pressed="false"><b data-n="selEver">ND</b><span>Sélection</span></button>
         <button type="button" data-shot="3" aria-pressed="false"><b data-n="held">ND</b><span>En place</span></button>
       </div>
-      <div class="atlas-caption"><p id="stageRead" aria-live="polite">Les comptes sont issus du registre et non d'une simulation graphique.</p><button id="enable3d" type="button" disabled>Explorer en 3D</button></div>
-      <p class="note">Un fil = une stratégie. En 3D, les ondulations sont illustratives ; hauteur et statut proviennent du registre. La vue 2D reste accessible.</p>
+      <div class="atlas-display"><div class="atlas-chart"><div class="atlas-grid" id="atlasGrid">
+        <div class="atlas-fallback" id="atlas2d"><p>Chargement du registre...</p></div>
+        <canvas id="sea" aria-label="Vue en perspective des étapes du registre" hidden></canvas>
+        <div id="atlasLabels" aria-hidden="true"></div>
+        <div id="who" hidden></div>
+      </div><div class="atlas-key"><span id="chartScope">Distribution du facteur de profit au laboratoire</span><span class="key-colors"><i></i> <span id="keyAlive">Ouvert</span> <i></i> <span id="keyCut">Rejeté</span></span></div></div><aside class="stage-info" aria-label="Détail de l’étape"><p class="info-kicker">ÉTAPE ACTIVE</p><h3 id="stageHeading">Laboratoire</h3><dl id="stageFacts"></dl><p id="stageRead" aria-live="polite">Les comptes sont issus du registre et non d'une simulation graphique.</p><a href="ledger.html">Inspecter le registre →</a></aside></div>
+
+      <p class="note">Un fil = une stratégie. Le facteur de profit au laboratoire, la date et le statut proviennent du registre ; les ondulations sont illustratives en 3D.</p>
     </div>
   </section>
-  <section class="workbench" aria-labelledby="hWork">
-    <div class="section-head"><div><small>02 / OUTILS</small><h2 id="hWork">Du signal à la décision</h2></div><p>Le parcours opérationnel, sans promesse de rendement.</p></div>
-    <div class="work-rows">
-      <article><span>01</span><div><h3>Observer</h3><p>Sur le même axe temporel, cours, catalyseurs, grands comptes et macro.</p></div><img src="media/signal.webp" loading="lazy" decoding="async" alt="Graphique de cours et repères d'événements"><a href="index.html#cockpit">Cours &amp; catalyseurs ↗</a></article>
-      <article><span>02</span><div><h3>Comparer</h3><p>Décisions comparées sur les mêmes créneaux, nettes de frais, face au cash.</p></div><img src="media/decision.webp" loading="lazy" decoding="async" alt="Tableau historique du laboratoire des agents"><a href="agentic-trading.html">Labo agents ↗</a></article>
-      <article><span>03</span><div><h3>Vérifier</h3><p>Chaque rejet reste documenté. Statut de preuve, limites et données manquantes.</p></div><img src="media/validation.webp" loading="lazy" decoding="async" alt="Registre historique des stratégies"><a href="ledger.html">Registre ↗</a></article>
-    </div>
-    <p class="note">Captures illustrant le fonctionnement du terminal le 26/12/2026 ; consultez les pages pour les données actualisées.</p>
-  </section>
+
   <section class="proof-section" aria-labelledby="hProof">
-    <div class="section-head"><div><small>03 / VALIDATION</small><h2 id="hProof">Ne pas confondre test et preuve.</h2></div><a href="ledger.html">Tous les essais ↗</a></div>
-    <dl class="rollup">
+    <div class="section-head"><div><small>02 / VALIDATION</small><h2 id="hProof">Du laboratoire aux prix observés</h2></div><a href="ledger.html">Tous les essais ↗</a></div>
+    <details class="proof-rollup"><summary>Répartition détaillée du registre</summary><dl class="rollup">
       <div><dt>Laboratoire</dt><dd><b data-n="lab">ND</b> rejetées</dd><small><b data-n="wait">ND</b> en attente</small></div>
       <div><dt>Prix observés</dt><dd><b data-n="sim">ND</b> sorties</dd><small><b data-n="running">ND</b> encore suivies</small></div>
       <div><dt>Sélection</dt><dd><b data-n="held">ND</b> en place</dd><small><b data-n="selEver">ND</b> ont atteint cette étape</small></div>
-    </dl>
+    </dl></details>
     <div id="failures" hidden><h3>Le coût du passage aux vrais prix</h3><p>Facteur de profit au laboratoire, puis en simulation sur prix observés.</p><ul id="fallen"></ul></div>
     <p class="note">En place ne signifie pas automatiquement que l'avantage est prouvé statistiquement. Le verdict est dans le registre.</p>
   </section>
+  <section class="workbench" aria-label="Accès rapides"><nav class="atlas-jumps"><a href="index.html#cockpit"><b>01 / Observer</b><span>Cours &amp; catalyseurs ↗</span></a><a href="agentic-trading.html"><b>02 / Comparer</b><span>Comptes des agents ↗</span></a><a href="ledger.html"><b>03 / Vérifier</b><span>Registre des essais ↗</span></a></nav></section>
   <section class="trails" aria-labelledby="h-trails">
     <h2 id="h-trails">Pistes explorées</h2>
     <ul>

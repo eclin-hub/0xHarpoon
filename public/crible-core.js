@@ -15,6 +15,10 @@ const Crible = (() => {
     if (!Array.isArray(ledger?.strategies)) return [];
     return ledger.strategies.filter((s) => STOP[s.status]).map((s) => ({ id: s.id, name: s.name, stop: STOP[s.status], pf: s.d1Stats?.profitFactor ?? null, trades: s.d1Stats?.trades ?? null, livePf: s.d2Stats?.profitFactor ?? null, liveTrades: s.d2Stats?.trades ?? null, why: s.exitReason || s.history?.at(-1)?.note || null, from: origin(s.source || ""), at: Date.parse(s.dates?.createdAt) || 0 })).sort((a, b) => a.at - b.at || (a.id < b.id ? -1 : 1));
   }
+  function stageLedger(ledger, stage) {
+    if (!Array.isArray(ledger?.strategies) || stage === 0) return ledger;
+    return {...ledger, strategies: ledger.strategies.filter(s => stage === 1 ? was(s, /^D[23]_/) : stage === 2 ? was(s, /^D3_/) : s.status === "D3_CHAMPION")};
+  }
   function funnel(ledger) {
     const T = threads(ledger); if (!T.length) return null; const n = (k) => T.filter((t) => t.stop === k).length, S = ledger.strategies, by = {};
     for (const t of T) by[t.from] = (by[t.from] || 0) + 1;
@@ -31,6 +35,6 @@ const Crible = (() => {
     carnet: (s) => /order.?(book|flow)|\bLOB\b|micro.?price/i.test(s.name), avance: (s) => /lead.?lag/i.test(s.name), volatilite: (s) => s.family === "volatility_squeeze", cotes: (s) => /(polymarket|\bpm|prediction market|negrisk).*arb/i.test(s.name),
   };
   const trail = (ledger, k) => { const S = (ledger?.strategies || []).filter((s) => STOP[s.status] && TRAILS[k]?.(s)); return S.length ? (S.some((s) => !isOut(STOP[s.status])) ? "live" : "out") : null; };
-  return { TRAILS, trail, STOP, LABEL, isOut, level, threads, funnel, fallen, path };
+  return { TRAILS, trail, STOP, LABEL, isOut, level, threads, stageLedger, funnel, fallen, path };
 })();
 globalThis.Crible = Crible;
