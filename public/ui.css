@@ -97,3 +97,40 @@ html { scrollbar-gutter: stable; }
 .empty, .banner:not([hidden]) { background: repeating-linear-gradient(135deg, transparent 0 7px, color-mix(in srgb, var(--line-hi) 38%, transparent) 7px 8px); border: 1px solid var(--line-hi); border-radius: var(--r); color: var(--fg); } .empty { padding: 28px 20px; text-align: left; } .empty { text-shadow: 0 0 4px var(--bg), 0 0 4px var(--bg); }
 @media (max-width: 760px) { .stage h1, main h1, .pagehead h1 { font-size: 34px; } .stage .panel h2, main h2 { font-size: 19px; } .slab-say h2, .slab .conclusion b { font-size: 40px !important; } .crible-read { min-height: 3em; } }
 .registre { padding: 20px 24px 14px; margin: 14px 0 4px; } @media (max-width: 760px) { .registre { padding: 14px 14px 8px; } }
+
+/* V3 / terminal scientifique : une grille de lecture, pas une affiche.
+   Couleur bleue = interaction ; vert/rouge = signe ; orange = qualité de collecte. */
+:root {
+  --bg:#0b1118; --bg-2:#101923; --panel:#121e2a; --panel-2:#1b2b3a;
+  --line:#283b4b; --line-hi:#405a6b; --fg:#e8f0f3; --muted:#a1b3c2; --dim:#8499ac;
+  --cyan:#8eddec; --up:#74d7b1; --down:#ff998b; --amber:#f2c583;
+  --accent:var(--cyan); --mark:var(--cyan); --r:5px; --gap:12px; --side:204px;
+  --rail:44px;
+}
+body {font-size:13px;font-variant-numeric:tabular-nums;}
+.stage h1, main h1, .pagehead h1 {font-stretch:100%;font-size:clamp(23px,2.4vw,36px);line-height:1.12;letter-spacing:-.04em;font-weight:650;}
+.stage h2, main h2, .stage .panel h2 {font-stretch:100%;font-size:17px;font-weight:650;letter-spacing:-.02em;}
+.logo b {font-weight:720;letter-spacing:-.03em;} .logo .mark {color:var(--cyan)}
+.side {background:var(--bg);padding-inline:11px;}
+.side .logo {border-bottom:1px solid var(--line);margin-bottom:10px;}
+.side nav > ul > li > a {font-size:13px;min-height:36px;border-radius:4px;}
+.side nav > ul > li > a[aria-current] {background:var(--panel);box-shadow:inset 2px 0 var(--cyan);color:var(--cyan);}
+.side nav li li a[aria-current] {background:transparent;color:var(--cyan);}
+.side nav li li a{font-size:12px;min-height:29px;}
+.rail {background:var(--bg);border-bottom-color:var(--line-hi);}
+.sections button[aria-current],.dock a[aria-current] {color:var(--cyan);}
+.dock {background:var(--bg);}
+.dock a[aria-current]{box-shadow:inset 0 2px var(--cyan);}
+:focus-visible {outline-color:var(--cyan);}
+.desk-label {display:block;font:600 10px/1.35 var(--font-mono);letter-spacing:.085em;color:var(--muted);}
+.desk-link {font-size:12px;min-height:32px;display:inline-flex;align-items:center;color:var(--cyan);white-space:nowrap;text-decoration:none;}
+/* Former white slab becomes a responsive evidence unit on all secondary pages. */
+.slab {--fg:#e8f0f3;--muted:#a1b3c2;--dim:#8499ac;--line:#283b4b;--line-hi:#405a6b;--bg:#0b1118;--panel:#121e2a;--panel-2:#1b2b3a;--down:#ff998b;--up:#74d7b1;--amber:#f2c583;--cr:#ff998b;background:var(--panel);}
+.slab-say h2,.slab .conclusion b {font-size:24px!important;font-weight:650!important;font-stretch:100%!important;line-height:1.1;letter-spacing:-.03em;}
+.path {padding:14px 16px;} .path b {font-stretch:100%;font-size:clamp(23px,3vw,42px);font-weight:630;} .path span {font-size:12px;} .path small {font-size:11.5px;}
+@media (max-width:760px) {
+  :root {--gap:10px;} body {font-size:12.5px;} .stage h1,main h1,.pagehead h1 {font-size:23px;}
+  .stage .panel h2,main h2 {font-size:15px;} .rail {padding-inline:12px;}.rail .sections {margin-inline:-12px;padding-inline:12px;}
+  .sections button{min-height:32px;font-size:11.5px;} .dock a,.dock button{font-size:11px;gap:3px;}
+  .path {padding:11px 9px;} .path li{padding-inline:7px;min-width:0;} .path b {font-size:26px;} .path small {font-size:10px;overflow-wrap:anywhere;}
+}

@@ -38,10 +38,10 @@ if (typeof document !== "undefined") {
     const R = liveRows(S), c = S.collector, C = common(S.hypotheses);
     $("common").textContent = `Papier, depuis le ${day(c.startAt)}. Même actif, même capital de ${num(S.capital)} $, mêmes créneaux de ${S.hypotheses[0]?.slotHours ?? 4} h.`;
     const least = Math.min(...S.hypotheses.map((h) => h.decisionsCount));
-    $("sample").replaceChildren(meter("Jours complets", c.validDays, c.needDays, "avant tout verdict"), meter("Décisions du compte le moins actif", least, MIN_DECISIONS, "minimum pour juger un écart"), meter(C.complete ? "Observations communes" : "Observations communes, fenêtre publiée", C.decided, C.asked, "créneaux où tous les comptes ont décidé"));
+    $("sample").replaceChildren(meter("Jours complets", c.validDays, c.needDays, "avant tout verdict"), meter("Décisions min.", least, MIN_DECISIONS, "compte le moins actif : minimum pour juger un écart"), meter("Créneaux communs", C.decided, C.asked, C.complete ? "créneaux où tous les comptes ont décidé" : "fenêtre publiée : créneaux où tous ont décidé"));
     body($("board"), S.hypotheses.map((h, i) => { const r = R[i], k = h.costs, paid = k ? k.fees + k.slippage + k.funding : null;
-      return pair("live " + h.id, r.name, [wrap(slots(h, at), "slots-c"), cell(signed(r.net), fin(r.net) ? "" : "nd"), gap(r.excess, r.cls !== "nd"), gap(r.passive, r.cls !== "nd"), cell(`${num(h.decisionsCount)}`), cell(num(paid, 2), fin(paid) ? "" : "nd"), wrap(state(r), "st")], () => [
-        ["État", proof(r).why], ["Position", h.position === null ? "inconnue" : say(Math.round(h.position * 20) / 20)], ["Maintiens faute de données", num(h.holds)], ["Exécutions", k ? num(k.fills) : "ND"],
+      return pair("live " + h.id, r.name, [wrap(slots(h, at), "slots-c"), cell(signed(r.net), fin(r.net) ? tone(r.net) : "nd"), gap(r.excess, r.cls !== "nd"), gap(r.passive, r.cls !== "nd"), cell(`${num(h.decisionsCount)}`), cell(num(paid, 2), fin(paid) ? "" : "nd"), wrap(state(r), "st")], () => [
+        ["État", proof(r).why], ["Contre achat simple", signed(r.passive) + " %"], ["Décisions", num(h.decisionsCount)], ["Position", h.position === null ? "inconnue" : say(Math.round(h.position * 20) / 20)], ["Maintiens faute de données", num(h.holds)], ["Exécutions", k ? num(k.fills) : "ND"],
         ["Frais", k ? num(k.fees, 2) + " $" : "ND"], ["Écart de prix", k ? num(k.slippage, 2) + " $" : "ND"], ["Financement", k ? (k.funding < 0 ? `${num(-k.funding, 2)} $ reçus` : `${num(k.funding, 2)} $ payés`) : "ND"], ["Départ", when(h.startAt)],
         ["Influences", r.factors.length ? r.factors.join(", ") + (fin(r.changed) ? `, ${num(r.changed)} % des décisions changées` : ", effet pas encore mesuré") : "ND"], h.books && ["Témoins", h.books.slice(1).map((b) => `${b.name} ${signed(b.net)} $`).join(", "), true],
         ["Hypothèse testée", h.claim, true], ["Règle", h.rule?.replaceAll(">=", "≥").replaceAll("<=", "≤"), true]]); }));
@@ -69,7 +69,7 @@ if (typeof document !== "undefined") {
   function conclusion() {
     const L = S ? tally(liveRows(S)) : null, P = B ? tally(B.groups.filter((g) => g.kind === "rejeu").flatMap(benchRows)) : null, ok = (L?.ok ?? 0) + (P?.ok ?? 0);
     const part = (n, what) => [n.open ? `${num(n.open)} non prouvé${n.open > 1 ? "s" : ""}` : null, n.out ? `${num(n.out)} rejeté${n.out > 1 ? "s" : ""}` : null].filter(Boolean).join(" et ") + " " + what;
-    $("conclusion").replaceChildren(el("b", ok ? `${pl(ok, "compte exploitable", "comptes exploitables")}.` : "Aucun compte exploitable à ce jour."), " " + [L && part(L, "en papier"), P && part(P, "au rejeu")].filter(Boolean).join(", ") + ".");
+    $("conclusion").replaceChildren(el("b", !L && !P ? "Évaluation indisponible." : ok ? `${pl(ok, "compte exploitable", "comptes exploitables")}.` : "Aucun compte exploitable."), " " + [L && part(L, "en papier"), P && part(P, "au rejeu")].filter(Boolean).join(", ") + ".");
   }
 
   function table(P) {

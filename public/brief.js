@@ -55,12 +55,20 @@ const Brief = (() => {
   }
   function proofs() {
     const row = (name, to, n, note) => h("tr", {}, h("th", { scope: "row" }, h("a", { href: to }, name), h("small", {}, note)), ...(n ? [n.ok, n.open, n.out].map((x, i) => h("td", { class: "num" + (x ? "" : " zero") + (i === 0 && x ? " up" : "") }, frn(x))) : [h("td", { colspan: 3, class: "muted" }, agents || to[0] === "#" ? "indisponible" : "lecture…")]));
-    const n = strategyProofs(P.leagues, P.strategy_ledger), all = [n, agents?.paper, agents?.replay].filter(Boolean), ok = all.reduce((a, x) => a + x.ok, 0), f = typeof Crible !== "undefined" ? Crible.funnel(P.strategy_ledger) : null;
-    const host = $("ck-proofs"), bar = f && host ? Crible.bar(P.strategy_ledger, { width: Math.max(280, host.clientWidth * (host.clientWidth > 760 ? 0.55 : 1) - 48), height: matchMedia("(max-width: 760px)").matches ? 64 : 70 }) : null;
-    return h("section", { class: "proofs slab" }, h("div", { class: "slab-say" }, h("h2", {}, !all.length ? "État des preuves" : ok ? `${pl(ok, "essai exploitable", "essais exploitables")}.` : "Rien d'exploitable à ce jour."), n ? h("p", {}, `${pl(n.ok + n.open + n.out, "stratégie testée", "stratégies testées")}, ${pl(n.out, "rejetée")}, ${pl(n.open, "non prouvée")}. `, h("a", { href: "ledger.html?etat=out" }, "Voir les rejetées")) : null), bar,
-      h("table", { "data-no-fold": "1" }, h("thead", {}, h("tr", {}, h("th", { scope: "col" }, "Essais"), h("th", { scope: "col", class: "num" }, "Exploi\u00adtables"), h("th", { scope: "col", class: "num" }, "Non prouvés"), h("th", { scope: "col", class: "num" }, "Rejetés"))),
-        h("tbody", {}, row("Stratégies des ligues", "#ligues", strategyProofs(P.leagues, P.strategy_ledger), "simulation, prix observés"), row("Agents en papier", "agentic-trading.html", agents?.paper, "décisions réelles, argent fictif"), row("Règle rejouée", "agentic-trading.html#rejeu", agents?.replay, "historique, un compte par actif"))),
-      agents?.now ? h("p", { class: "agent-now" }, "Agent : ", h("b", {}, agents.now.text), agents.now.late ? h("span", { class: "warn" }, " · collecte en retard") : null) : null);
+    const n = strategyProofs(P.leagues, P.strategy_ledger);
+    const detail = h("details", { class: "proof-detail", open: $("ck-proofs")?.querySelector("details")?.open ? "" : null },
+      h("summary", {}, "Détail des preuves", h("span", { class: "proof-detail-note" }, "Ligues · agents · rejeux")),
+      h("table", { "data-no-fold": "1" }, h("thead", {}, h("tr", {}, h("th", { scope: "col" }, "Essais"), h("th", { scope: "col", class: "num" }, "Prouvés"), h("th", { scope: "col", class: "num" }, "Ouverts"), h("th", { scope: "col", class: "num" }, "Rejetés"))),
+        h("tbody", {}, row("Stratégies des ligues", "#ligues", n, "simulation, prix observés"), row("Agents en papier", "agentic-trading.html", agents?.paper, "décisions réelles, argent fictif"), row("Règle rejouée", "agentic-trading.html#rejeu", agents?.replay, "historique, un compte par actif"))));
+    const metric = (label, v, cls) => h("div", { class: "proof-stat " + cls }, h("small", {}, label), h("b", {}, n ? frn(v) : "ND"));
+    const total = n ? n.ok + n.open + n.out : null;
+    return h("section", { class: "proofs proof-desk", "aria-label": "État des preuves" },
+      h("div", { class: "proof-top" }, h("div", {}, h("small", {class:"desk-label"}, "RECHERCHE / LIGUES"), h("h2", {}, total === null ? "Registre indisponible" : frn(total) + " stratégies")),
+        h("a", { class: "desk-link", href: "ledger.html" }, "Registre ↗")),
+      h("div", { class: "proof-metrics" }, metric("Prouvées", n?.ok, "verified"), metric("Non prouvées", n?.open, "pending"), metric("Rejetées", n?.out, "rejected")),
+      detail,
+      agents?.now ? h("p", { class: "agent-now" }, h("a", { href: "agentic-trading.html" }, "Agent ↗"), " · ", h("b", {}, agents.now.text), agents.now.late ? h("span", { class: "warn" }, " · collecte en retard") : null) : null);
+
   }
   function draw(id) {
     const b = boxes[id], S = App.S; if (!b || !S || !TEXT[id]) return; let T = null; try { T = TEXT[id](S); } catch (e) { console.warn("En bref :", e); }

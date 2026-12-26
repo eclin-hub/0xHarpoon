@@ -1,4 +1,4 @@
-// Vitrine : ses chiffres viennent du registre, elle ne s'impose qu'une fois, elle se passe de 3D et d'animation.
+// Atlas : chiffres du registre, presentation facultative, 3D a la demande.
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { existsSync, readFileSync } from "node:fs";
@@ -25,15 +25,14 @@ test("vitrine : tous les comptes affichés sont relus dans le registre", () => {
   assert.match(h, /ondulations sont illustratives/); assert.match(h, /Capital fictif, aucun ordre réel/);
 });
 
-test("vitrine : accès direct au terminal, jamais imposée deux fois ni sur une adresse de page", () => {
-  const h = rd("public/vitrine.html"); assert.ok((h.match(/href="index\.html"/g) || []).length >= 3); assert.match(h, /hp-vitrine/);
-  const code = rd("public/index.html").match(/<script>([\s\S]*?hp-vitrine[\s\S]*?)<\/script>/)[1];
-  const go = ({ pathname = "/", hash = "", search = "", seen = null, ui = null, framed = false }) => { let to = null; const self = {}; vm.runInNewContext(code, { self, top: framed ? {} : self, location: { pathname, hash, search, replace: (u) => (to = u) }, localStorage: { getItem: (k) => ({ "hp-vitrine": seen, "wc-ui2": ui })[k] ?? null } }); return to; };
-  assert.equal(go({}), "vitrine.html"); assert.equal(go({ pathname: "/0xHarpoon/" }), "vitrine.html");
-  for (const o of [{ seen: "1" }, { ui: "{}" }, { hash: "#ligues" }, { pathname: "/index.html" }, { framed: true }]) assert.equal(go(o), null, JSON.stringify(o));
+test("vitrine : présentation facultative et accès direct au terminal", () => {
+  const h = rd("public/vitrine.html"), index = rd("public/index.html"), nav = rd("public/nav.js");
+  assert.ok((h.match(/href="index\.html"/g) || []).length >= 3);
+  assert.doesNotMatch(index, /location\.replace\(["']vitrine\.html/);
+  assert.match(nav, /href: "vitrine\.html"/);
 });
 
-test("vitrine : Three.js à la demande, image fixe sans WebGL ou si le système limite les animations, boucle arrêtée hors écran", () => {
+test("vitrine : Three.js à la demande, repli 2D sans WebGL ou si le système limite les animations, boucle arrêtée hors écran", () => {
   const h = rd("public/vitrine.html"), j = rd("public/vitrine.js"), sc = rd("public/vitrine-scene.js");
   assert.doesNotMatch(h, /three/); assert.match(j, /await import\("\.\/vitrine-scene\.js"\)/); assert.match(j, /prefers-reduced-motion/); assert.match(j, /IntersectionObserver/); assert.match(j, /document\.hidden/); assert.match(sc, /cancelAnimationFrame/);
   assert.equal((h.match(/<canvas/g) || []).length, 1); assert.doesNotMatch(h + j + sc, /https?:\/\/(?!www\.w3\.org)/);
@@ -57,4 +56,11 @@ test("crible : en cours = en simulation + reléguées suivies ; les désillusion
   const P = Crible.path(f); assert.equal(P.length, 4); assert.equal(P[0][1], f.total); assert.equal(P[3][1], f.held);
   const lose = { ...s("x", "D2_OUT", 2, "D2_ACTIVE"), d2Stats: { profitFactor: 0.6, trades: 9 } }, win = { ...s("y", "D2_OUT", 3, "D2_ACTIVE"), d2Stats: { profitFactor: 1.2, trades: 9 } };
   assert.equal(Crible.fallen(Crible.threads({ strategies: [lose, win, ...L.strategies] })).map((t) => t.id).join(), "x");
+});
+
+test("V3: comparaison nette et deux temoins visibles, justification a la demande", () => {
+  const h=rd("public/agentic-trading.html"), css=rd("public/agentic-live.css");
+  assert.match(h, /<details class="rationale">/);
+  assert.match(h, /Net %<\/th><th scope="col">Vs cash<\/th><th scope="col">Vs achat<\/th>/);
+  assert.match(css, /\.live tr:not\(\.det\)>:nth-child\(5\)\{display:block;\}/);
 });
