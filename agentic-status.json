@@ -1,25 +1,25 @@
 {
  "schema": 1,
  "kind": "prospective-paper",
- "generatedAt": 1798272111837,
+ "generatedAt": 1798273684998,
  "asset": "BTC",
  "capital": 10000,
  "collector": {
   "startAt": 1798056000000,
-  "lastTick": 1798272011140,
+  "lastTick": 1798273612232,
   "by": "tâche Windows",
-  "ticks": 230,
+  "ticks": 231,
   "gaps": 3,
   "lastGapAt": 1798096607468,
   "validDays": 1,
   "needDays": 84,
-  "records": 394,
-  "head": "a4856345778f71c95f38ee0db380c1a75b1385853af8d7db8ed952d7bb90a47d",
+  "records": 396,
+  "head": "6472d21df36bb77bb92867bb2b5e2f3f32329c446cb14987889b344fb1ae84cd",
   "everyMin": 15
  },
  "price": {
-  "usd": 49211.5,
-  "at": 1798272009098
+  "usd": 49135.5,
+  "at": 1798273533934
  },
  "riskFree": {
   "ledger": [
@@ -38,7 +38,7 @@
    "id": "market",
    "label": "Cours et carnet BTC, ETH",
    "status": "ok",
-   "observedAt": 1798272011140,
+   "observedAt": 1798273612232,
    "note": "Hyperliquid",
    "use": "exécution et tendance",
    "lastEventAt": null,
@@ -85,9 +85,9 @@
   {
    "id": "house",
    "label": "Algorithmes maison",
-   "status": "ok",
-   "observedAt": 1798269057528,
-   "note": "6 stratégies",
+   "status": "manquant",
+   "observedAt": null,
+   "note": "état public trop ancien",
    "use": "comparaison, non utilisé",
    "lastEventAt": null,
    "eligible": null,
@@ -138,15 +138,7 @@
   "lexicon": -0.25,
   "fearGreed": 15
  },
- "house": {
-  "at": 1798269057528,
-  "strategies": 6,
-  "net": {
-   "flat": 1,
-   "long": 0,
-   "short": 5
-  }
- },
+ "house": null,
  "hypotheses": [
   {
    "id": "H2-sentiment-agent",
@@ -187,8 +179,8 @@
     },
     {
      "name": "toujours acheteur",
-     "net": 209.59,
-     "netDoubleCosts": 207.29
+     "net": 201.54,
+     "netDoubleCosts": 199.24
     },
     {
      "name": "acheteur aux mêmes heures",
@@ -207,8 +199,8 @@
     },
     {
      "name": "sans agent : lexique fixe",
-     "net": -67.72,
-     "netDoubleCosts": -79.16
+     "net": -77.61,
+     "netDoubleCosts": -91.31
     }
    ],
    "reference": {
@@ -223,7 +215,7 @@
      "score": -0.2,
      "confidence": 0.35,
      "why": "Reprise des frappes russes dès la fin de la trêve, vol chez Coinbase et attente d'une hausse des taux au Japon pèsent légèrement, sans nouvelle propre à déclencher un vrai mouvement",
-     "fate": "en attente"
+     "fate": "inchangé"
     },
     {
      "slot": 1798257600000,
@@ -392,8 +384,8 @@
     },
     {
      "name": "toujours acheteur",
-     "net": 231.12,
-     "netDoubleCosts": 228.82
+     "net": 223.03,
+     "netDoubleCosts": 220.73
     },
     {
      "name": "acheteur aux mêmes heures",
@@ -407,13 +399,13 @@
     },
     {
      "name": "tendance 4 h acheteur ou liquidités",
-     "net": 31.79,
-     "netDoubleCosts": 17.87
+     "net": 29.27,
+     "netDoubleCosts": 12.85
     },
     {
      "name": "ablation : sans zone neutre",
-     "net": 139.18,
-     "netDoubleCosts": 131.98
+     "net": 147.09,
+     "netDoubleCosts": 139.89
     },
     {
      "name": "ablation : sans vente",
@@ -433,7 +425,7 @@
      "score": -0.3922,
      "confidence": null,
      "why": "force de la tendance",
-     "fate": "en attente"
+     "fate": "inchangé"
     },
     {
      "slot": 1798257600000,
@@ -588,26 +580,26 @@
    "rule": "score >= 0,3 : acheteur de la moitié du capital ; score <= -0,3 : vendeur de la moitié ; sinon liquidités (même règle que l'hypothèse n° 2). pUp ne décide de rien, il mesure la calibration. Bloc requis absent, trop ancien ou insuffisant : bras indisponible, position gardée, jamais remplacé par un neutre.",
    "startAt": 1798070400000,
    "slotHours": 4,
-   "position": -0.498,
+   "position": 0,
    "costs": {
-    "fees": 6.77,
-    "slippage": 0.22,
+    "fees": 9.01,
+    "slippage": 0.47,
     "funding": -0.36,
-    "fills": 3
+    "fills": 4
    },
    "decisionsCount": 13,
    "holds": 2,
    "verdict": null,
    "brier": {
-    "n": 10,
-    "value": 0.2494,
+    "n": 11,
+    "value": 0.2505,
     "vsNumbers": null
    },
    "books": [
     {
      "name": "chiffres",
-     "net": -130.04,
-     "netDoubleCosts": -137.01
+     "net": -124.83,
+     "netDoubleCosts": -134.3
     },
     {
      "name": "liquidités",
@@ -616,8 +608,8 @@
     },
     {
      "name": "toujours acheteur",
-     "net": 209.59,
-     "netDoubleCosts": 207.29
+     "net": 201.54,
+     "netDoubleCosts": 199.24
     }
    ],
    "reference": {
@@ -632,7 +624,7 @@
      "score": -0.05,
      "confidence": null,
      "why": "Les signaux sont faibles et contradictoires : un léger élan haussier à court terme face à un carnet penché côté vendeur, avec un financement quasi neutre.",
-     "fate": "en attente"
+     "fate": "exécuté"
     },
     {
      "slot": 1798257600000,
@@ -789,9 +781,9 @@
    "holds": 2,
    "verdict": "insuffisant",
    "brier": {
-    "n": 10,
-    "value": 0.2494,
-    "vsNumbers": 0
+    "n": 11,
+    "value": 0.2502,
+    "vsNumbers": -0.0004
    },
    "books": [
     {
@@ -806,8 +798,8 @@
     },
     {
      "name": "toujours acheteur",
-     "net": 209.59,
-     "netDoubleCosts": 207.29
+     "net": 201.54,
+     "netDoubleCosts": 199.24
     }
    ],
    "reference": {
@@ -822,7 +814,7 @@
      "score": -0.05,
      "confidence": null,
      "why": "Les éléments sont faibles et contradictoires (léger rebond sur 1 h et 4 h contre un carnet penché à la vente), et aucune publication récente ne devrait peser sur les 4 prochaines heures.",
-     "fate": "en attente"
+     "fate": "inchangé"
     },
     {
      "slot": 1798257600000,
@@ -996,8 +988,8 @@
     },
     {
      "name": "toujours acheteur",
-     "net": 209.59,
-     "netDoubleCosts": 207.29
+     "net": 201.54,
+     "netDoubleCosts": 199.24
     }
    ],
    "reference": {
@@ -1187,8 +1179,8 @@
     },
     {
      "name": "toujours acheteur",
-     "net": 209.59,
-     "netDoubleCosts": 207.29
+     "net": 201.54,
+     "netDoubleCosts": 199.24
     }
    ],
    "reference": {
@@ -1335,7 +1327,7 @@
   }
  ],
  "watch": {
-  "at": 1798272013617,
+  "at": 1798273684112,
   "entries": 10,
   "human": 0,
   "x": "manquant",
@@ -1350,7 +1342,7 @@
      "id": "market",
      "label": "Prix, carnet et financement BTC, ETH",
      "status": "ok",
-     "observedAt": 1798272011140,
+     "observedAt": 1798273612232,
      "firstAt": 1798054273578,
      "note": "Hyperliquid",
      "lastEventAt": null,
@@ -1369,7 +1361,7 @@
      "label": "Fed, communiqués",
      "maxAgeH": 3,
      "status": "ok",
-     "observedAt": 1798270210550,
+     "observedAt": 1798273679975,
      "firstAt": 1798066555104,
      "note": "",
      "lastEventAt": 1797886800000,
@@ -1382,7 +1374,7 @@
      "label": "BCE, communiqués",
      "maxAgeH": 3,
      "status": "ok",
-     "observedAt": 1798270210549,
+     "observedAt": 1798273679991,
      "firstAt": 1798066555105,
      "note": "",
      "lastEventAt": 1798095600000,
@@ -1395,7 +1387,7 @@
      "label": "BCE, taux de dépôt",
      "maxAgeH": 3,
      "status": "ok",
-     "observedAt": 1798270213470,
+     "observedAt": 1798273681894,
      "firstAt": 1798066557163,
      "note": "",
      "lastEventAt": null,
@@ -1408,7 +1400,7 @@
      "label": "Banque du Japon",
      "maxAgeH": 3,
      "status": "ok",
-     "observedAt": 1798270210715,
+     "observedAt": 1798273680379,
      "firstAt": 1798066555430,
      "note": "",
      "lastEventAt": 1798185600000,
@@ -1421,7 +1413,7 @@
      "label": "Banque de Corée",
      "maxAgeH": 3,
      "status": "ok",
-     "observedAt": 1798270212678,
+     "observedAt": 1798273681965,
      "firstAt": 1798066557203,
      "note": "",
      "lastEventAt": 1798059600000,
@@ -1452,7 +1444,7 @@
      "label": "Inflation, version du jour (ALFRED)",
      "maxAgeH": 3,
      "status": "ok",
-     "observedAt": 1798270211002,
+     "observedAt": 1798273680411,
      "firstAt": 1798066555292,
      "note": "",
      "lastEventAt": null,
@@ -1465,7 +1457,7 @@
      "label": "BEA, comptes nationaux",
      "maxAgeH": 3,
      "status": "ok",
-     "observedAt": 1798270211193,
+     "observedAt": 1798273680511,
      "firstAt": 1798066555819,
      "note": "",
      "lastEventAt": 1798032600000,
@@ -1496,7 +1488,7 @@
      "label": "Contrats perpétuels or, pétrole, indices, Nvidia",
      "maxAgeH": 3,
      "status": "ok",
-     "observedAt": 1798270211174,
+     "observedAt": 1798273681317,
      "firstAt": 1798066555543,
      "note": "perpétuels Hyperliquid, pas des contrats à terme",
      "lastEventAt": null,
@@ -1509,7 +1501,7 @@
      "label": "CFTC, positions des fonds sur l'or",
      "maxAgeH": 3,
      "status": "ok",
-     "observedAt": 1798270211509,
+     "observedAt": 1798273681507,
      "firstAt": 1798066555846,
      "note": "hebdomadaire",
      "lastEventAt": null,
@@ -1522,7 +1514,7 @@
      "label": "SEC, dépôts de Nvidia",
      "maxAgeH": 3,
      "status": "ok",
-     "observedAt": 1798270210939,
+     "observedAt": 1798273680564,
      "firstAt": 1798066555505,
      "note": "",
      "lastEventAt": 1797458689000,
@@ -1589,10 +1581,10 @@
      "label": "Reuters, Bloomberg, NYT, WSJ sur Bluesky",
      "maxAgeH": 3,
      "status": "ok",
-     "observedAt": 1798270211043,
+     "observedAt": 1798273681091,
      "firstAt": 1798070463040,
      "note": "comptes vérifiés, titres seulement, observation",
-     "lastEventAt": 1798269007241,
+     "lastEventAt": 1798272306141,
      "eligible": null,
      "used": 0,
      "usedSlot": null
