@@ -9,15 +9,15 @@
 <header id="rail" data-shell="agentic-trading.html"></header>
 <main>
   <div class="pagehead"><h1>Labo agents</h1><p id="state" class="state" role="status">Lecture du collecteur…</p></div>
-  <p id="conclusion" class="conclusion"></p>
+  <div class="slab verdict"><p id="conclusion" class="conclusion"></p>
   <section class="now" aria-label="Situation actuelle de l'agent">
     <p class="act"><b id="target">Lecture…</b> <span id="why"></span></p>
     <dl id="facts"></dl>
-  </section>
+  </section></div>
   <section class="block" aria-labelledby="h-board">
     <div class="block-head"><h2 id="h-board">Comptes en cours</h2><p id="common"></p></div>
     <div id="sample" class="sample"></div>
-    <table id="board" class="board live"><thead><tr><th scope="col">Compte</th><th scope="col">Net %</th><th scope="col">Contre cash</th><th scope="col">Contre achat simple</th><th scope="col">Décisions</th><th scope="col">Coûts $</th><th scope="col">État</th></tr></thead></table>
+    <table id="board" class="board live"><thead><tr><th scope="col">Compte</th><th scope="col" class="slots-h" id="slotsHead">Derniers créneaux</th><th scope="col">Net %</th><th scope="col">Contre cash</th><th scope="col">Contre achat simple</th><th scope="col">Décisions</th><th scope="col">Coûts $</th><th scope="col">État</th></tr></thead></table>
   </section>
   <section class="block" id="rejeu" aria-labelledby="h-replay">
     <div class="block-head"><h2 id="h-replay">Rejeu sur l'historique</h2><p id="replayNote"></p></div>
@@ -31,6 +31,7 @@
   <section role="tabpanel" id="p-sources" aria-labelledby="t-sources" tabindex="0" hidden><div id="sentiment" class="kpis"></div><div id="sources"></div><details><summary>Santé de la collecte</summary><div id="collector" class="kpis"></div><p id="colNote"></p></details></section>
   <section role="tabpanel" id="p-comparatif" aria-labelledby="t-comparatif" tabindex="0" hidden><div id="compare"></div><p id="house"></p><div id="params"></div><details id="fictive" hidden><summary><b>Résultats sur données fictives</b></summary><table class="board"><thead><tr><th scope="col">Compte</th><th scope="col">Net %</th><th scope="col">Contre cash à 0 %</th><th scope="col">Contre achat simple</th><th scope="col">État</th></tr></thead></table></details><a class="button" href="agentic-essais.html">Ouvrir les essais fictifs</a></section>
   <details class="legend"><summary>Comment lire ces tableaux</summary><dl>
+    <div><dt>Derniers créneaux</dt><dd>Une case par décision, la plus récente à droite. Barre vers le haut : acheteur. Vers le bas : vendeur. Point : hors marché. Hachures : pas de décision, faute de données.</dd></div>
     <div><dt>Net</dt><dd>Gain ou perte après frais, écart de prix et financement.</dd></div>
     <div><dt>Contre cash</dt><dd>Net moins le bon du Trésor américain à 3 mois sur les mêmes jours calendaires.</dd></div>
     <div><dt>Contre achat simple</dt><dd>Net moins un achat gardé, sur les mêmes dates et le même capital.</dd></div>

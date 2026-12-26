@@ -125,13 +125,13 @@ function render() {
   tbody = h("tbody"); count = h("span", { class: "muted", style: "font-size:.78rem" });
   more = h("button", { type: "button", class: "more-btn", onclick: () => { st.shown += PAGE; renderTable(); } });
   const table = h("div", { class: "scroll" }, h("table", { class: "compactable hc2 hc4 nc5 nc6" + (st.wide ? " allcols" : "") }, h("thead", {}, h("tr", {}, ["Stratégie", "Source / Gen", "Statut", "Labo D1 (PF · DD · Stress)", "Live D2/D3 (Trades · PF · PSR)", "Date"].map((t, i) => h("th", { scope: "col", class: i >= 3 ? "num" : null }, t)))), tbody));
-  box.replaceChildren(head, kpis(all),
+  box.replaceChildren(head, h("section", { class: "slab registre" }, Crible.bar(D.L, { width: Math.max(280, box.clientWidth - 48), height: matchMedia("(max-width: 760px)").matches ? 84 : 128 })), kpis(all),
     h("section", { class: "panel" }, h("div", { class: "head" }, h("h2", {}, "Toutes les stratégies"), count, h("span", { class: "muted", style: "margin-left:auto;font-size:.74rem" }, `mis à jour ${when(D.L.updatedAt) || "—"}`)),
       h("div", { class: "body", style: "display:flex;flex-direction:column;gap:12px" }, toolbar(), table, h("div", { class: "xbar" }, h("span", {}, "Cliquez une ligne pour la fiche complète"), h("button", { type: "button", class: "linkbtn", "aria-pressed": String(st.wide), onclick: () => { st.wide = !st.wide; render(); } }, st.wide ? "Colonnes essentielles" : "Toutes les colonnes")), more)));
   renderTable();
 }
 load();
 </script>
-<script defer src="vendor/gsap.min.js"></script><script defer src="motion.js"></script><script defer src="nav.js"></script>
+<script defer src="vendor/gsap.min.js"></script><script defer src="motion.js"></script><script defer src="nav.js"></script><script src="crible-core.js"></script><script src="crible.js"></script>
 </body>
 </html>

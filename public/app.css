@@ -739,3 +739,9 @@ table { font-size: 13.5px; font-variant-numeric: tabular-nums; } td, table.compa
 @media (max-width: 760px) { .lab-heat { min-width: 580px; } .stage .lab-heat th, .stage .lab-heat th:not(:first-child), .stage .lab-heat td { font-size: 11.5px; letter-spacing: 0; } }
 .greek-pop * { text-transform: none; letter-spacing: 0; }
 .brief .brief-fold { align-self: stretch; width: 100%; box-sizing: border-box; } .stage .proofs thead th:nth-child(n+2), .stage .proofs td { padding-right: 0; }
+
+/* ---------- V2 : accueil ---------- */
+.stage .proofs.slab { display: grid; grid-template-columns: minmax(0, 1fr) minmax(400px, .82fr); gap: 20px clamp(24px, 4vw, 64px); padding: 22px 24px 16px; background: #DDE2E1; } .proofs.slab .slab-say { align-self: center; } .proofs.slab .slab-say p { margin: 12px 0 0; color: var(--muted); font-size: 15px; } .proofs.slab .crible { grid-column: 1 / -1; grid-row: 2; } .proofs.slab table { align-self: center; } .proofs.slab .agent-now { display: none; }
+.stage .proofs.slab th:nth-child(n+2) { width: 84px; } .stage .proofs.slab thead th { color: var(--muted); border-bottom-color: var(--line-hi); } .stage .proofs.slab td.num { font-size: 26px; font-stretch: 75%; font-weight: 750; line-height: 1; } .stage .proofs.slab td.zero { color: var(--dim); font-weight: 500; }
+#v-cockpit .ck-band { background: none; border-top: 1px solid var(--line-hi); border-bottom: 1px solid var(--line-hi); border-radius: 0; } #v-cockpit .ck-tile { background: none; padding: 14px 18px 14px 0; } #v-cockpit .ck-tile .v { font-size: 27px; line-height: 1.1; }
+@media (max-width: 760px) { .stage .proofs.slab { grid-template-columns: minmax(0, 1fr); gap: 14px; padding: 16px 14px 10px; } .proofs.slab .crible { grid-row: auto; } .stage .proofs.slab th:nth-child(n+2) { width: 62px; } .stage .proofs.slab td.num { font-size: 22px; } #v-cockpit .ck-tile { padding: 10px 10px 10px 0; } #v-cockpit .ck-tile .v { font-size: 21px; } }

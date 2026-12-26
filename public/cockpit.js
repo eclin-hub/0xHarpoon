@@ -307,7 +307,7 @@ App.views.cockpit = (() => {
     title: () => ["Cockpit"],
     sub: "Régime de marché, état des carnets, positionnement et performance D3 ; cours annoté des actualités, des flux et des publications macroéconomiques.",
     init(box) {
-      z.box = h("div", { class: "ck", style: "display:flex;flex-direction:column;gap:var(--gap)" }); z.band = h("div"); z.main = h("div", { class: "ck-col" }); z.box.append(z.band, h("div", { class: "ck-grid" }, z.main, h("aside", { class: "ck-side", id: "ck-side", "aria-label": "État de la recherche" }))); box.append(z.box);
+      z.box = h("div", { class: "ck", style: "display:flex;flex-direction:column;gap:var(--gap)" }); z.band = h("div"); z.main = h("div", { class: "ck-col" }); z.box.append(h("div", { id: "ck-proofs" }), z.band, h("div", { class: "ck-grid" }, z.main, h("aside", { class: "ck-side", id: "ck-side", "aria-label": "État de la recherche" }))); box.append(z.box);
       let rt = 0; new ResizeObserver(() => { clearTimeout(rt); rt = setTimeout(() => { const w = z.main.clientWidth - 34; if (Math.abs(w - (z.chartW || 0)) > 24 && App.cur === "cockpit") render(); }, 150); }).observe(z.main);
       render(); loadPaper(); loadCandles(asset()[1], ui.cockpit.days);
     },

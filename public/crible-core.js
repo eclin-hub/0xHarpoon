@@ -1,0 +1,26 @@
+"use strict";
+/* Le crible : où s'arrête chaque stratégie du registre. Calculs seulement, sans page ni réseau.
+   Lu par la vitrine (fils 3D, mur des noms) et par le terminal (barre du crible). Aucun chiffre n'est produit ici : tout est compté dans strategy_ledger.json. */
+const Crible = (() => {
+  // Où s'arrête un fil : lab = éliminée au laboratoire ; wait = qualifiée, pas encore en simulation ; sim = éliminée en simulation ;
+  // live = simulation en cours ; down = montée en sélection puis reléguée, encore suivie ; held = en sélection aujourd'hui.
+  const STOP = { D1_PENDING: "wait", D1_QUALIFIED: "wait", D1_OUT: "lab", D2_ACTIVE: "live", D2_OUT: "sim", D3_RELEGATED: "down", D3_CHAMPION: "held" };
+  const LABEL = { lab: "Rejetée au laboratoire", wait: "Qualifiée, en attente", sim: "Rejetée en simulation", live: "En simulation", down: "Reléguée de la sélection", held: "En sélection" };
+  const isOut = (stop) => stop === "lab" || stop === "sim", was = (s, re) => re.test(s.status) || (s.history || []).some((h) => re.test(h.status));
+  const fin = Number.isFinite;
+  // Facteur de profit (gains divisés par pertes) ramené entre −1 et 1, en échelle logarithmique ; 1 (équilibre) tombe à 0. Sans opération : null.
+  const level = (pf) => (fin(pf) && pf > 0 ? Math.max(-1, Math.min(1, Math.log2(pf) / 1.6)) : null);
+  const origin = (src) => (/^GitHub/.test(src) ? "GitHub" : /^arXiv/.test(src) ? "arXiv" : /^(Medium|Substack|Reddit|HackerNews)/.test(src) ? "blogs et forums" : /^Mutation|^Immunité/.test(src) ? "variantes générées" : /^Quant Vault/.test(src) ? "travaux maison" : "autres");
+  function threads(ledger) {
+    if (!Array.isArray(ledger?.strategies)) return [];
+    return ledger.strategies.filter((s) => STOP[s.status]).map((s) => ({ id: s.id, name: s.name, stop: STOP[s.status], pf: s.d1Stats?.profitFactor ?? null, trades: s.d1Stats?.trades ?? null, why: s.exitReason || s.history?.at(-1)?.note || null, from: origin(s.source || ""), at: Date.parse(s.dates?.createdAt) || 0 })).sort((a, b) => a.at - b.at || (a.id < b.id ? -1 : 1));
+  }
+  function funnel(ledger) {
+    const T = threads(ledger); if (!T.length) return null; const n = (k) => T.filter((t) => t.stop === k).length, S = ledger.strategies, by = {};
+    for (const t of T) by[t.from] = (by[t.from] || 0) + 1;
+    return { total: T.length, lab: n("lab"), wait: n("wait"), sim: n("sim"), live: n("live"), down: n("down"), held: n("held"), out: n("lab") + n("sim"), open: T.length - n("lab") - n("sim"),
+      simEver: S.filter((s) => was(s, /^D[23]_/)).length, selEver: S.filter((s) => was(s, /^D3_/)).length, origins: Object.entries(by).sort((a, b) => b[1] - a[1]), at: Date.parse(ledger.updatedAt) || null };
+  }
+  return { STOP, LABEL, isOut, level, threads, funnel };
+})();
+globalThis.Crible = Crible;

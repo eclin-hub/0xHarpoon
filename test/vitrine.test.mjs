@@ -1,0 +1,46 @@
+// Vitrine : ses chiffres viennent du registre, elle ne s'impose qu'une fois, elle se passe de 3D et d'animation.
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { existsSync, readFileSync } from "node:fs";
+import vm from "node:vm";
+
+const rd = (f) => readFileSync(new URL("../" + f, import.meta.url), "utf8");
+const ctx = vm.createContext({}); vm.runInContext(rd("public/crible-core.js"), ctx); const { Crible } = ctx;
+const s = (id, status, pf, ...past) => ({ id, name: id, status, source: "GitHub", d1Stats: { profitFactor: pf, trades: 20 }, dates: { createdAt: "2026-12-01T00:00:00Z" }, history: past.map((x) => ({ status: x })) });
+const L = { updatedAt: "2026-12-25T00:00:00Z", strategies: [s("a", "D1_OUT", 0.8), s("b", "D1_OUT", null), s("c", "D1_QUALIFIED", 1.4), s("d", "D2_OUT", 1.5, "D2_ACTIVE"), s("e", "D3_RELEGATED", 1.6, "D3_CHAMPION")] };
+
+test("crible : chaque stratégie est comptée une fois ; reléguée n'est ni retenue ni rejetée", () => {
+  const f = Crible.funnel(L);
+  assert.equal(f.total, 5); assert.equal(f.out + f.open, f.total); assert.equal(f.lab, 2); assert.equal(f.sim, 1); assert.equal(f.held, 0); assert.equal(f.down, 1); assert.equal(f.simEver, 2); assert.equal(f.selEver, 1);
+  assert.equal(Crible.funnel({ strategies: [] }), null); assert.equal(Crible.funnel(null), null);
+});
+
+test("crible : l'équilibre est à zéro, l'échelle est bornée, sans opération rien n'est placé", () => {
+  assert.equal(Crible.level(1), 0); assert.ok(Crible.level(2) > 0 && Crible.level(0.5) < 0); assert.equal(Crible.level(1000), 1); assert.equal(Crible.level(null), null);
+});
+
+test("vitrine : tous les comptes affichés sont relus dans le registre", () => {
+  const h = rd("public/vitrine.html"), f = Crible.funnel(L), keys = [...h.matchAll(/data-n="(\w+)"/g)].map((m) => m[1]);
+  assert.ok(keys.length >= 10); for (const k of keys) assert.ok(Number.isFinite(f[k]), k);
+  assert.match(h, /ondulations sont illustratives/); assert.match(h, /Capital fictif, aucun ordre réel/);
+});
+
+test("vitrine : accès direct au terminal, jamais imposée deux fois ni sur une adresse de page", () => {
+  const h = rd("public/vitrine.html"); assert.ok((h.match(/href="index\.html"/g) || []).length >= 3); assert.match(h, /hp-vitrine/);
+  const code = rd("public/index.html").match(/<script>([\s\S]*?hp-vitrine[\s\S]*?)<\/script>/)[1];
+  const go = ({ pathname = "/", hash = "", search = "", seen = null, ui = null, framed = false }) => { let to = null; const self = {}; vm.runInNewContext(code, { self, top: framed ? {} : self, location: { pathname, hash, search, replace: (u) => (to = u) }, localStorage: { getItem: (k) => ({ "hp-vitrine": seen, "wc-ui2": ui })[k] ?? null } }); return to; };
+  assert.equal(go({}), "vitrine.html"); assert.equal(go({ pathname: "/0xHarpoon/" }), "vitrine.html");
+  for (const o of [{ seen: "1" }, { ui: "{}" }, { hash: "#ligues" }, { pathname: "/index.html" }, { framed: true }]) assert.equal(go(o), null, JSON.stringify(o));
+});
+
+test("vitrine : Three.js à la demande, image fixe sans WebGL ou si le système limite les animations, boucle arrêtée hors écran", () => {
+  const h = rd("public/vitrine.html"), j = rd("public/vitrine.js"), sc = rd("public/vitrine-scene.js");
+  assert.doesNotMatch(h, /three/); assert.match(j, /await import\("\.\/vitrine-scene\.js"\)/); assert.match(j, /prefers-reduced-motion/); assert.match(j, /IntersectionObserver/); assert.match(j, /document\.hidden/); assert.match(sc, /cancelAnimationFrame/);
+  assert.equal((h.match(/<canvas/g) || []).length, 1); assert.doesNotMatch(h + j + sc, /https?:\/\/(?!www\.w3\.org)/);
+});
+
+test("vitrine : fichiers présents et publiés avec le site", () => {
+  const snap = rd("scripts/snapshot.mjs");
+  for (const f of ["vitrine.html", "vitrine.css", "vitrine.js", "vitrine-scene.js", "crible-core.js", "crible.js", "vendor/three.min.js", "vendor/three.LICENSE.txt", "vendor/ScrollTrigger.min.js", "media/crible.webp"]) { assert.ok(existsSync(new URL("../public/" + f, import.meta.url)), f); assert.ok(snap.includes(f), f); }
+  for (const f of ["signal", "decision", "validation"]) for (const e of ["mp4", "webp"]) assert.ok(readFileSync(new URL(`../public/media/${f}.${e}`, import.meta.url)).length > 1000, f + "." + e);
+});

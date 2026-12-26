@@ -27,13 +27,20 @@ if (typeof document !== "undefined") {
   const cell = (text, cls) => el("td", text, cls), gap = (v, ok) => cell(signed(v), !fin(v) ? "nd" : ok ? tone(v) : ""), wrap = (node, cls) => { const t = el("td", undefined, cls); t.append(node); return t; };
   function body(table, rows) { table.querySelectorAll("tbody").forEach((x) => x.remove()); const b = el("tbody"); b.append(...rows.flat()); table.append(b); }
 
+  /* ---------- positions décidées : une case par créneau, les mêmes créneaux pour tous ---------- */
+  function slots(h, at) {
+    const D = new Map(h.decisions.map((d) => [d.slot, d])), box = el("div", undefined, "slots"), words = [];
+    for (const t of at) { const d = D.get(t), v = d?.target, i = el("i", undefined, !fin(v) ? "none" : v === 0 ? "flat" : v > 0 ? "long" : "short"); if (fin(v) && v) i.style.setProperty("--h", Math.max(12, Math.min(100, Math.abs(v) * 100)) + "%"); i.title = `${when(t)} : ${d ? say(v) : "pas de décision"}`; words.push(i.title); box.append(i); }
+    box.setAttribute("role", "img"); box.setAttribute("aria-label", `Derniers créneaux. ${words.join(" ; ")}`); return box;
+  }
   function board() {
+    const at = [...new Set(S.hypotheses.flatMap((h) => h.decisions.map((d) => d.slot)))].sort((a, b) => a - b).slice(-12); $("slotsHead").textContent = at.length ? `${at.length} derniers créneaux` : "Derniers créneaux";
     const R = liveRows(S), c = S.collector, C = common(S.hypotheses);
     $("common").textContent = `Papier, depuis le ${day(c.startAt)}. Même actif, même capital de ${num(S.capital)} $, mêmes créneaux de ${S.hypotheses[0]?.slotHours ?? 4} h.`;
     const least = Math.min(...S.hypotheses.map((h) => h.decisionsCount));
     $("sample").replaceChildren(meter("Jours complets", c.validDays, c.needDays, "avant tout verdict"), meter("Décisions du compte le moins actif", least, MIN_DECISIONS, "minimum pour juger un écart"), meter(C.complete ? "Observations communes" : "Observations communes, fenêtre publiée", C.decided, C.asked, "créneaux où tous les comptes ont décidé"));
     body($("board"), S.hypotheses.map((h, i) => { const r = R[i], k = h.costs, paid = k ? k.fees + k.slippage + k.funding : null;
-      return pair("live " + h.id, r.name, [cell(signed(r.net), fin(r.net) ? "" : "nd"), gap(r.excess, r.cls !== "nd"), gap(r.passive, r.cls !== "nd"), cell(`${num(h.decisionsCount)}`), cell(num(paid, 2), fin(paid) ? "" : "nd"), wrap(state(r), "st")], () => [
+      return pair("live " + h.id, r.name, [wrap(slots(h, at), "slots-c"), cell(signed(r.net), fin(r.net) ? "" : "nd"), gap(r.excess, r.cls !== "nd"), gap(r.passive, r.cls !== "nd"), cell(`${num(h.decisionsCount)}`), cell(num(paid, 2), fin(paid) ? "" : "nd"), wrap(state(r), "st")], () => [
         ["État", proof(r).why], ["Position", h.position === null ? "inconnue" : say(Math.round(h.position * 20) / 20)], ["Maintiens faute de données", num(h.holds)], ["Exécutions", k ? num(k.fills) : "ND"],
         ["Frais", k ? num(k.fees, 2) + " $" : "ND"], ["Écart de prix", k ? num(k.slippage, 2) + " $" : "ND"], ["Financement", k ? (k.funding < 0 ? `${num(-k.funding, 2)} $ reçus` : `${num(k.funding, 2)} $ payés`) : "ND"], ["Départ", when(h.startAt)],
         ["Influences", r.factors.length ? r.factors.join(", ") + (fin(r.changed) ? `, ${num(r.changed)} % des décisions changées` : ", effet pas encore mesuré") : "ND"], h.books && ["Témoins", h.books.slice(1).map((b) => `${b.name} ${signed(b.net)} $`).join(", "), true],

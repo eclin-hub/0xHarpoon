@@ -66,7 +66,7 @@ const Shell = (() => {
       onkeydown: (e) => { if (e.key === "Enter") { e.preventDefault(); [...dialog.querySelectorAll("a[data-u]")].find((a) => !a.hidden)?.click(); } } });
     dialog = el("dialog", { id: "pageMenu", class: "menu", "aria-label": "Toutes les pages" }, el("div", { class: "menu-in" },
       el("div", { class: "menu-top" }, q, el("button", { type: "button", class: "menu-close", onclick: () => dialog.close() }, "Fermer")),
-      el("div", { class: "menu-list" }, ...FAMILIES.map((f) => el("div", { class: "menu-fam" }, el("h2", {}, f.t), el("div", {}, ...f.pages.map((p) => link(p))))), el("p", { class: "menu-none", hidden: true }, "Aucune page ne correspond."))));
+      el("div", { class: "menu-list" }, ...FAMILIES.map((f) => el("div", { class: "menu-fam" }, el("h2", {}, f.t), el("div", {}, ...f.pages.map((p) => link(p))))), el("p", { class: "menu-none", hidden: true }, "Aucune page ne correspond.")), el("p", { class: "menu-foot" }, el("a", { href: "vitrine.html" }, "Voir la présentation de 0xHarpoon"))));
     dialog.addEventListener("click", (e) => { if (e.target === dialog || e.target.closest("a")) dialog.close(); });
     dialog.addEventListener("close", () => { document.documentElement.classList.remove("menu-open"); if (opener?.isConnected && document.activeElement === document.body) opener.focus({ preventScroll: true }); });
     document.body.append(dialog);
@@ -85,7 +85,7 @@ const Shell = (() => {
     const side = el("div", { class: "side" }, el("a", { class: "logo", href: href("#cockpit") }, mark(), el("b", {}, "0xHarpoon")),
       el("button", { type: "button", class: "side-find", onclick: () => open(true) }, el("span", {}, "Aller à…"), el("kbd", {}, "Ctrl K")),
       el("nav", { "aria-label": "Familles de pages" }, el("ul", {}, ...FAMILIES.map((f) => el("li", {}, fam(f, f.t), el("ul", { "data-pages": f.id, hidden: true }, ...f.pages.map((p) => el("li", {}, link(p)))))))),
-      el("p", { class: "side-foot" }, paper(), " Capital fictif, aucun ordre réel."));
+      el("p", { class: "side-foot" }, paper(), " Capital fictif, aucun ordre réel. ", el("a", { href: "vitrine.html" }, "Présentation")));
     const rail = document.getElementById("rail");
     rail.className = "rail"; rail.replaceChildren(el("a", { class: "logo", href: href("#cockpit"), "aria-label": "0xHarpoon, accueil" }, mark(), el("b", {}, "0xHarpoon")), el("div", { class: "rail-mid" }), el("div", { class: "rail-end" }, paper()));
     const dock = el("nav", { class: "dock", "aria-label": "Navigation rapide" }, ...DOCK.map((id) => { const f = FAMILIES.find((x) => x.id === id); return fam(f, f.short); }),

@@ -198,7 +198,7 @@ async function refreshAll(full = false) {
   return refreshing;
 }
 
-const MIME = { ".html": "text/html; charset=utf-8", ".js": "text/javascript; charset=utf-8", ".css": "text/css; charset=utf-8", ".json": "application/json", ".woff2": "font/woff2" };
+const MIME = { ".html": "text/html; charset=utf-8", ".js": "text/javascript; charset=utf-8", ".css": "text/css; charset=utf-8", ".json": "application/json", ".woff2": "font/woff2", ".webp": "image/webp", ".mp4": "video/mp4" };
 const cache = new Map();
 const server = http.createServer(async (req, res) => {
   const url = new URL(req.url, "http://x");

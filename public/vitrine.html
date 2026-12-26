@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="theme-color" content="#DDE2E1">
+<title>0xHarpoon · Institutional Signal Intelligence</title>
+<meta name="description" content="0xHarpoon cherche des signaux de marché, les confronte à des prix observés et garde la trace de chaque échec. Capital fictif, aucun ordre réel.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%2314181A'/%3E%3Cpath d='M16 5l3.2 9.2L16 16l-3.2-1.8z' fill='%23FF6B4F'/%3E%3Cpath d='M16 27l-3.2-9.2L16 16l3.2 1.8z' fill='%23EEECE7'/%3E%3C/svg%3E">
+<link rel="preload" href="fonts/archivo.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="vitrine.css">
+<script>document.documentElement.classList.add("js");try{localStorage.setItem("hp-vitrine","1")}catch{}</script>
+</head>
+<body>
+<a class="skip" href="index.html">Ouvrir le terminal</a>
+<header class="top">
+  <a class="brand" href="#debut" aria-label="0xHarpoon, haut de page"><svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="13" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M16 5l3.2 9.2L16 16l-3.2-1.8z" fill="currentColor"/><path d="M16 27l-3.2-9.2L16 16l3.2 1.8z" fill="currentColor" opacity=".45"/></svg><b>0xHarpoon</b></a>
+  <nav aria-label="Accès rapides"><a href="agentic-trading.html">Labo agents</a><a href="ledger.html">Registre</a><a href="index.html#macro">Marchés</a></nav>
+  <a class="go" href="index.html">Ouvrir le terminal</a>
+</header>
+<main>
+  <div class="dive" id="debut">
+    <div class="sea" aria-hidden="true"><img class="still" data-src="media/crible.webp" alt="" width="1600" height="1000"><noscript><img class="still" src="media/crible.webp" alt="" width="1600" height="1000"></noscript><canvas id="sea"></canvas><div class="tags" id="tags"></div><div class="who" id="who" hidden></div></div>
+    <section class="hero" aria-labelledby="h1">
+      <h1 id="h1"><span><i data-n="total">195</i> <i>stratégies.</i></span> <span id="held"><i>Zéro</i> <i>retenue.</i></span></h1>
+      <div class="hero-foot">
+        <p class="lead">0xHarpoon cherche des signaux de marché, les confronte à des prix observés et garde la trace de chaque échec.</p>
+        <div class="acts"><a class="cta" href="index.html">Ouvrir le terminal</a><a class="alt" href="#bruit">Suivre les fils</a></div>
+        <p class="read">Un fil par stratégie du <a href="ledger.html">registre</a>, coupé là où elle a échoué. Relevé du <time id="asof" datetime="2026-12-25">25/12/2026</time>. Les ondulations sont illustratives.</p>
+      </div>
+    </section>
+    <section class="step" id="bruit" aria-labelledby="s1"><div>
+      <h2 id="s1">D'abord, du bruit.</h2>
+      <p>Les idées viennent de <span id="origins">GitHub (64), d'arXiv (33), de blogs et forums (29)</span>. Chacune devient une règle écrite, avec ses entrées et ses sorties. À ce stade, aucune ne vaut mieux qu'une autre.</p>
+    </div></section>
+    <section class="step right" aria-labelledby="s2"><div>
+      <h2 id="s2"><b data-n="lab">159</b> s'arrêtent au laboratoire.</h2>
+      <p>Pour passer : au moins 12 opérations et des gains supérieurs de 15 % aux pertes, sur des marchés simulés. Plus un fil arrive haut, plus la stratégie gagnait. Le trait au milieu du cadre marque l'équilibre.</p>
+    </div></section>
+    <section class="step" aria-labelledby="s3"><div>
+      <h2 id="s3"><b data-n="sim">19</b> tombent face aux vrais prix.</h2>
+      <p><span data-n="simEver">25</span> ont été suivies sur des prix observés, avec de l'argent fictif et des frais comptés. <span data-n="live">4</span> y sont encore, <span data-n="wait">11</span> attendent leur tour.</p>
+    </div></section>
+    <section class="step dark" id="fin-crible" aria-labelledby="s4"><div>
+      <h2 id="s4"><b data-n="held">0</b> <span id="s4t">tient la sélection.</span></h2>
+      <p><span data-n="selEver">6</span> y sont montées. <span id="s4d">Aucune n'y est restée.</span> Un résultat ne compte que s'il se distingue de la chance, après les frais. Le cadre vide est l'état exact de la recherche.</p>
+    </div></section>
+  </div>
+
+  <section class="films" aria-labelledby="h-films">
+    <h2 id="h-films">Le terminal montre tout, y&nbsp;compris ce qui manque.</h2>
+    <div class="reel">
+      <div class="screen" id="screen"><div class="glass">
+        <video data-film="signal" muted loop playsinline preload="none" poster="media/signal.webp" width="1280" height="800" aria-label="Film du terminal : cours du bitcoin et catalyseurs"></video>
+        <video data-film="decision" muted loop playsinline preload="none" poster="media/decision.webp" width="1280" height="800" aria-label="Film du terminal : comptes et décisions des agents"></video>
+        <video data-film="validation" muted loop playsinline preload="none" poster="media/validation.webp" width="1280" height="800" aria-label="Film du terminal : registre des essais"></video>
+      </div><p class="film-note"><span>Filmé le <time datetime="2026-12-26">26/12/2026</time>, argent fictif.</span><button type="button" id="hold" aria-pressed="false">Mettre en pause</button></p></div>
+      <div class="scenes">
+        <article data-scene="signal"><h3>Signal</h3><p>Le cours d'un côté, ce qui s'est passé au même moment de l'autre : actualités, grands comptes, publications macro.</p><a href="index.html#cockpit">Voir les cours et catalyseurs</a></article>
+        <article data-scene="decision"><h3>Décision</h3><p>Six comptes décident toutes les quatre heures sur le même actif. Chaque choix est daté, justifié et comparé au cash.</p><a href="agentic-trading.html">Voir les comptes des agents</a></article>
+        <article data-scene="validation"><h3>Validation</h3><p>Chaque essai garde sa fiche : frais, opérations, raison de l'arrêt. Une perdante ne disparaît pas du registre.</p><a href="ledger.html">Voir le registre des essais</a></article>
+      </div>
+    </div>
+  </section>
+
+  <section class="wall" aria-labelledby="h-wall">
+    <div class="wall-head"><h2 id="h-wall">Le registre garde les perdantes.</h2><p><span data-n="out">178</span> noms barrés, <span data-n="open">17</span> encore debout, aucun gagnant annoncé.</p></div>
+    <p class="names" id="names"><a href="ledger.html">Ouvrir le registre complet</a></p>
+  </section>
+
+  <section class="limits" aria-labelledby="h-limits">
+    <h2 id="h-limits">Ce que vous ne trouverez pas ici</h2>
+    <dl><div><dt>Un ordre réel</dt><dd>Tout le capital est fictif. Rien n'est transmis à une plateforme.</dd></div>
+    <div><dt>Une promesse de gain</dt><dd>Aucun avantage n'est démontré à ce jour, et la première ligne du terminal le dit.</dd></div>
+    <div><dt>Un trou maquillé</dt><dd>Une donnée absente s'affiche ND. Le flux X est coupé : il est marqué absent.</dd></div></dl>
+  </section>
+
+  <section class="doors" aria-labelledby="h-doors">
+    <h2 id="h-doors">Entrer par une porte</h2>
+    <ul id="doors"><li><a href="index.html">Vue d'ensemble</a></li><li><a href="agentic-trading.html">Labo agents</a></li><li><a href="index.html#ligues">Ligues</a></li><li><a href="index.html#juge">Recherche</a></li><li><a href="index.html#xasset">Marchés</a></li><li><a href="index.html#baleines">Flux</a></li><li><a href="index.html#alloc">Portefeuille</a></li></ul>
+  </section>
+</main>
+<footer><p>Capital fictif, aucun ordre réel. Rien ici n'est un conseil d'investissement.</p><p>À la prochaine visite, l'adresse du site ouvre directement le terminal.</p></footer>
+<script defer src="crible-core.js"></script><script defer src="vendor/gsap.min.js"></script><script defer src="vendor/ScrollTrigger.min.js"></script><script defer src="nav.js"></script>
+<script type="module" src="vitrine.js"></script>
+</body>
+</html>

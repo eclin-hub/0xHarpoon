@@ -78,3 +78,20 @@ a { color: var(--fg); text-decoration-color: var(--line-hi); text-underline-offs
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } html { scroll-behavior: auto !important; } }
 @media (forced-colors: active) { .side nav [aria-current], .dock [aria-current] { outline: 1px solid; } }
 html { scrollbar-gutter: stable; }
+
+/* ---------- V2 : le caractère du terminal ----------
+   Une seule surface claire par page : le verdict (.slab). Titres et grands nombres en Archivo étroit, texte en Archivo normal.
+   Rouge vif : un essai rejeté ou une perte. */
+:root { --down: #FF7F69; --r: 4px; --narrow: 62%; }
+.stage h1, main h1, .pagehead h1 { font-stretch: var(--narrow); font-size: clamp(38px, 3.5vw, 54px); font-weight: 760; line-height: .95; letter-spacing: -.008em; }
+.stage .panel h2, main h2, .brief > h2, .stage h2 { font-stretch: 75%; font-weight: 700; letter-spacing: 0; } .stage .panel h2, main h2 { font-size: 21px; }
+.ck-tile .v, .stage .kpi .v, .kpis b { font-stretch: 75%; font-weight: 700; letter-spacing: 0; }
+.slab { --fg: #14181A; --muted: #465055; --dim: #566065; --line: #BFC7C6; --line-hi: #98A3A3; --bg: #DDE2E1; --panel: #D2D9D8; --panel-2: #C6CFCE; --down: #B3260F; --up: #0B6B3E; --amber: #7A4E00; --cr: #D8321A; background: #DDE2E1; color: var(--fg); border-radius: var(--r); } .slab a { color: inherit; text-decoration-color: currentColor; } .slab ::selection { background: #14181A; color: #EEECE7; }
+.slab-say h2, .slab .conclusion b { display: block; font-stretch: var(--narrow) !important; font-size: clamp(40px, 4.3vw, 68px) !important; font-weight: 800 !important; line-height: .9; letter-spacing: -.012em; text-wrap: balance; }
+.crible-svg { display: block; overflow: visible; cursor: crosshair; touch-action: pan-y; } .cr-mid { stroke: var(--line-hi); stroke-width: 1; vector-effect: non-scaling-stroke; } .cr-out { stroke: var(--cr, var(--down)); } .cr-open { stroke: var(--fg); } .crible-svg .on { stroke-width: 5; }
+.crible-read { min-height: 1.5em; margin: 8px 0 0; color: var(--muted); font-size: 13px; line-height: 1.45; } .crible-read b { color: var(--fg); font-weight: 650; }
+.side-foot a { display: inline-block; padding: 8px 0 0; color: var(--muted); } .menu-foot { margin: 12px 0 0; column-span: all; } .menu-foot a { text-decoration: underline !important; text-decoration-color: var(--line-hi) !important; }
+/* absence : une donnée qui manque se voit, elle ne se confond ni avec un zéro ni avec un chargement */
+.empty, .banner:not([hidden]) { background: repeating-linear-gradient(135deg, transparent 0 7px, color-mix(in srgb, var(--line-hi) 38%, transparent) 7px 8px); border: 1px solid var(--line-hi); border-radius: var(--r); color: var(--fg); } .empty { padding: 28px 20px; text-align: left; } .empty { text-shadow: 0 0 4px var(--bg), 0 0 4px var(--bg); }
+@media (max-width: 760px) { .stage h1, main h1, .pagehead h1 { font-size: 34px; } .stage .panel h2, main h2 { font-size: 19px; } .slab-say h2, .slab .conclusion b { font-size: 40px !important; } .crible-read { min-height: 3em; } }
+.registre { padding: 20px 24px 14px; margin: 14px 0 4px; } @media (max-width: 760px) { .registre { padding: 14px 14px 8px; } }

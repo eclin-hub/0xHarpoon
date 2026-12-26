@@ -28,7 +28,7 @@ const data = raw.replace(/</g, "\\u003c");
 const pub = (f) => readFile(path.join(root, "public", f), "utf8");
 let html = await pub("index.html");
 const css = await pub("app.css"), ui = await pub("ui.css");
-const files = ["vendor/d3.min.js", "vendor/topojson-client.min.js", "vendor/gsap.min.js", "motion.js", "nav.js", "charts.js", "charts2.js", "geodata.js", "globe.js", "core.js", "greek_text.js", "greek.js", "drawer.js", "pmapi.js", "pmwhale.js", "views1.js", "views2.js", "views3.js", "views4.js", "views6.js", "ligues.js", "cockpit.js", "baleines.js", "chimera_core.js", "chimera.js", "labo_core.js", "labo.js", "shadow_core.js", "shadow_opt.js", "zephyr_core.js", "zephyr.js", "markets.js", "portfolio_core.js", "portfolio.js", "alloc_core.js", "alloc.js", "live_feed.js", "sonar_core.js", "sonar.js", "capacity_core.js", "capacity.js", "tape.js", "judge_core.js", "judge_data.js", "judge.js", "brief.js", "main.js", "live.js", "q-model.js", "q-canvas.js", "q-tools.js", "q-hidden.js", "q-thesis.js", "q-vault.js"];
+const files = ["vendor/d3.min.js", "vendor/topojson-client.min.js", "vendor/gsap.min.js", "motion.js", "nav.js", "crible-core.js", "crible.js", "charts.js", "charts2.js", "geodata.js", "globe.js", "core.js", "greek_text.js", "greek.js", "drawer.js", "pmapi.js", "pmwhale.js", "views1.js", "views2.js", "views3.js", "views4.js", "views6.js", "ligues.js", "cockpit.js", "baleines.js", "chimera_core.js", "chimera.js", "labo_core.js", "labo.js", "shadow_core.js", "shadow_opt.js", "zephyr_core.js", "zephyr.js", "markets.js", "portfolio_core.js", "portfolio.js", "alloc_core.js", "alloc.js", "live_feed.js", "sonar_core.js", "sonar.js", "capacity_core.js", "capacity.js", "tape.js", "judge_core.js", "judge_data.js", "judge.js", "brief.js", "main.js", "live.js", "q-model.js", "q-canvas.js", "q-tools.js", "q-hidden.js", "q-thesis.js", "q-vault.js"];
 const world = (await pub("vendor/world.json")).replace(/</g, "\\u003c");
 const js = (await Promise.all(files.map(pub))).map((c) => `<script>\n${c}\n</script>`).join("\n");
 html = html.replace(/<link rel="stylesheet" href="app\.css">\s*<link rel="stylesheet" href="ui\.css">/, () => `<style>\n${css}\n${ui}\n</style>`)
@@ -66,6 +66,9 @@ if (process.argv.includes("--site")) {
   // habillage et navigation communs aux pages autonomes ; police hébergée avec le site (Archivo, licence OFL jointe)
   await writeFile(path.join(site, "ui.css"), ui);
   for (const d of ["fonts", "vendor"]) await mkdir(path.join(site, d), { recursive: true });
+  // vitrine : page de présentation, films et scène 3D ; rien n'est chargé par le terminal
+  await mkdir(path.join(site, "media"), { recursive: true });
+  for (const f of ["vitrine.html", "vitrine.css", "vitrine.js", "vitrine-scene.js", "crible-core.js", "crible.js", "vendor/three.min.js", "vendor/three.LICENSE.txt", "vendor/ScrollTrigger.min.js", "media/crible.webp", ...["signal", "decision", "validation"].flatMap((x) => [`media/${x}.webp`, `media/${x}.mp4`])]) await writeFile(path.join(site, f), await readFile(path.join(root, "public", f)));
   for (const f of ["nav.js", "motion.js", "vendor/gsap.min.js", "fonts/archivo.woff2", "fonts/OFL.txt"]) await writeFile(path.join(site, f), await readFile(path.join(root, "public", f)));
   console.log("site/ledger.html + app.css");
   console.log("site/index.html", (html.length / 1024) | 0, "KB · site/state.json", (raw.length / 1024) | 0, "KB");
