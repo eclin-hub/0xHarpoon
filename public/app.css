@@ -811,3 +811,27 @@ table { font-size: 13.5px; font-variant-numeric: tabular-nums; } td, table.compa
 .proof-top .desk-label{color:#506558;letter-spacing:.12em}.stage .proof-top h2{font-stretch:75%;font-size:26px;font-weight:780}.proof-top .desk-link{color:#285e4d}.proof-stat b{font-stretch:75%;font-size:30px;font-weight:740}.proof-stat.pending b{color:#81631d}.proof-detail-note{color:#53685a}.proof-desk .agent-now a{color:#285e4d}
 #v-cockpit .ck-band{border-color:var(--line-hi);border-radius:1px}#v-cockpit .ck-tile{background:var(--panel)}.stage .panel{border-radius:2px}
 @media(max-width:760px){.stage .proof-desk{padding:8px 10px 4px;border-left-width:3px}.stage .proof-top h2{font-size:20px}.proof-stat b{font-size:23px}.proof-stat small{font-size:10px}}
+
+/* Compact market controls: native asset selector and all four windows / three layers visible, never clipped. */
+.ck-asset-mobile,.ck-layer-short{display:none}
+@media(max-width:760px){
+ #v-cockpit .ck-tools{display:grid;grid-template-columns:minmax(100px,.88fr) minmax(0,1.12fr);gap:5px;align-items:center;width:100%;margin-bottom:3px}
+ #v-cockpit .ck-tools .ck-assets{display:none!important}
+ #v-cockpit .ck-asset-mobile{display:block;width:100%;min-width:0;height:40px;border:1px solid var(--line-hi);border-radius:1px;background:var(--panel);color:var(--fg);font:550 12px var(--font-body);padding:4px 5px}
+ #v-cockpit .ck-tools .ck-ranges{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));width:100%;gap:1px;overflow:visible!important;margin:0;padding:1px;min-width:0}
+ #v-cockpit .ck-tools .ck-ranges button{min-width:0;padding:0 2px;font-size:12px;min-height:38px;white-space:nowrap}
+ #v-cockpit .ck-tools .ck-layers{grid-column:1/-1;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));width:100%;gap:3px;padding:1px;overflow:visible!important}
+ #v-cockpit .ck-tools .ck-layers button{display:flex;justify-content:center;min-width:0;gap:4px;min-height:38px;padding:0 3px;font-size:11.5px;white-space:nowrap}
+ #v-cockpit .ck-layer-label{display:none}
+ #v-cockpit .ck-layer-short{display:inline}
+ #v-cockpit .ck-tools .ck-layers button b{font-size:10px}
+ #v-cockpit .ck-tools .ck-layers .ck-sw{width:7px;height:7px;flex:none}
+ #v-cockpit .ck-tools .ck-sonar-wrap{min-width:0;gap:3px;grid-column:1;align-items:center}
+ #v-cockpit .ck-tools .ck-sonar{font-size:11px;min-width:0;padding:0 5px;line-height:1.15;white-space:normal;min-height:34px}
+ #v-cockpit .ck-tools .ck-live{justify-self:end;min-height:34px;padding-inline:8px}
+ #v-cockpit .ck-tools .ck-live-st:not(:empty){grid-column:1/-1}
+ #v-cockpit .ck-tools .ck-live-st:empty{display:none}
+}
+@media(max-width:760px) and (pointer:coarse){
+ #v-cockpit .ck-asset-mobile,#v-cockpit .ck-tools .ck-ranges button,#v-cockpit .ck-tools .ck-layers button{min-height:44px}
+}

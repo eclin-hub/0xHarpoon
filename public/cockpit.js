@@ -280,10 +280,13 @@ App.views.cockpit = (() => {
   function tools(R) {
     const s = ui.cockpit, bar = h("div", { class: "ck-tools" });
     const sel = choice(ASSETS.map(([k, , l]) => [k, l]), { value: s.asset, label: "Actif", onchange: (v) => setUi({ asset: v }) });
-    bar.append(sel,
-      h("div", { class: "seg" }, ...RANGES.map(([d, l]) => h("button", { type: "button", "aria-pressed": String(s.days === d), onclick: () => setUi({ days: d }) }, l))),
-      h("div", { class: "seg ck-layers", role: "group", "aria-label": "Calques" }, ...LAYERS.map(([k, l, col]) => h("button", { type: "button", "aria-pressed": String(!!s.layers[k]),
-        onclick: () => { s.layers = { ...s.layers, [k]: !s.layers[k] }; save(); render(); } }, h("i", { class: "ck-sw", style: `background:${col}` }), l, R.count ? h("b", {}, String(R.count[k])) : null))),
+    sel.classList.add("ck-assets");
+    const nativeAsset=h("select",{class:"ck-asset-mobile","aria-label":"Actif du graphique",onchange:e=>setUi({asset:e.target.value})},...ASSETS.map(([k,,l])=>h("option",{value:k,selected:s.asset===k?true:null},l)));
+    const labelShort={news:"Actu.",whales:"Comptes",macro:"Macro"};
+    bar.append(sel,nativeAsset,
+      h("div", { class: "seg ck-ranges",role:"group","aria-label":"Période du graphique" }, ...RANGES.map(([d, l]) => h("button", { type: "button", "aria-pressed": String(s.days === d), onclick: () => setUi({ days: d }) }, l))),
+      h("div", { class: "seg ck-layers", role: "group", "aria-label": "Calques" }, ...LAYERS.map(([k, l, col]) => h("button", { type: "button", "aria-label":l, title:l, "aria-pressed": String(!!s.layers[k]),
+        onclick: () => { s.layers = { ...s.layers, [k]: !s.layers[k] }; save(); render(); } }, h("i", { class: "ck-sw", style: `background:${col}` }), h("span",{class:"ck-layer-label"},l),h("span",{class:"ck-layer-short","aria-hidden":"true"},labelShort[k]), R.count ? h("b", {}, String(R.count[k])) : null))),
       h("span", { class: "ck-sonar-wrap" }, sonarButton(), Greek.omega("sonar_kalman")),
       h("button", { type: "button", class: "btn ck-live" + (LIVE.on ? " on" : ""), "aria-pressed": String(LIVE.on),
         title: "Cours et bougie en cours en direct par le WebSocket public d'Hyperliquid (désactivé par défaut)",

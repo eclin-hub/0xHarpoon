@@ -24,6 +24,20 @@ const Crible = (() => {
     const sets = [1,2,3].map(i=>new Set(threads(stageLedger(ledger,i)).map(t=>t.id)));
     return threads(ledger).map((t,i)=>({t,i,stage:sets[2].has(t.id)?3:sets[1].has(t.id)?2:sets[0].has(t.id)?1:0}));
   }
+  // The lens is a visibility filter, not a change to the original cohort or order.
+  function sounderFilter(rays,filter="stage:0") {
+    if(filter==="open")return rays.filter(r=>!isOut(r.t.stop));
+    if(filter==="out")return rays.filter(r=>isOut(r.t.stop));
+    const i=["stage:0","stage:1","stage:2","stage:3"].indexOf(filter);
+    return i<0?[]:rays.filter(r=>r.stage>=i);
+  }
+  function sounderPair(rays,a,b) {
+    if(!a||!b||a===b)return null;
+    const A=rays.find(r=>r.t.id===a),B=rays.find(r=>r.t.id===b);
+    return A&&B?[A,B].map(({t,stage})=>({id:t.id,name:t.name,status:LABEL[t.stop],stage,
+      pf:fin(t.pf)?t.pf:null,trades:fin(t.trades)?t.trades:null,
+      livePf:fin(t.livePf)?t.livePf:null,liveTrades:fin(t.liveTrades)?t.liveTrades:null})):null;
+  }
   function funnel(ledger) {
     const T = threads(ledger); if (!T.length) return null; const n = (k) => T.filter((t) => t.stop === k).length, S = ledger.strategies, by = {};
     for (const t of T) by[t.from] = (by[t.from] || 0) + 1;
@@ -40,6 +54,6 @@ const Crible = (() => {
     carnet: (s) => /order.?(book|flow)|\bLOB\b|micro.?price/i.test(s.name), avance: (s) => /lead.?lag/i.test(s.name), volatilite: (s) => s.family === "volatility_squeeze", cotes: (s) => /(polymarket|\bpm|prediction market|negrisk).*arb/i.test(s.name),
   };
   const trail = (ledger, k) => { const S = (ledger?.strategies || []).filter((s) => STOP[s.status] && TRAILS[k]?.(s)); return S.length ? (S.some((s) => !isOut(STOP[s.status])) ? "live" : "out") : null; };
-  return { TRAILS, trail, STOP, LABEL, isOut, level, threads, stageLedger, sounder, funnel, fallen, path };
+  return { TRAILS, trail, STOP, LABEL, isOut, level, threads, stageLedger, sounder, sounderFilter, sounderPair, funnel, fallen, path };
 })();
 globalThis.Crible = Crible;

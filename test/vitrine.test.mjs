@@ -81,3 +81,22 @@ test("sonde: one strategy per ray, gates preserve ledger membership without fabr
   assert.equal(rays.find(r=>r.t.id==="a").stage,0);
   assert.equal(rays.find(r=>r.t.id==="e").stage,2);
 });
+
+test("sonde: filters use observed stages and rejection status, preserving the original index", () => {
+  const rays=Crible.sounder(L), idx=(v)=>Array.from(Crible.sounderFilter(rays,v), r=>r.t.id);
+  assert.deepEqual(idx("stage:0"),["a","b","c","d","e"]);
+  assert.deepEqual(idx("stage:1"),["d","e"]);
+  assert.deepEqual(idx("stage:2"),["e"]);
+  assert.deepEqual(idx("stage:3"),[]);
+  assert.deepEqual(idx("out"),["a","b","d"]);
+  assert.deepEqual(idx("open"),["c","e"]);
+  assert.deepEqual(idx("unknown"),[]);
+});
+test("sonde: pair reports real PF and counts, keeps missing as null and zero as measured", () => {
+  const a={...s("a","D1_OUT",0),d2Stats:{profitFactor:0,trades:0}}, b=s("b","D1_QUALIFIED",null);
+  const rays=Crible.sounder({strategies:[a,b]});
+  const result=Crible.sounderPair(rays,"a","b");
+  assert.equal(result[0].pf,0); assert.equal(result[0].livePf,0);assert.equal(result[0].liveTrades,0);
+  assert.equal(result[1].pf,null);assert.equal(result[1].livePf,null);assert.equal(result[1].liveTrades,null);
+  assert.equal(Crible.sounderPair(rays,"a","a"),null);assert.equal(Crible.sounderPair(rays,"a","missing"),null);
+});

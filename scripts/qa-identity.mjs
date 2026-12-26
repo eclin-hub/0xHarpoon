@@ -6,7 +6,7 @@ import path from "node:path";
 import os from "node:os";
 import {fileURLToPath} from "node:url";
 const root=fileURLToPath(new URL("../",import.meta.url)), site=path.join(root,"site");
-const out=path.join(root,"docs","ui-refonte","identity"); await fs.mkdir(out,{recursive:true});
+const out=path.join(root,"docs","ui-refonte","identity-v2"); await fs.mkdir(out,{recursive:true});
 const types={".html":"text/html; charset=utf-8",".js":"application/javascript; charset=utf-8",".css":"text/css; charset=utf-8",".json":"application/json",".woff2":"font/woff2",".svg":"image/svg+xml",".webp":"image/webp"};
 const server=createServer(async(req,res)=>{try {const name=decodeURIComponent(new URL(req.url,"http://127.0.0.1").pathname),file=path.resolve(site,"."+name);if(!file.startsWith(site+path.sep))throw Error("path");const data=await fs.readFile(file);res.writeHead(200,{"content-type":types[path.extname(file)]||"application/octet-stream"});res.end(data);}catch{if(!res.headersSent)res.writeHead(404);res.end();}});
 await new Promise(r=>server.listen(0,"127.0.0.1",r)); const url="http://127.0.0.1:"+server.address().port;
@@ -44,7 +44,29 @@ if(dimensions.sw>dimensions.w+1)throw Error(name+" overflow "+JSON.stringify(dim
 if(name==="signature"){
  const real=await ev("({n:document.querySelectorAll('.sonar-rays line').length,total:Number(document.querySelector('[data-n=total]').textContent),counts:[0,1,2,3].map(i=>[...document.querySelectorAll('.sonar-rays line')].filter(e=>+e.dataset.stage>=i).length),stageCounts:[...document.querySelectorAll('[data-shot] b')].map(e=>Number(e.textContent))})");
  if(real.n!==real.total||JSON.stringify(real.counts)!==JSON.stringify(real.stageCounts))throw Error("sonar mismatch "+JSON.stringify(real));
+await until("document.querySelector('#sonarSweep').getAttribute('aria-pressed')==='false'");
 await ss("signature-"+w);
+await ev("(()=>{const s=document.querySelector('#sonarFilter');s.value='stage:1';s.dispatchEvent(new Event('change',{bubbles:true}))})()");
+await until("document.querySelector('#stageHeading').textContent==='Simulation'");
+const lens=await ev("({n:document.querySelectorAll('.sonar-rays line:not(.ray-muted)').length,expected:Number(document.querySelector('[data-n=simEver]').textContent)})");
+if(lens.n!==lens.expected)throw Error("lens mismatch "+JSON.stringify(lens));
+await ev("(()=>{const s=document.querySelector('#sonarFilter');s.value='out';s.dispatchEvent(new Event('change',{bubbles:true}))})()");
+const rejected=await ev("({n:document.querySelectorAll('.sonar-rays line:not(.ray-muted)').length,total:Number(document.querySelector('[data-n=out]').textContent)})");
+if(rejected.n!==rejected.total)throw Error("rejection lens mismatch "+JSON.stringify(rejected));
+await ev("(()=>{const s=document.querySelector('#sonarFilter');s.value='stage:0';s.dispatchEvent(new Event('change',{bubbles:true}))})()");
+if(w===1440){await ev("document.querySelector('#sonarSweep').click()");await until("document.querySelector('#sonarSweep').getAttribute('aria-pressed')==='true'");await pause(380);await ss("sweep-1440");await ev("document.querySelector('#sonarSweep').click()");await until("document.querySelector('#sonarSweep').getAttribute('aria-pressed')==='false'");}
+await ev("document.querySelector('#sonarCompare').click()");
+const comparison=await ev("(async()=>{const l=await (await fetch('paper/strategy_ledger.json')).json();const a=l.strategies.find(s=>Number.isFinite(s.d2Stats?.profitFactor)),b=l.strategies.find(s=>s.id!==a.id&&!s.d2Stats);const A=document.querySelector('#pairA'),B=document.querySelector('#pairB');A.value=a.id;B.value=b.id;B.dispatchEvent(new Event('change',{bubbles:true}));return {a:a.id,b:b.id,aPF:a.d1Stats?.profitFactor,bPF:b.d1Stats?.profitFactor,live:a.d2Stats.profitFactor}})()");
+await until("document.querySelector('#pairResult table tbody tr:nth-child(5) td:nth-child(2)') && document.querySelectorAll('.sonar-pins .pin-tag').length===2");
+if(w===1440){await ev("window.scrollTo(0,0)");await pause(400);await ss("comparison-pins-1440");}
+const compared=await ev("({cells:[...document.querySelectorAll('#pairResult tbody tr:nth-child(5) td')].map(e=>e.textContent),ids:[...document.querySelectorAll('#pairResult thead a')].map(e=>new URL(e.href).searchParams.get('strategie'))})");
+if(compared.cells[1]!=="ND"||compared.ids[0]!==comparison.a||compared.ids[1]!==comparison.b||compared.cells[0]!==comparison.live.toLocaleString("fr-FR",{maximumFractionDigits:2}))throw Error("comparison mismatch "+JSON.stringify({comparison,compared}));
+await ev("document.querySelector('#comparison').scrollIntoView()");await pause(350);await ss("comparison-"+w);
+await ev("document.querySelector('#compareClose').click();document.querySelector('.proof-section').scrollIntoView()");
+if(w===1440)await ss("observed-proof-1440");
+await ev("window.scrollTo(0,0)");
+checks.push({name:"sonar lens and pair",w,lens,rejected,compared});
+
 await ev("document.querySelector('#sonarChart svg').focus()");
 await send("Input.dispatchKeyEvent",{type:"keyDown",key:"End",code:"End",windowsVirtualKeyCode:35});
 await send("Input.dispatchKeyEvent",{type:"keyUp",key:"End",code:"End",windowsVirtualKeyCode:35});
@@ -57,7 +79,7 @@ if(name!=="signature")await ss(name+"-"+w);
 checks.push({name,w,dimensions,errors:errors.slice(errCount)});
 if(name==="signature"){
 await ev("document.querySelector('#stageTabs button:nth-child(2)').click()");await until("document.querySelector('#stageHeading').textContent==='Simulation'");
-const after=await ev("document.querySelector('#chartScope').textContent");if(!after.includes("25"))throw Error("wrong cohort "+after);
+const after=await ev("({scope:document.querySelector('#chartScope').textContent,n:document.querySelector('[data-n=simEver]').textContent})");if(!after.scope.includes(after.n))throw Error("wrong cohort "+JSON.stringify(after));
 await ev("document.querySelector('#stageTabs button:nth-child(4)').click()");await until("document.querySelector('#atlas2d .chart-empty')");
 await ev("document.querySelector('#stageTabs button:nth-child(1)').click()");
 if(w===1440){
@@ -66,7 +88,7 @@ if(w===1440){
  if(active){await ev("document.querySelector('#atlasOverview').scrollIntoView()");await pause(900);await ss("immersion-3d-1440");await ev("document.querySelector('#stageTabs button:nth-child(2)').click()");await pause(850);if(!await ev("(()=>{const a=document.querySelector('#atlasGrid').getBoundingClientRect();return [...document.querySelectorAll('#atlasLabels span:not([hidden])')].every(e=>{const r=e.getBoundingClientRect();return r.left>=a.left&&r.right<=a.right+1&&r.top>=a.top&&r.bottom<=a.bottom+1});})()"))throw Error("3D gate label clipping");await ss("immersion-3d-simulation-1440");await ev("document.querySelector('#enable3d').click()");}
  checks.push({name:"3D",active});
  await send("Emulation.setEmulatedMedia",{features:[{name:"prefers-reduced-motion",value:"reduce"}]});
- await until("document.querySelector('#enable3d').disabled && document.querySelector('#sea').hidden");
+ await until("document.querySelector('#enable3d').disabled && document.querySelector('#sea').hidden && document.querySelector('#sonarSweep').disabled");
  await send("Emulation.setEmulatedMedia",{features:[{name:"prefers-reduced-motion",value:"no-preference"}]});
 }
  const to=await ev("document.querySelector('#sonarLink').href"), sid=new URL(to).searchParams.get("strategie");
@@ -80,9 +102,47 @@ if(name==="agents"){
  await ev("document.querySelector('#board tbody th button')?.click()");await until("document.querySelector('#board tbody th button[aria-expanded=true]')");await ss("agent-open-"+w);
  await ev("document.querySelector('#t-sources').click()");await until("!document.querySelector('#p-sources').hidden");
 }
+if(name==="terminal" && w<761){
+ const measure=await ev("(()=>{const bar=document.querySelector('.ck-tools'),r=bar.getBoundingClientRect();return [...bar.querySelectorAll('.ck-asset-mobile,.ck-ranges button,.ck-layers button')].map(b=>{const x=b.getBoundingClientRect();return {text:b.textContent.slice(0,35),width:x.width,left:x.left>=r.left-1,right:x.right<=r.right+1,clipped:b.scrollWidth>b.clientWidth+1}})})()");
+ if(measure.some(m=>!m.left||!m.right||m.clipped||m.width<24))throw Error("market controls clipped "+JSON.stringify(measure));
+ await ev("(()=>{const s=document.querySelector('.ck-asset-mobile');s.value='ETH';s.dispatchEvent(new Event('change',{bubbles:true}))})()");
+ await until("document.querySelector('.ck-asset-mobile')?.value==='ETH'");
+ await ev("Array.from(document.querySelectorAll('.ck-ranges button')).find(b=>b.textContent==='14 j').click()");
+ await until("document.querySelector('.ck-ranges button[aria-pressed=true]')?.textContent==='14 j'");
+ await ev("document.querySelector('.ck-layers button[aria-label=Actualités]').click()");
+ await until("document.querySelector('.ck-layers button[aria-label=Actualités]')?.getAttribute('aria-pressed')==='false'");
+ await ev("document.querySelector('.ck-tools').scrollIntoView({block:'center'})");await pause(700);await ss("market-controls-"+w);
+ await ev("document.querySelector('.ck-layers button[aria-label=Actualités]').click()");
+ await ev("Array.from(document.querySelectorAll('.ck-ranges button')).find(b=>b.textContent==='7 j').click()");
+ await ev("(()=>{const s=document.querySelector('.ck-asset-mobile');s.value='BTC';s.dispatchEvent(new Event('change',{bubbles:true}))})()");
+ await until("document.querySelector('.ck-asset-mobile')?.value==='BTC'");await ev("window.scrollTo(0,0)");checks.push({name:"market controls",w,measure});
+}
 if(name==="terminal" && w===390){await until("document.querySelector(\'#sectionPicker\').options.length>2");await ev("(()=>{const p=document.querySelector(\'#sectionPicker\');p.value=\'1\';p.dispatchEvent(new Event(\'change\', {bubbles:true}));return true;})()");await pause(900);const target=await ev("({active:document.querySelector(\'#sections button[aria-current]\')?.textContent,index:document.querySelector(\'#sectionPicker\').selectedIndex,y:scrollY})");if(target.y<100)throw Error("picker did not scroll "+JSON.stringify(target));checks.push({name:"section picker",...target});await ev("window.scrollTo(0,0)");await pause(500);await ev("document.querySelector('.dock button').click()");await until("document.querySelector('#pageMenu').open");await ss("menu-"+w);await ev("document.querySelector('.menu-close').click()");}
 }
 }
+// A genuine emulated touch event, not only responsive desktop viewport dimensions.
+await send("Emulation.setDeviceMetricsOverride",{width:390,height:844,deviceScaleFactor:1,mobile:true});
+await send("Emulation.setTouchEmulationEnabled",{enabled:true,maxTouchPoints:1});
+await send("Emulation.setEmulatedMedia",{features:[{name:"prefers-reduced-motion",value:"reduce"}]});
+await send("Page.navigate",{url:url+"/vitrine.html"});
+await until("document.querySelectorAll('.sonar-rays line').length && document.querySelector('#sonarSweep').disabled");
+const rayPoint=await ev("(()=>{const s=document.querySelector('#sonarChart svg'),r=s.getBoundingClientRect();return {x:r.left+r.width*.5,y:r.top+r.height*.22}})()");
+await send("Input.dispatchTouchEvent",{type:"touchStart",touchPoints:[rayPoint]});await send("Input.dispatchTouchEvent",{type:"touchEnd",touchPoints:[]});
+await until("document.querySelector('.ray-focus') && !document.querySelector('#sonarLink').hidden");
+checks.push({name:"emulated touch ray",selected:await ev("document.querySelector('#sonarRead').textContent"),reduced:true});await ss("signature-touch-390");
+await send("Page.navigate",{url:url+"/index.html#cockpit"});
+await until("document.querySelector('.ck-asset-mobile') && document.querySelector('.ck-ranges button')");
+await ev("document.querySelector('.ck-tools').scrollIntoView({block:'center'})");await pause(400);
+const rangePoint=await ev("(()=>{const b=[...document.querySelectorAll('.ck-ranges button')].find(e=>e.textContent==='14 j'),r=b.getBoundingClientRect();return {x:r.left+r.width/2,y:r.top+r.height/2}})()");
+await send("Input.dispatchTouchEvent",{type:"touchStart",touchPoints:[rangePoint]});await send("Input.dispatchTouchEvent",{type:"touchEnd",touchPoints:[]});
+await until("document.querySelector('.ck-ranges button[aria-pressed=true]')?.textContent==='14 j'");
+checks.push({name:"emulated touch market",period:"14 j",height:await ev("document.querySelector('.ck-ranges button').getBoundingClientRect().height")});
+await ss("market-touch-390");
+await send("Network.setBlockedURLs",{urls:["https://*","*strategy_ledger.json*"]});
+await send("Page.navigate",{url:url+"/vitrine.html"});
+await until("document.querySelector('#sonarChart').textContent==='Registre indisponible'");
+if(!await ev("document.querySelector('#sonarCompare').disabled && document.querySelector('#sonarFilter').disabled && document.querySelector('#sonarSweep').disabled && [...document.querySelectorAll('[data-n]')].every(e=>e.textContent==='ND')"))throw Error("missing ledger fail-open");
+checks.push({name:"missing ledger",allND:true,controlsDisabled:true});
 await fs.writeFile(path.join(out,"qa.json"),JSON.stringify({checks,errors},null,2));
 console.log(JSON.stringify({checks,errors},null,2));
 }finally{ws.close();server.close();edge.kill();}

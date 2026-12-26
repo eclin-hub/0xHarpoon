@@ -19,21 +19,28 @@
       <div class="intro-copy">
         <p class="kicker"><span class="square"></span> RECHERCHE QUANTITATIVE <span class="edition">/ PROTOCOLE OUVERT</span></p>
         <h1>Isoler le signal.<br><em>Éprouver l’alpha.</em></h1>
-        <p class="manifesto">Un laboratoire des marchés, des agents et de la preuve. Les stratégies sont jugées sur les résultats observés, après coûts.</p>
+        <p class="manifesto">Les marchés, les agents et la preuve. <span>Des stratégies jugées sur les résultats observés, après coûts.</span></p>
         <div class="acts"><a class="cta" href="index.html">Ouvrir le terminal <span aria-hidden="true">↗</span></a><a href="ledger.html">Inspecter les essais ↗</a></div>
         <small class="practice">Capital fictif, aucun ordre réel</small>
       </div>
       <figure class="sounder" aria-label="Carte du parcours des stratégies, données du registre">
-        <div class="sounder-top"><span><i></i> SONDE DE VALIDATION</span><span id="sonarAsOf">REGISTRE / ND</span></div>
+        <div class="sounder-top"><span><i></i> SONDE DE VALIDATION</span><div class="sounder-controls"><span id="sonarAsOf">REGISTRE / ND</span><button type="button" id="sonarSweep" aria-pressed="false" disabled>Balayer</button></div></div>
         <div class="sonar-flex">
           <div class="sonar-chart" id="sonarChart"><p>Lecture du registre…</p></div>
           <div class="sonar-metric"><span class="metric-label">STRATÉGIES EN PLACE</span><b data-n="held">ND</b><span class="sonar-note">Sélection actuelle<br>≠ alpha certifié</span>
             <div class="sonar-meta"><span><b data-n="total">ND</b> étudiées</span><span><b data-n="out">ND</b> rejetées</span><span><b data-n="open">ND</b> encore suivies</span></div>
           </div>
         </div>
-        <figcaption>Une trajectoire par stratégie. Distance = étape atteinte ; angle = ordre d’arrivée. Touchez ou survolez un fil.</figcaption><div class="sonar-selection"><span id="sonarRead" class="sonar-read" aria-live="polite">01 Labo · 02 Simulation · 03 Sélection · 04 En place</span><a id="sonarLink" href="ledger.html" hidden>Fiche ↗</a></div>
+        <div class="sonar-toolbar"><label for="sonarFilter">Lentille</label><select id="sonarFilter" disabled><option value="stage:0">Tous les essais</option><option value="stage:1">Simulation atteinte</option><option value="stage:2">Sélection atteinte</option><option value="stage:3">En place</option><option value="open">Encore suivis</option><option value="out">Rejetés</option></select><b id="sonarVisible" role="status">ND</b><button type="button" id="sonarCompare" aria-expanded="false" aria-controls="comparison" disabled>Comparer ↔</button></div>
+        <figcaption>Un fil = un essai. Distance : étape atteinte ; angle : ordre d’arrivée. Touchez un fil.</figcaption><div class="sonar-selection"><span id="sonarRead" class="sonar-read" aria-live="polite">01 Labo · 02 Simulation · 03 Sélection · 04 En place</span><a id="sonarLink" href="ledger.html" hidden>Fiche ↗</a></div>
         <div class="sounder-key"><span><i class="key-reject"></i> Rejetée</span><span><i class="key-watch"></i> Encore suivie</span><a href="#atlasOverview">Voir les quatre étapes ↓</a></div>
-      </figure>
+            </figure>
+      <section id="comparison" class="comparison" hidden aria-labelledby="hCompare">
+        <div class="comparison-head"><div><small>LECTURE CROISÉE / 02</small><h2 id="hCompare">Deux trajectoires<span>.</span></h2></div><button type="button" id="compareClose">Fermer ×</button></div>
+        <div class="pair-choose"><label>Essai A<select id="pairA" aria-label="Premier essai à comparer"></select></label><label>Essai B<select id="pairB" aria-label="Second essai à comparer"></select></label></div>
+        <p id="pairHint" role="status">Choisissez deux essais distincts.</p><div id="pairResult"></div>
+        <p class="note">PF labo et PF sur prix observés sont deux expériences différentes. Les nombres d’opérations sont indiqués ; ND signifie résultat absent, pas zéro.</p>
+      </section>
     </div>
     <div class="atlas" id="atlasOverview" aria-labelledby="hAtlas">
       <div class="atlas-head"><div><small>01 / IMMERSION</small><h2 id="hAtlas">Le crible de validation<span>.</span></h2></div><div class="atlas-actions"><b id="asof">Registre en lecture</b><button id="enable3d" type="button" disabled>Explorer en 3D</button></div></div>
@@ -43,7 +50,8 @@
         <button type="button" data-shot="2" aria-pressed="false"><b data-n="selEver">ND</b><span>Sélection</span></button>
         <button type="button" data-shot="3" aria-pressed="false"><b data-n="held">ND</b><span>En place</span></button>
       </div>
-      <div class="atlas-display"><div class="atlas-chart"><div class="atlas-grid" id="atlasGrid">
+      <p class="path-caption">Longueur des traits : part du registre. Dernière colonne : en place aujourd’hui.</p>
+    <div class="atlas-display"><div class="atlas-chart"><div class="atlas-grid" id="atlasGrid">
         <div class="atlas-fallback" id="atlas2d"><p>Chargement du registre...</p></div>
         <canvas id="sea" aria-label="Vue en perspective des étapes du registre" hidden></canvas>
         <div id="atlasLabels" aria-hidden="true"></div>
@@ -61,7 +69,7 @@
       <div><dt>Prix observés</dt><dd><b data-n="sim">ND</b> sorties</dd><small><b data-n="running">ND</b> encore suivies</small></div>
       <div><dt>Sélection</dt><dd><b data-n="held">ND</b> en place</dd><small><b data-n="selEver">ND</b> ont atteint cette étape</small></div>
     </dl></details>
-    <div id="failures" hidden><h3>Le coût du passage aux vrais prix</h3><p>Facteur de profit au laboratoire, puis en simulation sur prix observés.</p><ul id="fallen"></ul></div>
+    <div id="failures" hidden><h3>L’épreuve des prix observés</h3><p>Les meilleurs PF de laboratoire parmi les sorties dont le PF sur prix observés est inférieur à 1. Les expériences diffèrent : l’écart ne mesure pas uniquement les frais.</p><div class="pf-key"><span><i></i> Labo</span><span><i></i> Observé</span><span><i></i> PF = 1 (équilibre)</span><span id="pfScale"></span></div><ul id="fallen"></ul></div>
     <p class="note">En place ne signifie pas automatiquement que l'avantage est prouvé statistiquement. Le verdict est dans le registre.</p>
   </section>
   <section class="workbench" aria-label="Accès rapides"><div class="section-head"><div><small>03 / INSTRUMENTS</small><h2>À bord du terminal<span>.</span></h2></div></div><nav class="atlas-jumps">
