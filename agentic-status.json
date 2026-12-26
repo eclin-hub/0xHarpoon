@@ -1,25 +1,25 @@
 {
  "schema": 1,
  "kind": "prospective-paper",
- "generatedAt": 1798242311325,
+ "generatedAt": 1798244690667,
  "asset": "BTC",
  "capital": 10000,
  "collector": {
   "startAt": 1798056000000,
-  "lastTick": 1798242308837,
+  "lastTick": 1798244677650,
   "by": "tâche Windows",
-  "ticks": 198,
+  "ticks": 199,
   "gaps": 3,
   "lastGapAt": 1798096607468,
-  "validDays": 0,
+  "validDays": 1,
   "needDays": 84,
-  "records": 330,
-  "head": "fd567aace632e9c7d8ed46a34a6d68982365e9cfcfdd9cbae054d03fceb1d5db",
+  "records": 338,
+  "head": "23ce200f62349e02ef734b991b50781c88ea32f5550cff3e87b770f13305de23",
   "everyMin": 15
  },
  "price": {
-  "usd": 49946.5,
-  "at": 1798242307371
+  "usd": 49757.5,
+  "at": 1798244674260
  },
  "riskFree": {
   "ledger": [
@@ -38,7 +38,7 @@
    "id": "market",
    "label": "Cours et carnet BTC, ETH",
    "status": "ok",
-   "observedAt": 1798242308837,
+   "observedAt": 1798244677650,
    "note": "Hyperliquid",
    "use": "exécution et tendance",
    "lastEventAt": null,
@@ -68,25 +68,25 @@
    "lastEventAt": null,
    "eligible": 5,
    "used": 5,
-   "usedSlot": 1798228800000
+   "usedSlot": 1798243200000
   },
   {
    "id": "fed",
    "label": "Communiqués de la Fed",
    "status": "ok",
-   "observedAt": 1798239609450,
+   "observedAt": 1798244677650,
    "note": "flux officiel",
    "use": "contexte, bras de H3",
    "lastEventAt": 1797886800000,
    "eligible": 0,
    "used": 0,
-   "usedSlot": 1798228800000
+   "usedSlot": 1798243200000
   },
   {
    "id": "house",
    "label": "Algorithmes maison",
    "status": "ok",
-   "observedAt": 1798240271508,
+   "observedAt": 1798243845859,
    "note": "6 stratégies",
    "use": "comparaison, non utilisé",
    "lastEventAt": null,
@@ -139,7 +139,7 @@
   "fearGreed": 15
  },
  "house": {
-  "at": 1798240271508,
+  "at": 1798243845859,
   "strategies": 6,
   "net": {
    "flat": 2,
@@ -174,8 +174,47 @@
    "decisionsCount": 10,
    "holds": 2,
    "verdict": "insuffisant",
-   "books": null,
-   "reference": null,
+   "books": [
+    {
+     "name": "agent sentiment",
+     "net": -92.49,
+     "netDoubleCosts": -97.05
+    },
+    {
+     "name": "liquidités",
+     "net": 0,
+     "netDoubleCosts": 0
+    },
+    {
+     "name": "toujours acheteur",
+     "net": 267.6,
+     "netDoubleCosts": 265.29
+    },
+    {
+     "name": "acheteur aux mêmes heures",
+     "net": -92.49,
+     "netDoubleCosts": -97.05
+    },
+    {
+     "name": "signal inversé",
+     "net": 83.37,
+     "netDoubleCosts": 78.81
+    },
+    {
+     "name": "tendance 24 h (hypothèse n° 1)",
+     "net": 150.13,
+     "netDoubleCosts": 143.13
+    },
+    {
+     "name": "sans agent : lexique fixe",
+     "net": -6.48,
+     "netDoubleCosts": -15.68
+    }
+   ],
+   "reference": {
+    "at": 1798078569267,
+    "net": 0
+   },
    "decisions": [
     {
      "slot": 1798228800000,
@@ -307,15 +346,68 @@
    "costs": {
     "fees": 6.83,
     "slippage": 0.15,
-    "funding": 1.87,
+    "funding": 1.94,
     "fills": 3
    },
-   "decisionsCount": 12,
+   "decisionsCount": 13,
    "holds": 1,
    "verdict": "insuffisant",
-   "books": null,
-   "reference": null,
+   "books": [
+    {
+     "name": "H1",
+     "net": 150.13,
+     "netDoubleCosts": 143.13
+    },
+    {
+     "name": "liquidités",
+     "net": 0,
+     "netDoubleCosts": 0
+    },
+    {
+     "name": "toujours acheteur",
+     "net": 289.37,
+     "netDoubleCosts": 287.06
+    },
+    {
+     "name": "acheteur aux mêmes heures",
+     "net": 150.13,
+     "netDoubleCosts": 143.13
+    },
+    {
+     "name": "signal inversé",
+     "net": -163.07,
+     "netDoubleCosts": -169.98
+    },
+    {
+     "name": "tendance 4 h acheteur ou liquidités",
+     "net": 127.92,
+     "netDoubleCosts": 118.59
+    },
+    {
+     "name": "ablation : sans zone neutre",
+     "net": 267.6,
+     "netDoubleCosts": 265.29
+    },
+    {
+     "name": "ablation : sans vente",
+     "net": 150.13,
+     "netDoubleCosts": 143.13
+    }
+   ],
+   "reference": {
+    "at": 1798078569267,
+    "net": 0
+   },
    "decisions": [
+    {
+     "slot": 1798243200000,
+     "at": 1798244677650,
+     "target": 0,
+     "score": 0.4358,
+     "confidence": null,
+     "why": "force de la tendance",
+     "fate": "en attente"
+    },
     {
      "slot": 1798228800000,
      "at": 1798228809487,
@@ -458,17 +550,45 @@
     "funding": -0.25,
     "fills": 2
    },
-   "decisionsCount": 10,
+   "decisionsCount": 11,
    "holds": 2,
    "verdict": null,
    "brier": {
-    "n": 8,
-    "value": 0.25,
+    "n": 9,
+    "value": 0.2491,
     "vsNumbers": null
    },
-   "books": null,
-   "reference": null,
+   "books": [
+    {
+     "name": "chiffres",
+     "net": -96.1,
+     "netDoubleCosts": -100.75
+    },
+    {
+     "name": "liquidités",
+     "net": 0,
+     "netDoubleCosts": 0
+    },
+    {
+     "name": "toujours acheteur",
+     "net": 267.6,
+     "netDoubleCosts": 265.29
+    }
+   ],
+   "reference": {
+    "at": 1798078569267,
+    "net": 0
+   },
    "decisions": [
+    {
+     "slot": 1798243200000,
+     "at": 1798244689655,
+     "target": 0,
+     "score": 0.05,
+     "confidence": null,
+     "why": "Les éléments se compensent : le carnet penche à l'achat et la tendance sur 7 jours est haussière, mais la dernière heure est en repli et le financement positif n'offre pas de signal net à 4 heures.",
+     "fate": "en attente"
+    },
     {
      "slot": 1798228800000,
      "at": 1798228869926,
@@ -602,17 +722,45 @@
     "funding": 0,
     "fills": 0
    },
-   "decisionsCount": 10,
+   "decisionsCount": 11,
    "holds": 2,
    "verdict": "insuffisant",
    "brier": {
-    "n": 8,
-    "value": 0.2502,
-    "vsNumbers": 0.0003
+    "n": 9,
+    "value": 0.2499,
+    "vsNumbers": 0.0008
    },
-   "books": null,
-   "reference": null,
+   "books": [
+    {
+     "name": "officiel",
+     "net": 0,
+     "netDoubleCosts": 0
+    },
+    {
+     "name": "liquidités",
+     "net": 0,
+     "netDoubleCosts": 0
+    },
+    {
+     "name": "toujours acheteur",
+     "net": 267.6,
+     "netDoubleCosts": 265.29
+    }
+   ],
+   "reference": {
+    "at": 1798078569267,
+    "net": 0
+   },
    "decisions": [
+    {
+     "slot": 1798243200000,
+     "at": 1798244689746,
+     "target": 0,
+     "score": 0.05,
+     "confidence": null,
+     "why": "Les signaux sont faibles et contradictoires (carnet acheteur mais repli sur 1 h), sans publication récente susceptible de bouger le marché un lendemain de Noël peu actif.",
+     "fate": "en attente"
+    },
     {
      "slot": 1798228800000,
      "at": 1798228870115,
@@ -747,16 +895,44 @@
     "fills": 0
    },
    "decisionsCount": 4,
-   "holds": 8,
+   "holds": 9,
    "verdict": "insuffisant",
    "brier": {
     "n": 3,
     "value": 0.2524,
     "vsNumbers": -0.0017
    },
-   "books": null,
-   "reference": null,
+   "books": [
+    {
+     "name": "reseaux",
+     "net": 0,
+     "netDoubleCosts": 0
+    },
+    {
+     "name": "liquidités",
+     "net": 0,
+     "netDoubleCosts": 0
+    },
+    {
+     "name": "toujours acheteur",
+     "net": 267.6,
+     "netDoubleCosts": 265.29
+    }
+   ],
+   "reference": {
+    "at": 1798078569267,
+    "net": 0
+   },
    "decisions": [
+    {
+     "slot": 1798243200000,
+     "at": 1798244686423,
+     "target": null,
+     "score": null,
+     "confidence": null,
+     "why": "indisponible, reseaux : insuffisant",
+     "fate": "maintien"
+    },
     {
      "slot": 1798228800000,
      "at": 1798228867001,
@@ -892,16 +1068,44 @@
     "fills": 0
    },
    "decisionsCount": 4,
-   "holds": 8,
+   "holds": 9,
    "verdict": "insuffisant",
    "brier": {
     "n": 3,
     "value": 0.2571,
     "vsNumbers": 0.003
    },
-   "books": null,
-   "reference": null,
+   "books": [
+    {
+     "name": "ensemble",
+     "net": 0,
+     "netDoubleCosts": 0
+    },
+    {
+     "name": "liquidités",
+     "net": 0,
+     "netDoubleCosts": 0
+    },
+    {
+     "name": "toujours acheteur",
+     "net": 267.6,
+     "netDoubleCosts": 265.29
+    }
+   ],
+   "reference": {
+    "at": 1798078569267,
+    "net": 0
+   },
    "decisions": [
+    {
+     "slot": 1798243200000,
+     "at": 1798244686402,
+     "target": null,
+     "score": null,
+     "confidence": null,
+     "why": "indisponible, reseaux : insuffisant",
+     "fate": "maintien"
+    },
     {
      "slot": 1798228800000,
      "at": 1798228866990,
@@ -1014,8 +1218,8 @@
   }
  ],
  "watch": {
-  "at": 1798242311250,
-  "entries": 21,
+  "at": 1798244687560,
+  "entries": 18,
   "human": 0,
   "x": "manquant",
   "use": "aucune décision : réservé à un essai futur"
@@ -1029,7 +1233,7 @@
      "id": "market",
      "label": "Prix, carnet et financement BTC, ETH",
      "status": "ok",
-     "observedAt": 1798242308837,
+     "observedAt": 1798244677650,
      "firstAt": 1798054273578,
      "note": "Hyperliquid",
      "lastEventAt": null,
@@ -1048,65 +1252,65 @@
      "label": "Fed, communiqués",
      "maxAgeH": 3,
      "status": "ok",
-     "observedAt": 1798240703925,
+     "observedAt": 1798244677794,
      "firstAt": 1798066555104,
      "note": "",
      "lastEventAt": 1797886800000,
      "eligible": 0,
      "used": 0,
-     "usedSlot": 1798228800000
+     "usedSlot": 1798243200000
     },
     {
      "id": "ecb",
      "label": "BCE, communiqués",
      "maxAgeH": 3,
      "status": "ok",
-     "observedAt": 1798240706404,
+     "observedAt": 1798244677933,
      "firstAt": 1798066555105,
      "note": "",
      "lastEventAt": 1798095600000,
      "eligible": 1,
      "used": 1,
-     "usedSlot": 1798228800000
+     "usedSlot": 1798243200000
     },
     {
      "id": "ecb_rate",
      "label": "BCE, taux de dépôt",
      "maxAgeH": 3,
      "status": "ok",
-     "observedAt": 1798240706387,
+     "observedAt": 1798244685306,
      "firstAt": 1798066557163,
      "note": "",
      "lastEventAt": null,
      "eligible": 1,
      "used": 1,
-     "usedSlot": 1798228800000
+     "usedSlot": 1798243200000
     },
     {
      "id": "boj",
      "label": "Banque du Japon",
      "maxAgeH": 3,
      "status": "ok",
-     "observedAt": 1798240705930,
+     "observedAt": 1798244678183,
      "firstAt": 1798066555430,
      "note": "",
      "lastEventAt": 1798185600000,
-     "eligible": 7,
-     "used": 7,
-     "usedSlot": 1798228800000
+     "eligible": 5,
+     "used": 5,
+     "usedSlot": 1798243200000
     },
     {
      "id": "bok",
      "label": "Banque de Corée",
      "maxAgeH": 3,
      "status": "ok",
-     "observedAt": 1798240706854,
+     "observedAt": 1798244680095,
      "firstAt": 1798066557203,
      "note": "",
      "lastEventAt": 1798059600000,
      "eligible": 1,
      "used": 1,
-     "usedSlot": 1798228800000
+     "usedSlot": 1798243200000
     }
    ]
   },
@@ -1124,33 +1328,33 @@
      "lastEventAt": null,
      "eligible": 5,
      "used": 5,
-     "usedSlot": 1798228800000
+     "usedSlot": 1798243200000
     },
     {
      "id": "alfred",
      "label": "Inflation, version du jour (ALFRED)",
      "maxAgeH": 3,
      "status": "ok",
-     "observedAt": 1798240704560,
+     "observedAt": 1798244678410,
      "firstAt": 1798066555292,
      "note": "",
      "lastEventAt": null,
      "eligible": 1,
      "used": 1,
-     "usedSlot": 1798228800000
+     "usedSlot": 1798243200000
     },
     {
      "id": "bea",
      "label": "BEA, comptes nationaux",
      "maxAgeH": 3,
      "status": "ok",
-     "observedAt": 1798240705570,
+     "observedAt": 1798244678525,
      "firstAt": 1798066555819,
      "note": "",
      "lastEventAt": 1798032600000,
      "eligible": 2,
      "used": 2,
-     "usedSlot": 1798228800000
+     "usedSlot": 1798243200000
     },
     {
      "id": "bls",
@@ -1175,7 +1379,7 @@
      "label": "Contrats perpétuels or, pétrole, indices, Nvidia",
      "maxAgeH": 3,
      "status": "ok",
-     "observedAt": 1798240705702,
+     "observedAt": 1798244678499,
      "firstAt": 1798066555543,
      "note": "perpétuels Hyperliquid, pas des contrats à terme",
      "lastEventAt": null,
@@ -1188,7 +1392,7 @@
      "label": "CFTC, positions des fonds sur l'or",
      "maxAgeH": 3,
      "status": "ok",
-     "observedAt": 1798240706571,
+     "observedAt": 1798244678571,
      "firstAt": 1798066555846,
      "note": "hebdomadaire",
      "lastEventAt": null,
@@ -1201,7 +1405,7 @@
      "label": "SEC, dépôts de Nvidia",
      "maxAgeH": 3,
      "status": "ok",
-     "observedAt": 1798240706626,
+     "observedAt": 1798244678147,
      "firstAt": 1798066555505,
      "note": "",
      "lastEventAt": 1797458689000,
@@ -1268,10 +1472,10 @@
      "label": "Reuters, Bloomberg, NYT, WSJ sur Bluesky",
      "maxAgeH": 3,
      "status": "ok",
-     "observedAt": 1798240706617,
+     "observedAt": 1798244678675,
      "firstAt": 1798070463040,
      "note": "comptes vérifiés, titres seulement, observation",
-     "lastEventAt": 1798237507246,
+     "lastEventAt": 1798244109845,
      "eligible": null,
      "used": 0,
      "usedSlot": null
@@ -1315,5 +1519,5 @@
    ]
   }
  ],
- "nextSlot": 1798243200000
+ "nextSlot": 1798257600000
 }
