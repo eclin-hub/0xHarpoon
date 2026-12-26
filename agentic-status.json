@@ -1,25 +1,25 @@
 {
  "schema": 1,
  "kind": "prospective-paper",
- "generatedAt": 1798257685597,
+ "generatedAt": 1798258518856,
  "asset": "BTC",
  "capital": 10000,
  "collector": {
   "startAt": 1798056000000,
-  "lastTick": 1798257610605,
+  "lastTick": 1798258515530,
   "by": "tâche Windows",
-  "ticks": 214,
+  "ticks": 215,
   "gaps": 3,
   "lastGapAt": 1798096607468,
   "validDays": 1,
   "needDays": 84,
-  "records": 366,
-  "head": "df34b7a009b6657cae9e008884b840b57c7e10f7a5a49049337bea6d32b3510e",
+  "records": 367,
+  "head": "39ba92e3c2a928483d7981cee4f209876c1ca2af5f89451773fe61c672ae2b8f",
   "everyMin": 15
  },
  "price": {
-  "usd": 48977.5,
-  "at": 1798257608242
+  "usd": 48898.5,
+  "at": 1798258509604
  },
  "riskFree": {
   "ledger": [
@@ -38,7 +38,7 @@
    "id": "market",
    "label": "Cours et carnet BTC, ETH",
    "status": "ok",
-   "observedAt": 1798257610605,
+   "observedAt": 1798258515530,
    "note": "Hyperliquid",
    "use": "exécution et tendance",
    "lastEventAt": null,
@@ -86,7 +86,7 @@
    "id": "house",
    "label": "Algorithmes maison",
    "status": "ok",
-   "observedAt": 1798254653955,
+   "observedAt": 1798258256080,
    "note": "6 stratégies",
    "use": "comparaison, non utilisé",
    "lastEventAt": null,
@@ -139,12 +139,12 @@
   "fearGreed": 15
  },
  "house": {
-  "at": 1798254653955,
+  "at": 1798258256080,
   "strategies": 6,
   "net": {
-   "flat": 6,
+   "flat": 1,
    "long": 0,
-   "short": 0
+   "short": 5
   }
  },
  "hypotheses": [
@@ -187,8 +187,8 @@
     },
     {
      "name": "toujours acheteur",
-     "net": 184.91,
-     "netDoubleCosts": 182.61
+     "net": 176.54,
+     "netDoubleCosts": 174.24
     },
     {
      "name": "acheteur aux mêmes heures",
@@ -207,8 +207,8 @@
     },
     {
      "name": "sans agent : lexique fixe",
-     "net": -91.09,
-     "netDoubleCosts": -102.51
+     "net": -99.02,
+     "netDoubleCosts": -110.43
     }
    ],
    "reference": {
@@ -223,7 +223,7 @@
      "score": -0.15,
      "confidence": 0.3,
      "why": "Navire américain près de Cuba, fin de la trêve en Ukraine et bras de fer sur les puces entretiennent la prudence, à peine compensée par le départ de votants durs à la Fed",
-     "fate": "en attente"
+     "fate": "inchangé"
     },
     {
      "slot": 1798243200000,
@@ -383,8 +383,8 @@
     },
     {
      "name": "toujours acheteur",
-     "net": 206.33,
-     "netDoubleCosts": 204.03
+     "net": 197.93,
+     "netDoubleCosts": 195.62
     },
     {
      "name": "acheteur aux mêmes heures",
@@ -398,13 +398,13 @@
     },
     {
      "name": "tendance 4 h acheteur ou liquidités",
-     "net": 42.18,
-     "netDoubleCosts": 30.6
+     "net": 31.79,
+     "netDoubleCosts": 17.87
     },
     {
      "name": "ablation : sans zone neutre",
-     "net": 184.91,
-     "netDoubleCosts": 182.61
+     "net": 171.64,
+     "netDoubleCosts": 164.43
     },
     {
      "name": "ablation : sans vente",
@@ -424,7 +424,7 @@
      "score": -0.2289,
      "confidence": null,
      "why": "force de la tendance",
-     "fate": "en attente"
+     "fate": "inchangé"
     },
     {
      "slot": 1798243200000,
@@ -570,12 +570,12 @@
    "rule": "score >= 0,3 : acheteur de la moitié du capital ; score <= -0,3 : vendeur de la moitié ; sinon liquidités (même règle que l'hypothèse n° 2). pUp ne décide de rien, il mesure la calibration. Bloc requis absent, trop ancien ou insuffisant : bras indisponible, position gardée, jamais remplacé par un neutre.",
    "startAt": 1798070400000,
    "slotHours": 4,
-   "position": 0,
+   "position": -0.495,
    "costs": {
-    "fees": 4.54,
-    "slippage": 0.1,
+    "fees": 6.77,
+    "slippage": 0.22,
     "funding": -0.25,
-    "fills": 2
+    "fills": 3
    },
    "decisionsCount": 12,
    "holds": 2,
@@ -588,8 +588,8 @@
    "books": [
     {
      "name": "chiffres",
-     "net": -96.1,
-     "netDoubleCosts": -100.75
+     "net": -98.45,
+     "netDoubleCosts": -105.44
     },
     {
      "name": "liquidités",
@@ -598,8 +598,8 @@
     },
     {
      "name": "toujours acheteur",
-     "net": 184.91,
-     "netDoubleCosts": 182.61
+     "net": 176.54,
+     "netDoubleCosts": 174.24
     }
    ],
    "reference": {
@@ -614,7 +614,7 @@
      "score": -0.35,
      "confidence": null,
      "why": "La baisse récente et un carnet dominé par les vendeurs pointent vers le bas, mais ces signaux prédisent peu à 4 heures et le financement négatif laisse place à un rebond.",
-     "fate": "en attente"
+     "fate": "exécuté"
     },
     {
      "slot": 1798243200000,
@@ -779,8 +779,8 @@
     },
     {
      "name": "toujours acheteur",
-     "net": 184.91,
-     "netDoubleCosts": 182.61
+     "net": 176.54,
+     "netDoubleCosts": 174.24
     }
    ],
    "reference": {
@@ -795,7 +795,7 @@
      "score": -0.25,
      "confidence": null,
      "why": "La baisse récente et un carnet très vendeur penchent vers le bas, mais le financement négatif et la faible valeur prédictive de ces signaux à 4 heures laissent la probabilité proche de l'équilibre.",
-     "fate": "en attente"
+     "fate": "inchangé"
     },
     {
      "slot": 1798243200000,
@@ -960,8 +960,8 @@
     },
     {
      "name": "toujours acheteur",
-     "net": 184.91,
-     "netDoubleCosts": 182.61
+     "net": 176.54,
+     "netDoubleCosts": 174.24
     }
    ],
    "reference": {
@@ -1142,8 +1142,8 @@
     },
     {
      "name": "toujours acheteur",
-     "net": 184.91,
-     "netDoubleCosts": 182.61
+     "net": 176.54,
+     "netDoubleCosts": 174.24
     }
    ],
    "reference": {
@@ -1281,8 +1281,8 @@
   }
  ],
  "watch": {
-  "at": 1798257612942,
-  "entries": 16,
+  "at": 1798258518428,
+  "entries": 15,
   "human": 0,
   "x": "manquant",
   "use": "aucune décision : réservé à un essai futur"
@@ -1296,7 +1296,7 @@
      "id": "market",
      "label": "Prix, carnet et financement BTC, ETH",
      "status": "ok",
-     "observedAt": 1798257610605,
+     "observedAt": 1798258515530,
      "firstAt": 1798054273578,
      "note": "Hyperliquid",
      "lastEventAt": null,
