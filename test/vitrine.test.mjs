@@ -35,7 +35,7 @@ test("vitrine : présentation facultative et accès direct au terminal", () => {
 test("vitrine : Three.js à la demande, repli 2D sans WebGL ou si le système limite les animations, boucle arrêtée hors écran", () => {
   const h = rd("public/vitrine.html"), j = rd("public/vitrine.js"), sc = rd("public/vitrine-scene.js");
   assert.doesNotMatch(h, /three/); assert.match(j, /await import\("\.\/vitrine-scene\.js"\)/); assert.match(j, /prefers-reduced-motion/); assert.match(j, /IntersectionObserver/); assert.match(j, /document\.hidden/); assert.match(sc, /cancelAnimationFrame/);
-  assert.equal((h.match(/<canvas/g) || []).length, 1); assert.doesNotMatch(h + j + sc, /https?:\/\/(?!www\.w3\.org)/);
+  assert.equal((h.match(/<canvas/g) || []).length, 2); assert.doesNotMatch(h + j + sc, /https?:\/\/(?!www\.w3\.org)/);
 });
 
 test("vitrine : fichiers présents et publiés avec le site", () => {
@@ -99,4 +99,12 @@ test("sonde: pair reports real PF and counts, keeps missing as null and zero as 
   assert.equal(result[0].pf,0); assert.equal(result[0].livePf,0);assert.equal(result[0].liveTrades,0);
   assert.equal(result[1].pf,null);assert.equal(result[1].livePf,null);assert.equal(result[1].liveTrades,null);
   assert.equal(Crible.sounderPair(rays,"a","a"),null);assert.equal(Crible.sounderPair(rays,"a","missing"),null);
+});
+
+test("abyss: poster first, finite GSAP motion, no dependency in the terminal",()=>{
+ const h=rd("public/vitrine.html"), j=rd("public/abyss.js"), i=rd("public/index.html"),snap=rd("scripts/snapshot.mjs");
+ assert.match(h,/id="abyssHero" data-mode="poster"/);assert.match(h,/id="abyssCanvas" hidden/);
+ assert.match(j,/import\("\.\/abyss-scene\.js"\)/);assert.match(j,/prefers-reduced-motion/);assert.match(j,/IntersectionObserver/);assert.match(j,/document\.hidden/);assert.match(j,/timeline\.to\(state,\{time:15,duration:12/);
+ assert.match(j,/ScrollTrigger\.create/);assert.match(j,/webglcontextlost/);assert.doesNotMatch(i,/abyss-scene|abyss\.js/);
+ for(const f of ["abyss.js","abyss-scene.js","media/abyss-wide.webp","media/abyss-portrait.webp","media/abyss-plate.webp"]){assert.ok(existsSync(new URL("../public/"+f,import.meta.url)));assert.ok(snap.includes(f));}
 });

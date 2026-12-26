@@ -39,7 +39,7 @@ const Shell = (() => {
     e.append(...kids.flat().filter((x) => x != null)); return e;
   }
   const icon = (d) => el("svg", { viewBox: "0 0 24 24", "aria-hidden": "true", class: "ico" }, el("path", { d }));
-  const mark = () => el("svg", { viewBox: "0 0 36 36", "aria-hidden": "true", class: "mark" }, el("path", { d:"M5 31 27 9M12 24l-5-1 6-6 7 0M19 17l-1-7 6-6 1 5 7-5-5 7 5 1-6 6-7-1", fill:"none", stroke:"currentColor", "stroke-width":2.2, "stroke-linecap":"square", "stroke-linejoin":"miter" }), el("path", {d:"M2 32h6M4 28v8",stroke:"currentColor","stroke-width":1}));
+  const mark = () => el("svg", { viewBox: "0 0 36 36", "aria-hidden": "true", class: "mark" }, el("path", { d:"M5 31 21 15M21 15 31 4 25 19 20 17 13 20 18 11 31 4", fill:"none", stroke:"currentColor", "stroke-width":2.2, "stroke-linecap":"square", "stroke-linejoin":"miter" }), el("path", {d:"M3 32q0-5 5-5",stroke:"currentColor","stroke-width":1}));
   let app = false, cur = null, dialog, opener;
   const href = (u) => (u.startsWith("#") && !app ? APP + u : u);
   const link = (p, extra) => el("a", { href: href(p.u), "data-u": p.u, class: p.retired ? "retired" : null, ...extra }, p.t, p.u === "#flux" ? el("span", { class: "nav-badge", "data-badge": "flux", hidden: true }) : null);
@@ -83,7 +83,7 @@ const Shell = (() => {
     const paper = () => el("span", { class: "paper", title: "Argent fictif : aucun ordre réel n'est transmis" }, "PAPER");
     const fam = (f, name) => el("a", { href: href(f.pages[0].u), "data-fam": f.id, title: `Touche ${f.k}` }, icon(f.ic), el("span", {}, name));
     const side = el("div", { class: "side" }, el("a", { class: "logo", href: href("#cockpit") }, mark(), el("b", {}, el("span", { class:"word-hex" }, "0x"), "HARPOON")),
-      el("div", { class:"nav-caption" }, "INSTRUMENT / RECHERCHE"), el("button", { type: "button", class: "side-find", onclick: () => open(true) }, el("span", {}, "Aller à…"), el("kbd", {}, "Ctrl K")),
+      el("div", { class:"nav-caption" }, "ABYSS / RECHERCHE"), el("button", { type: "button", class: "side-find", onclick: () => open(true) }, el("span", {}, "Aller à…"), el("kbd", {}, "Ctrl K")),
       el("nav", { "aria-label": "Familles de pages" }, el("ul", {}, ...FAMILIES.map((f) => el("li", {}, fam(f, f.t), el("ul", { "data-pages": f.id, hidden: true }, ...f.pages.map((p) => el("li", {}, link(p)))))))),
       el("p", { class: "side-foot" }, paper(), " Capital fictif, aucun ordre réel. ", el("a", { href: "vitrine.html" }, "Présentation")));
     const rail = document.getElementById("rail");
