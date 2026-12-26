@@ -1,6 +1,10 @@
 "use strict";
 /* La barre du crible : un trait par stratégie, dans l'ordre d'arrivée. Hauteur : facteur de profit au laboratoire, au-dessus ou
    au-dessous de l'équilibre. Rouge : rejetée. Trait plein : encore suivie. Souris, doigt ou flèches du clavier pour lire un nom. */
+Crible.steps = (ledger) => {
+  const f = Crible.funnel(ledger); if (!f) return null; const ol = document.createElement("ol"); ol.className = "path slab"; ol.setAttribute("aria-label", "Parcours des stratégies");
+  for (const [t, n, note] of Crible.path(f)) { const li = document.createElement("li"), a = document.createElement("span"), b = document.createElement("b"), c = document.createElement("small"); a.textContent = t; b.textContent = n; c.textContent = note; li.append(a, b, c); ol.append(li); } return ol;
+};
 Crible.bar = (ledger, { width = 900, height = 96 } = {}) => {
   const T = Crible.threads(ledger), f = Crible.funnel(ledger); if (!f) return null;
   const NS = "http://www.w3.org/2000/svg", mk = (t, a) => { const e = document.createElementNS(NS, t); for (const k in a) e.setAttribute(k, a[k]); return e; };

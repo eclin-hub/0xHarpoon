@@ -13,14 +13,18 @@ const Crible = (() => {
   const origin = (src) => (/^GitHub/.test(src) ? "GitHub" : /^arXiv/.test(src) ? "arXiv" : /^(Medium|Substack|Reddit|HackerNews)/.test(src) ? "blogs et forums" : /^Mutation|^Immunité/.test(src) ? "variantes générées" : /^Quant Vault/.test(src) ? "travaux maison" : "autres");
   function threads(ledger) {
     if (!Array.isArray(ledger?.strategies)) return [];
-    return ledger.strategies.filter((s) => STOP[s.status]).map((s) => ({ id: s.id, name: s.name, stop: STOP[s.status], pf: s.d1Stats?.profitFactor ?? null, trades: s.d1Stats?.trades ?? null, why: s.exitReason || s.history?.at(-1)?.note || null, from: origin(s.source || ""), at: Date.parse(s.dates?.createdAt) || 0 })).sort((a, b) => a.at - b.at || (a.id < b.id ? -1 : 1));
+    return ledger.strategies.filter((s) => STOP[s.status]).map((s) => ({ id: s.id, name: s.name, stop: STOP[s.status], pf: s.d1Stats?.profitFactor ?? null, trades: s.d1Stats?.trades ?? null, livePf: s.d2Stats?.profitFactor ?? null, liveTrades: s.d2Stats?.trades ?? null, why: s.exitReason || s.history?.at(-1)?.note || null, from: origin(s.source || ""), at: Date.parse(s.dates?.createdAt) || 0 })).sort((a, b) => a.at - b.at || (a.id < b.id ? -1 : 1));
   }
   function funnel(ledger) {
     const T = threads(ledger); if (!T.length) return null; const n = (k) => T.filter((t) => t.stop === k).length, S = ledger.strategies, by = {};
     for (const t of T) by[t.from] = (by[t.from] || 0) + 1;
-    return { total: T.length, lab: n("lab"), wait: n("wait"), sim: n("sim"), live: n("live"), down: n("down"), held: n("held"), out: n("lab") + n("sim"), open: T.length - n("lab") - n("sim"),
+    return { total: T.length, lab: n("lab"), wait: n("wait"), sim: n("sim"), live: n("live"), down: n("down"), held: n("held"), running: n("live") + n("down"), out: n("lab") + n("sim"), open: T.length - n("lab") - n("sim"),
       simEver: S.filter((s) => was(s, /^D[23]_/)).length, selEver: S.filter((s) => was(s, /^D3_/)).length, origins: Object.entries(by).sort((a, b) => b[1] - a[1]), at: Date.parse(ledger.updatedAt) || null };
   }
-  return { STOP, LABEL, isOut, level, threads, funnel };
+  // Les désillusions : stratégies les mieux notées au laboratoire, puis perdantes sur prix observés. Une seule fiche par nom.
+  const fallen = (T, k = 3) => { const seen = new Set(); return T.filter((t) => t.stop === "sim" && fin(t.pf) && t.livePf < 1 && fin(t.livePf)).sort((a, b) => b.pf - a.pf).filter((t) => !seen.has(t.name) && seen.add(t.name)).slice(0, k); };
+  // Le parcours en quatre étapes : combien entrent, combien tombent.
+  const path = (f) => [["Laboratoire", f.total, `${f.lab} rejetées, ${f.wait} en attente`], ["Simulation", f.simEver, `${f.sim} rejetées, ${f.running} en cours`], ["Sélection", f.selEver, `${f.selEver - f.held} reléguées`], ["En place", f.held, "aujourd'hui"]];
+  return { STOP, LABEL, isOut, level, threads, funnel, fallen, path };
 })();
 globalThis.Crible = Crible;

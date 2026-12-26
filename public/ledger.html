@@ -44,7 +44,7 @@ const SORTS = [["date", "Date", (s) => Date.parse(s.dates?.createdAt || 0)], ["p
 const PAGE = 25;
 // badge d'origine (X · Builder, Reddit · Quant, GitHub, arXiv, Mutation)
 const SRC_TONE = { x: "neutral", arxiv: "violet", reddit: "warn", github: "cyan", substack: "warn", hn: "warn", medium: "warn", vault: "neutral", rss: "warn", mutation: "violet" };
-const st = { wide: false, filter: "all", sort: "date", q: "", shown: PAGE, open: new Set() }, D = { L: null };
+const st = { wide: false, filter: (FILTERS.find(([k]) => k === new URLSearchParams(location.search).get("etat")) || ["all"])[0], sort: "date", q: "", shown: PAGE, open: new Set() }, D = { L: null };
 
 async function load() {
   // GitHub Pages : paper/strategy_ledger.json à côté de la page ; serveur local : /api/paper/

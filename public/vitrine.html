@@ -27,17 +27,18 @@
         <p class="read">Un fil par stratégie du <a href="ledger.html">registre</a>, coupé là où elle a échoué. Relevé du <time id="asof" datetime="2026-12-25">25/12/2026</time>. Les ondulations sont illustratives.</p>
       </div>
     </section>
+    <ol class="gauge" id="gauge" aria-label="Le parcours des stratégies"><li><a href="#labo"><b data-n="total">195</b> au laboratoire</a></li><li><a href="#simulation"><b data-n="simEver">25</b> en simulation</a></li><li><a href="#fin-crible"><b data-n="selEver">6</b> en sélection</a></li><li><a href="#fin-crible"><b data-n="held">0</b> en place</a></li></ol>
     <section class="step" id="bruit" aria-labelledby="s1"><div>
       <h2 id="s1">D'abord, du bruit.</h2>
-      <p>Les idées viennent de <span id="origins">GitHub (64), d'arXiv (33), de blogs et forums (29)</span>. Chacune devient une règle écrite, avec ses entrées et ses sorties. À ce stade, aucune ne vaut mieux qu'une autre.</p>
+      <p>Provenance : <span id="origins">GitHub (64), variantes générées (45), arXiv (33), blogs et forums (29)</span>. Chacune devient une règle écrite, avec ses entrées et ses sorties. À ce stade, aucune ne vaut mieux qu'une autre.</p>
     </div></section>
-    <section class="step right" aria-labelledby="s2"><div>
+    <section class="step right" id="labo" aria-labelledby="s2"><div>
       <h2 id="s2"><b data-n="lab">159</b> s'arrêtent au laboratoire.</h2>
-      <p>Pour passer : au moins 12 opérations et des gains supérieurs de 15 % aux pertes, sur des marchés simulés. Plus un fil arrive haut, plus la stratégie gagnait. Le trait au milieu du cadre marque l'équilibre.</p>
+      <p>Sur des marchés simulés, il faut au moins 12 opérations, des gains d'au moins 1,15 fois les pertes, un repli limité à 18 % et 66 % de survie aux tests de stress. Plus un fil arrive haut, plus ce rapport gains / pertes était élevé.</p>
     </div></section>
-    <section class="step" aria-labelledby="s3"><div>
+    <section class="step" id="simulation" aria-labelledby="s3"><div>
       <h2 id="s3"><b data-n="sim">19</b> tombent face aux vrais prix.</h2>
-      <p><span data-n="simEver">25</span> ont été suivies sur des prix observés, avec de l'argent fictif et des frais comptés. <span data-n="live">4</span> y sont encore, <span data-n="wait">11</span> attendent leur tour.</p>
+      <p><span data-n="simEver">25</span> ont été suivies sur des prix observés, avec de l'argent fictif et des frais comptés. <span data-n="running">6</span> y sont encore, <span data-n="wait">11</span> attendent leur tour.</p>
     </div></section>
     <section class="step dark" id="fin-crible" aria-labelledby="s4"><div>
       <h2 id="s4"><b data-n="held">0</b> <span id="s4t">tient la sélection.</span></h2>
@@ -63,7 +64,9 @@
 
   <section class="wall" aria-labelledby="h-wall">
     <div class="wall-head"><h2 id="h-wall">Le registre garde les perdantes.</h2><p><span data-n="out">178</span> noms barrés, <span data-n="open">17</span> encore debout, aucun gagnant annoncé.</p></div>
-    <p class="names" id="names"><a href="ledger.html">Ouvrir le registre complet</a></p>
+    <ul class="fallen" id="fallen" hidden></ul>
+    <p class="names" id="names"></p>
+    <p class="wall-end"><a href="ledger.html">Ouvrir le registre complet</a></p>
   </section>
 
   <section class="limits" aria-labelledby="h-limits">

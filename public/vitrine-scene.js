@@ -66,12 +66,12 @@ export function createScene(canvas, threads, { low = false, onHover } = {}) {
 #include <colorspace_fragment>
  }` }));
   tips.frustumCulled = false;
-  /* filtres : quatre cadres. Le trait médian du premier est l'équilibre gains = pertes. */
+  /* filtres : quatre cadres. Dans le premier, deux traits : l'équilibre (gains = pertes) et le seuil d'admission (1,15). */
   const frame = new ShaderMaterial({ uniforms: uni, transparent: true, depthWrite: false, depthTest: false, vertexShader: "void main(){ gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); }",
     fragmentShader: `uniform vec3 uInk; uniform float uDpr; ${MASK} void main(){ gl_FragColor=vec4(uInk,.6*calm());
 #include <colorspace_fragment>
  }` });
-  const G = GATES.map((x, i) => { const y = H + 0.6, z = D + 0.5, c = [[-y, -z], [-y, z], [y, z], [y, -z]], p = []; for (let k = 0; k < 4; k++) p.push(x, ...c[k], x, ...c[(k + 1) % 4]); if (i === 0) p.push(x, 0, -z, x, 0, z); const g = new BufferGeometry(); put(g, "position", new Float32Array(p), 3); const l = new LineSegments(g, frame); l.renderOrder = -1; return l; });
+  const G = GATES.map((x, i) => { const y = H + 0.6, z = D + 0.5, c = [[-y, -z], [-y, z], [y, z], [y, -z]], p = []; for (let k = 0; k < 4; k++) p.push(x, ...c[k], x, ...c[(k + 1) % 4]); if (i === 0) for (const v of [0, Crible.level(1.15) * (H - 0.6)]) p.push(x, v, -z, x, v, z); const g = new BufferGeometry(); put(g, "position", new Float32Array(p), 3); const l = new LineSegments(g, frame); l.renderOrder = -1; return l; });
   scene.add(...G, ribbon, tips);
 
   /* état piloté par le défilement */
@@ -100,11 +100,11 @@ export function createScene(canvas, threads, { low = false, onHover } = {}) {
     if (!still) time += Math.min(dt, 50) / 1000; if (mouse) { mx += (mouse.nx - mx) * 0.05; my += (mouse.ny - my) * 0.05; }
     if (still && !api.dirty) return; api.dirty = false; if (mouse && !low && frames % 3 === 0) pick(); draw();
   }
-  const api = { S, T, size, draw, project, dirty: true, beforeDraw: null, afterDraw: null,
+  const api = { S, T, size, draw, project, y: (pf) => Crible.level(pf) * (H - 0.6), dirty: true, beforeDraw: null, afterDraw: null,
     read(i, x, y, rw, rh) { uni.uRead.value[i].set((x + rw / 2) * dpr, (h - y - rh / 2) * dpr, rw / 2 * dpr, rh / 2 * dpr); },
     play(on) { if (on === run) return; run = on; if (on) { last = performance.now(); raf = requestAnimationFrame(tick); } else cancelAnimationFrame(raf); },
     point(m) { mouse = m; if (!m) { hover = -1; uni.uHover.value = -1; onHover?.(null); } },
     stats: () => ({ running: run, frames, dpr, still, median: ms.length ? [...ms].sort((a, b) => a - b)[ms.length >> 1] : null, calls: renderer.info.render.calls, triangles: renderer.info.render.triangles }),
-    dispose() { api.play(false); geo.dispose(); pg.dispose(); renderer.dispose(); } };
+    dispose() { api.play(false); for (const o of scene.children) { o.geometry.dispose(); o.material.dispose(); } renderer.dispose(); } };
   return api;
 }

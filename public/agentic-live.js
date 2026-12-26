@@ -80,7 +80,7 @@ if (typeof document !== "undefined") {
   function params() { const was = new Set([...$("params").querySelectorAll("details[open]")].map((d) => d.dataset.k)), first = !$("params").children.length; $("params").replaceChildren(...(B?.tables ?? []).map((P, i) => { const d = el("details"), s = el("summary"); s.append(el("b", P.title)); d.dataset.k = P.title; d.open = first ? i === 0 : was.has(P.title); d.append(s, ...table(P)); return d; })); }
 
   function render() {
-    const now = Date.now(); replay(); fictive(); params(); conclusion(); if (!S) return; board();
+    const now = Date.now(); document.querySelector("main").classList.add("ready"); replay(); fictive(); params(); conclusion(); if (!S) return; board();
     const f = freshness(S, now), agent = S.hypotheses.find((h) => h.role === "agent"), a = stance(agent), c = S.collector, me = liveRows(S)[S.hypotheses.indexOf(agent)], st = S.sources.map((x) => sourceState(x, now)), got = st.filter((x) => x === "flux lu").length;
     const lost = expired(agent, c.lastTick), kept = Math.round(agent.position * 20) / 20, asset = agent.asset ?? S.asset;
     $("target").textContent = say(lost ? kept : a.target);

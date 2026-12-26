@@ -42,5 +42,12 @@ test("vitrine : Three.js à la demande, image fixe sans WebGL ou si le système 
 test("vitrine : fichiers présents et publiés avec le site", () => {
   const snap = rd("scripts/snapshot.mjs");
   for (const f of ["vitrine.html", "vitrine.css", "vitrine.js", "vitrine-scene.js", "crible-core.js", "crible.js", "vendor/three.min.js", "vendor/three.LICENSE.txt", "vendor/ScrollTrigger.min.js", "media/crible.webp"]) { assert.ok(existsSync(new URL("../public/" + f, import.meta.url)), f); assert.ok(snap.includes(f), f); }
-  for (const f of ["signal", "decision", "validation"]) for (const e of ["mp4", "webp"]) assert.ok(readFileSync(new URL(`../public/media/${f}.${e}`, import.meta.url)).length > 1000, f + "." + e);
+  for (const f of ["signal", "decision", "validation", "m-signal", "m-decision", "m-validation"]) for (const e of ["mp4", "webp"]) assert.ok(readFileSync(new URL(`../public/media/${f}.${e}`, import.meta.url)).length > 1000, f + "." + e);
+});
+
+test("crible : en cours = en simulation + reléguées suivies ; les désillusions ont perdu sur prix observés ; le parcours se referme", () => {
+  const f = Crible.funnel(L); assert.equal(f.running, 1); assert.equal(f.lab + f.wait + f.simEver, f.total); assert.equal(f.sim + f.running + f.held, f.simEver);
+  const P = Crible.path(f); assert.equal(P.length, 4); assert.equal(P[0][1], f.total); assert.equal(P[3][1], f.held);
+  const lose = { ...s("x", "D2_OUT", 2, "D2_ACTIVE"), d2Stats: { profitFactor: 0.6, trades: 9 } }, win = { ...s("y", "D2_OUT", 3, "D2_ACTIVE"), d2Stats: { profitFactor: 1.2, trades: 9 } };
+  assert.equal(Crible.fallen(Crible.threads({ strategies: [lose, win, ...L.strategies] })).map((t) => t.id).join(), "x");
 });
