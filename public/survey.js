@@ -3,7 +3,7 @@ export function surveyRecords(ledger,core){
  return core.sounder(ledger).map(({t,i,stage})=>({id:t.id,name:t.name,i,stage,status:t.stop,kind:core.isOut(t.stop)?"out":t.stop==="held"?"held":"followed",at:t.at}));
 }
 export function mountSurvey(ledger,f,core){
- const box=document.querySelector("#surveyChart"),date=document.querySelector("#surveyDate"),read=document.querySelector("#surveyRead"),link=document.querySelector("#surveyLink"),photo=document.querySelector("#hadalPhoto"),mobile=document.querySelector("#surveyMobile");
+ const box=document.querySelector("#surveyChart"),date=document.querySelector("#surveyDate"),read=document.querySelector("#surveyRead"),link=document.querySelector("#surveyLink"),mobile=document.querySelector("#surveyMobile");
  if(!box||!date||!read||!link)return;
  if(!f){box.textContent="Registre indisponible";if(mobile)mobile.textContent="Registre indisponible";read.textContent="Aucune marque imputée.";return;}
  if(f.at){const d=new Date(f.at);date.dateTime=d.toISOString();date.textContent=d.toLocaleDateString("fr-FR",{timeZone:"UTC"});}
@@ -46,13 +46,5 @@ export function mountSurvey(ledger,f,core){
      mobile.append(detail);
    });
  }
- // A brief, non-blocking photographic reveal. No loop, no meaningful data moves.
- const quiet=matchMedia("(prefers-reduced-motion: reduce)"),small=matchMedia("(max-width:760px), (pointer:coarse)");
- if(photo&&!quiet.matches&&!small.matches&&globalThis.gsap){
-  const t=gsap.fromTo(photo,{scale:1.027},{scale:1,duration:1.8,ease:"power2.out",clearProps:"transform"});
-  const stop=()=>{t.kill();gsap.set(photo,{clearProps:"transform"});};
-  quiet.addEventListener("change",()=>{if(quiet.matches)stop();});
-  document.addEventListener("visibilitychange",()=>{if(document.hidden)stop();});
-  addEventListener("pagehide",stop,{once:true});
- }
+ // Cover motion is separate from the documentary data.
 }

@@ -68,7 +68,7 @@ if (process.argv.includes("--site")) {
   for (const d of ["fonts", "vendor"]) await mkdir(path.join(site, d), { recursive: true });
   // vitrine : page de présentation, films et scène 3D ; rien n'est chargé par le terminal
   await mkdir(path.join(site, "media"), { recursive: true });
-  for (const f of ["vitrine.html", "vitrine.css", "vitrine.js", "vitrine-scene.js", "survey.js", "media/hadal-wide.webp", "media/hadal-mobile.webp", "crible-core.js", "crible.js", "vendor/three.min.js", "vendor/three.LICENSE.txt", "vendor/ScrollTrigger.min.js", "media/crible.webp", ...["signal", "decision", "validation", "m-signal", "m-decision", "m-validation"].flatMap((x) => [`media/${x}.webp`, `media/${x}.mp4`])]) await writeFile(path.join(site, f), await readFile(path.join(root, "public", f)));
+  for (const f of ["vitrine.html", "vitrine.css", "vitrine.js", "vitrine-scene.js", "survey.js", "descent.css", "descent.js", "media/descent.jpg", "media/hadal-wide.webp", "media/hadal-mobile.webp", "crible-core.js", "crible.js", "vendor/three.min.js", "vendor/three.LICENSE.txt", "vendor/ScrollTrigger.min.js", "media/crible.webp", ...["signal", "decision", "validation", "m-signal", "m-decision", "m-validation"].flatMap((x) => [`media/${x}.webp`, `media/${x}.mp4`])]) await writeFile(path.join(site, f), await readFile(path.join(root, "public", f)));
   for (const f of ["nav.js", "motion.js", "vendor/gsap.min.js", "fonts/archivo.woff2", "fonts/OFL.txt"]) await writeFile(path.join(site, f), await readFile(path.join(root, "public", f)));
   console.log("site/ledger.html + app.css");
   console.log("site/index.html", (html.length / 1024) | 0, "KB · site/state.json", (raw.length / 1024) | 0, "KB");

@@ -1,10 +1,10 @@
 <!doctype html>
-<html lang="fr" data-theme="hadal">
+<html lang="fr" data-theme="descent">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="theme-color" content="#090909">
 <title>0xHarpoon · Atlas de recherche quantitative</title>
 <meta name="description" content="Recherche quantitative, prix observés, vérification après frais.">
-<link rel="preload" href="fonts/archivo.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="vitrine.css">
+<link rel="preload" href="fonts/archivo.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="vitrine.css"><link rel="stylesheet" href="descent.css">
 </head>
 <body>
 <a class="skip" href="index.html">Ouvrir le terminal</a>
@@ -14,25 +14,34 @@
   <a class="go" href="index.html">Terminal <span aria-hidden="true">↗</span></a>
 </header>
 <main id="debut">
-  <section class="hadal" id="hadalHero" aria-labelledby="hadalTitle">
-    <div class="hadal-head">
-      <p class="hadal-edition">REGISTRE OUVERT <span>01</span></p>
-      <h1 id="hadalTitle">Recherche<br>quantitative.</h1>
-      <p class="hadal-desc"><strong>Chaque stratégie doit survivre à la preuve.</strong> Registre ouvert des hypothèses et des échecs, après coûts.</p>
-      <p class="hadal-paper"><b>PAPER</b> Capital fictif, aucun ordre réel</p>
-      <div class="hadal-actions"><a class="hadal-cta" href="index.html">Ouvrir le terminal <span aria-hidden="true">↗</span></a><a href="ledger.html">Registre des essais ↗</a></div>
-      <p class="hadal-source">Relevé du registre <time id="surveyDate">ND</time> <span>UTC</span></p>
+  <section class="descent" id="hadalHero" aria-labelledby="hadalTitle">
+    <div class="descent-art" aria-hidden="true"><img id="hadalPhoto" src="media/descent.jpg" alt="" width="1440" height="810" fetchpriority="high"></div>
+    <div class="descent-inner">
+      <div class="descent-content">
+        <p class="descent-edition"><span></span> RECHERCHE QUANTITATIVE / OPEN SOURCE</p>
+        <h1 id="hadalTitle"><span>Le bruit en surface.</span><span class="descent-quiet">La preuve en profondeur.</span></h1>
+        <p class="descent-description">Les signaux, les agents et les stratégies à l’épreuve des prix observés, après coûts.</p>
+        <p class="hadal-paper descent-paper"><b>PAPER</b> Capital fictif, aucun ordre réel</p>
+        <div class="descent-actions"><a class="hadal-cta" href="index.html">Ouvrir le terminal <span aria-hidden="true">↗</span></a><a href="ledger.html">Registre des essais →</a></div>
+      </div>
+      <div class="descent-edge"><span>01 / IMMERSION</span><button type="button" class="descent-motion" id="descentMotion" aria-pressed="false" disabled>▶ Animer</button><span>Illustration</span></div>
     </div>
+    <div class="descent-ledger">
+      <div class="descent-date"><span>REGISTRE OUVERT</span><time id="surveyDate">ND</time><small>Relevé UTC</small></div>
+      <dl class="hadal-counts" aria-label="État du registre">
+        <div><dt>Étudiées</dt><dd data-n="total">ND</dd></div><div><dt>Rejetées</dt><dd data-n="out">ND</dd></div><div><dt>Encore suivies</dt><dd data-n="followed">ND</dd></div><div><dt>En place</dt><dd data-n="held">ND</dd></div>
+      </dl>
+      <p class="hadal-breakdown"><span><b data-n="wait">ND</b> avant simulation</span><span><b data-n="live">ND</b> en simulation</span><span><b data-n="down">ND</b> sorties de sélection, suivies</span><span>En place ≠ alpha prouvé.</span></p>
+    </div>
+  </section>
+  <section class="descent-proof" aria-labelledby="depthTitle">
+    <div class="depth-copy"><p class="depth-index">01 / PROFIL DE PROFONDEUR</p><h2 id="depthTitle">Jusqu’où va la preuve ?</h2><p>Le registre fixe la dernière étape documentée de chaque stratégie. La profondeur indique l’étape, jamais le rendement.</p><a href="ledger.html">Inspecter les essais ↗</a></div>
     <figure class="hadal-survey">
-      <div class="survey-image"><picture aria-hidden="true"><source media="(max-width:760px)" srcset="media/hadal-mobile.webp"><img id="hadalPhoto" src="media/hadal-wide.webp" alt="" width="1672" height="941" fetchpriority="high"></picture><span class="survey-image-label">Illustration / sous la surface</span></div>
-      <div class="survey-over"><p class="survey-title">Coupe du registre <span id="surveyScale">Dernière étape documentée</span></p><div id="surveyChart"><p>Lecture du registre…</p></div><div id="surveyMobile" aria-label="Étapes atteintes, appuyez pour inspecter les essais"><p>Lecture du registre…</p></div><div class="survey-legend"><span>× Rejetée</span><span>○ Encore suivie</span><span>◆ En place</span></div></div>
+      <div class="survey-over"><p class="survey-title">Coupe du registre <span id="surveyScale">Dernière étape documentée</span></p><div id="surveyChart"><p>Lecture du registre.</p></div><div id="surveyMobile" aria-label="Étapes atteintes, appuyez pour inspecter les essais"><p>Lecture du registre.</p></div><div class="survey-legend"><span>× Rejetée</span><span>○ Encore suivie</span><span>◆ En place</span></div></div>
       <figcaption class="survey-caption"><span id="surveyRead" role="status">Une marque par stratégie. Rang chronologique; décalage vertical pour la lisibilité.</span><a id="surveyLink" href="ledger.html" hidden>Ouvrir la fiche ↗</a></figcaption>
     </figure>
-    <dl class="hadal-counts" aria-label="État du registre">
-      <div><dt>Étudiées</dt><dd data-n="total">ND</dd></div><div><dt>Rejetées</dt><dd data-n="out">ND</dd></div><div><dt>Encore suivies</dt><dd data-n="followed">ND</dd></div><div><dt>En place</dt><dd data-n="held">ND</dd></div>
-    </dl>
-    <p class="hadal-breakdown"><span><b data-n="wait">ND</b> avant simulation</span><span><b data-n="live">ND</b> en simulation</span><span><b data-n="down">ND</b> sorties de sélection, suivies</span><span>En place ≠ alpha prouvé.</span></p>
   </section>
+
   <section class="intro" aria-label="Le parcours de la preuve">
     <details class="survey-detail" id="surveyDetail">
       <summary><span>Inspecter la sonde</span><span>Comparer deux essais, filtrer par étape ↘</span></summary>
@@ -120,5 +129,5 @@
 <footer><span>0xHarpoon · Analyse quantitative, expérience simulée.</span><a href="index.html">Terminal ↗</a></footer>
 <script defer src="crible-core.js"></script><script defer src="crible.js"></script><script defer src="vendor/gsap.min.js"></script>
 <script defer src="vendor/ScrollTrigger.min.js"></script>
-<script type="module" src="vitrine.js"></script>
+<script type="module" src="vitrine.js"></script><script type="module" src="descent.js"></script>
 </body></html>

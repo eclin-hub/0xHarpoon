@@ -111,10 +111,20 @@ test("hadal: documentary survey has a mark per actual ledger record and disjoint
  assert.equal(surveyRecords(null,Crible).length,0);
 });
 test("hadal: snapshots, accessible paper warning, lazy Three.js only in the actual data atlas",()=>{
- const h=rd("public/vitrine.html"), j=rd("public/survey.js"), index=rd("public/index.html"),snap=rd("scripts/snapshot.mjs");
+ const h=rd("public/vitrine.html"), j=rd("public/survey.js"), motion=rd("public/descent.js"), index=rd("public/index.html"),snap=rd("scripts/snapshot.mjs");
  assert.match(h,/id="hadalHero"/);assert.match(h,/Capital fictif, aucun ordre réel/);assert.match(h,/id="surveyDate">ND/);
  assert.ok(h.indexOf("hadal-cta")<h.indexOf("hadal-survey"));
  assert.doesNotMatch(h,/abyss\.js|abyssCanvas/);assert.doesNotMatch(index,/survey\.js|hadal-wide/);
- assert.match(j,/prefers-reduced-motion/);assert.match(j,/document\.hidden/);assert.match(j,/ledger\.html\?strategie/);
- for(const f of ["survey.js","media/hadal-wide.webp","media/hadal-mobile.webp"]){assert.ok(existsSync(new URL("../public/"+f,import.meta.url)));assert.ok(snap.includes(f));}
+ assert.match(motion,/prefers-reduced-motion/);assert.match(motion,/document\.hidden/);assert.match(j,/ledger\.html\?strategie/);
+ for(const f of ["survey.js","descent.css","descent.js","media/descent.jpg","media/hadal-wide.webp","media/hadal-mobile.webp"]){assert.ok(existsSync(new URL("../public/"+f,import.meta.url)));assert.ok(snap.includes(f));}
+});
+
+test("descent: cover motion is finite, opt-in and does not change the evidence data",()=>{
+ const h=rd("public/vitrine.html"),j=rd("public/descent.js"), survey=rd("public/survey.js");
+ assert.match(h,/id="descentMotion"[^>]*aria-pressed="false" disabled/);
+ assert.match(j,/button.addEventListener\("click",play\)/);
+ assert.match(j,/onComplete:stop/);assert.doesNotMatch(j,/repeat\s*:/);
+ assert.match(j,/timeline\?\.kill\(\)/);assert.match(j,/visibilitychange/);
+ assert.match(j,/IntersectionObserver/);assert.match(j,/clearProps:"transform"/);
+ assert.doesNotMatch(j,/data-n|fetch\(/);assert.match(survey,/core.sounder\(ledger\)/);
 });
