@@ -1,25 +1,25 @@
 {
  "schema": 1,
  "kind": "prospective-paper",
- "generatedAt": 1798315271795,
+ "generatedAt": 1798316111957,
  "asset": "BTC",
  "capital": 10000,
  "collector": {
   "startAt": 1798056000000,
-  "lastTick": 1798315209477,
+  "lastTick": 1798316109448,
   "by": "tâche Windows",
-  "ticks": 278,
+  "ticks": 279,
   "gaps": 3,
   "lastGapAt": 1798096607468,
   "validDays": 1,
   "needDays": 84,
-  "records": 478,
-  "head": "f328ef2a95ed7c8acc464a3a7bf5d05c707dab67bd76c654aee42cb258570ed6",
+  "records": 479,
+  "head": "35b10ca5594eae9427acda55c07e68715f2a940c321577a2925db29aa87d3874",
   "everyMin": 15
  },
  "price": {
-  "usd": 49482.5,
-  "at": 1798315207823
+  "usd": 49350.5,
+  "at": 1798316107477
  },
  "riskFree": {
   "ledger": [
@@ -38,7 +38,7 @@
    "id": "market",
    "label": "Cours et carnet BTC, ETH",
    "status": "ok",
-   "observedAt": 1798315209477,
+   "observedAt": 1798316109448,
    "note": "Hyperliquid",
    "use": "exécution et tendance",
    "lastEventAt": null,
@@ -74,7 +74,7 @@
    "id": "fed",
    "label": "Communiqués de la Fed",
    "status": "ok",
-   "observedAt": 1798311609667,
+   "observedAt": 1798316109448,
    "note": "flux officiel",
    "use": "contexte, bras de H3",
    "lastEventAt": 1797886800000,
@@ -86,7 +86,7 @@
    "id": "house",
    "label": "Algorithmes maison",
    "status": "ok",
-   "observedAt": 1798312258146,
+   "observedAt": 1798315866062,
    "note": "6 stratégies",
    "use": "comparaison, non utilisé",
    "lastEventAt": null,
@@ -139,12 +139,12 @@
   "fearGreed": 15
  },
  "house": {
-  "at": 1798312258146,
+  "at": 1798315866062,
   "strategies": 6,
   "net": {
-   "flat": 5,
+   "flat": 1,
    "long": 0,
-   "short": 1
+   "short": 5
   }
  },
  "hypotheses": [
@@ -187,8 +187,8 @@
     },
     {
      "name": "toujours acheteur",
-     "net": 237.57,
-     "netDoubleCosts": 235.26
+     "net": 223.58,
+     "netDoubleCosts": 221.28
     },
     {
      "name": "acheteur aux mêmes heures",
@@ -207,8 +207,8 @@
     },
     {
      "name": "sans agent : lexique fixe",
-     "net": -77.61,
-     "netDoubleCosts": -91.31
+     "net": -79.9,
+     "netDoubleCosts": -95.87
     }
    ],
    "reference": {
@@ -223,7 +223,7 @@
      "score": -0.15,
      "confidence": 0.25,
      "why": "Durcissement américain sur les puces chinoises, sorties des ETF et menace russe pèsent légèrement, mais rien de décisif pour bitcoin à quatre heures",
-     "fate": "en attente"
+     "fate": "inchangé"
     },
     {
      "slot": 1798300800000,
@@ -419,8 +419,8 @@
     },
     {
      "name": "toujours acheteur",
-     "net": 259.21,
-     "netDoubleCosts": 256.91
+     "net": 245.16,
+     "netDoubleCosts": 242.86
     },
     {
      "name": "acheteur aux mêmes heures",
@@ -434,13 +434,13 @@
     },
     {
      "name": "tendance 4 h acheteur ou liquidités",
-     "net": 63.98,
-     "netDoubleCosts": 47.51
+     "net": 50.51,
+     "netDoubleCosts": 34.05
     },
     {
      "name": "ablation : sans zone neutre",
-     "net": 111.71,
-     "netDoubleCosts": 104.52
+     "net": 120.76,
+     "netDoubleCosts": 108.87
     },
     {
      "name": "ablation : sans vente",
@@ -460,7 +460,7 @@
      "score": 0.0288,
      "confidence": null,
      "why": "force de la tendance",
-     "fate": "en attente"
+     "fate": "inchangé"
     },
     {
      "slot": 1798300800000,
@@ -653,8 +653,8 @@
    "holds": 2,
    "verdict": null,
    "brier": {
-    "n": 13,
-    "value": 0.251,
+    "n": 14,
+    "value": 0.2504,
     "vsNumbers": null
    },
    "books": [
@@ -670,8 +670,8 @@
     },
     {
      "name": "toujours acheteur",
-     "net": 237.57,
-     "netDoubleCosts": 235.26
+     "net": 223.58,
+     "netDoubleCosts": 221.28
     }
    ],
    "reference": {
@@ -686,7 +686,7 @@
      "score": -0.15,
      "confidence": null,
      "why": "Le carnet penche nettement vers la vente, mais ce signal est volatil et les variations de prix récentes sont faibles et contradictoires, donc la probabilité reste proche de l'équilibre.",
-     "fate": "en attente"
+     "fate": "inchangé"
     },
     {
      "slot": 1798300800000,
@@ -870,9 +870,9 @@
    "holds": 2,
    "verdict": "insuffisant",
    "brier": {
-    "n": 13,
-    "value": 0.2509,
-    "vsNumbers": -0.0001
+    "n": 14,
+    "value": 0.2504,
+    "vsNumbers": 0
    },
    "books": [
     {
@@ -887,8 +887,8 @@
     },
     {
      "name": "toujours acheteur",
-     "net": 237.57,
-     "netDoubleCosts": 235.26
+     "net": 223.58,
+     "netDoubleCosts": 221.28
     }
    ],
    "reference": {
@@ -903,7 +903,7 @@
      "score": -0.1,
      "confidence": null,
      "why": "Le carnet penche nettement côté vendeur, mais ce signal est éphémère, les variations récentes sont faibles et mitigées et aucune publication nouvelle n'est de nature à peser sur 4 heures.",
-     "fate": "en attente"
+     "fate": "inchangé"
     },
     {
      "slot": 1798300800000,
@@ -1104,8 +1104,8 @@
     },
     {
      "name": "toujours acheteur",
-     "net": 237.57,
-     "netDoubleCosts": 235.26
+     "net": 223.58,
+     "netDoubleCosts": 221.28
     }
    ],
    "reference": {
@@ -1322,8 +1322,8 @@
     },
     {
      "name": "toujours acheteur",
-     "net": 237.57,
-     "netDoubleCosts": 235.26
+     "net": 223.58,
+     "netDoubleCosts": 221.28
     }
    ],
    "reference": {
@@ -1497,7 +1497,7 @@
   }
  ],
  "watch": {
-  "at": 1798315211998,
+  "at": 1798316111855,
   "entries": 11,
   "human": 0,
   "x": "manquant",
@@ -1512,7 +1512,7 @@
      "id": "market",
      "label": "Prix, carnet et financement BTC, ETH",
      "status": "ok",
-     "observedAt": 1798315209477,
+     "observedAt": 1798316109448,
      "firstAt": 1798054273578,
      "note": "Hyperliquid",
      "lastEventAt": null,
