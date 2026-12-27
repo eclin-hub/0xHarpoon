@@ -3055,25 +3055,11 @@
     "since": "2026-12-03T15:10:45.040Z",
     "book": {
      "capital": 10000,
-     "cash": 10078.061340099031,
-     "equity": 10087.973709345766,
+     "cash": 10090.196564066899,
+     "equity": 10090.196564066899,
      "peak": 10580.084498571641,
      "maxDD": 0.04766178777221286,
-     "positions": {
-      "BTC": {
-       "dir": -1,
-       "qty": 0.026366491880965372,
-       "entry": 50165.945700000004,
-       "fee": 0.46294499999999994,
-       "exec0": 0.3969290787235154,
-       "stop": 50554.79675844758,
-       "tp": 49673.401025966414,
-       "bars": 3,
-       "t0": 1798395052947,
-       "equity0": 10081.436928585103,
-       "theme": "BTC"
-      }
-     },
+     "positions": {},
      "trades": [
       {
        "T": "BTC",
@@ -6869,6 +6855,20 @@
        "tClose": 1798395052947,
        "fees": 0.932630576602627,
        "exec": 0.7993986863249083
+      },
+      {
+       "T": "BTC",
+       "side": "short",
+       "entry": 50165.945700000004,
+       "exit": 49688.3030462742,
+       "pnl": 11.672278967867104,
+       "ret": 0.0011577991362294096,
+       "bars": 3,
+       "reason": "objectif",
+       "tOpen": 1798395052947,
+       "tClose": 1798407321757,
+       "fees": 0.9214821835969874,
+       "exec": 0.7898430761788129
       }
      ],
      "curve": [
@@ -24454,37 +24454,11 @@
     "since": "2026-12-27T18:10:52.947Z",
     "book": {
      "capital": 10000,
-     "cash": 9998.669334772405,
-     "equity": 10025.78000107593,
+     "cash": 10025.562160436168,
+     "equity": 10017.214125254999,
      "peak": 10025.78000107593,
-     "maxDD": 0.0005567773004598875,
+     "maxDD": 0.000854384977528988,
      "positions": {
-      "BTC": {
-       "dir": -1,
-       "qty": 0.026366491880965372,
-       "entry": 50165.945700000004,
-       "fee": 0.46294499999999994,
-       "exec0": 0.3969290787235154,
-       "stop": 50567.75846039583,
-       "tp": 49647.477622069906,
-       "bars": 3,
-       "t0": 1798395052947,
-       "equity0": 10000,
-       "theme": "BTC"
-      },
-      "ETH": {
-       "dir": -1,
-       "qty": 0.822724260863905,
-       "entry": 1607.7075430000002,
-       "fee": 0.462945,
-       "exec0": 0.3969290787234856,
-       "stop": 1621.7656867886192,
-       "tp": 1589.5680026275886,
-       "bars": 3,
-       "t0": 1798395052947,
-       "equity0": 10000,
-       "theme": "ETH"
-      },
       "BIGTIME": {
        "dir": -1,
        "qty": 235322.96675860116,
@@ -24499,7 +24473,36 @@
        "theme": "BIGTIME"
       }
      },
-     "trades": [],
+     "trades": [
+      {
+       "T": "BTC",
+       "side": "short",
+       "entry": 50165.945700000004,
+       "exit": 49662.37186535652,
+       "pnl": 12.356232538991847,
+       "ret": 0.0012356232538991848,
+       "bars": 3,
+       "reason": "objectif",
+       "tOpen": 1798395052947,
+       "tClose": 1798407321757,
+       "fees": 0.921242883602092,
+       "exec": 0.7896380234132251
+      },
+      {
+       "T": "ETH",
+       "side": "short",
+       "entry": 1607.7075430000002,
+       "exit": 1590.0448730283767,
+       "pnl": 13.610703124771062,
+       "ret": 0.0013610703124771063,
+       "bars": 3,
+       "reason": "objectif",
+       "tOpen": 1798395052947,
+       "tClose": 1798407321757,
+       "fees": 0.9208039725159496,
+       "exec": 0.7892619267397738
+      }
+     ],
      "curve": [
       [
        1798395052947,
@@ -25026,6 +25029,10 @@
  },
  "log": [
   {
+   "at": "2026-12-27T21:35:21.757Z",
+   "msg": "tick rapide : 3 sortie(s) D2/D3 (Gen-3 · Lead-lag cross-venue & filtre spectral BTC objectif, Hybrid PM-Edge & Funding-Compression Gen-6 · Gen-5 vacciné BTC objectif, Hybrid PM-Edge & Funding-Compression Gen-6 · Gen-5 vacciné ETH obj)"
+  },
+  {
    "at": "2026-12-27T21:10:58.198Z",
    "msg": "Hybride 2 · Crowding-PM Fusion · Gen-4 vacciné (Gen-4) éliminé en D1 : protocole 35 graines : PF hors Labo 1.064 ≤ 1.2, protocole 35 graines : DD max 10.4 % ≥ 10 %"
   },
@@ -25340,10 +25347,6 @@
   {
    "at": "2026-12-23T13:11:03.236Z",
    "msg": "Hybrid PM-Edge & Funding-Compression Gen-5 · Gen-4 vacciné entre en D2 (volatility_squeeze, paramètres gelés, 10000 $ virtuels)"
-  },
-  {
-   "at": "2026-12-23T13:11:03.236Z",
-   "msg": "SP500_RSI_Dip_Buy (Gen-1) éliminé en D1 : PF 0.403 < 1.15"
   }
  ],
  "regime": {
