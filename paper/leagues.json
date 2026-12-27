@@ -1,6 +1,6 @@
 {
  "version": 1,
- "updatedAt": "2026-12-27T23:09:59.857Z",
+ "updatedAt": "2026-12-27T23:11:06.447Z",
  "lastMutationAt": "2026-12-27T16:11:02.489Z",
  "entries": [
   {
@@ -9299,6 +9299,10 @@
       [
        1798412999857,
        10090.2
+      ],
+      [
+       1798413066447,
+       10090.2
       ]
      ],
      "returns": [
@@ -11729,9 +11733,13 @@
       [
        1798412999857,
        0
+      ],
+      [
+       1798413066447,
+       0
       ]
      ],
-     "lastT": 1798412999857,
+     "lastT": 1798413066447,
      "capped": 74
     },
     "metrics": {
@@ -11739,11 +11747,11 @@
      "winRate": 0.413,
      "profitFactor": 1.048,
      "psr": 0.628,
-     "sharpe": -3.972,
+     "sharpe": -3.969,
      "maxDrawdown": 0.048,
      "equity": 10090.197,
      "totalReturn": 0.009,
-     "sortino": -5.921,
+     "sortino": -5.916,
      "calmar": null,
      "recovery": 0.189,
      "expectancy": 0.315,
@@ -11774,8 +11782,8 @@
     "xyz:SMSN",
     "TAO",
     "xyz:SPCX",
-    "VVV",
     "xyz:SILVER",
+    "VVV",
     "LIT"
    ],
    "regimeWeight": 1.25,
@@ -15419,7 +15427,7 @@
        "exec0": 0.22754521971659641,
        "stop": 0.19563134842978575,
        "tp": 0.26790699687538266,
-       "bars": 1,
+       "bars": 2,
        "t0": 1798409462753,
        "equity0": 10000,
        "theme": "INIT"
@@ -15432,7 +15440,7 @@
        "exec0": 0.3996601019692858,
        "stop": 0.0046443024506921575,
        "tp": 0.005444294266621147,
-       "bars": 1,
+       "bars": 2,
        "t0": 1798409462753,
        "equity0": 10000,
        "theme": "BIGTIME"
@@ -15447,6 +15455,10 @@
       [
        1798412999857,
        10036.57
+      ],
+      [
+       1798413066447,
+       10036.57
       ]
      ],
      "returns": [
@@ -15457,16 +15469,20 @@
       [
        1798412999857,
        0.003793675761140758
+      ],
+      [
+       1798413066447,
+       0
       ]
      ],
-     "lastT": 1798412999857
+     "lastT": 1798413066447
     },
     "metrics": {
      "trades": 0,
      "winRate": null,
      "profitFactor": null,
      "psr": null,
-     "sharpe": null,
+     "sharpe": 51.16,
      "maxDrawdown": 0,
      "equity": 10036.572,
      "totalReturn": 0.004,
@@ -15797,7 +15813,7 @@
        "exec0": 0.34888268337557327,
        "stop": 0.004507217343029519,
        "tp": 0.005604730661906304,
-       "bars": 6,
+       "bars": 7,
        "t0": 1798391468458,
        "equity0": 9998.27643860842,
        "theme": "BIGTIME"
@@ -15810,7 +15826,7 @@
        "exec0": 0.21785702784165956,
        "stop": 0.18408315092438463,
        "tp": 0.25913783089853015,
-       "bars": 2,
+       "bars": 3,
        "t0": 1798405858198,
        "equity0": 9915.626063470714,
        "theme": "INIT"
@@ -15920,6 +15936,10 @@
       [
        1798412999857,
        10034.44
+      ],
+      [
+       1798413066447,
+       10034.44
       ]
      ],
      "returns": [
@@ -15954,9 +15974,13 @@
       [
        1798412999857,
        0.001459697337587107
+      ],
+      [
+       1798413066447,
+       0
       ]
      ],
-     "lastT": 1798412999857,
+     "lastT": 1798413066447,
      "capped": 3
     },
     "metrics": {
@@ -15964,7 +15988,7 @@
      "winRate": 0.4,
      "profitFactor": 0.382,
      "psr": 0.272,
-     "sharpe": -6.44,
+     "sharpe": -6.118,
      "maxDrawdown": 0.012,
      "equity": 10034.441,
      "totalReturn": 0.003,
@@ -16021,226 +16045,6 @@
     "text": "pas encore prouvé : ~142 trades (≈ 8 j) pour confirmer la perte",
     "tone": "muted"
    }
-  },
-  {
-   "id": "bp-gh:jerryhuang-j-y/S-P-500-Pairs-Trading-Statistical-Arbitrage-Research",
-   "name": "S&P500_Pair_ZScore",
-   "gen": "Gen-1",
-   "family": "stat_arb_leadlag",
-   "src": "github",
-   "author": "jerryhuang-j-y",
-   "url": "https://github.com/jerryhuang-j-y/S-P-500-Pairs-Trading-Statistical-Arbitrage-Research",
-   "badge": "GitHub",
-   "excerpt": "jerryhuang-j-y/S-P-500-Pairs-Trading-Statistical-Arbitrage-Research: This project investigates pairs trading among historical S&P 500 constituents using daily adjusted prices, industry grouping, and rolling cointegration tests. Data preparation and initial strategy experiments ar",
-   "fingerprint": "gpe5go",
-   "testability": 7,
-   "parents": [],
-   "blueprint": {
-    "name": "S&P500_Pair_ZScore",
-    "thesis": "Profiter du retour à la moyenne du spread de paires S&P500 cointegrées.",
-    "universe": [
-     "xyz:AMZN",
-     "xyz:GOOGL"
-    ],
-    "side": "both",
-    "horizon_hours": 24,
-    "blocks": [
-     {
-      "type": "bollinger_zscore",
-      "weight": 1,
-      "params": {
-       "period": 20,
-       "z": 2
-      }
-     }
-    ],
-    "entry": {
-     "score_above": 0.3
-    },
-    "exit": {
-     "stop_atr": 2,
-     "take_profit_atr": 4,
-     "max_hold_hours": 48
-    }
-   },
-   "createdAt": "2026-12-19T00:10:58.483Z",
-   "division": "OUT",
-   "d1": {
-    "trades": 212,
-    "profitFactor": 0.764,
-    "winRate": 0.542,
-    "maxDrawdown": 0.03,
-    "sharpe": -2.898,
-    "psr": 0.051,
-    "stressSurvivalRate": 1,
-    "at": "2026-12-19T00:10:58.483Z",
-    "costV": 3,
-    "progress": 0.664
-   },
-   "outReason": "D1 : PF 0.764 < 1.15",
-   "outAt": "2026-12-19T00:10:58.483Z",
-   "d1Stats": {
-    "trades": 212,
-    "profitFactor": 0.764,
-    "winRate": 0.542,
-    "maxDrawdown": 0.03,
-    "sharpe": -2.898,
-    "psr": 0.051,
-    "stressSurvivalRate": 1,
-    "evaluatedAt": "2026-12-19T00:10:58.483Z"
-   },
-   "familyV": 2,
-   "universeV": 2
-  },
-  {
-   "id": "bp-gh:skylarshi123/crypto-stat-arb",
-   "name": "Crypto Oversold Mean Reversion",
-   "gen": "Gen-1",
-   "family": "mean_reversion",
-   "src": "github",
-   "author": "skylarshi123",
-   "url": "https://github.com/skylarshi123/crypto-stat-arb",
-   "badge": "GitHub",
-   "excerpt": "skylarshi123/crypto-stat-arb: short-term mean-reversion trading strategy that identifies oversold cryptocurrency",
-   "fingerprint": "u27c1q",
-   "testability": 7,
-   "parents": [],
-   "blueprint": {
-    "name": "Crypto Oversold Mean Reversion",
-    "thesis": "Les crypto‑actifs surachetés reviennent à leur moyenne historique, offrant des entrées longues sur les zones de survente.",
-    "universe": [
-     "BTC",
-     "ETH",
-     "SOL",
-     "DOGE",
-     "LINK"
-    ],
-    "side": "long",
-    "horizon_hours": 24,
-    "blocks": [
-     {
-      "type": "bollinger_zscore",
-      "weight": 1,
-      "params": {
-       "period": 20,
-       "z": 0.5
-      }
-     }
-    ],
-    "entry": {
-     "score_above": 0.3
-    },
-    "exit": {
-     "stop_atr": 2,
-     "take_profit_atr": 4,
-     "max_hold_hours": 48
-    }
-   },
-   "createdAt": "2026-12-19T00:10:58.483Z",
-   "division": "OUT",
-   "d1": {
-    "trades": 531,
-    "profitFactor": 0.753,
-    "winRate": 0.593,
-    "maxDrawdown": 0.058,
-    "sharpe": -4.417,
-    "psr": 0.004,
-    "stressSurvivalRate": 0.6,
-    "at": "2026-12-19T00:10:58.483Z",
-    "costV": 3,
-    "progress": 0.655
-   },
-   "outReason": "D1 : PF 0.753 < 1.15, survie au stress 60 % < 66 %",
-   "outAt": "2026-12-19T00:10:58.483Z",
-   "d1Stats": {
-    "trades": 531,
-    "profitFactor": 0.753,
-    "winRate": 0.593,
-    "maxDrawdown": 0.058,
-    "sharpe": -4.417,
-    "psr": 0.004,
-    "stressSurvivalRate": 0.6,
-    "evaluatedAt": "2026-12-19T00:10:58.483Z"
-   },
-   "familyV": 2,
-   "universeV": 2
-  },
-  {
-   "id": "bp-arxiv:2612.20289v2",
-   "name": "SABR Volatility Geometry",
-   "gen": "Gen-1",
-   "family": "volatility_squeeze",
-   "src": "arxiv",
-   "author": "Egor S. Galkin",
-   "url": "https://arxiv.org/abs/2612.20289v2",
-   "badge": null,
-   "excerpt": "Hyperbolic Geometry of Correlation. We show that the correlation parameter admits the same hyperbolic-distance interpretation in the SABR stochastic-volatility model and in the Riemannian geometry of covariance matrices. In SABR, a line of fixed strike is an equidistant curve of ",
-   "fingerprint": null,
-   "testability": null,
-   "parents": [],
-   "blueprint": {
-    "name": "SABR Volatility Geometry",
-    "thesis": "Le modèle SABR suggère que les variations de corrélation affectent la courbe de volatilité de façon prévisible, offrant une opportunité de capturer des ruptures de volatilité sur les actifs les plus liquides.",
-    "universe": [
-     "ALL_HL"
-    ],
-    "side": "both",
-    "horizon_hours": 24,
-    "blocks": [
-     {
-      "type": "volatility_regime",
-      "weight": 0.6,
-      "params": {
-       "lookback": 60,
-       "max_atr_pct": 0.1
-      }
-     },
-     {
-      "type": "atr_breakout",
-      "weight": 0.4,
-      "params": {
-       "period": 20,
-       "mult": 2
-      }
-     }
-    ],
-    "entry": {
-     "score_above": 0.2
-    },
-    "exit": {
-     "stop_atr": 2,
-     "take_profit_atr": 5,
-     "max_hold_hours": 48
-    }
-   },
-   "createdAt": "2026-12-19T00:10:58.483Z",
-   "division": "OUT",
-   "d1": {
-    "trades": 414,
-    "profitFactor": 0.894,
-    "winRate": 0.314,
-    "maxDrawdown": 0.078,
-    "sharpe": -2.071,
-    "psr": 0.208,
-    "stressSurvivalRate": 1,
-    "at": "2026-12-19T00:10:58.483Z",
-    "costV": 3,
-    "progress": 0.777
-   },
-   "outReason": "D1 : PF 0.894 < 1.15",
-   "outAt": "2026-12-19T00:10:58.483Z",
-   "d1Stats": {
-    "trades": 414,
-    "profitFactor": 0.894,
-    "winRate": 0.314,
-    "maxDrawdown": 0.078,
-    "sharpe": -2.071,
-    "psr": 0.208,
-    "stressSurvivalRate": 1,
-    "evaluatedAt": "2026-12-19T00:10:58.483Z"
-   },
-   "familyV": 2,
-   "universeV": 2
   },
   {
    "id": "bp-gh:cel-dotcom/ko-pep-stat-arb",
@@ -20291,6 +20095,10 @@
       [
        1798412999857,
        9931.4
+      ],
+      [
+       1798413066447,
+       9931.4
       ]
      ],
      "returns": [
@@ -20725,9 +20533,13 @@
       [
        1798412999857,
        0
+      ],
+      [
+       1798413066447,
+       0
       ]
      ],
-     "lastT": 1798412999857,
+     "lastT": 1798413066447,
      "gated": 9
     },
     "metrics": {
@@ -20735,11 +20547,11 @@
      "winRate": 0.25,
      "profitFactor": 0.434,
      "psr": 0.189,
-     "sharpe": -3.93,
+     "sharpe": -3.912,
      "maxDrawdown": 0.009,
      "equity": 9931.404,
      "totalReturn": -0.007,
-     "sortino": -5.508,
+     "sortino": -5.483,
      "calmar": null,
      "recovery": -0.748,
      "expectancy": -8.574,
@@ -23587,6 +23399,10 @@
       [
        1798412999857,
        10000
+      ],
+      [
+       1798413066447,
+       10000
       ]
      ],
      "returns": [
@@ -23625,9 +23441,13 @@
       [
        1798412999857,
        0
+      ],
+      [
+       1798413066447,
+       0
       ]
      ],
-     "lastT": 1798412999857
+     "lastT": 1798413066447
     },
     "metrics": {
      "trades": 0,
@@ -23669,8 +23489,8 @@
     "xyz:SMSN",
     "TAO",
     "xyz:SPCX",
-    "VVV",
     "xyz:SILVER",
+    "VVV",
     "LIT"
    ],
    "regimeWeight": 1,
@@ -24437,7 +24257,7 @@
        "exec0": 0.3470543113755487,
        "stop": 0.005289434738824409,
        "tp": 0.004430770956355603,
-       "bars": 4,
+       "bars": 5,
        "t0": 1798399560216,
        "equity0": 9998.280251842556,
        "theme": "BIGTIME"
@@ -24497,6 +24317,10 @@
       [
        1798412999857,
        10032.27
+      ],
+      [
+       1798413066447,
+       10032.27
       ]
      ],
      "returns": [
@@ -24523,16 +24347,20 @@
       [
        1798412999857,
        0.00103315631469858
+      ],
+      [
+       1798413066447,
+       0
       ]
      ],
-     "lastT": 1798412999857
+     "lastT": 1798413066447
     },
     "metrics": {
      "trades": 2,
      "winRate": 1,
      "profitFactor": 99,
      "psr": null,
-     "sharpe": 57.032,
+     "sharpe": 51.923,
      "maxDrawdown": 0.001,
      "equity": 10032.275,
      "totalReturn": 0.003,
@@ -25120,7 +24948,8 @@
     "stressSurvivalRate": 1,
     "evaluatedAt": "2026-12-27T22:11:02.753Z"
    },
-   "familyV": 2
+   "familyV": 2,
+   "universeV": 2
   },
   {
    "id": "bp-hn:51077798",
@@ -25187,16 +25016,244 @@
     "stressSurvivalRate": 0.4,
     "evaluatedAt": "2026-12-27T22:11:02.753Z"
    },
+   "familyV": 2,
+   "universeV": 2
+  },
+  {
+   "id": "bp-gh:diegoramfin/Pairs-Trading-Stat-Arb-Engine",
+   "name": "StatArb_Spread_ZScore",
+   "gen": "Gen-1",
+   "family": "stat_arb_leadlag",
+   "src": "github",
+   "author": "diegoramfin",
+   "url": "https://github.com/diegoramfin/Pairs-Trading-Stat-Arb-Engine",
+   "badge": "GitHub",
+   "excerpt": "diegoramfin/Pairs-Trading-Stat-Arb-Engine: A fully functional pairs trading engine built in Google Colab using Python, Pandas, and yFinance. It identifies cointegrated stock pairs and backtests a spread-based long-short strategy with z-score based entry/exit signals.",
+   "fingerprint": "k1dg3z",
+   "testability": 8,
+   "parents": [],
+   "blueprint": {
+    "name": "StatArb_Spread_ZScore",
+    "thesis": "Exploiter la moyenne révertée du spread entre deux actions cointegrées.",
+    "universe": [
+     "xyz:AAPL",
+     "xyz:MSFT"
+    ],
+    "side": "both",
+    "horizon_hours": 24,
+    "blocks": [
+     {
+      "type": "bollinger_zscore",
+      "weight": 1,
+      "params": {
+       "period": 20,
+       "z": 2
+      }
+     }
+    ],
+    "entry": {
+     "score_above": 0.3
+    },
+    "exit": {
+     "stop_atr": 2,
+     "take_profit_atr": 4,
+     "max_hold_hours": 48
+    }
+   },
+   "createdAt": "2026-12-27T23:11:06.447Z",
+   "division": "OUT",
+   "d1": {
+    "trades": 212,
+    "profitFactor": 0.764,
+    "winRate": 0.542,
+    "maxDrawdown": 0.03,
+    "sharpe": -2.898,
+    "psr": 0.051,
+    "stressSurvivalRate": 1,
+    "at": "2026-12-27T23:11:06.447Z",
+    "costV": 3,
+    "progress": 0.664
+   },
+   "outReason": "D1 : PF 0.764 < 1.15",
+   "outAt": "2026-12-27T23:11:06.447Z",
+   "d1Stats": {
+    "trades": 212,
+    "profitFactor": 0.764,
+    "winRate": 0.542,
+    "maxDrawdown": 0.03,
+    "sharpe": -2.898,
+    "psr": 0.051,
+    "stressSurvivalRate": 1,
+    "evaluatedAt": "2026-12-27T23:11:06.447Z"
+   },
+   "familyV": 2
+  },
+  {
+   "id": "bp-gh:Briansim74/Prediction-Markets-Statistical-Arbitrage-Engine",
+   "name": "Prediction Market Arbitrage",
+   "gen": "Gen-1",
+   "family": "stat_arb_leadlag",
+   "src": "github",
+   "author": "Briansim74",
+   "url": "https://github.com/Briansim74/Prediction-Markets-Statistical-Arbitrage-Engine",
+   "badge": "GitHub",
+   "excerpt": "Briansim74/Prediction-Markets-Statistical-Arbitrage-Engine: Live statistical arbitrage strategy trading pricing inefficiencies in crypto prediction markets using options-implied probabilities and structural arbitrage.",
+   "fingerprint": "hyvo1x",
+   "testability": 8,
+   "parents": [],
+   "blueprint": {
+    "name": "Prediction Market Arbitrage",
+    "thesis": "Les prix des marchés de prédiction (Polymarket) s'écartent de leurs probabilités implicites, créant une opportunité d'arbitrage directionnel.",
+    "universe": [
+     "ALL_PM"
+    ],
+    "side": "both",
+    "horizon_hours": 12,
+    "blocks": [
+     {
+      "type": "polymarket_edge",
+      "weight": 1,
+      "params": {
+       "min_move": 0.05
+      }
+     }
+    ],
+    "entry": {
+     "score_above": 0.3
+    },
+    "exit": {
+     "stop_atr": 2,
+     "take_profit_atr": 4,
+     "max_hold_hours": 24
+    }
+   },
+   "createdAt": "2026-12-27T23:11:06.447Z",
+   "division": "OUT",
+   "d1": {
+    "trades": 3,
+    "profitFactor": 0.54,
+    "winRate": 0.333,
+    "maxDrawdown": 0,
+    "sharpe": -3.033,
+    "psr": 0.388,
+    "stressSurvivalRate": 1,
+    "at": "2026-12-27T23:11:06.447Z",
+    "costV": 3,
+    "progress": 0.25
+   },
+   "outReason": "D1 : 3 trades < 12, PF 0.54 < 1.15",
+   "outAt": "2026-12-27T23:11:06.447Z",
+   "d1Stats": {
+    "trades": 3,
+    "profitFactor": 0.54,
+    "winRate": 0.333,
+    "maxDrawdown": 0,
+    "sharpe": -3.033,
+    "psr": 0.388,
+    "stressSurvivalRate": 1,
+    "evaluatedAt": "2026-12-27T23:11:06.447Z"
+   },
+   "familyV": 2
+  },
+  {
+   "id": "bp-gh:diegoramfin/Kalman_Residual_Trading_Signal",
+   "name": "Kalman Residual Mean Reversion",
+   "gen": "Gen-1",
+   "family": "mean_reversion",
+   "src": "github",
+   "author": "diegoramfin",
+   "url": "https://github.com/diegoramfin/Kalman_Residual_Trading_Signal",
+   "badge": "GitHub",
+   "excerpt": "diegoramfin/Kalman_Residual_Trading_Signal: This notebook develops an econometric-driven mean-reversion strategy by modeling the relationship between SPY (equities), TLT (bonds), and VIX (volatility index) using a Kalman Filter. The model estimates the dynamic linear relationship",
+   "fingerprint": "1s011fy",
+   "testability": 8,
+   "parents": [],
+   "blueprint": {
+    "name": "Kalman Residual Mean Reversion",
+    "thesis": "Les résidus dynamiques du filtre de Kalman entre SP500, TLT et VIX reviennent à leur moyenne, offrant des opportunités de reversion.",
+    "universe": [
+     "xyz:SP500",
+     "xyz:TLT",
+     "xyz:VIX"
+    ],
+    "side": "both",
+    "horizon_hours": 24,
+    "blocks": [
+     {
+      "type": "kalman_regime",
+      "weight": 1,
+      "params": {
+       "ratio_log10": -3,
+       "noise_lookback": 120,
+       "trend_z": 1,
+       "mr_weight": 0.7
+      }
+     },
+     {
+      "type": "momentum",
+      "weight": -0.5,
+      "params": {
+       "lookback": 20
+      }
+     }
+    ],
+    "entry": {
+     "score_above": 0.3
+    },
+    "exit": {
+     "stop_atr": 2,
+     "take_profit_atr": 4,
+     "max_hold_hours": 48
+    }
+   },
+   "createdAt": "2026-12-27T23:11:06.447Z",
+   "division": "OUT",
+   "d1": {
+    "trades": 140,
+    "profitFactor": 0.782,
+    "winRate": 0.371,
+    "maxDrawdown": 0.02,
+    "sharpe": -3.403,
+    "psr": 0.154,
+    "stressSurvivalRate": 1,
+    "at": "2026-12-27T23:11:06.447Z",
+    "costV": 3,
+    "progress": 0.68
+   },
+   "outReason": "D1 : PF 0.782 < 1.15",
+   "outAt": "2026-12-27T23:11:06.447Z",
+   "d1Stats": {
+    "trades": 140,
+    "profitFactor": 0.782,
+    "winRate": 0.371,
+    "maxDrawdown": 0.02,
+    "sharpe": -3.403,
+    "psr": 0.154,
+    "stressSurvivalRate": 1,
+    "evaluatedAt": "2026-12-27T23:11:06.447Z"
+   },
    "familyV": 2
   }
  ],
  "meta": {
-  "at": "2026-12-27T22:11:02.753Z",
+  "at": "2026-12-27T23:11:06.447Z",
   "regime": "RANGE_COMPRESSION",
   "mainBook": "retiré",
   "champions": []
  },
  "log": [
+  {
+   "at": "2026-12-27T23:11:06.447Z",
+   "msg": "Kalman Residual Mean Reversion (Gen-1) éliminé en D1 : PF 0.782 < 1.15"
+  },
+  {
+   "at": "2026-12-27T23:11:06.447Z",
+   "msg": "Prediction Market Arbitrage (Gen-1) éliminé en D1 : 3 trades < 12, PF 0.54 < 1.15"
+  },
+  {
+   "at": "2026-12-27T23:11:06.447Z",
+   "msg": "StatArb_Spread_ZScore (Gen-1) éliminé en D1 : PF 0.764 < 1.15"
+  },
   {
    "at": "2026-12-27T22:35:22.331Z",
    "msg": "tick rapide : 1 sortie(s) D2/D3 (Hybride 2 · Crowding-PM Fusion BTC objectif)"
@@ -25504,27 +25561,15 @@
   {
    "at": "2026-12-24T03:10:52.411Z",
    "msg": "FundingSpreadCrossVenue (Gen-1) éliminé en D1 : PF 0.83 < 1.15"
-  },
-  {
-   "at": "2026-12-24T03:10:52.411Z",
-   "msg": "PullbackContinuationMemecoins (Gen-1) éliminé en D1 : PF 0.746 < 1.15"
-  },
-  {
-   "at": "2026-12-24T03:10:52.411Z",
-   "msg": "VolBreakoutMidCapMemecoins (Gen-1) éliminé en D1 : PF 0.811 < 1.15"
-  },
-  {
-   "at": "2026-12-24T00:10:57.519Z",
-   "msg": "FundingRateMomentum (Gen-1) éliminé en D1 : PF 0.759 < 1.15"
   }
  ],
  "regime": {
   "regime": "RANGE_COMPRESSION",
-  "at": "2026-12-27T22:11:02.753Z"
+  "at": "2026-12-27T23:11:06.447Z"
  },
  "d1Queue": {
-  "at": "2026-12-27T22:11:02.753Z",
-  "admitted24h": 5,
+  "at": "2026-12-27T23:11:06.447Z",
+  "admitted24h": 8,
   "cap": 15,
   "waiting": 0,
   "vault": 0,
