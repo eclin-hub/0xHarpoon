@@ -215,25 +215,6 @@
    "quantHits": 2,
    "interest": 54
   },
-  "arxiv:2612.09851v1": {
-   "id": "arxiv:2612.09851v1",
-   "text": "One Order, One Vote: How GRPO's Reward Normalization Reweights an Execution Desk, Measured Exactly. Reinforcement learning is widely used in quantitative finance, from execution and market making to hedging and LLM agents. Group Relative Policy Optimization (GRPO) standardizes rewards within each training instance before every update. We show that this default quietly changes what a trading desk optimizes. An execution desk cares about total, dollar-weighted cost, so large and risky orders should dominate training. GRPO's update is invariant to each order's cost scale: every order gets one vote, resembling inverse-volatility (naive risk-parity) weighting. We make this precise in the Almgren-Chriss model of optimal execution, where the expected cost, gradient, variance, and optimal schedule are available in closed form. In a noise-free benchmark where one schedule model serves every order, the exact GRPO limit costs the desk 5.0% more than its optimum, and trained GRPO raises total risk-adjusted execution cost by 12.7% (95% CI 4.6-19.6%) relative to an unbiased estimator (RLOO). The loss falls on the three most urgent orders, which carry half of the desk's cost, while the average order does no worse. The theory identifies which orders pay (correlation 0.998, or 0.993 without the three largest losers). Its prediction holds at practical group sizes, though trained GRPO overshoots it on the most urgent orders. With market price noise, the effect shrinks to +2.1% (not significant), consistent with the exact prediction of +2.6%. Normalizing once across the whole book removes the effect, and pass/fail execution benchmarks largely neutralize it. Whether execution quality is judged per order or per dollar is a business decision; it should not be made silently by an optimizer default.",
-   "author": "Nilay Tiwari",
-   "t": 1796574007000,
-   "src": "arxiv",
-   "likes": 0,
-   "reposts": 0,
-   "replies": 0,
-   "views": 0,
-   "url": "https://arxiv.org/abs/2612.09851v1",
-   "tickers": [],
-   "kind": "infinity",
-   "tier": 1,
-   "w": 1,
-   "bias": 0,
-   "quantHits": 3,
-   "interest": 78
-  },
   "arxiv:2612.31148v1": {
    "id": "arxiv:2612.31148v1",
    "text": "Beyond DeepLOB: Novel Deep Learning Architectures for Mid-Price Prediction of Limit Order Book. The prediction of short-term mid-price movements from the limit order book (LOB) data is a central problem in market microstructure. DeepLOB, a widely used reference architecture, processes LOB features through a shared convolutional pathway, without separate normalization of price and volume information, explicit conditioning on the instantaneous market state, or attention-based temporal aggregation. This paper investigates three novel architectures, each targeting one of these characteristics. Price volume separated LOB (PVSLOB) separates price, volume and derived features into independent streams with stream-specific normalization. Volatility gated LOB (VGLOB) conditions the learned representation on bid--ask spread and order book imbalance through feature-wise linear modulation. Sparse attention LOB (SAL) introduces sparse self-attention between the DeepLOB backbone and its recurrent layer. All models are evaluated on the FI-2010 dataset under a common protocol using seven training days, a three-day test set, prediction horizons of 10, 50 and 100 events, and three random seeds. We identify the models that perform the best across the three horizons. PVSLOB achieves the highest Macro-F1 of $92.41 \\pm 0.12$ at the 100-event horizon, compared with $89.18 \\pm 0.94$ for the baseline, while VGLOB achieves the largest improvement at the 10-event horizon.",
@@ -442,7 +423,6 @@
   "what can machine learning learn about bitcoin s next day direction . we forecast the sign of bitcoin s next 24 hour return every hour using 25 causal price vola": "arxiv:2612.18797v1",
   "market making and informed trading leakage of information and adverse selection. we characterize the equilibrium between an informed trader and a monopolist mar": "arxiv:2612.18365v1",
   "adverse selection and fill timing in limit orders a dynamic competing risks framework. passive limit order execution exposes traders to adverse selection inform": "arxiv:2612.12087v1",
-  "one order one vote how grpo s reward normalization reweights an execution desk measured exactly. reinforcement learning is widely used in quantitative finance f": "arxiv:2612.09851v1",
   "beyond deeplob novel deep learning architectures for mid price prediction of limit order book. the prediction of short term mid price movements from the limit o": "arxiv:2612.31148v1",
   "a kyle back mean field model with a large population of insiders. in this paper we study a continuous time kyle back model with a large number $n$ of insiders w": "arxiv:2612.30973v1",
   "the verified limit order book formal proofs new zero extraction tax and asynchronous shells for market simulation. errors in limit order book reconstruction suc": "arxiv:2612.29770v1",
@@ -1961,6 +1941,18 @@
    "hnca96": {
     "at": "2026-12-27T13:10:49.281Z",
     "score": 7
+   },
+   "n0l0yd": {
+    "at": "2026-12-27T17:11:08.458Z",
+    "score": 2
+   },
+   "1a5c501": {
+    "at": "2026-12-27T17:11:08.458Z",
+    "score": 3
+   },
+   "51t0h7": {
+    "at": "2026-12-27T17:11:08.458Z",
+    "score": 0
    }
   }
  },
