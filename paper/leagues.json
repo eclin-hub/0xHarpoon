@@ -1,6 +1,6 @@
 {
  "version": 1,
- "updatedAt": "2026-12-27T19:26:00.216Z",
+ "updatedAt": "2026-12-27T20:10:56.808Z",
  "lastMutationAt": "2026-12-27T16:11:02.489Z",
  "entries": [
   {
@@ -3056,7 +3056,7 @@
     "book": {
      "capital": 10000,
      "cash": 10078.061340099031,
-     "equity": 10075.81875658864,
+     "equity": 10080.854756537905,
      "peak": 10580.084498571641,
      "maxDD": 0.04766178777221286,
      "positions": {
@@ -3068,7 +3068,7 @@
        "exec0": 0.3969290787235154,
        "stop": 50554.79675844758,
        "tp": 49673.401025966414,
-       "bars": 1,
+       "bars": 2,
        "t0": 1798395052947,
        "equity0": 10081.436928585103,
        "theme": "BTC"
@@ -9283,6 +9283,10 @@
       [
        1798399560216,
        10075.82
+      ],
+      [
+       1798402256808,
+       10080.85
       ]
      ],
      "returns": [
@@ -11697,9 +11701,13 @@
       [
        1798399560216,
        -0.00018314307327504942
+      ],
+      [
+       1798402256808,
+       0.0004998104939086812
       ]
      ],
-     "lastT": 1798399560216,
+     "lastT": 1798402256808,
      "capped": 74
     },
     "metrics": {
@@ -11707,13 +11715,13 @@
      "winRate": 0.411,
      "profitFactor": 1.042,
      "psr": 0.613,
-     "sharpe": -4.125,
+     "sharpe": -4.063,
      "maxDrawdown": 0.048,
-     "equity": 10075.819,
+     "equity": 10080.855,
      "totalReturn": 0.008,
-     "sortino": -6.146,
+     "sortino": -6.056,
      "calmar": null,
-     "recovery": 0.159,
+     "recovery": 0.17,
      "expectancy": 0.276,
      "expectancyPct": 0,
      "payoff": 1.496
@@ -11725,26 +11733,26 @@
     "ZEC",
     "HYPE",
     "SOL",
-    "xyz:SP500",
     "xyz:XYZ100",
+    "xyz:SP500",
     "PUMP",
     "xyz:ANT",
     "NVDA",
+    "NEAR",
     "XMR",
     "XRP",
-    "NEAR",
     "xyz:COIN",
     "STRK",
     "TAO",
     "xyz:CL",
-    "VVV",
     "LIT",
-    "BRENTOIL",
+    "VVV",
     "kPEPE",
+    "WLD",
     "SOXL",
     "xyz:SMSN",
-    "WLD",
-    "xyz:KORU"
+    "xyz:KORU",
+    "UNI"
    ],
    "regimeWeight": 1.25,
    "capsV": 4,
@@ -14323,9 +14331,9 @@
     "book": {
      "capital": 10000,
      "cash": 10021.488150916952,
-     "equity": 10028.753922745038,
+     "equity": 9978.964729615522,
      "peak": 10626.33038150205,
-     "maxDD": 0.05652954459595083,
+     "maxDD": 0.060920903891096834,
      "positions": {
       "INIT": {
        "dir": 1,
@@ -14335,7 +14343,7 @@
        "exec0": 0.26567839940422283,
        "stop": 0.21485466913883333,
        "tp": 0.2866054917223333,
-       "bars": 4,
+       "bars": 5,
        "t0": 1798384255750,
        "equity0": 10030.931555143547,
        "theme": "INIT"
@@ -17339,6 +17347,10 @@
       [
        1798399560216,
        10028.75
+      ],
+      [
+       1798402256808,
+       9978.96
       ]
      ],
      "returns": [
@@ -18405,9 +18417,13 @@
       [
        1798399560216,
        0
+      ],
+      [
+       1798402256808,
+       -0.0049646440139083925
       ]
      ],
-     "lastT": 1798399560216,
+     "lastT": 1798402256808,
      "capped": 145
     },
     "metrics": {
@@ -18415,13 +18431,13 @@
      "winRate": 0.333,
      "profitFactor": 1.016,
      "psr": 0.532,
-     "sharpe": 2.295,
-     "maxDrawdown": 0.057,
-     "equity": 10028.754,
-     "totalReturn": 0.003,
-     "sortino": 3.132,
+     "sharpe": 1.561,
+     "maxDrawdown": 0.061,
+     "equity": 9978.965,
+     "totalReturn": -0.002,
+     "sortino": 2.116,
      "calmar": null,
-     "recovery": 0.051,
+     "recovery": -0.035,
      "expectancy": 0.158,
      "expectancyPct": 0,
      "payoff": 2.031
@@ -18725,109 +18741,6 @@
    ]
   },
   {
-   "id": "bp-arxiv:2611.30843v3",
-   "name": "MaxVar Risk Parity Cross-Asset",
-   "gen": "Gen-1",
-   "family": "mean_reversion",
-   "src": "arxiv",
-   "author": "Sébastien Valeyre",
-   "url": "https://arxiv.org/abs/2611.30843v3",
-   "badge": null,
-   "excerpt": "Cleaning correlation matrices with external information: the Maximum Variance estimator. Rotationally invariant estimators clean the eigenvalues of an empirical correlation matrix but keep its noisy eigenvectors. We study an estimator that corrects the eigenvectors by using exter",
-   "fingerprint": null,
-   "testability": null,
-   "parents": [],
-   "blueprint": {
-    "name": "MaxVar Risk Parity Cross-Asset",
-    "thesis": "Le nettoyage par groupes (classes d'actifs) des matrices de corrélation réduit le bruit des vecteurs propres : on exploite la structure de groupe en achetant les actifs les plus décorrélés sous leur moyenne de groupe et en évitant les régimes de volatilité élevée.",
-    "universe": [
-     "xyz:SP500",
-     "xyz:XYZ100",
-     "xyz:GOLD",
-     "xyz:SILVER",
-     "BRENTOIL",
-     "xyz:CL",
-     "xyz:NATGAS",
-     "xyz:EWY",
-     "BTC",
-     "ETH",
-     "SOL"
-    ],
-    "side": "both",
-    "horizon_hours": 120,
-    "blocks": [
-     {
-      "type": "bollinger_zscore",
-      "weight": 0.6,
-      "params": {
-       "period": 40,
-       "z": 1.8
-      }
-     },
-     {
-      "type": "volatility_regime",
-      "weight": -0.5,
-      "params": {
-       "lookback": 60,
-       "max_atr_pct": 0.03
-      }
-     },
-     {
-      "type": "hurst_gate",
-      "weight": 0.3,
-      "params": {
-       "min": 0.3,
-       "max": 0.55
-      }
-     },
-     {
-      "type": "entropy_gate",
-      "weight": 0.2,
-      "params": {
-       "min_temp": 0.5,
-       "max_temp": 7
-      }
-     }
-    ],
-    "entry": {
-     "score_above": 0.3
-    },
-    "exit": {
-     "stop_atr": 2,
-     "take_profit_atr": 4,
-     "max_hold_hours": 240
-    }
-   },
-   "createdAt": "2026-12-18T11:11:06.825Z",
-   "division": "OUT",
-   "d1": {
-    "trades": 471,
-    "profitFactor": 0.814,
-    "winRate": 0.454,
-    "maxDrawdown": 0.052,
-    "sharpe": -3.246,
-    "psr": 0.036,
-    "stressSurvivalRate": 1,
-    "at": "2026-12-18T11:11:06.825Z",
-    "costV": 3,
-    "progress": 0.708
-   },
-   "outReason": "D1 : PF 0.814 < 1.15",
-   "outAt": "2026-12-18T11:11:06.825Z",
-   "d1Stats": {
-    "trades": 471,
-    "profitFactor": 0.814,
-    "winRate": 0.454,
-    "maxDrawdown": 0.052,
-    "sharpe": -3.246,
-    "psr": 0.036,
-    "stressSurvivalRate": 1,
-    "evaluatedAt": "2026-12-18T11:11:06.825Z"
-   },
-   "familyV": 2,
-   "universeV": 2
-  },
-  {
    "id": "gen2-ectral-alibre-tq8n2i",
    "name": "Hybride 2 · Crowding-PM Fusion",
    "gen": "Gen-2",
@@ -18959,9 +18872,9 @@
     "book": {
      "capital": 10000,
      "cash": 9991.432844821406,
-     "equity": 10002.311035151066,
+     "equity": 9966.470139977511,
      "peak": 10032.12105269162,
-     "maxDD": 0.0029714571209800145,
+     "maxDD": 0.006544071026385323,
      "positions": {
       "INIT": {
        "dir": 1,
@@ -18971,7 +18884,7 @@
        "exec0": 0.27240560422737914,
        "stop": 0.21600053982550194,
        "tp": 0.2849534335927641,
-       "bars": 2,
+       "bars": 3,
        "t0": 1798391468458,
        "equity0": 9998.27643860842,
        "theme": "INIT"
@@ -18984,7 +18897,7 @@
        "exec0": 0.34888268337557327,
        "stop": 0.004507217343029519,
        "tp": 0.005604730661906304,
-       "bars": 2,
+       "bars": 3,
        "t0": 1798391468458,
        "equity0": 9998.27643860842,
        "theme": "BIGTIME"
@@ -18997,7 +18910,7 @@
        "exec0": 0.3966010835812489,
        "stop": 50528.87335455107,
        "tp": 49453.05209284612,
-       "bars": 1,
+       "bars": 2,
        "t0": 1798395052947,
        "equity0": 9991.736681441398,
        "theme": "BTC"
@@ -19010,7 +18923,7 @@
        "exec0": 0.3966010835812191,
        "stop": 1620.4052212606882,
        "tp": 1582.7656749879343,
-       "bars": 1,
+       "bars": 2,
        "t0": 1798395052947,
        "equity0": 9991.736681441398,
        "theme": "ETH"
@@ -19062,6 +18975,10 @@
       [
        1798399560216,
        10002.31
+      ],
+      [
+       1798402256808,
+       9966.47
       ]
      ],
      "returns": [
@@ -19080,9 +18997,13 @@
       [
        1798399560216,
        -0.0029714571209800145
+      ],
+      [
+       1798402256808,
+       -0.003583261413047323
       ]
      ],
-     "lastT": 1798399560216,
+     "lastT": 1798402256808,
      "capped": 3
     },
     "metrics": {
@@ -19090,10 +19011,10 @@
      "winRate": 0,
      "profitFactor": 0,
      "psr": null,
-     "sharpe": 1.953,
-     "maxDrawdown": 0.003,
-     "equity": 10002.311,
-     "totalReturn": 0,
+     "sharpe": -20.77,
+     "maxDrawdown": 0.007,
+     "equity": 9966.47,
+     "totalReturn": -0.003,
      "sortino": null,
      "calmar": null,
      "recovery": null,
@@ -19116,11 +19037,11 @@
     "AAVE",
     "kPEPE",
     "PUMP",
-    "XMR",
     "NEAR",
+    "XMR",
     "STRK",
-    "VVV",
     "LIT",
+    "VVV",
     "UNI",
     "INIT",
     "BIGTIME"
@@ -23734,6 +23655,10 @@
       [
        1798399560216,
        9931.4
+      ],
+      [
+       1798402256808,
+       9931.4
       ]
      ],
      "returns": [
@@ -24152,9 +24077,13 @@
       [
        1798399560216,
        0
+      ],
+      [
+       1798402256808,
+       0
       ]
      ],
-     "lastT": 1798399560216,
+     "lastT": 1798402256808,
      "gated": 9
     },
     "metrics": {
@@ -24162,11 +24091,11 @@
      "winRate": 0.25,
      "profitFactor": 0.434,
      "psr": 0.189,
-     "sharpe": -4.005,
+     "sharpe": -3.986,
      "maxDrawdown": 0.009,
      "equity": 9931.404,
      "totalReturn": -0.007,
-     "sortino": -5.613,
+     "sortino": -5.586,
      "calmar": null,
      "recovery": -0.748,
      "expectancy": -8.574,
@@ -26998,6 +26927,10 @@
       [
        1798399560216,
        10000
+      ],
+      [
+       1798402256808,
+       10000
       ]
      ],
      "returns": [
@@ -27020,9 +26953,13 @@
       [
        1798399560216,
        0
+      ],
+      [
+       1798402256808,
+       0
       ]
      ],
-     "lastT": 1798399560216
+     "lastT": 1798402256808
     },
     "metrics": {
      "trades": 0,
@@ -27047,26 +26984,26 @@
     "ZEC",
     "HYPE",
     "SOL",
-    "xyz:SP500",
     "xyz:XYZ100",
+    "xyz:SP500",
     "PUMP",
     "xyz:ANT",
     "NVDA",
+    "NEAR",
     "XMR",
     "XRP",
-    "NEAR",
     "xyz:COIN",
     "STRK",
     "TAO",
     "xyz:CL",
-    "VVV",
     "LIT",
-    "BRENTOIL",
+    "VVV",
     "kPEPE",
+    "WLD",
     "SOXL",
     "xyz:SMSN",
-    "WLD",
-    "xyz:KORU"
+    "xyz:KORU",
+    "UNI"
    ],
    "regimeWeight": 1,
    "capsV": 4,
@@ -27820,7 +27757,7 @@
     "book": {
      "capital": 10000,
      "cash": 9998.669334772405,
-     "equity": 9994.432226995401,
+     "equity": 9998.646600084838,
      "peak": 10000,
      "maxDD": 0.0005567773004598875,
      "positions": {
@@ -27832,7 +27769,7 @@
        "exec0": 0.3969290787235154,
        "stop": 50567.75846039583,
        "tp": 49647.477622069906,
-       "bars": 1,
+       "bars": 2,
        "t0": 1798395052947,
        "equity0": 10000,
        "theme": "BTC"
@@ -27845,7 +27782,7 @@
        "exec0": 0.3969290787234856,
        "stop": 1621.7656867886192,
        "tp": 1589.5680026275886,
-       "bars": 1,
+       "bars": 2,
        "t0": 1798395052947,
        "equity0": 10000,
        "theme": "ETH"
@@ -27858,7 +27795,7 @@
        "exec0": 0.3470543113755487,
        "stop": 0.005289434738824409,
        "tp": 0.004430770956355603,
-       "bars": 0,
+       "bars": 1,
        "t0": 1798399560216,
        "equity0": 9998.280251842556,
        "theme": "BIGTIME"
@@ -27873,6 +27810,10 @@
       [
        1798399560216,
        9994.43
+      ],
+      [
+       1798402256808,
+       9998.65
       ]
      ],
      "returns": [
@@ -27883,19 +27824,23 @@
       [
        1798399560216,
        -0.00038486867243459066
+      ],
+      [
+       1798402256808,
+       0.00042167208638965725
       ]
      ],
-     "lastT": 1798399560216
+     "lastT": 1798402256808
     },
     "metrics": {
      "trades": 0,
      "winRate": null,
      "profitFactor": null,
      "psr": null,
-     "sharpe": null,
+     "sharpe": -10.089,
      "maxDrawdown": 0.001,
-     "equity": 9994.432,
-     "totalReturn": -0.001,
+     "equity": 9998.647,
+     "totalReturn": 0,
      "sortino": null,
      "calmar": null,
      "recovery": null,
@@ -27926,8 +27871,8 @@
     "PUMP",
     "STRK",
     "TAO",
-    "VVV",
     "LIT",
+    "VVV",
     "kPEPE",
     "WLD",
     "INIT",
@@ -28108,15 +28053,112 @@
    },
    "universeV": 2,
    "familyV": 2
+  },
+  {
+   "id": "bp-ghi:7314097829",
+   "name": "Cross-Venue Shadow Arb",
+   "gen": "Gen-1",
+   "family": "stat_arb_leadlag",
+   "src": "github",
+   "author": "kel-reid",
+   "url": "https://github.com/kel-reid/Kalshi-Trading-Bot/issues/119",
+   "badge": "GitHub",
+   "excerpt": "feat(strategy): evaluate live in-play cross-venue shadow data & define Step 4 roadmap. ## Context Both standalone bots and live cross-venue shadow recording are now deployed and healthy on the upgraded 2 GB production droplet (`s-1vcpu-2gb`): - **PR #116**: Added all 4 adverse-se",
+   "fingerprint": "rwdn01",
+   "testability": 7,
+   "parents": [],
+   "blueprint": {
+    "name": "Cross-Venue Shadow Arb",
+    "thesis": "Exploiter les écarts de prix entre Kalshi et Polymarket en utilisant le micro-price et le régime de tendance pour identifier les opportunités d'arbitrage ou de lead-lag.",
+    "universe": [
+     "PM:0x01a1750b4b|Yes",
+     "PM:0x01a1750b4b|No",
+     "PM:0xe1c6056f13|No",
+     "PM:0x2e96ac1c97|No"
+    ],
+    "side": "both",
+    "horizon_hours": 4,
+    "blocks": [
+     {
+      "type": "micro_price",
+      "weight": 0.4,
+      "params": {
+       "lookback": 20,
+       "smooth": 3,
+       "slope_weight": 0.5,
+       "min_z": 1
+      }
+     },
+     {
+      "type": "kalman_regime",
+      "weight": 0.3,
+      "params": {
+       "ratio_log10": -3,
+       "noise_lookback": 100,
+       "trend_z": 1.5,
+       "mr_weight": 0.5
+      }
+     },
+     {
+      "type": "levy_leadlag",
+      "weight": 0.3,
+      "params": {
+       "lookback": 60,
+       "window": 5,
+       "min_score": 0.6,
+       "horizon": 1
+      }
+     }
+    ],
+    "entry": {
+     "score_above": 0.4
+    },
+    "exit": {
+     "stop_atr": 1.5,
+     "take_profit_atr": 2.5,
+     "max_hold_hours": 4
+    }
+   },
+   "createdAt": "2026-12-27T20:10:56.808Z",
+   "division": "OUT",
+   "d1": {
+    "trades": 0,
+    "profitFactor": null,
+    "winRate": null,
+    "maxDrawdown": 0,
+    "sharpe": null,
+    "psr": null,
+    "stressSurvivalRate": 1,
+    "at": "2026-12-27T20:10:56.808Z",
+    "costV": 3,
+    "progress": 0
+   },
+   "outReason": "D1 : 0 trades < 12, PF null < 1.15",
+   "outAt": "2026-12-27T20:10:56.808Z",
+   "d1Stats": {
+    "trades": 0,
+    "profitFactor": null,
+    "winRate": null,
+    "maxDrawdown": 0,
+    "sharpe": null,
+    "psr": null,
+    "stressSurvivalRate": 1,
+    "evaluatedAt": "2026-12-27T20:10:56.808Z"
+   },
+   "familyV": 2
   }
  ],
  "meta": {
-  "at": "2026-12-27T18:10:52.947Z",
+  "at": "2026-12-27T20:10:56.808Z",
   "regime": "RANGE_COMPRESSION",
   "mainBook": "retiré",
   "champions": []
  },
  "log": [
+  {
+   "at": "2026-12-27T20:10:56.808Z",
+   "msg": "Cross-Venue Shadow Arb (Gen-1) éliminé en D1 : 0 trades < 12, PF null < 1.15"
+  },
   {
    "at": "2026-12-27T19:26:00.216Z",
    "msg": "tick rapide : 2 sortie(s) D2/D3 (Hybride 2 · Crowding-PM Fusion SOL objectif, Hybride 2 · Crowding-PM Fusion BTC stop)"
@@ -28432,19 +28474,15 @@
   {
    "at": "2026-12-23T12:11:08.398Z",
    "msg": "Hybrid Funding‑Compression & PM Edge · Gen-4 vacciné éliminé de D2 (PF 0.964 < 1 après 36 trades et 7.0 jours)"
-  },
-  {
-   "at": "2026-12-23T10:35:22.748Z",
-   "msg": "tick rapide : 1 sortie(s) D2/D3 (Hybride 1 · Crowding Fade calibré PUMP stop)"
   }
  ],
  "regime": {
   "regime": "RANGE_COMPRESSION",
-  "at": "2026-12-27T18:10:52.947Z"
+  "at": "2026-12-27T20:10:56.808Z"
  },
  "d1Queue": {
-  "at": "2026-12-27T18:10:52.947Z",
-  "admitted24h": 2,
+  "at": "2026-12-27T20:10:56.808Z",
+  "admitted24h": 3,
   "cap": 15,
   "waiting": 0,
   "vault": 0,

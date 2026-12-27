@@ -1,7 +1,97 @@
 {
  "version": 1,
- "updatedAt": "2026-12-27T19:26:00.216Z",
+ "updatedAt": "2026-12-27T20:10:56.808Z",
  "strategies": [
+  {
+   "id": "bp-ghi:7314097829",
+   "history": [
+    {
+     "at": "2026-12-27T20:10:56.808Z",
+     "status": "D1_OUT",
+     "note": "D1 : 0 trades < 12, PF null < 1.15"
+    }
+   ],
+   "dates": {
+    "createdAt": "2026-12-27T20:10:56.808Z",
+    "evaluatedD1At": "2026-12-27T20:10:56.808Z",
+    "closedAt": "2026-12-27T20:10:56.808Z"
+   },
+   "name": "Cross-Venue Shadow Arb",
+   "family": "stat_arb_leadlag",
+   "generation": "Gen-1",
+   "source": "GitHub",
+   "src": "github",
+   "author": "kel-reid",
+   "url": "https://github.com/kel-reid/Kalshi-Trading-Bot/issues/119",
+   "excerpt": "feat(strategy): evaluate live in-play cross-venue shadow data & define Step 4 roadmap. ## Context Both standalone bots and live cross-venue shadow recording are now deployed and healthy on the upgraded 2 GB production droplet (`s-1vcpu-2gb`): - **PR #116**: Added all 4 adverse-se",
+   "fingerprint": "rwdn01",
+   "parents": [],
+   "blueprint": {
+    "name": "Cross-Venue Shadow Arb",
+    "thesis": "Exploiter les écarts de prix entre Kalshi et Polymarket en utilisant le micro-price et le régime de tendance pour identifier les opportunités d'arbitrage ou de lead-lag.",
+    "universe": [
+     "PM:0x01a1750b4b|Yes",
+     "PM:0x01a1750b4b|No",
+     "PM:0xe1c6056f13|No",
+     "PM:0x2e96ac1c97|No"
+    ],
+    "side": "both",
+    "horizon_hours": 4,
+    "blocks": [
+     {
+      "type": "micro_price",
+      "weight": 0.4,
+      "params": {
+       "lookback": 20,
+       "smooth": 3,
+       "slope_weight": 0.5,
+       "min_z": 1
+      }
+     },
+     {
+      "type": "kalman_regime",
+      "weight": 0.3,
+      "params": {
+       "ratio_log10": -3,
+       "noise_lookback": 100,
+       "trend_z": 1.5,
+       "mr_weight": 0.5
+      }
+     },
+     {
+      "type": "levy_leadlag",
+      "weight": 0.3,
+      "params": {
+       "lookback": 60,
+       "window": 5,
+       "min_score": 0.6,
+       "horizon": 1
+      }
+     }
+    ],
+    "entry": {
+     "score_above": 0.4
+    },
+    "exit": {
+     "stop_atr": 1.5,
+     "take_profit_atr": 2.5,
+     "max_hold_hours": 4
+    }
+   },
+   "d1Stats": {
+    "trades": 0,
+    "profitFactor": null,
+    "winRate": null,
+    "maxDrawdown": 0,
+    "sharpe": null,
+    "psr": null,
+    "stressSurvivalRate": 1,
+    "evaluatedAt": "2026-12-27T20:10:56.808Z"
+   },
+   "exitReason": "D1 : 0 trades < 12, PF null < 1.15",
+   "status": "D1_OUT",
+   "lastSeenAt": "2026-12-27T20:10:56.808Z"
+  },
   {
    "id": "gen4-gen2-ectral-tqcf60-tqlu2f",
    "history": [
@@ -113,7 +203,7 @@
     "evaluatedAt": "2026-12-27T17:11:08.458Z"
    },
    "status": "D1_QUALIFIED",
-   "lastSeenAt": "2026-12-27T19:26:00.216Z"
+   "lastSeenAt": "2026-12-27T20:10:56.808Z"
   },
   {
    "id": "gen2-ectral-tqakhx-tqpoye",
@@ -250,16 +340,16 @@
     "evaluatedAt": "2026-12-27T16:11:02.489Z"
    },
    "status": "D2_ACTIVE",
-   "lastSeenAt": "2026-12-27T19:26:00.216Z",
+   "lastSeenAt": "2026-12-27T20:10:56.808Z",
    "d2Stats": {
     "trades": 0,
     "winRate": null,
     "profitFactor": null,
     "psr": null,
-    "sharpe": null,
+    "sharpe": -10.089,
     "maxDrawdown": 0.001,
-    "equity": 9994.432,
-    "totalReturn": -0.001,
+    "equity": 9998.647,
+    "totalReturn": 0,
     "sortino": null,
     "calmar": null,
     "recovery": null,
@@ -267,7 +357,7 @@
     "expectancyPct": null,
     "payoff": null,
     "since": "2026-12-27T18:10:52.947Z",
-    "asOf": "2026-12-27T19:26:00.216Z",
+    "asOf": "2026-12-27T20:10:56.808Z",
     "final": false
    }
   },
@@ -391,7 +481,7 @@
    },
    "exitReason": "D1 : protocole 35 graines : PF hors Labo 1.102 ≤ 1.2, protocole 35 graines : DD max 12.5 % ≥ 10 %, protocole 35 graines : survie 90 % < 100 %",
    "status": "D1_OUT",
-   "lastSeenAt": "2026-12-27T19:26:00.216Z"
+   "lastSeenAt": "2026-12-27T20:10:56.808Z"
   },
   {
    "id": "bp-ghi:7309472174",
@@ -455,7 +545,7 @@
    },
    "exitReason": "D1 : 3 trades < 12, PF 0 < 1.15",
    "status": "D1_OUT",
-   "lastSeenAt": "2026-12-27T19:26:00.216Z"
+   "lastSeenAt": "2026-12-27T20:10:56.808Z"
   },
   {
    "id": "gen4-gen2-ectral-ession-tqcf60",
@@ -568,7 +658,7 @@
     "evaluatedAt": "2026-12-27T14:11:04.096Z"
    },
    "status": "D1_QUALIFIED",
-   "lastSeenAt": "2026-12-27T19:26:00.216Z"
+   "lastSeenAt": "2026-12-27T20:10:56.808Z"
   },
   {
    "id": "gen2-ectral-tqcf60-tqnrif",
@@ -674,7 +764,7 @@
     "evaluatedAt": "2026-12-26T15:11:03.908Z"
    },
    "status": "D1_QUALIFIED",
-   "lastSeenAt": "2026-12-27T19:26:00.216Z"
+   "lastSeenAt": "2026-12-27T20:10:56.808Z"
   },
   {
    "id": "gen4-gen2-ectral-tqcf60-tqjzeb",
@@ -792,7 +882,7 @@
     "evaluatedAt": "2026-12-26T10:11:02.858Z"
    },
    "status": "D2_ACTIVE",
-   "lastSeenAt": "2026-12-27T19:26:00.216Z",
+   "lastSeenAt": "2026-12-27T20:10:56.808Z",
    "d2Stats": {
     "trades": 0,
     "winRate": null,
@@ -809,7 +899,7 @@
     "expectancyPct": null,
     "payoff": null,
     "since": "2026-12-27T15:10:55.750Z",
-    "asOf": "2026-12-27T19:26:00.216Z",
+    "asOf": "2026-12-27T20:10:56.808Z",
     "final": false
    }
   },
@@ -928,7 +1018,7 @@
     "evaluatedAt": "2026-12-25T14:11:03.322Z"
    },
    "status": "D2_OUT",
-   "lastSeenAt": "2026-12-27T19:26:00.216Z",
+   "lastSeenAt": "2026-12-27T20:10:56.808Z",
    "d2Stats": {
     "trades": 20,
     "winRate": 0.1,
@@ -945,7 +1035,7 @@
     "expectancyPct": 0,
     "payoff": 1.212,
     "since": "2026-12-26T11:10:52.912Z",
-    "asOf": "2026-12-27T19:26:00.216Z",
+    "asOf": "2026-12-27T20:10:56.808Z",
     "final": true
    },
    "exitReason": "D2 : faux départ : PF 0.135 < 0.8 et -4,1 pb nets par trade après 20 trades (observation écourtée)"
@@ -1020,7 +1110,7 @@
    },
    "exitReason": "D1 : 0 trades < 12, PF null < 1.15",
    "status": "D1_OUT",
-   "lastSeenAt": "2026-12-27T19:26:00.216Z"
+   "lastSeenAt": "2026-12-27T20:10:56.808Z"
   },
   {
    "id": "gen2-ectral-tqcf60-tqjzeb",
@@ -1148,11 +1238,11 @@
     "expectancyPct": 0,
     "payoff": 0.88,
     "since": "2026-12-24T14:10:59.582Z",
-    "asOf": "2026-12-27T19:26:00.216Z",
+    "asOf": "2026-12-27T20:10:56.808Z",
     "final": true
    },
    "status": "D2_OUT",
-   "lastSeenAt": "2026-12-27T19:26:00.216Z",
+   "lastSeenAt": "2026-12-27T20:10:56.808Z",
    "exitReason": "D2 : faux départ : PF 0.72 < 0.8 et -2,3 pb nets par trade après 20 trades (observation écourtée)"
   },
   {
@@ -1236,7 +1326,7 @@
    },
    "exitReason": "D1 : protocole 35 graines : PF hors Labo 1.117 ≤ 1.2",
    "status": "D1_OUT",
-   "lastSeenAt": "2026-12-27T19:26:00.216Z"
+   "lastSeenAt": "2026-12-27T20:10:56.808Z"
   },
   {
    "id": "bp-ghi:7233877556",
@@ -1313,7 +1403,7 @@
    },
    "exitReason": "D1 : PF 0.905 < 1.15",
    "status": "D1_OUT",
-   "lastSeenAt": "2026-12-27T19:26:00.216Z"
+   "lastSeenAt": "2026-12-27T20:10:56.808Z"
   },
   {
    "id": "bp-ghi:7233876423",
@@ -1389,7 +1479,7 @@
    },
    "exitReason": "D1 : PF 0.811 < 1.15",
    "status": "D1_OUT",
-   "lastSeenAt": "2026-12-27T19:26:00.216Z"
+   "lastSeenAt": "2026-12-27T20:10:56.808Z"
   },
   {
    "id": "bp-ghi:7233875208",
@@ -1466,7 +1556,7 @@
    },
    "exitReason": "D1 : PF 0.746 < 1.15",
    "status": "D1_OUT",
-   "lastSeenAt": "2026-12-27T19:26:00.216Z"
+   "lastSeenAt": "2026-12-27T20:10:56.808Z"
   },
   {
    "id": "bp-ghi:7233849511",
@@ -1538,7 +1628,7 @@
    },
    "exitReason": "D1 : PF 0.83 < 1.15",
    "status": "D1_OUT",
-   "lastSeenAt": "2026-12-27T19:26:00.216Z"
+   "lastSeenAt": "2026-12-27T20:10:56.808Z"
   },
   {
    "id": "bp-ghi:7233847080",
@@ -1608,7 +1698,7 @@
    },
    "exitReason": "D1 : PF 0.897 < 1.15",
    "status": "D1_OUT",
-   "lastSeenAt": "2026-12-27T19:26:00.216Z"
+   "lastSeenAt": "2026-12-27T20:10:56.808Z"
   },
   {
    "id": "bp-gn:1pugn0d",
@@ -1686,7 +1776,7 @@
    },
    "exitReason": "D1 : PF 0.759 < 1.15",
    "status": "D1_OUT",
-   "lastSeenAt": "2026-12-27T19:26:00.216Z"
+   "lastSeenAt": "2026-12-27T20:10:56.808Z"
   },
   {
    "id": "bp-ghi:7063513976",
@@ -1759,7 +1849,7 @@
    },
    "exitReason": "D1 : PF 0.804 < 1.15",
    "status": "D1_OUT",
-   "lastSeenAt": "2026-12-27T19:26:00.216Z"
+   "lastSeenAt": "2026-12-27T20:10:56.808Z"
   },
   {
    "id": "gen2-ectral-q4u0j4-tqi4q6",
@@ -1863,7 +1953,7 @@
     "evaluatedAt": "2026-12-23T14:10:54.616Z"
    },
    "status": "D1_QUALIFIED",
-   "lastSeenAt": "2026-12-27T19:26:00.216Z"
+   "lastSeenAt": "2026-12-27T20:10:56.808Z"
   },
   {
    "id": "bp-medium:539cbv",
@@ -1929,7 +2019,7 @@
    },
    "exitReason": "D1 : PF 0.403 < 1.15",
    "status": "D1_OUT",
-   "lastSeenAt": "2026-12-27T19:26:00.216Z"
+   "lastSeenAt": "2026-12-27T20:10:56.808Z"
   },
   {
    "id": "gen4-gen4-gen2-ession-465902-tppqi4",
@@ -2045,7 +2135,7 @@
    },
    "exitReason": "D1 : PF 1.033 < 1.15",
    "status": "D1_OUT",
-   "lastSeenAt": "2026-12-27T19:26:00.216Z"
+   "lastSeenAt": "2026-12-27T20:10:56.808Z"
   },
   {
    "id": "bp-gh:djienne/Pair_Trading_Jansen",
@@ -2121,7 +2211,7 @@
    },
    "exitReason": "D1 : PF 0.971 < 1.15",
    "status": "D1_OUT",
-   "lastSeenAt": "2026-12-27T19:26:00.216Z"
+   "lastSeenAt": "2026-12-27T20:10:56.808Z"
   },
   {
    "id": "bp-ghi:7182441992",
@@ -2185,7 +2275,7 @@
    },
    "exitReason": "D1 : 0 trades < 12, PF null < 1.15",
    "status": "D1_OUT",
-   "lastSeenAt": "2026-12-27T19:26:00.216Z"
+   "lastSeenAt": "2026-12-27T20:10:56.808Z"
   },
   {
    "id": "bp-gn:apogd8",
@@ -2259,7 +2349,7 @@
    },
    "exitReason": "D1 : PF 1.008 < 1.15",
    "status": "D1_OUT",
-   "lastSeenAt": "2026-12-27T19:26:00.216Z"
+   "lastSeenAt": "2026-12-27T20:10:56.808Z"
   },
   {
    "id": "bp-gn:88h1j8",
@@ -2334,7 +2424,7 @@
    },
    "exitReason": "D1 : PF 0.943 < 1.15",
    "status": "D1_OUT",
-   "lastSeenAt": "2026-12-27T19:26:00.216Z"
+   "lastSeenAt": "2026-12-27T20:10:56.808Z"
   },
   {
    "id": "gen2-ectral-alibre-tqga1z",
@@ -2443,7 +2533,7 @@
     "evaluatedAt": "2026-12-22T14:10:47.766Z"
    },
    "status": "D1_QUALIFIED",
-   "lastSeenAt": "2026-12-27T19:26:00.216Z"
+   "lastSeenAt": "2026-12-27T20:10:56.808Z"
   },
   {
    "id": "gen4-gen4-vault-h3-funding-compression",
@@ -2551,7 +2641,7 @@
    },
    "exitReason": "D1 : PF 1.026 < 1.15",
    "status": "D1_OUT",
-   "lastSeenAt": "2026-12-27T19:26:00.216Z"
+   "lastSeenAt": "2026-12-27T20:10:56.808Z"
   },
   {
    "id": "gen4-gen2-ectral-tppqi4-tqakhx",
@@ -2689,24 +2779,24 @@
     "evaluatedAt": "2026-12-22T05:10:54.817Z"
    },
    "status": "D2_ACTIVE",
-   "lastSeenAt": "2026-12-27T19:26:00.216Z",
+   "lastSeenAt": "2026-12-27T20:10:56.808Z",
    "d2Stats": {
     "trades": 8,
     "winRate": 0.25,
     "profitFactor": 0.434,
     "psr": 0.189,
-    "sharpe": -4.005,
+    "sharpe": -3.986,
     "maxDrawdown": 0.009,
     "equity": 9931.404,
     "totalReturn": -0.007,
-    "sortino": -5.613,
+    "sortino": -5.586,
     "calmar": null,
     "recovery": -0.748,
     "expectancy": -8.574,
     "expectancyPct": -0.001,
     "payoff": 1.302,
     "since": "2026-12-23T13:11:03.236Z",
-    "asOf": "2026-12-27T19:26:00.216Z",
+    "asOf": "2026-12-27T20:10:56.808Z",
     "final": false
    }
   },
@@ -2772,7 +2862,7 @@
    },
    "exitReason": "D1 : 0 trades < 12, PF null < 1.15",
    "status": "D1_OUT",
-   "lastSeenAt": "2026-12-27T19:26:00.216Z"
+   "lastSeenAt": "2026-12-27T20:10:56.808Z"
   },
   {
    "id": "bp-ghi:7159866470",
@@ -2839,7 +2929,7 @@
    },
    "exitReason": "D1 : 0 trades < 12, PF null < 1.15",
    "status": "D1_OUT",
-   "lastSeenAt": "2026-12-27T19:26:00.216Z"
+   "lastSeenAt": "2026-12-27T20:10:56.808Z"
   },
   {
    "id": "gen2-ectral-alibre-tqecmg",
@@ -2950,7 +3040,7 @@
     "evaluatedAt": "2026-12-21T13:11:04.861Z"
    },
    "status": "D1_QUALIFIED",
-   "lastSeenAt": "2026-12-27T19:26:00.216Z"
+   "lastSeenAt": "2026-12-27T20:10:56.808Z"
   },
   {
    "id": "bp-ghi:7154359671",
@@ -3014,7 +3104,7 @@
    },
    "exitReason": "D1 : PF 0.255 < 1.15",
    "status": "D1_OUT",
-   "lastSeenAt": "2026-12-27T19:26:00.216Z"
+   "lastSeenAt": "2026-12-27T20:10:56.808Z"
   },
   {
    "id": "bp-arxiv:2612.30973v1",
@@ -3099,7 +3189,7 @@
    },
    "exitReason": "D1 : PF 1.038 < 1.15",
    "status": "D1_OUT",
-   "lastSeenAt": "2026-12-27T19:26:00.216Z"
+   "lastSeenAt": "2026-12-27T20:10:56.808Z"
   },
   {
    "id": "bp-arxiv:2612.31148v1",
@@ -3177,7 +3267,7 @@
    },
    "exitReason": "D1 : PF 0.903 < 1.15",
    "status": "D1_OUT",
-   "lastSeenAt": "2026-12-27T19:26:00.216Z"
+   "lastSeenAt": "2026-12-27T20:10:56.808Z"
   },
   {
    "id": "bp-medium:184h6tn",
@@ -3242,7 +3332,7 @@
    },
    "exitReason": "D1 : PF 0.809 < 1.15",
    "status": "D1_OUT",
-   "lastSeenAt": "2026-12-27T19:26:00.216Z"
+   "lastSeenAt": "2026-12-27T20:10:56.808Z"
   },
   {
    "id": "bp-medium:1q4u0j4",
@@ -3323,7 +3413,7 @@
     "evaluatedAt": "2026-12-20T23:10:55.019Z"
    },
    "status": "D2_OUT",
-   "lastSeenAt": "2026-12-27T19:26:00.216Z",
+   "lastSeenAt": "2026-12-27T20:10:56.808Z",
    "d2Stats": {
     "trades": 24,
     "winRate": 0.375,
@@ -3340,7 +3430,7 @@
     "expectancyPct": 0,
     "payoff": 1.313,
     "since": "2026-12-22T06:11:02.599Z",
-    "asOf": "2026-12-27T19:26:00.216Z",
+    "asOf": "2026-12-27T20:10:56.808Z",
     "final": true
    },
    "exitReason": "D2 : faux départ : PF 0.788 < 0.8 et -2,5 pb nets par trade après 24 trades (observation écourtée)"
@@ -3408,7 +3498,7 @@
    },
    "exitReason": "D1 : PF 0.764 < 1.15",
    "status": "D1_OUT",
-   "lastSeenAt": "2026-12-27T19:26:00.216Z"
+   "lastSeenAt": "2026-12-27T20:10:56.808Z"
   },
   {
    "id": "gen4-bp-ghi:6715307407",
@@ -3482,7 +3572,7 @@
    },
    "exitReason": "D1 : PF 0.367 < 1.15",
    "status": "D1_OUT",
-   "lastSeenAt": "2026-12-27T19:26:00.216Z"
+   "lastSeenAt": "2026-12-27T20:10:56.808Z"
   },
   {
    "id": "bp-ghi:7136417125",
@@ -3550,7 +3640,7 @@
    },
    "exitReason": "D1 : PF 0.749 < 1.15",
    "status": "D1_OUT",
-   "lastSeenAt": "2026-12-27T19:26:00.216Z"
+   "lastSeenAt": "2026-12-27T20:10:56.808Z"
   },
   {
    "id": "gen2-ectral-ession-tqcf60",
@@ -3667,7 +3757,7 @@
     "evaluatedAt": "2026-12-20T12:10:48.219Z"
    },
    "status": "D2_OUT",
-   "lastSeenAt": "2026-12-27T19:26:00.216Z",
+   "lastSeenAt": "2026-12-27T20:10:56.808Z",
    "d2Stats": {
     "trades": 73,
     "winRate": 0.384,
@@ -3684,7 +3774,7 @@
     "expectancyPct": 0,
     "payoff": 1.533,
     "since": "2026-12-22T06:11:02.599Z",
-    "asOf": "2026-12-27T19:26:00.216Z",
+    "asOf": "2026-12-27T20:10:56.808Z",
     "final": true
    },
    "exitReason": "D2 : PF 0.954 < 1 après 73 trades et 5.3 jours"
@@ -3760,7 +3850,7 @@
    },
    "exitReason": "D1 : PF 0.471 < 1.15",
    "status": "D1_OUT",
-   "lastSeenAt": "2026-12-27T19:26:00.216Z"
+   "lastSeenAt": "2026-12-27T20:10:56.808Z"
   },
   {
    "id": "bp-gh:nafeesahassanin/pairs-trading",
@@ -3835,7 +3925,7 @@
    },
    "exitReason": "D1 : PF 0.875 < 1.15",
    "status": "D1_OUT",
-   "lastSeenAt": "2026-12-27T19:26:00.216Z"
+   "lastSeenAt": "2026-12-27T20:10:56.808Z"
   },
   {
    "id": "gen2-ectral-tppqi4-tqakhx",
@@ -3979,7 +4069,7 @@
     "evaluatedAt": "2026-12-19T12:10:45.429Z"
    },
    "status": "D2_OUT",
-   "lastSeenAt": "2026-12-27T19:26:00.216Z",
+   "lastSeenAt": "2026-12-27T20:10:56.808Z",
    "d2Stats": {
     "trades": 20,
     "winRate": 0.4,
@@ -3996,7 +4086,7 @@
     "expectancyPct": 0,
     "payoff": 0.785,
     "since": "2026-12-20T18:10:54.068Z",
-    "asOf": "2026-12-27T19:26:00.216Z",
+    "asOf": "2026-12-27T20:10:56.808Z",
     "final": true
    },
    "exitReason": "D2 : faux départ : PF 0.523 < 0.8 et -3,0 pb nets par trade après 20 trades (observation écourtée)"
@@ -4063,7 +4153,7 @@
    },
    "exitReason": "D1 : PF 0.094 < 1.15",
    "status": "D1_OUT",
-   "lastSeenAt": "2026-12-27T19:26:00.216Z"
+   "lastSeenAt": "2026-12-27T20:10:56.808Z"
   },
   {
    "id": "bp-substack:1lestzm",
@@ -4132,7 +4222,7 @@
    },
    "exitReason": "D1 : PF 1.058 < 1.15",
    "status": "D1_OUT",
-   "lastSeenAt": "2026-12-27T19:26:00.216Z"
+   "lastSeenAt": "2026-12-27T20:10:56.808Z"
   },
   {
    "id": "bp-arxiv:2612.05866v2",
@@ -4243,7 +4333,7 @@
    },
    "exitReason": "D1 : PF 1.111 < 1.15",
    "status": "D1_OUT",
-   "lastSeenAt": "2026-12-27T19:26:00.216Z"
+   "lastSeenAt": "2026-12-27T20:10:56.808Z"
   },
   {
    "id": "bp-gh:diegoramfin/Pairs-Trading-Stat-Arb-Engine",
@@ -4309,7 +4399,7 @@
    },
    "exitReason": "D1 : PF 0.764 < 1.15",
    "status": "D1_OUT",
-   "lastSeenAt": "2026-12-27T19:26:00.216Z"
+   "lastSeenAt": "2026-12-27T20:10:56.808Z"
   },
   {
    "id": "bp-gh:diegoramfin/Kalman_Residual_Trading_Signal",
@@ -4385,7 +4475,7 @@
    },
    "exitReason": "D1 : PF 0.782 < 1.15",
    "status": "D1_OUT",
-   "lastSeenAt": "2026-12-27T19:26:00.216Z"
+   "lastSeenAt": "2026-12-27T20:10:56.808Z"
   },
   {
    "id": "bp-arxiv:2612.20289v2",
@@ -4458,7 +4548,7 @@
    },
    "exitReason": "D1 : PF 0.894 < 1.15",
    "status": "D1_OUT",
-   "lastSeenAt": "2026-12-27T19:26:00.216Z"
+   "lastSeenAt": "2026-12-27T20:10:56.808Z"
   },
   {
    "id": "bp-gh:Aazlxn/statistical-arbitrage-pairs-trading",
@@ -4534,7 +4624,7 @@
    },
    "exitReason": "D1 : PF 0.835 < 1.15",
    "status": "D1_OUT",
-   "lastSeenAt": "2026-12-27T19:26:00.216Z"
+   "lastSeenAt": "2026-12-27T20:10:56.808Z"
   },
   {
    "id": "gen2-ectral-alibre-tq8n2i",
@@ -4649,16 +4739,16 @@
     "evaluatedAt": "2026-12-18T11:11:06.825Z"
    },
    "status": "D2_ACTIVE",
-   "lastSeenAt": "2026-12-27T19:26:00.216Z",
+   "lastSeenAt": "2026-12-27T20:10:56.808Z",
    "d2Stats": {
     "trades": 2,
     "winRate": 0,
     "profitFactor": 0,
     "psr": null,
-    "sharpe": 1.953,
-    "maxDrawdown": 0.003,
-    "equity": 10002.311,
-    "totalReturn": 0,
+    "sharpe": -20.77,
+    "maxDrawdown": 0.007,
+    "equity": 9966.47,
+    "totalReturn": -0.003,
     "sortino": null,
     "calmar": null,
     "recovery": null,
@@ -4666,7 +4756,7 @@
     "expectancyPct": null,
     "payoff": null,
     "since": "2026-12-27T16:11:02.489Z",
-    "asOf": "2026-12-27T19:26:00.216Z",
+    "asOf": "2026-12-27T20:10:56.808Z",
     "final": false
    }
   },
@@ -4737,7 +4827,7 @@
    },
    "exitReason": "D1 : PF 0.85 < 1.15",
    "status": "D1_OUT",
-   "lastSeenAt": "2026-12-27T19:26:00.216Z"
+   "lastSeenAt": "2026-12-27T20:10:56.808Z"
   },
   {
    "id": "bp-ghi:7075975000",
@@ -4887,7 +4977,7 @@
    },
    "exitReason": "D1 : PF 1.063 < 1.15",
    "status": "D1_OUT",
-   "lastSeenAt": "2026-12-27T19:26:00.216Z"
+   "lastSeenAt": "2026-12-27T20:10:56.808Z"
   },
   {
    "id": "gen2-ectral-alibre-tq6sei",
@@ -4997,7 +5087,7 @@
     "evaluatedAt": "2026-12-17T11:11:06.697Z"
    },
    "status": "D1_QUALIFIED",
-   "lastSeenAt": "2026-12-27T19:26:00.216Z"
+   "lastSeenAt": "2026-12-27T20:10:56.808Z"
   },
   {
    "id": "bp-arxiv:2612.19340v1",
@@ -5072,7 +5162,7 @@
    },
    "exitReason": "D1 : PF 0.875 < 1.15",
    "status": "D1_OUT",
-   "lastSeenAt": "2026-12-27T19:26:00.216Z"
+   "lastSeenAt": "2026-12-27T20:10:56.808Z"
   },
   {
    "id": "bp-arxiv:2612.20289v1",
@@ -5488,7 +5578,7 @@
    },
    "exitReason": "D1 : PF 0.655 < 1.15",
    "status": "D1_OUT",
-   "lastSeenAt": "2026-12-27T19:26:00.216Z"
+   "lastSeenAt": "2026-12-27T20:10:56.808Z"
   },
   {
    "id": "bp-ghi:6979431346",
@@ -5663,7 +5753,7 @@
     "evaluatedAt": "2026-12-16T10:11:01.755Z"
    },
    "status": "D1_QUALIFIED",
-   "lastSeenAt": "2026-12-27T19:26:00.216Z"
+   "lastSeenAt": "2026-12-27T20:10:56.808Z"
   },
   {
    "id": "bp-ghi:7035148763",
@@ -5798,7 +5888,7 @@
    },
    "exitReason": "D1 : PF 0.813 < 1.15",
    "status": "D1_OUT",
-   "lastSeenAt": "2026-12-27T19:26:00.216Z"
+   "lastSeenAt": "2026-12-27T20:10:56.808Z"
   },
   {
    "id": "bp-arxiv:2612.19974v1",
@@ -5886,7 +5976,7 @@
    },
    "exitReason": "D1 : PF 0.995 < 1.15",
    "status": "D1_OUT",
-   "lastSeenAt": "2026-12-27T19:26:00.216Z"
+   "lastSeenAt": "2026-12-27T20:10:56.808Z"
   },
   {
    "id": "bp-arxiv:2612.21695v1",
@@ -5987,7 +6077,7 @@
    },
    "exitReason": "D1 : PF 0.754 < 1.15",
    "status": "D1_OUT",
-   "lastSeenAt": "2026-12-27T19:26:00.216Z"
+   "lastSeenAt": "2026-12-27T20:10:56.808Z"
   },
   {
    "id": "gen2-ectral-alibre-tq309x",
@@ -6109,24 +6199,24 @@
     "evaluatedAt": "2026-12-15T10:10:45.832Z"
    },
    "status": "D2_ACTIVE",
-   "lastSeenAt": "2026-12-27T19:26:00.216Z",
+   "lastSeenAt": "2026-12-27T20:10:56.808Z",
    "d2Stats": {
     "trades": 138,
     "winRate": 0.333,
     "profitFactor": 1.016,
     "psr": 0.532,
-    "sharpe": 2.295,
-    "maxDrawdown": 0.057,
-    "equity": 10028.754,
-    "totalReturn": 0.003,
-    "sortino": 3.132,
+    "sharpe": 1.561,
+    "maxDrawdown": 0.061,
+    "equity": 9978.965,
+    "totalReturn": -0.002,
+    "sortino": 2.116,
     "calmar": null,
-    "recovery": 0.051,
+    "recovery": -0.035,
     "expectancy": 0.158,
     "expectancyPct": 0,
     "payoff": 2.031,
     "since": "2026-12-16T17:10:58.823Z",
-    "asOf": "2026-12-27T19:26:00.216Z",
+    "asOf": "2026-12-27T20:10:56.808Z",
     "final": false
    }
   },
@@ -6236,7 +6326,7 @@
     "evaluatedAt": "2026-12-15T03:10:53.233Z"
    },
    "status": "D2_OUT",
-   "lastSeenAt": "2026-12-27T19:26:00.216Z",
+   "lastSeenAt": "2026-12-27T20:10:56.808Z",
    "d2Stats": {
     "trades": 44,
     "winRate": 0.477,
@@ -6253,7 +6343,7 @@
     "expectancyPct": 0,
     "payoff": 1.034,
     "since": "2026-12-15T04:10:52.359Z",
-    "asOf": "2026-12-27T19:26:00.216Z",
+    "asOf": "2026-12-27T20:10:56.808Z",
     "final": true
    },
    "exitReason": "D2 : PF 0.944 < 1 après 44 trades et 7.0 jours"
@@ -6328,7 +6418,7 @@
    },
    "exitReason": "D1 : PF 0.818 < 1.15",
    "status": "D1_OUT",
-   "lastSeenAt": "2026-12-27T19:26:00.216Z"
+   "lastSeenAt": "2026-12-27T20:10:56.808Z"
   },
   {
    "id": "gen2-ession-ectral-tq12ui",
@@ -6453,7 +6543,7 @@
     "evaluatedAt": "2026-12-14T09:11:06.871Z"
    },
    "status": "D1_QUALIFIED",
-   "lastSeenAt": "2026-12-27T19:26:00.216Z"
+   "lastSeenAt": "2026-12-27T20:10:56.808Z"
   },
   {
    "id": "gen4-gen2-ession-465902-tpk3q0",
@@ -6700,7 +6790,7 @@
     "evaluatedAt": "2026-12-13T20:11:04.808Z"
    },
    "status": "D2_OUT",
-   "lastSeenAt": "2026-12-27T19:26:00.216Z",
+   "lastSeenAt": "2026-12-27T20:10:56.808Z",
    "d2Stats": {
     "trades": 36,
     "winRate": 0.417,
@@ -6717,7 +6807,7 @@
     "expectancyPct": 0,
     "payoff": 1.35,
     "since": "2026-12-16T12:10:49.389Z",
-    "asOf": "2026-12-27T19:26:00.216Z",
+    "asOf": "2026-12-27T20:10:56.808Z",
     "final": true
    },
    "exitReason": "D2 : PF 0.964 < 1 après 36 trades et 7.0 jours"
@@ -7041,7 +7131,7 @@
     "evaluatedAt": "2026-12-13T08:11:03.128Z"
    },
    "status": "D1_QUALIFIED",
-   "lastSeenAt": "2026-12-27T19:26:00.216Z"
+   "lastSeenAt": "2026-12-27T20:10:56.808Z"
   },
   {
    "id": "bp-medium:1lqvje5",
@@ -7383,7 +7473,7 @@
     "evaluatedAt": "2026-12-12T08:10:48.420Z"
    },
    "status": "D1_QUALIFIED",
-   "lastSeenAt": "2026-12-27T19:26:00.216Z"
+   "lastSeenAt": "2026-12-27T20:10:56.808Z"
   },
   {
    "id": "gen4-bp-ghi:6775465902",
@@ -8501,7 +8591,7 @@
     "evaluatedAt": "2026-12-08T23:10:41.970Z"
    },
    "status": "D1_QUALIFIED",
-   "lastSeenAt": "2026-12-27T19:26:00.216Z"
+   "lastSeenAt": "2026-12-27T20:10:56.808Z"
   },
   {
    "id": "bp-ghi:6774856880",
@@ -11656,7 +11746,7 @@
    },
    "exitReason": "D1 : PF 0.802 < 1.15",
    "status": "D1_OUT",
-   "lastSeenAt": "2026-12-27T19:26:00.216Z"
+   "lastSeenAt": "2026-12-27T20:10:56.808Z"
   },
   {
    "id": "bp-arxiv:2612.03609v1",
@@ -12977,18 +13067,18 @@
     "expectancyPct": 0,
     "payoff": 1.787,
     "since": "2026-12-02T02:10:50.369Z",
-    "asOf": "2026-12-27T19:26:00.216Z",
+    "asOf": "2026-12-27T20:10:56.808Z",
     "final": true
    },
    "status": "D2_OUT",
-   "lastSeenAt": "2026-12-27T19:26:00.216Z",
+   "lastSeenAt": "2026-12-27T20:10:56.808Z",
    "d3Stats": {
     "since": "2026-12-12T12:10:50.999Z",
     "drawdown": 0,
     "meanNetBp": -0.3588,
     "maxCorr": null,
     "until": "2026-12-12T13:10:46.464Z",
-    "asOf": "2026-12-27T19:26:00.216Z"
+    "asOf": "2026-12-27T20:10:56.808Z"
    },
    "exitReason": "D2 : PF 0.986 < 1 après 90 trades et 25.5 jours"
   },
@@ -13372,24 +13462,24 @@
     "evaluatedAt": "2026-12-02T02:10:50.369Z"
    },
    "status": "D3_RELEGATED",
-   "lastSeenAt": "2026-12-27T19:26:00.216Z",
+   "lastSeenAt": "2026-12-27T20:10:56.808Z",
    "d2Stats": {
     "trades": 285,
     "winRate": 0.411,
     "profitFactor": 1.042,
     "psr": 0.613,
-    "sharpe": -4.125,
+    "sharpe": -4.063,
     "maxDrawdown": 0.048,
-    "equity": 10075.819,
+    "equity": 10080.855,
     "totalReturn": 0.008,
-    "sortino": -6.146,
+    "sortino": -6.056,
     "calmar": null,
-    "recovery": 0.159,
+    "recovery": 0.17,
     "expectancy": 0.276,
     "expectancyPct": 0,
     "payoff": 1.496,
     "since": "2026-12-03T15:10:45.040Z",
-    "asOf": "2026-12-27T19:26:00.216Z",
+    "asOf": "2026-12-27T20:10:56.808Z",
     "final": false
    },
    "d3Stats": {
@@ -13398,7 +13488,7 @@
     "meanNetBp": 0.2755,
     "maxCorr": null,
     "until": "2026-12-12T05:10:43.685Z",
-    "asOf": "2026-12-27T19:26:00.216Z"
+    "asOf": "2026-12-27T20:10:56.808Z"
    },
    "exitReason": "D3 → D2 : PSR glissant 0.006 < 0.5"
   },
@@ -14179,18 +14269,18 @@
     "expectancyPct": 0,
     "payoff": 1.533,
     "since": "2026-12-01T09:10:34.269Z",
-    "asOf": "2026-12-27T19:26:00.216Z",
+    "asOf": "2026-12-27T20:10:56.808Z",
     "final": true
    },
    "status": "D2_OUT",
-   "lastSeenAt": "2026-12-27T19:26:00.216Z",
+   "lastSeenAt": "2026-12-27T20:10:56.808Z",
    "d3Stats": {
     "since": "2026-12-05T01:10:36.596Z",
     "drawdown": 0.026,
     "meanNetBp": -12.9508,
     "maxCorr": 0.444,
     "until": "2026-12-12T00:10:47.986Z",
-    "asOf": "2026-12-27T19:26:00.216Z"
+    "asOf": "2026-12-27T20:10:56.808Z"
    },
    "exitReason": "D2 : PF 0.986 < 1 après 93 trades et 19.3 jours"
   },
@@ -16043,7 +16133,7 @@
    },
    "exitReason": "D1 : PF 0.764 < 1.15",
    "status": "D1_OUT",
-   "lastSeenAt": "2026-12-27T19:26:00.216Z"
+   "lastSeenAt": "2026-12-27T20:10:56.808Z"
   },
   {
    "id": "bp-gh:Briansim74/Prediction-Markets-Statistical-Arbitrage-Engine",
@@ -16107,7 +16197,7 @@
    },
    "exitReason": "D1 : 3 trades < 12, PF 0.54 < 1.15",
    "status": "D1_OUT",
-   "lastSeenAt": "2026-12-27T19:26:00.216Z"
+   "lastSeenAt": "2026-12-27T20:10:56.808Z"
   },
   {
    "id": "bp-gh:cel-dotcom/ko-pep-stat-arb",
@@ -16176,7 +16266,7 @@
    },
    "exitReason": "D1 : PF 0.811 < 1.15",
    "status": "D1_OUT",
-   "lastSeenAt": "2026-12-27T19:26:00.216Z"
+   "lastSeenAt": "2026-12-27T20:10:56.808Z"
   },
   {
    "id": "bp-gh:skylarshi123/crypto-stat-arb",
@@ -16245,7 +16335,7 @@
    },
    "exitReason": "D1 : PF 0.753 < 1.15, survie au stress 60 % < 66 %",
    "status": "D1_OUT",
-   "lastSeenAt": "2026-12-27T19:26:00.216Z"
+   "lastSeenAt": "2026-12-27T20:10:56.808Z"
   },
   {
    "id": "bp-gh:radioman/polymarket-arbitrage-trading-bot",
@@ -17472,11 +17562,11 @@
     "payoff": 1.535,
     "progress": 1,
     "since": "2026-11-30T02:10:32.194Z",
-    "asOf": "2026-12-27T19:26:00.216Z",
+    "asOf": "2026-12-27T20:10:56.808Z",
     "final": true
    },
    "status": "D2_OUT",
-   "lastSeenAt": "2026-12-27T19:26:00.216Z",
+   "lastSeenAt": "2026-12-27T20:10:56.808Z",
    "d2Resets": [
     {
      "at": "2026-11-30T02:10:32.194Z",
@@ -17503,7 +17593,7 @@
     "meanNetBp": null,
     "maxCorr": null,
     "until": "2026-12-05T01:10:36.596Z",
-    "asOf": "2026-12-27T19:26:00.216Z"
+    "asOf": "2026-12-27T20:10:56.808Z"
    },
    "exitReason": "D3 : relégation anticipée (audit du coût Polymarket v3 (06/12/2026 : spread L2 / Roll, pmMaxSpread 0,04) — replay de pm_history réel sur l'univers historique de la ligue : PF brut 0,806, PF net 0,473 sur 30 trades, spread moyen payé 2,5 points ; aucun réglage min_move × pmMaxSpread ne repasse au-dessus de 1, pilote lookback 14 / hold 24 compris) ; livre live : 26 trades, PF 2.093, PSR 0.944"
   },
@@ -19018,7 +19108,7 @@
  "counts": {
   "D1_PENDING": 0,
   "D1_QUALIFIED": 12,
-  "D1_OUT": 161,
+  "D1_OUT": 162,
   "D2_ACTIVE": 5,
   "D2_OUT": 23,
   "D3_CHAMPION": 0,
