@@ -1,6 +1,6 @@
 {
  "version": 1,
- "updatedAt": "2026-12-28T21:10:57.385Z",
+ "updatedAt": "2026-12-28T22:11:05.758Z",
  "lastMutationAt": "2026-12-28T17:11:08.890Z",
  "entries": [
   {
@@ -838,1006 +838,6 @@
     "rollingPsr": 0.891,
     "maxCorr": null,
     "until": "2026-12-05T01:10:36.596Z"
-   }
-  },
-  {
-   "id": "bp-ghi:6715307407",
-   "name": "Polymarket Binary Arbitrage",
-   "gen": "Gen-1",
-   "family": "stat_arb_leadlag",
-   "src": "github",
-   "author": "V1ctor2182",
-   "url": "https://github.com/V1ctor2182/stockbee-big/issues/36",
-   "badge": "GitHub",
-   "excerpt": "feat(research): research lab with backtest engine, agent loop, and Polymarket binary-arb data. **What.** Add a research lab to stockbee: a shared backtest engine, a hard risk layer, and a Claude Code agent loop (coordinator, researcher, data engineer, reviewer) that takes strateg",
-   "fingerprint": "197enjt",
-   "testability": 8,
-   "parents": [],
-   "blueprint": {
-    "name": "Polymarket Binary Arbitrage",
-    "thesis": "Acheter simultanément YES et NO sur un marché binaire Polymarket lorsque la somme des meilleurs asks est inférieure à 1 $, ce qui garantit un payoff de 1 $ à la résolution pour un coût inférieur. L'edge provient de l'inefficacité de microstructure et du déséquilibre de liquidité entre les deux carnets d'ordres.",
-    "universe": [
-     "ALL_PM"
-    ],
-    "side": "both",
-    "horizon_hours": 48,
-    "blocks": [
-     {
-      "type": "polymarket_edge",
-      "weight": 1,
-      "params": {
-       "min_move": 0.02
-      }
-     }
-    ],
-    "entry": {
-     "score_above": 0.3
-    },
-    "exit": {
-     "stop_atr": 2,
-     "take_profit_atr": 3,
-     "max_hold_hours": 48
-    }
-   },
-   "createdAt": "2026-12-01T09:10:34.269Z",
-   "division": "OUT",
-   "d1": {
-    "trades": 57,
-    "profitFactor": 1.305,
-    "winRate": 0.456,
-    "maxDrawdown": 0.006,
-    "sharpe": 1.374,
-    "psr": 0.782,
-    "stressSurvivalRate": 1,
-    "at": "2026-12-01T09:10:34.269Z",
-    "progress": 1
-   },
-   "outReason": "D2 : PF 0.986 < 1 après 93 trades et 19.3 jours",
-   "d1Stats": {
-    "trades": 57,
-    "profitFactor": 1.305,
-    "winRate": 0.456,
-    "maxDrawdown": 0.006,
-    "sharpe": 1.374,
-    "psr": 0.782,
-    "stressSurvivalRate": 1,
-    "evaluatedAt": "2026-12-01T09:10:34.269Z"
-   },
-   "familyV": 2,
-   "d2": {
-    "since": "2026-12-01T09:10:34.269Z",
-    "metrics": {
-     "trades": 93,
-     "winRate": 0.387,
-     "profitFactor": 0.986,
-     "psr": 0.49,
-     "sharpe": -1.979,
-     "maxDrawdown": 0.078,
-     "equity": 9966.853,
-     "totalReturn": -0.003,
-     "sortino": -2.782,
-     "calmar": null,
-     "recovery": -0.042,
-     "expectancy": -0.249,
-     "expectancyPct": 0,
-     "payoff": 1.533
-    },
-    "curve": [
-     [
-      1797063048420,
-      10537.49
-     ],
-     [
-      1797066648325,
-      10539.46
-     ],
-     [
-      1797070245563,
-      10542.42
-     ],
-     [
-      1797073849817,
-      10539.46
-     ],
-     [
-      1797077450999,
-      10524.63
-     ],
-     [
-      1797081046464,
-      10519.03
-     ],
-     [
-      1797084664451,
-      10523.64
-     ],
-     [
-      1797088267323,
-      10531.54
-     ],
-     [
-      1797091848487,
-      10534.17
-     ],
-     [
-      1797095458462,
-      10522.32
-     ],
-     [
-      1797099058260,
-      10518.7
-     ],
-     [
-      1797102663543,
-      10492.37
-     ],
-     [
-      1797106256811,
-      10490.23
-     ],
-     [
-      1797109854456,
-      10422.38
-     ],
-     [
-      1797113454793,
-      10422.06
-     ],
-     [
-      1797118520309,
-      10422.06
-     ],
-     [
-      1797120652474,
-      10431.52
-     ],
-     [
-      1797124256917,
-      10426.95
-     ],
-     [
-      1797127849467,
-      10435.16
-     ],
-     [
-      1797131467986,
-      10425.68
-     ],
-     [
-      1797135064602,
-      10434.21
-     ],
-     [
-      1797138666879,
-      10442.79
-     ],
-     [
-      1797142256897,
-      10417.85
-     ],
-     [
-      1797145846242,
-      10420.16
-     ],
-     [
-      1797149463128,
-      10421.47
-     ],
-     [
-      1797153065565,
-      10415.55
-     ],
-     [
-      1797156661560,
-      10410.61
-     ],
-     [
-      1797160262991,
-      10392.19
-     ],
-     [
-      1797163854607,
-      10388.94
-     ],
-     [
-      1797167455894,
-      10386.34
-     ],
-     [
-      1797171057448,
-      10382.44
-     ],
-     [
-      1797174651227,
-      10380.82
-     ],
-     [
-      1797178265576,
-      10380.17
-     ],
-     [
-      1797181869008,
-      10380.82
-     ],
-     [
-      1797185463710,
-      10380.17
-     ],
-     [
-      1797189066739,
-      10373.67
-     ],
-     [
-      1797192664808,
-      10371.73
-     ],
-     [
-      1797196248946,
-      10371.73
-     ],
-     [
-      1797199863852,
-      10373.35
-     ],
-     [
-      1797203457436,
-      10372.7
-     ],
-     [
-      1797207059901,
-      10374.32
-     ],
-     [
-      1797210668408,
-      10373.67
-     ],
-     [
-      1797214259723,
-      10387.31
-     ],
-     [
-      1797217867790,
-      10374.32
-     ],
-     [
-      1797221462904,
-      10387.96
-     ],
-     [
-      1797225068812,
-      10385.04
-     ],
-     [
-      1797228658469,
-      10376.51
-     ],
-     [
-      1797232255825,
-      10378.45
-     ],
-     [
-      1797235852789,
-      10371.64
-     ],
-     [
-      1797239466871,
-      10369.19
-     ],
-     [
-      1797243062631,
-      10362.38
-     ],
-     [
-      1797246650669,
-      10357.84
-     ],
-     [
-      1797250259457,
-      10363.03
-     ],
-     [
-      1797253849964,
-      10361.08
-     ],
-     [
-      1797257453520,
-      10336.88
-     ],
-     [
-      1797262521010,
-      10332.79
-     ],
-     [
-      1797264660020,
-      10323.37
-     ],
-     [
-      1797266482541,
-      10328.89
-     ],
-     [
-      1797270330775,
-      10328.89
-     ],
-     [
-      1797271863665,
-      10304.75
-     ],
-     [
-      1797275464521,
-      10290.27
-     ],
-     [
-      1797279060738,
-      10293.06
-     ],
-     [
-      1797282659343,
-      10287.53
-     ],
-     [
-      1797286267350,
-      10311.33
-     ],
-     [
-      1797289866496,
-      10370.51
-     ],
-     [
-      1797293458755,
-      10343.46
-     ],
-     [
-      1797297058141,
-      10325.21
-     ],
-     [
-      1797300659546,
-      10321.11
-     ],
-     [
-      1797304253233,
-      10309.77
-     ],
-     [
-      1797307852359,
-      10329.24
-     ],
-     [
-      1797311466636,
-      10328.3
-     ],
-     [
-      1797315061762,
-      10347.77
-     ],
-     [
-      1797318660711,
-      10370.6
-     ],
-     [
-      1797322267875,
-      10347.14
-     ],
-     [
-      1797325859734,
-      10323.64
-     ],
-     [
-      1797329445832,
-      10318.48
-     ],
-     [
-      1797333064225,
-      10328.96
-     ],
-     [
-      1797336652969,
-      10335.19
-     ],
-     [
-      1797340249682,
-      10350.18
-     ],
-     [
-      1797343854009,
-      10346.02
-     ],
-     [
-      1797347449194,
-      10312.39
-     ],
-     [
-      1797351061728,
-      10323.6
-     ],
-     [
-      1797354656630,
-      10313.91
-     ],
-     [
-      1797358254050,
-      10286.9
-     ],
-     [
-      1797361857019,
-      10284.86
-     ],
-     [
-      1797365457199,
-      10286.39
-     ],
-     [
-      1797369055361,
-      10287.06
-     ],
-     [
-      1797372660985,
-      10305.93
-     ],
-     [
-      1797376260732,
-      10304.62
-     ],
-     [
-      1797379860812,
-      10312.85
-     ],
-     [
-      1797383463679,
-      10302.29
-     ],
-     [
-      1797387059455,
-      10297.63
-     ],
-     [
-      1797390651282,
-      10280.22
-     ],
-     [
-      1797394268050,
-      10276.64
-     ],
-     [
-      1797397862054,
-      10272.93
-     ],
-     [
-      1797401452177,
-      10277.02
-     ],
-     [
-      1797405062024,
-      10294.81
-     ],
-     [
-      1797408695392,
-      10292
-     ],
-     [
-      1797412252108,
-      10297.07
-     ],
-     [
-      1797415861755,
-      10313.66
-     ],
-     [
-      1797419459588,
-      10305.87
-     ],
-     [
-      1797423049389,
-      10300.22
-     ],
-     [
-      1797426658958,
-      10299.37
-     ],
-     [
-      1797430265320,
-      10301.47
-     ],
-     [
-      1797433861693,
-      10326.97
-     ],
-     [
-      1797437444986,
-      10371.36
-     ],
-     [
-      1797441058823,
-      10381.83
-     ],
-     [
-      1797444672732,
-      10388.49
-     ],
-     [
-      1797448262410,
-      10336.91
-     ],
-     [
-      1797451863308,
-      10340.25
-     ],
-     [
-      1797455458949,
-      10342.94
-     ],
-     [
-      1797459059055,
-      10343.83
-     ],
-     [
-      1797462662631,
-      10331.54
-     ],
-     [
-      1797466250694,
-      10338.92
-     ],
-     [
-      1797469846181,
-      10318.89
-     ],
-     [
-      1797473442786,
-      10350.28
-     ],
-     [
-      1797477059740,
-      10339.29
-     ],
-     [
-      1797480662787,
-      10357.72
-     ],
-     [
-      1797484255190,
-      10364.84
-     ],
-     [
-      1797487858089,
-      10373.89
-     ],
-     [
-      1797491451751,
-      10389.42
-     ],
-     [
-      1797495063795,
-      10401.38
-     ],
-     [
-      1797498667549,
-      10396.21
-     ],
-     [
-      1797502258592,
-      10415.3
-     ],
-     [
-      1797505866697,
-      10461.21
-     ],
-     [
-      1797509462925,
-      10473.82
-     ],
-     [
-      1797513058930,
-      10470.91
-     ],
-     [
-      1797516657035,
-      10467.36
-     ],
-     [
-      1797520263435,
-      10499.37
-     ],
-     [
-      1797523845131,
-      10474.48
-     ],
-     [
-      1797527441952,
-      10468.6
-     ],
-     [
-      1797532520445,
-      10468.6
-     ],
-     [
-      1797534652986,
-      10469.91
-     ],
-     [
-      1797538247780,
-      10443.77
-     ],
-     [
-      1797541853345,
-      10439.51
-     ],
-     [
-      1797545444674,
-      10448.69
-     ],
-     [
-      1797549053166,
-      10454
-     ],
-     [
-      1797552663540,
-      10466.81
-     ],
-     [
-      1797556263621,
-      10438.68
-     ],
-     [
-      1797559865021,
-      10434.03
-     ],
-     [
-      1797563449837,
-      10410.97
-     ],
-     [
-      1797567072684,
-      10399.79
-     ],
-     [
-      1797570663547,
-      10412.03
-     ],
-     [
-      1797574251516,
-      10390.82
-     ],
-     [
-      1797577853104,
-      10376
-     ],
-     [
-      1797581446064,
-      10369.48
-     ],
-     [
-      1797585042420,
-      10362.73
-     ],
-     [
-      1797588648661,
-      10342.67
-     ],
-     [
-      1797592266825,
-      10314.27
-     ],
-     [
-      1797595863239,
-      10327.51
-     ],
-     [
-      1797599464773,
-      10339.52
-     ],
-     [
-      1797603067936,
-      10373.03
-     ],
-     [
-      1797606654914,
-      10294.29
-     ],
-     [
-      1797610272404,
-      10297.86
-     ],
-     [
-      1797613854521,
-      10309.53
-     ],
-     [
-      1797617465747,
-      10320.23
-     ],
-     [
-      1797637524379,
-      10224.45
-     ],
-     [
-      1797639058483,
-      10213.42
-     ],
-     [
-      1797639955103,
-      10213.42
-     ],
-     [
-      1797642666301,
-      10149.03
-     ],
-     [
-      1797646262281,
-      10192.43
-     ],
-     [
-      1797649854025,
-      10173.28
-     ],
-     [
-      1797653463663,
-      10182.22
-     ],
-     [
-      1797657060638,
-      10174.85
-     ],
-     [
-      1797660665494,
-      10186.64
-     ],
-     [
-      1797664262521,
-      10186.32
-     ],
-     [
-      1797667844677,
-      10190.77
-     ],
-     [
-      1797671445872,
-      10190.81
-     ],
-     [
-      1797675068276,
-      10190.34
-     ],
-     [
-      1797678646221,
-      10175.67
-     ],
-     [
-      1797682245429,
-      10205
-     ],
-     [
-      1797685865310,
-      10196.71
-     ],
-     [
-      1797689460257,
-      10192.25
-     ],
-     [
-      1797693050197,
-      10195.12
-     ],
-     [
-      1797696672626,
-      10195.45
-     ],
-     [
-      1797700254957,
-      10190.66
-     ],
-     [
-      1797703861408,
-      10175.69
-     ],
-     [
-      1797707445801,
-      10168.05
-     ],
-     [
-      1797711063571,
-      10162.64
-     ],
-     [
-      1797714662337,
-      10158.5
-     ],
-     [
-      1797718254549,
-      10131.75
-     ],
-     [
-      1797721851246,
-      10126.44
-     ],
-     [
-      1797725465443,
-      10127.75
-     ],
-     [
-      1797729053266,
-      10109.37
-     ],
-     [
-      1797732645851,
-      10110.32
-     ],
-     [
-      1797736246504,
-      10123.72
-     ],
-     [
-      1797739847979,
-      10132.91
-     ],
-     [
-      1797743461945,
-      10141.14
-     ],
-     [
-      1797747055209,
-      10131.32
-     ],
-     [
-      1797750665658,
-      10138.27
-     ],
-     [
-      1797754261757,
-      10126.86
-     ],
-     [
-      1797757856880,
-      10125.27
-     ],
-     [
-      1797761455177,
-      10135.73
-     ],
-     [
-      1797765057263,
-      10142.68
-     ],
-     [
-      1797768648219,
-      10131.27
-     ],
-     [
-      1797772248568,
-      10092.22
-     ],
-     [
-      1797775867022,
-      10071.01
-     ],
-     [
-      1797779463909,
-      10020.96
-     ],
-     [
-      1797783066876,
-      10011.78
-     ],
-     [
-      1797786661718,
-      9966.85
-     ]
-    ]
-   },
-   "assets": [
-    "PM:0x01174533f06c398e5b29b4be316005326d000000000000000000000000000000|No",
-    "PM:0x01a1750b4b41254dad1926aa3623adb3a1000000000000000000000000000000|No",
-    "PM:0x01a1750b4b41254dad1926aa3623adb3a1000000000000000000000000000000|Yes",
-    "PM:0xe1c6056f13012aae9bc9db81243203bad6381bf2d94a7906b5b90fa8904906ee|No",
-    "PM:0x015ef136199a91b263b520c1730b864046000000000000000000000000000000|No",
-    "PM:0x01b6d7316273dc8d1b6bdd7fa005f2bc7e000000000000000000000000000000|No",
-    "PM:0x01b6d7316273dc8d1b6bdd7fa005f2bc7e000000000000000000000000000000|Yes",
-    "PM:0x1e5564c1a2a6839cc2780a889437c63786a2c2ec5e95569b710ee659a3e8baa2|Yes",
-    "PM:0x1e5564c1a2a6839cc2780a889437c63786a2c2ec5e95569b710ee659a3e8baa2|No",
-    "PM:0x69f5fada6e9083e7e2e4065d16454019a018aa7db8f0461c5695b842d3d29ab5|No",
-    "PM:0xfe1c00ef5583143875abb67bef9254a7e1a2afeb48ff83926c3c61ff947a927d|No",
-    "PM:0x95bcf004c0f8c259fbdf7dfdcbb1cf69c9ed9082e59780d1a921e18fba2dcc21|No",
-    "PM:0x06522df051bb603ccbe68d5f21cf1b03f5a4591538bbab73c2cad479625800df|Yes",
-    "PM:0x01493d2320c60e625641b8aa7e457b7478000000000000000000000000000000|No",
-    "PM:0x013b5a466186f04d655c9e712cde41c01c000000000000000000000000000000|Yes"
-   ],
-   "regimeWeight": 1.25,
-   "capsV": 4,
-   "universeV": 2,
-   "d3": null,
-   "demotedAt": "2026-12-12T00:10:47.986Z",
-   "demotedReason": "PSR glissant 0.357 < 0.5",
-   "lastD3": {
-    "since": "2026-12-05T01:10:36.596Z",
-    "peak": 10814.080751238846,
-    "drawdown": 0.026,
-    "rollingPsr": 0.357,
-    "maxCorr": 0.444,
-    "until": "2026-12-12T00:10:47.986Z"
-   },
-   "verdict": {
-    "n": 41,
-    "trades": 93,
-    "priorStdBp": 250,
-    "status": "INDETERMINE",
-    "meanNetBp": -12.9508,
-    "csLowBp": -35.4245,
-    "csHighBp": 9.523,
-    "eValueZero": 2.5927,
-    "promotable": false,
-    "demote": false,
-    "tradesToCertify": 42,
-    "perDay": 4.8103,
-    "daysToCertify": 9,
-    "netUsd": -530.9816,
-    "feesUsd": 0,
-    "execUsd": 363.5934,
-    "text": "pas encore prouvé : ~42 trades (≈ 9 j) pour confirmer la perte",
-    "tone": "muted"
-   },
-   "outAt": "2026-12-20T17:11:01.718Z",
-   "autopsy": {
-    "at": "2026-12-20T17:11:01.718Z",
-    "trades": [
-     {
-      "T": "PM:0xfe1c00ef5583143875abb67bef9254a7e1a2afeb48ff83926c3c61ff947a927d|Yes",
-      "side": "long",
-      "entry": 0.5827660340119304,
-      "exit": 0.431,
-      "pnl": -99.52406020428329,
-      "tOpen": 1797106256811,
-      "tClose": 1797142256897,
-      "reason": "signal contraire"
-     },
-     {
-      "T": "PM:0x1e5564c1a2a6839cc2780a889437c63786a2c2ec5e95569b710ee659a3e8baa2|No",
-      "side": "long",
-      "entry": 0.385,
-      "exit": 0.293,
-      "pnl": -60.97486180349009,
-      "tOpen": 1796492132489,
-      "tClose": 1796505050099,
-      "reason": "signal contraire"
-     },
-     {
-      "T": "PM:0x2745c38ff0617cb345c1d2df19b4f74ea777508e07411e88eeb6ab3affcda2a2|Yes",
-      "side": "long",
-      "entry": 0.1805,
-      "exit": 0.093,
-      "pnl": -58.19374612831446,
-      "tOpen": 1796958644576,
-      "tClose": 1797059450682,
-      "reason": "signal contraire"
-     },
-     {
-      "T": "PM:0x024b68f77bfc019341ee3db8f57c103334e4b9430bba4746d8c94aafd8b36fee|Yes",
-      "side": "long",
-      "entry": 0.44263274999999996,
-      "exit": 0.3618914,
-      "pnl": -52.035422963105376,
-      "tOpen": 1796328650537,
-      "tClose": 1796332250560,
-      "reason": "signal contraire"
-     },
-     {
-      "T": "PM:0x1e5564c1a2a6839cc2780a889437c63786a2c2ec5e95569b710ee659a3e8baa2|No",
-      "side": "long",
-      "entry": 0.805,
-      "exit": 0.7232701859244962,
-      "pnl": -51.751660308344015,
-      "tOpen": 1797772248568,
-      "tClose": 1797779463909,
-      "reason": "signal contraire"
-     }
-    ]
-   },
-   "vaccinatedAt": "2026-12-20T17:11:01.718Z",
-   "vaccine": {
-    "antigen": "NOISE",
-    "support": 3,
-    "child": "gen4-bp-ghi:6715307407",
-    "reason": null
    }
   },
   {
@@ -3056,7 +2056,7 @@
     "book": {
      "capital": 10000,
      "cash": 10080.97107340336,
-     "equity": 10083.766344153359,
+     "equity": 10081.795886118523,
      "peak": 10580.084498571641,
      "maxDD": 0.04766557638249058,
      "positions": {
@@ -3068,7 +2068,7 @@
        "exec0": 0.3837348795360746,
        "stop": 48300.17131769743,
        "tp": 49207.82281091658,
-       "bars": 0,
+       "bars": 1,
        "t0": 1798492257385,
        "equity0": 10075.77867277177,
        "theme": "BTC"
@@ -9535,6 +8535,10 @@
       [
        1798492257385,
        10078.95
+      ],
+      [
+       1798495865758,
+       10081.8
       ]
      ],
      "returns": [
@@ -12061,26 +11065,30 @@
       [
        1798492257385,
        0.0003148314315666312
+      ],
+      [
+       1798495865758,
+       -0.00019540893427960615
       ]
      ],
-     "lastT": 1798492257385,
+     "lastT": 1798495865758,
      "capped": 75
     },
     "metrics": {
-     "trades": 294,
-     "winRate": 0.412,
-     "profitFactor": 1.035,
-     "psr": 0.596,
-     "sharpe": -3.949,
+     "trades": 295,
+     "winRate": 0.414,
+     "profitFactor": 1.042,
+     "psr": 0.615,
+     "sharpe": -3.968,
      "maxDrawdown": 0.048,
-     "equity": 10078.951,
+     "equity": 10081.796,
      "totalReturn": 0.008,
-     "sortino": -5.904,
+     "sortino": -5.931,
      "calmar": null,
-     "recovery": 0.166,
-     "expectancy": 0.227,
+     "recovery": 0.172,
+     "expectancy": 0.276,
      "expectancyPct": 0,
-     "payoff": 1.479
+     "payoff": 1.478
     }
    },
    "assets": [
@@ -12098,17 +11106,17 @@
     "xyz:SMSN",
     "xyz:CL",
     "xyz:SNDK",
-    "xyz:MU",
     "xyz:KORU",
+    "xyz:MU",
     "PUMP",
     "xyz:SPCX",
-    "xyz:SILVER",
     "VVV",
+    "xyz:SILVER",
     "xyz:SKHY",
     "xyz:DRAM",
     "BRENTOIL",
     "xyz:GOLD",
-    "xyz:COIN"
+    "xyz:EWY"
    ],
    "regimeWeight": 1.25,
    "capsV": 4,
@@ -12124,22 +11132,22 @@
     "until": "2026-12-12T05:10:43.685Z"
    },
    "verdict": {
-    "n": 294,
-    "trades": 294,
+    "n": 295,
+    "trades": 295,
     "priorStdBp": 100,
     "status": "INDETERMINE",
-    "meanNetBp": 0.2265,
-    "csLowBp": -2.9665,
-    "csHighBp": 3.4196,
-    "eValueZero": 0.319,
+    "meanNetBp": 0.276,
+    "csLowBp": -2.9097,
+    "csHighBp": 3.4617,
+    "eValueZero": 0.3221,
     "promotable": false,
     "demote": false,
     "tradesToCertify": null,
-    "perDay": 11.6627,
+    "perDay": 11.6753,
     "daysToCertify": null,
-    "netUsd": 66.6048,
-    "feesUsd": 252.6265,
-    "execUsd": 216.537,
+    "netUsd": 81.4189,
+    "feesUsd": 253.5318,
+    "execUsd": 217.313,
     "text": "indiscernable de zéro, même à 20 000 trades",
     "tone": "muted"
    }
@@ -15739,7 +14747,7 @@
     "book": {
      "capital": 10000,
      "cash": 9800.11838316663,
-     "equity": 9837.441635702677,
+     "equity": 9827.776904425074,
      "peak": 10036.572436996905,
      "maxDD": 0.02138865599042894,
      "positions": {
@@ -15751,7 +14759,7 @@
        "exec0": 0.22754521971659641,
        "stop": 0.19563134842978575,
        "tp": 0.26790699687538266,
-       "bars": 25,
+       "bars": 26,
        "t0": 1798409462753,
        "equity0": 10000,
        "theme": "INIT"
@@ -15764,7 +14772,7 @@
        "exec0": 0.3789638511865353,
        "stop": 1530.9885777054844,
        "tp": 1569.9183005259208,
-       "bars": 4,
+       "bars": 5,
        "t0": 1798477868890,
        "equity0": 9827.281079014323,
        "theme": "ETH"
@@ -16016,6 +15024,10 @@
       [
        1798492257385,
        9837.44
+      ],
+      [
+       1798495865758,
+       9827.78
       ]
      ],
      "returns": [
@@ -16122,9 +15134,13 @@
       [
        1798492257385,
        0.0010747890858215925
+      ],
+      [
+       1798495865758,
+       -0.0009824435697312062
       ]
      ],
-     "lastT": 1798492257385,
+     "lastT": 1798495865758,
      "capped": 12
     },
     "metrics": {
@@ -16132,13 +15148,13 @@
      "winRate": 0.2,
      "profitFactor": 0.117,
      "psr": 0.01,
-     "sharpe": -18.708,
+     "sharpe": -19.732,
      "maxDrawdown": 0.021,
-     "equity": 9837.442,
-     "totalReturn": -0.016,
-     "sortino": -21.018,
+     "equity": 9827.777,
+     "totalReturn": -0.017,
+     "sortino": -22.086,
      "calmar": null,
-     "recovery": -0.76,
+     "recovery": -0.805,
      "expectancy": -19.917,
      "expectancyPct": -0.002,
      "payoff": 0.469
@@ -16164,8 +15180,8 @@
     "LIT",
     "WLD",
     "TAO",
-    "UNI",
-    "LINK"
+    "LINK",
+    "UNI"
    ],
    "regimeWeight": 1.25,
    "capsV": 4,
@@ -16450,7 +15466,7 @@
     "book": {
      "capital": 10000,
      "cash": 9838.90651261472,
-     "equity": 9918.904584012684,
+     "equity": 9909.10581713195,
      "peak": 10034.441036926644,
      "maxDD": 0.012508372467619377,
      "positions": {
@@ -16462,7 +15478,7 @@
        "exec0": 0.21785702784165956,
        "stop": 0.18408315092438463,
        "tp": 0.25913783089853015,
-       "bars": 26,
+       "bars": 27,
        "t0": 1798405858198,
        "equity0": 9915.626063470714,
        "theme": "INIT"
@@ -16475,7 +15491,7 @@
        "exec0": 0.38232257764645355,
        "stop": 1530.9885777054844,
        "tp": 1572.413795578513,
-       "bars": 4,
+       "bars": 5,
        "t0": 1798477868890,
        "equity0": 9914.379489286948,
        "theme": "ETH"
@@ -16849,6 +15865,10 @@
       [
        1798492257385,
        9918.9
+      ],
+      [
+       1798495865758,
+       9909.11
       ]
      ],
      "returns": [
@@ -16979,9 +15999,13 @@
       [
        1798492257385,
        0.0009334041312558661
+      ],
+      [
+       1798495865758,
+       -0.0009878880069608131
       ]
      ],
-     "lastT": 1798492257385,
+     "lastT": 1798495865758,
      "capped": 6
     },
     "metrics": {
@@ -16989,13 +16013,13 @@
      "winRate": 0.353,
      "profitFactor": 0.345,
      "psr": 0.065,
-     "sharpe": -15.713,
+     "sharpe": -16.68,
      "maxDrawdown": 0.013,
-     "equity": 9918.905,
-     "totalReturn": -0.008,
-     "sortino": -17.952,
+     "equity": 9909.106,
+     "totalReturn": -0.009,
+     "sortino": -18.999,
      "calmar": null,
-     "recovery": -0.648,
+     "recovery": -0.727,
      "expectancy": -9.435,
      "expectancyPct": -0.001,
      "payoff": 0.633
@@ -17021,8 +16045,8 @@
     "ONDO",
     "STRK",
     "LIT",
-    "UNI",
-    "LINK"
+    "LINK",
+    "UNI"
    ],
    "regimeWeight": 1.25,
    "capsV": 4,
@@ -18224,85 +17248,6 @@
     "child": "gen4-gen2-ectral-ession-tqcf60",
     "reason": null
    }
-  },
-  {
-   "id": "gen4-bp-ghi:6715307407",
-   "name": "Polymarket Binary Arbitrage · Gen-4 vacciné",
-   "gen": "Gen-4",
-   "family": "stat_arb_leadlag",
-   "src": "immune",
-   "author": "0xHarpoon",
-   "url": null,
-   "badge": "Immunité · NOISE",
-   "excerpt": "Autopsie des 5 pires trades de « Polymarket Binary Arbitrage » : NOISE (3/5).",
-   "fingerprint": null,
-   "testability": null,
-   "parents": [
-    "bp-ghi:6715307407"
-   ],
-   "protocol": "35",
-   "blueprint": {
-    "name": "Polymarket Binary Arbitrage · Gen-4 vacciné",
-    "thesis": "Acheter simultanément YES et NO sur un marché binaire Polymarket lorsque la somme des meilleurs asks est inférieure à 1 $, ce qui garantit un payoff de 1 $ à la résolution pour un coût inférieur. L'edge provient de l'inefficacité de microstructure et du déséqu Vaccin NOISE (3/5 pertes).",
-    "universe": [
-     "ALL_PM"
-    ],
-    "side": "both",
-    "horizon_hours": 48,
-    "blocks": [
-     {
-      "type": "polymarket_edge",
-      "weight": 1,
-      "params": {
-       "min_move": 0.02
-      }
-     },
-     {
-      "type": "hurst_gate",
-      "weight": 0.1,
-      "params": {
-       "min": 0.55,
-       "max": 1
-      }
-     }
-    ],
-    "entry": {
-     "score_above": 0.3
-    },
-    "exit": {
-     "stop_atr": 2,
-     "take_profit_atr": 3,
-     "max_hold_hours": 48
-    }
-   },
-   "createdAt": "2026-12-20T17:11:01.718Z",
-   "division": "OUT",
-   "d1": {
-    "trades": 17,
-    "profitFactor": 0.367,
-    "winRate": 0.235,
-    "maxDrawdown": 0.012,
-    "sharpe": -3.083,
-    "psr": 0.052,
-    "stressSurvivalRate": 1,
-    "at": "2026-12-20T17:11:01.718Z",
-    "costV": 3,
-    "progress": 0.319
-   },
-   "outReason": "D1 : PF 0.367 < 1.15",
-   "outAt": "2026-12-20T17:11:01.718Z",
-   "d1Stats": {
-    "trades": 17,
-    "profitFactor": 0.367,
-    "winRate": 0.235,
-    "maxDrawdown": 0.012,
-    "sharpe": -3.083,
-    "psr": 0.052,
-    "stressSurvivalRate": 1,
-    "evaluatedAt": "2026-12-20T17:11:01.718Z"
-   },
-   "universeV": 2,
-   "familyV": 2
   },
   {
    "id": "bp-medium:1ea4kd8",
@@ -19754,7 +18699,7 @@
     "book": {
      "capital": 10000,
      "cash": 9900.127200010824,
-     "equity": 9911.293069248632,
+     "equity": 9917.041167642537,
      "peak": 10023.309002505363,
      "maxDD": 0.012637997911536858,
      "positions": {
@@ -19766,7 +18711,7 @@
        "exec0": 0.44563622850085854,
        "stop": 1528.9921816634107,
        "tp": 1565.9255084417734,
-       "bars": 4,
+       "bars": 5,
        "t0": 1798477868890,
        "equity0": 9905.998208209272,
        "theme": "ETH"
@@ -19779,7 +18724,7 @@
        "exec0": 0.44575365565735814,
        "stop": 48273.47568554393,
        "tp": 49261.214075223594,
-       "bars": 0,
+       "bars": 1,
        "t0": 1798492257385,
        "equity0": 9908.60848342512,
        "theme": "BTC"
@@ -19792,7 +18737,7 @@
        "exec0": 0.4457536556573217,
        "stop": 456.54269632441265,
        "tp": 465.0650235117082,
-       "bars": 0,
+       "bars": 1,
        "t0": 1798492257385,
        "equity0": 9908.60848342512,
        "theme": "BNB"
@@ -20524,6 +19469,10 @@
       [
        1798492257385,
        9911.29
+      ],
+      [
+       1798495865758,
+       9917.04
       ]
      ],
      "returns": [
@@ -21054,23 +20003,28 @@
       [
        1798492257385,
        0.00027093469562378125
+      ],
+      [
+       1798495865758,
+       0.0005799544372004917
       ]
      ],
-     "lastT": 1798492257385,
-     "gated": 9
+     "lastT": 1798495865758,
+     "gated": 9,
+     "capped": 1
     },
     "metrics": {
      "trades": 14,
      "winRate": 0.286,
      "profitFactor": 0.455,
      "psr": 0.128,
-     "sharpe": -2.56,
+     "sharpe": -2.002,
      "maxDrawdown": 0.013,
-     "equity": 9911.293,
-     "totalReturn": -0.009,
-     "sortino": -3.61,
+     "equity": 9917.041,
+     "totalReturn": -0.008,
+     "sortino": -2.83,
      "calmar": null,
-     "recovery": -0.702,
+     "recovery": -0.656,
      "expectancy": -7.022,
      "expectancyPct": -0.001,
      "payoff": 1.137
@@ -23875,7 +22829,7 @@
     "book": {
      "capital": 10000,
      "cash": 9953.352301235576,
-     "equity": 9956.523694590243,
+     "equity": 9959.530259452182,
      "peak": 10005.891539385864,
      "maxDD": 0.005244449090297532,
      "positions": {
@@ -23887,7 +22841,7 @@
        "exec0": 0.38188948982527215,
        "stop": 1536.6700604243852,
        "tp": 1571.2080360983286,
-       "bars": 1,
+       "bars": 2,
        "t0": 1798488664475,
        "equity0": 9954.243711493793,
        "theme": "ETH"
@@ -23900,7 +22854,7 @@
        "exec0": 0.3819472947524644,
        "stop": 48273.47568554393,
        "tp": 49167.77936268633,
-       "bars": 0,
+       "bars": 1,
        "t0": 1798492257385,
        "equity0": 9953.416150604517,
        "theme": "BTC"
@@ -24110,6 +23064,10 @@
       [
        1798492257385,
        9956.52
+      ],
+      [
+       1798495865758,
+       9959.53
       ]
      ],
      "returns": [
@@ -24244,22 +23202,26 @@
       [
        1798492257385,
        0.0003122087872853285
+      ],
+      [
+       1798495865758,
+       0.0003019693373071952
       ]
      ],
-     "lastT": 1798492257385
+     "lastT": 1798495865758
     },
     "metrics": {
      "trades": 5,
      "winRate": 0.2,
      "profitFactor": 0.114,
      "psr": 0.065,
-     "sharpe": -14.02,
+     "sharpe": -11.639,
      "maxDrawdown": 0.005,
-     "equity": 9956.524,
+     "equity": 9959.53,
      "totalReturn": -0.004,
-     "sortino": -15.904,
+     "sortino": -13.351,
      "calmar": null,
-     "recovery": -0.829,
+     "recovery": -0.772,
      "expectancy": -9.151,
      "expectancyPct": -0.001,
      "payoff": 0.456
@@ -24280,17 +23242,17 @@
     "xyz:SMSN",
     "xyz:CL",
     "xyz:SNDK",
-    "xyz:MU",
     "xyz:KORU",
+    "xyz:MU",
     "PUMP",
     "xyz:SPCX",
-    "xyz:SILVER",
     "VVV",
+    "xyz:SILVER",
     "xyz:SKHY",
     "xyz:DRAM",
     "BRENTOIL",
     "xyz:GOLD",
-    "xyz:COIN"
+    "xyz:EWY"
    ],
    "regimeWeight": 1,
    "capsV": 4,
@@ -25044,7 +24006,7 @@
     "book": {
      "capital": 10000,
      "cash": 10131.853976961842,
-     "equity": 10135.039916235768,
+     "equity": 10138.060401732964,
      "peak": 10177.77573873542,
      "maxDD": 0.004505658491331999,
      "positions": {
@@ -25056,7 +24018,7 @@
        "exec0": 0.3836449065279753,
        "stop": 1537.1855525986232,
        "tp": 1573.7854969695184,
-       "bars": 1,
+       "bars": 2,
        "t0": 1798488664475,
        "equity0": 10144.452307640511,
        "theme": "ETH"
@@ -25069,7 +24031,7 @@
        "exec0": 0.3837348795360746,
        "stop": 48286.82350162068,
        "tp": 49234.51844307008,
-       "bars": 0,
+       "bars": 1,
        "t0": 1798492257385,
        "equity0": 10131.918157055314,
        "theme": "BTC"
@@ -25337,6 +24299,10 @@
       [
        1798492257385,
        10135.04
+      ],
+      [
+       1798495865758,
+       10138.06
       ]
      ],
      "returns": [
@@ -25459,22 +24425,26 @@
       [
        1798492257385,
        0.00030811136964037367
+      ],
+      [
+       1798495865758,
+       0.00029802403563872204
       ]
      ],
-     "lastT": 1798492257385
+     "lastT": 1798495865758
     },
     "metrics": {
      "trades": 10,
      "winRate": 0.7,
      "profitFactor": 4.096,
      "psr": 0.937,
-     "sharpe": 24.754,
+     "sharpe": 24.871,
      "maxDrawdown": 0.005,
-     "equity": 10135.04,
+     "equity": 10138.06,
      "totalReturn": 0.014,
-     "sortino": 75.46,
+     "sortino": 75.788,
      "calmar": null,
-     "recovery": 2.997,
+     "recovery": 3.064,
      "expectancy": 13.275,
      "expectancyPct": 0.001,
      "payoff": 1.755
@@ -27280,15 +26250,166 @@
    },
    "familyV": 2,
    "universeV": 2
+  },
+  {
+   "id": "bp-ghi:7330303500",
+   "name": "Kalshi BTC Momentum",
+   "gen": "Gen-1",
+   "family": "trend_breakout",
+   "src": "github",
+   "author": "8W9aG",
+   "url": "https://github.com/8W9aG/open-familyoffice/issues/4739",
+   "badge": "GitHub",
+   "excerpt": "Daily prediction markets research digest: 28 December 2026. Daily prediction markets research digest for 28 December 2026. Items are new since the 27 December digest. ## Quantitative techniques **Calibration, Quadratic Fee Drag, and Pessimistic Fill Bounds on Short-Dated Binary E",
+   "fingerprint": "mu2bmw",
+   "testability": 7,
+   "parents": [],
+   "blueprint": {
+    "name": "Kalshi BTC Momentum",
+    "thesis": "Utiliser la dynamique de prix pour capturer les mouvements courts du Bitcoin sur les contrats binaires.",
+    "universe": [
+     "BTC"
+    ],
+    "side": "both",
+    "horizon_hours": 24,
+    "blocks": [
+     {
+      "type": "momentum",
+      "weight": 0.6,
+      "params": {
+       "lookback": 20
+      }
+     }
+    ],
+    "entry": {
+     "score_above": 0.3
+    },
+    "exit": {
+     "stop_atr": 2,
+     "take_profit_atr": 4,
+     "max_hold_hours": 48
+    }
+   },
+   "createdAt": "2026-12-28T22:11:05.758Z",
+   "division": "OUT",
+   "d1": {
+    "trades": 138,
+    "profitFactor": 0.845,
+    "winRate": 0.348,
+    "maxDrawdown": 0.029,
+    "sharpe": -1.801,
+    "psr": 0.238,
+    "stressSurvivalRate": 1,
+    "at": "2026-12-28T22:11:05.758Z",
+    "costV": 3,
+    "progress": 0.735
+   },
+   "outReason": "D1 : PF 0.845 < 1.15",
+   "outAt": "2026-12-28T22:11:05.758Z",
+   "d1Stats": {
+    "trades": 138,
+    "profitFactor": 0.845,
+    "winRate": 0.348,
+    "maxDrawdown": 0.029,
+    "sharpe": -1.801,
+    "psr": 0.238,
+    "stressSurvivalRate": 1,
+    "evaluatedAt": "2026-12-28T22:11:05.758Z"
+   },
+   "familyV": 2
+  },
+  {
+   "id": "bp-ghi:7317584992",
+   "name": "ClosedEndFundSpread",
+   "gen": "Gen-1",
+   "family": "mean_reversion",
+   "src": "github",
+   "author": "8W9aG",
+   "url": "https://github.com/8W9aG/open-familyoffice/issues/4585",
+   "badge": "GitHub",
+   "excerpt": "Build the closed-end fund discount rule in the harness, with each fund's own spread and borrow fee. The search for a Sharpe ratio of 2.0 (draft PR #4487) reached +2.02 on monthly returns in a model outside the harness. The closed-end fund rule C5 matters most to that figure. It g",
+   "fingerprint": "1me8rx3",
+   "testability": 7,
+   "parents": [],
+   "blueprint": {
+    "name": "ClosedEndFundSpread",
+    "thesis": "Les fonds fermés se négocient à un discount qui dépasse le coût d'emprunt, offrant un arbitrage de valeur.",
+    "universe": [
+     "ALL_HL"
+    ],
+    "side": "both",
+    "horizon_hours": 48,
+    "blocks": [
+     {
+      "type": "bollinger_zscore",
+      "weight": 0.6,
+      "params": {
+       "period": 20,
+       "z": 2
+      }
+     },
+     {
+      "type": "volatility_regime",
+      "weight": -0.2,
+      "params": {
+       "lookback": 30,
+       "max_atr_pct": 0.05
+      }
+     }
+    ],
+    "entry": {
+     "score_above": 0.3
+    },
+    "exit": {
+     "stop_atr": 2,
+     "take_profit_atr": 4,
+     "max_hold_hours": 48
+    }
+   },
+   "createdAt": "2026-12-28T22:11:05.758Z",
+   "division": "OUT",
+   "d1": {
+    "trades": 891,
+    "profitFactor": 0.846,
+    "winRate": 0.536,
+    "maxDrawdown": 0.081,
+    "sharpe": -4.024,
+    "psr": 0.025,
+    "stressSurvivalRate": 1,
+    "at": "2026-12-28T22:11:05.758Z",
+    "costV": 3,
+    "progress": 0.736
+   },
+   "outReason": "D1 : PF 0.846 < 1.15",
+   "outAt": "2026-12-28T22:11:05.758Z",
+   "d1Stats": {
+    "trades": 891,
+    "profitFactor": 0.846,
+    "winRate": 0.536,
+    "maxDrawdown": 0.081,
+    "sharpe": -4.024,
+    "psr": 0.025,
+    "stressSurvivalRate": 1,
+    "evaluatedAt": "2026-12-28T22:11:05.758Z"
+   },
+   "familyV": 2
   }
  ],
  "meta": {
-  "at": "2026-12-28T21:10:57.385Z",
+  "at": "2026-12-28T22:11:05.758Z",
   "regime": "RANGE_COMPRESSION",
   "mainBook": "retiré",
   "champions": []
  },
  "log": [
+  {
+   "at": "2026-12-28T22:11:05.758Z",
+   "msg": "ClosedEndFundSpread (Gen-1) éliminé en D1 : PF 0.846 < 1.15"
+  },
+  {
+   "at": "2026-12-28T22:11:05.758Z",
+   "msg": "Kalshi BTC Momentum (Gen-1) éliminé en D1 : PF 0.845 < 1.15"
+  },
   {
    "at": "2026-12-28T21:35:24.344Z",
    "msg": "tick rapide : 1 sortie(s) D2/D3 (Gen-3 · Lead-lag cross-venue & filtre spectral ETH objectif)"
@@ -27600,25 +26721,17 @@
   {
    "at": "2026-12-24T14:45:29.237Z",
    "msg": "tick rapide : 1 sortie(s) D2/D3 (Hybride 4 · Edge Polymarket & Compression Funding NVDA objectif)"
-  },
-  {
-   "at": "2026-12-24T14:10:59.582Z",
-   "msg": "Hybride 5 · Edge PM & Compression ATR entre en D2 (volatility_squeeze, paramètres gelés, 10000 $ virtuels)"
-  },
-  {
-   "at": "2026-12-24T14:10:59.582Z",
-   "msg": "Hybride 5 · Edge PM & Compression ATR (Gen-2) qualifié en D1"
   }
  ],
  "regime": {
   "regime": "RANGE_COMPRESSION",
-  "at": "2026-12-28T21:10:57.385Z"
+  "at": "2026-12-28T22:11:05.758Z"
  },
  "d1Queue": {
-  "at": "2026-12-28T21:10:57.385Z",
+  "at": "2026-12-28T22:11:05.758Z",
   "admitted24h": 15,
   "cap": 15,
-  "waiting": 7,
+  "waiting": 5,
   "vault": 0,
   "x": 0
  },
