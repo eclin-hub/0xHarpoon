@@ -1,5 +1,5 @@
 {
- "at": "2026-12-28T23:11:06.904Z",
+ "at": "2026-12-29T00:10:58.739Z",
  "collectedAt": null,
  "source": null,
  "status": "X coupé (CONFIG.x.enabled = false ; --with-x pour réactiver) → RSS et arXiv seuls",
@@ -7,15 +7,15 @@
  "notes": [
   "RSS CoinDesk : HTTP 429",
   "Blueprints : 8 post(s) ∞ en attente, aucun au seuil (max 54, seuils X 75 / arXiv 60)",
-  "Builders : repli de compilation — deepseek/deepseek-flash : HTTP 402 : {\"error\":{\"message\":\"Insufficient Balance (request_id: 813e3987-5eaa-4770-bc25-cc9cf95fbbae)\",\"type\":\"insufficient_balance_error\",\"param\":null,\"code\":\"insufficient_balance_error\"}} | deepseek/deepseek-chat : HTTP 402 : {\"error\":{\"message\":\"Insufficient Balance (request_id: d1f23213-5b95-45ec-a1f7-a8f1e4dac256)\",\"type\":\"insuffic",
+  "Builders : repli de compilation — deepseek/deepseek-flash : HTTP 402 : {\"error\":{\"message\":\"Insufficient Balance (request_id: c074e76a-1038-4e16-8fd3-d3b2e96ed87c)\",\"type\":\"insufficient_balance_error\",\"param\":null,\"code\":\"insufficient_balance_error\"}} | deepseek/deepseek-chat : HTTP 402 : {\"error\":{\"message\":\"Insufficient Balance (request_id: 76cf987c-6438-40bb-9b39-a2a39abcac28)\",\"type\":\"insuffic",
   "Builders : 1 noté(s) par openai/gpt-oss-120b, 1 sous 6/10, 0 compilé(s), 0 invalide(s) ; 0 en attente"
  ],
  "stats": {
   "raw": 113,
   "spam": 1,
   "dup": 0,
-  "known": 32,
-  "epsilon": 17,
+  "known": 33,
+  "epsilon": 16,
   "infinity": 0,
   "ignored": 63,
   "free": {
@@ -28,13 +28,23 @@
   "arxiv": 18
  },
  "ssrn": {
-  "status": "cached",
-  "topic": "factors",
-  "archive": true,
-  "topics": {},
-  "uniqueFetched": 0,
-  "recordCount": 322,
+  "status": "ok",
+  "topic": "prop-evaluation",
+  "archive": false,
+  "topics": {
+   "prop-evaluation": 1
+  },
+  "uniqueFetched": 1,
+  "recordCount": 323,
   "records": [
+   {
+    "id": "ssrn:10.2139/ssrn.7058418",
+    "title": "Regime-conditional Distributional Comparison of Trading Strategies: A GAMLSS/ZAGA Framework Applied to the S&P 500",
+    "author": "Krzysztof Ozimek",
+    "url": "https://doi.org/10.2139/ssrn.7058418",
+    "publishedAt": "2026-07-24",
+    "discoveredAt": "2026-12-29T00:10:58.739Z"
+   },
    {
     "id": "ssrn:10.2139/ssrn.1596292",
     "title": "Empirical Asset Pricing and Statistical Power in the Presence of Weak Risk Factors",
@@ -826,14 +836,6 @@
     "url": "https://doi.org/10.2139/ssrn.2191660",
     "publishedAt": "2012",
     "discoveredAt": "2026-12-25T20:10:53.121Z"
-   },
-   {
-    "id": "ssrn:10.2139/ssrn.2702275",
-    "title": "Tail-Risk Protection Trading Strategies",
-    "author": "Natalie Packham, Jochen Papenbrock, Peter Schwendner",
-    "url": "https://doi.org/10.2139/ssrn.2702275",
-    "publishedAt": "2015",
-    "discoveredAt": "2026-12-25T04:11:06.645Z"
    }
   ],
   "propRecords": [
@@ -888,24 +890,14 @@
   "tickers": {
    "BTC": {
     "ticker": "BTC",
-    "active": true,
+    "active": false,
     "mentionVelocityRatio": 0,
-    "netNarrativeBias": 0.33,
+    "netNarrativeBias": 0,
     "squeezeWarning": false,
     "mentions1h": 0,
     "mentions24h": 10,
     "expiresAt": "2026-12-28T23:17:10.000Z",
-    "catalysts": [
-     {
-      "text": "Gold faces worst year since 2013, Bitcoin braces for back-to-back annual losses. Central bank buying and ETF inflows have cushioned gold’s decline, while US spot Bitcoin ETFs face their first year of net outflows.",
-      "author": "Cointelegraph",
-      "url": "https://cointelegraph.com/news/gold-worst-year-since-2013-bitcoin-braces-back-to-back-annual-losses?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound",
-      "t": "2026-12-28T19:17:10.000Z",
-      "bias": 0.33,
-      "tier": 1,
-      "src": "rss"
-     }
-    ]
+    "catalysts": []
    },
    "ETH": {
     "ticker": "ETH",
@@ -922,15 +914,6 @@
       "author": "Cointelegraph",
       "url": "https://cointelegraph.com/news/aave-approves-up-to-63m-settle-kelp-exploit-debt-ethereum?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound",
       "t": "2026-12-28T20:56:12.000Z",
-      "bias": 0,
-      "tier": 1,
-      "src": "rss"
-     },
-     {
-      "text": "Ethereum L2 HPP to shut down mainnet, migrate to Base. The project will retire its blockchain in February, joining a growing number of crypto projects shifting resources from network infrastructure to application develop",
-      "author": "Cointelegraph",
-      "url": "https://cointelegraph.com/news/ethereum-l2-hpp-shut-down-mainnet-migrate-base?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound",
-      "t": "2026-12-28T19:40:06.000Z",
       "bias": 0,
       "tier": 1,
       "src": "rss"
@@ -951,10 +934,10 @@
    "BRENTOIL": {
     "ticker": "BRENTOIL",
     "active": true,
-    "mentionVelocityRatio": 2.4,
-    "netNarrativeBias": 0.5,
+    "mentionVelocityRatio": 0,
+    "netNarrativeBias": 0,
     "squeezeWarning": false,
-    "mentions1h": 1,
+    "mentions1h": 0,
     "mentions24h": 7,
     "expiresAt": "2026-12-29T03:00:00.000Z",
     "catalysts": [
@@ -964,15 +947,6 @@
       "url": "https://oilprice.com/Energy/Crude-Oil/Why-Iraq-Wont-Leave-OPEC-in-2027.html",
       "t": "2026-12-28T23:00:00.000Z",
       "bias": 0,
-      "tier": 1,
-      "src": "rss"
-     },
-     {
-      "text": "U.S. Goods Trade Deficit Hits Record as Gulf Coast Crude Exports Slump. The U.S. goods trade deficit hit an all-time high of $162.7 billion in November, the same month crude exports from the Gulf Coast slumped as high ta",
-      "author": "OilPrice",
-      "url": "https://oilprice.com/Latest-Energy-News/World-News/US-Goods-Trade-Deficit-Hits-Record-as-Gulf-Coast-Crude-Exports-Slump.html",
-      "t": "2026-12-28T19:30:00.000Z",
-      "bias": 1,
       "tier": 1,
       "src": "rss"
      }
@@ -986,7 +960,7 @@
   }
  },
  "builders": {
-  "at": "2026-12-28T23:11:06.904Z",
+  "at": "2026-12-29T00:10:58.739Z",
   "counts": {
    "x": 40,
    "substack": 40,
@@ -998,20 +972,20 @@
   "filter": {
    "raw": 286,
    "promo": 6,
-   "short": 9,
-   "noMech": 227,
+   "short": 8,
+   "noMech": 228,
    "dup": 43,
    "kept": 1
   },
   "queued": 0,
   "notes": [
    "Blog quantitativo : HTTP 403",
-   "Blog robotjames : HTTP 403",
    "Blog unexpectedcorrelations : HTTP 403",
+   "Blog robotjames : HTTP 403",
    "Google News gn-fxtwitter : aucun résultat",
    "Google News gn-vxtwitter : aucun résultat",
-   "Blog tds-algotrading : HTTP 403",
    "Blog tds-quantfin : HTTP 403",
+   "Blog tds-algotrading : HTTP 403",
    "Google News gn-reddit : aucun résultat"
   ],
   "compile": {
@@ -1025,8 +999,38 @@
   }
  },
  "flash": {
-  "at": "2026-12-28T23:11:06.904Z",
+  "at": "2026-12-29T00:10:58.739Z",
   "items": [
+   {
+    "id": "ghi:5500408726",
+    "fp": "zlv94l",
+    "t": "2026-12-28T23:38:18.000Z",
+    "title": "zTrader Polymarket",
+    "src": "github",
+    "via": "cvsz",
+    "cat": "quant",
+    "url": "https://github.com/cvsz/zworkforce/issues/226"
+   },
+   {
+    "id": "hn:51096345",
+    "fp": "7y6bce",
+    "t": "2026-12-28T23:32:36.000Z",
+    "title": "You don’t need insider information to identify a mispriced probability.",
+    "src": "hn",
+    "via": "itake",
+    "cat": "géopolitique",
+    "url": "https://news.ycombinator.com/item?id=51096345"
+   },
+   {
+    "id": "ghi:7345185698",
+    "fp": "vwo9hp",
+    "t": "2026-12-28T23:15:19.000Z",
+    "title": "[Suggestion] PredSpread & Diaphano Data MCP",
+    "src": "github",
+    "via": "Auren1c",
+    "cat": "régulation",
+    "url": "https://github.com/RitOnchain/awesome-claude-trading/issues/44"
+   },
    {
     "id": "gn:ykd84u",
     "fp": "1wasq3o",
@@ -1258,6 +1262,16 @@
     "url": "https://github.com/raihanzakiadani/dcc-garch-copula-monte-carlo-msar/issues/39"
    },
    {
+    "id": "gn:jkffkx",
+    "fp": "1f82av7",
+    "t": "2026-12-28T20:07:30.000Z",
+    "title": "US Treasury Yields Rise After Weak Auction Demand",
+    "src": "news",
+    "via": "Finimize",
+    "cat": "taux",
+    "url": "https://news.google.com/rss/articles/CBMihAFBVV95cUxQMmtiWEhRN3FFdWlIeVdwNGhBRGIzNU5MQUs3U2NzR0k5bVJNaTF5OTMtYzVUbjZNeHByYUh1T2xnY1p4bUt0cUt5bmpaNjZ4UFlCS2hzQXBUeHhJaTVBTlBWQTlSX2ZpXzlraHJsYWkzQl82QnViQlhma3RYZU43Q1AyLWM?oc=5"
+   },
+   {
     "id": "gn:1kpkxfb",
     "fp": "ruz8s0",
     "t": "2026-12-28T19:45:46.000Z",
@@ -1298,6 +1312,16 @@
     "url": "https://news.google.com/rss/articles/CBMiugFBVV95cUxPZVNhRmg1YXZwbjM2MWY5WDJ0Q2wwbmVWbWU2SThoQWttaF9tRFUtMGdralllVkhkbHZsUEVCYm1YS0Jqc1RTWWVjWjUxV2Y4TWU1bHBaNEVoQ1NZZzJjVWlXQUxKSVBBSFNwS0ptcnhSRVpwNVg2NVZBUl9XYTM2cWt6MzZ1allHM056T1A4RmlBaXItWjAxbkw4ZFozalM5aGdtSlRHUjFQcnVCTFJtem91WThjOUtYWWc?oc=5"
    },
    {
+    "id": "gn:1bbx6b9",
+    "fp": "1shfczh",
+    "t": "2026-12-28T19:00:00.000Z",
+    "title": "Opinion | Trump’s tariffs report card is even worse than you think",
+    "src": "news",
+    "via": "The Washington Post",
+    "cat": "géopolitique",
+    "url": "https://news.google.com/rss/articles/CBMixAFBVV95cUxOZVlCQ201a0RSS0F6QXFqc0c5OU1rM3VwYlljc0dxWjh4TDVPYzFVY3VpaFFrRjJDMFFlM2tRV0JvSjlLSU43OHRYVmhkQzBCTkFRRXMxZ08tanVwQS16Q251OGxrM3JlTUpOWmM1WmlYaXZfN1JOZVVXUzE5VkFJamxfWnllWnFMX0pHRERHM3ZnbzJ6WnFpZ09PQ3RVQXVxV1hzX3Z1M2l2cTZNQ0s3SFpzVUhTS3ExUW45UzVuSjRlNndy?oc=5"
+   },
+   {
     "id": "hn:51092200",
     "fp": "ycirye",
     "t": "2026-12-28T18:46:56.000Z",
@@ -1316,6 +1340,16 @@
     "via": "medium-algotrading",
     "cat": "quant",
     "url": "https://medium.com/@sigmafieldlabs/why-limit-order-backtests-look-profitable-and-lose-money-live-8e04f1e6c3a3?source=rss------algorithmic_trading-5"
+   },
+   {
+    "id": "ghi:6088585226",
+    "fp": "r7szlx",
+    "t": "2026-12-28T18:35:19.000Z",
+    "title": "Measure the ranking's fifteen open rows at 5 bp a side, check their published records, then register one or record none.",
+    "src": "github",
+    "via": "l3a0",
+    "cat": "quant",
+    "url": "https://github.com/l3a0/quantitative-trading/issues/777"
    },
    {
     "id": "gn:cequl3",
@@ -1366,66 +1400,6 @@
     "via": "Mining.com",
     "cat": "taux",
     "url": "https://news.google.com/rss/articles/CBMiiwFBVV95cUxQcHVZanRMa0tlUC1xZ2ItU3Y3R2tXSXhPcHIzM255a2NHaW4wbFNBQkUyVTc4cXIzNnBHRVBPSEJwa1RES2pWU0V5SkhjanhRNFBlakFsLWhET19ab3lXUWNtSlJrNmFyMXJuczdQRUJ2eWpaam9XTzNjaGF4ek1KS01DSVNFdE1jY18w?oc=5"
-   },
-   {
-    "id": "hn:51091380",
-    "fp": "aa9ci4",
-    "t": "2026-12-28T17:58:42.000Z",
-    "title": "I think today made me realize that Trump, and whoever are his closest advisors are, are being misunderstood by Trump.",
-    "src": "hn",
-    "via": "pjderouen",
-    "cat": "géopolitique",
-    "url": "https://news.ycombinator.com/item?id=51091380"
-   },
-   {
-    "id": "gn:1jdpvg4",
-    "fp": "1nt51ww",
-    "t": "2026-12-28T17:53:34.000Z",
-    "title": "XCUR: Exicure Inc.",
-    "src": "news",
-    "via": "Quantisnow",
-    "cat": "régulation",
-    "url": "https://news.google.com/rss/articles/CBMimwFBVV95cUxPVThRaFlDVTJFbWc1NGZQeW9fNnhzeFQ1UWlNblREaE15VGVGUzFaZkp0UU1EX2xndUxJRW9sWnpmdnNoblVpT0RXWFQtWloxY2ozMk5CTW1jaEJKUWdWWjhyUlV0eXRURmFwS1BaRlFseHoxdXpmWi1JQzB5MG9lNE5PWmxhb3N1RDJnajFiZ05zcjRQUnNUNkphbw?oc=5"
-   },
-   {
-    "id": "gn:xiv4rn",
-    "fp": "bppdrk",
-    "t": "2026-12-28T17:50:08.000Z",
-    "title": "New York Fed Signals Additional Interest Rate Hikes as 2% Inflation Target Shifts to 2029, Reshaping Stocks, Equities, and Bitcoin Price Outlook",
-    "src": "news",
-    "via": "Crowdfund Insider",
-    "cat": "taux",
-    "url": "https://news.google.com/rss/articles/CBMimAJBVV95cUxPTDVkT3hWOTFwV281Zjc2NHZfeFhKLUxjZnU4cjJjRmZaRngyS0lKVXIxN3B2N3lzZXIwMTdHam8xb1NnR2JSWnhGMmx0cnBleDgzSjVWZHhlbXpVcTNRWk1MTUJONHQzV0dpQURJSWE4a0FnZ2tweFR5WDFld2ItSmV1d3E5R2NueVlBVlNvX3djMmFxTnFJWUhOUDIzQ3RzcklkQzF0UzlFSnFfZDZVejM0WWRuell6eEJjVkpSYTJFdnRnZXpLTzMzUWhyTmpxZ29XY1dxU3NMaUtWdFJrVWlja21tZlF2NUp3cVRhRDlZUFYzY3Z4SVVVME1ZZGJLakM4TVlHRldoT1hRNlJxRXpWS2E3UE1m?oc=5"
-   },
-   {
-    "id": "gn:1f9pb6e",
-    "fp": "vezz2f",
-    "t": "2026-12-28T17:45:31.000Z",
-    "title": "Putin confirms Russian missile crossed into Finland last week in ‘unintentional’ incident",
-    "src": "news",
-    "via": "Moneycontrol.com",
-    "cat": "géopolitique",
-    "url": "https://news.google.com/rss/articles/CBMi4gFBVV95cUxOWnJVOXVoc0V3R0Z1OERqd3puNTVOWnF3V1RZWkpsTjZXVi10aHhQckhlYjJ5VVh1bG41cWtxTkhQTFUwMHdUeTNNQmlfNUdSUjJZWTdvT2h2azh3M3FwYlQ5NUpTZjBlNGVWMU0wMEFIQ3ZXaEZxYnpfM2NaZ28tMllFa05ZY0hJQW83NVBUc3BnNkNhWV8wMFlmWWd0SEIyNjlsY0JoRklRY0JfTE9DTnZUSmlIQThBcFFubmk2SW53OE01eWd2NDZndGdSVk90OUlELXI4TVd5VlhBa2VSbDJR0gHiAUFVX3lxTE5aclU5dWhzRXdHRnU4RGp3em41NU5acXdXVFlaSmxONldWLXRoeFBySGViMnlVWHVsbjVxa3FOSFBMVTAwd1R5M01CaV81R1JSMllZN29PaHZrOHczcXBiVDk1SlNmMGU0ZVYxTTAwQUhDdldoRnFiel8zY1pnby0yWUVrTlljSElBbzc1UFRzcGc2Q2FZXzAwWWZZZ3RIQjI2OWxjQmhGSVFjQl9MT0NOdlRKaUhBOEFwUW5uaTZJbnc4TTV5Z3Y0Nmd0Z1JWT3Q5SUQtcjhNV3lWWEFrZVJsMlE?oc=5"
-   },
-   {
-    "id": "gn:dsjne5",
-    "fp": "1081ujj",
-    "t": "2026-12-28T17:42:15.000Z",
-    "title": "SEC Defends Ending Decades-Old Rule Backed by Citadel Securities",
-    "src": "news",
-    "via": "Bloomberg.com",
-    "cat": "régulation",
-    "url": "https://news.google.com/rss/articles/CBMitgFBVV95cUxPQmFqMHNscUpBTUpFNUc3alRucnRfeDc5R3FNUVEzWElEdzlETEh1U0c4elo4Uk1nN1hWUHB3SnhlRFhuRUpFbm1Idk1uUkNUbl9EX3hMd3p2elRUX0pJRlZGMFdjNktBdldFR3NSRWI3MjhfbVF0OXhRUG5tWF9wOENKdXRtc0ZxNGhEc1VtYU1vay03WnBhX21Cc0RScHNyOGk2N0dSd1VWQ0tDZENuS2JrWmJqQQ?oc=5"
-   },
-   {
-    "id": "gn:1r2iqya",
-    "fp": "pglgpb",
-    "t": "2026-12-28T17:10:55.000Z",
-    "title": "Miami Prepares For Refugees After U.S.",
-    "src": "news",
-    "via": "Realtor.com",
-    "cat": "géopolitique",
-    "url": "https://news.google.com/rss/articles/CBMilAFBVV95cUxQaWZROFQtcW9mcEN2ZUY5SkhCblp5V0Q0Y1RkejU0bjcxX3IySHd0SWNMT21wQ0ZtSU8tU2V6VmozWFFQZGtXNlRoa1VqdmpuZXBGbHNtSGtwa251SHk3UDI5UXNZWXl2eU5VUVI4UFdvc0NUMWtyamM5OEs4VlpLRVR3OTU2alhtd2oxNzBSajJFdlJF?oc=5"
    }
   ],
   "stats": {
@@ -1433,8 +1407,8 @@
    "kept": 39,
    "clickbait": 3,
    "promo": 6,
-   "offTopic": 234,
-   "dup": 32
+   "offTopic": 233,
+   "dup": 33
   },
   "notes": []
  },
@@ -4263,7 +4237,7 @@
   "translator": "deepseek-flash → deepseek-chat → gpt-oss-120b → qwen3.8 (après le vote)"
  },
  "leagues": {
-  "at": "2026-12-28T23:11:06.904Z",
+  "at": "2026-12-29T00:10:58.739Z",
   "strategies": [
    {
     "id": "vault-chimera-crossvenue-spectral",
@@ -4273,7 +4247,7 @@
      "ALL_HL"
     ],
     "assets": 25,
-    "equity": 10081.8,
+    "equity": 10086.2,
     "capital": 10000,
     "trades": 295,
     "open": [
@@ -4282,13 +4256,26 @@
       "label": "BTC",
       "side": "long",
       "entry": 48700.6058,
-      "mark": 48732,
-      "pnlPct": 0.0006,
-      "notional": 1280.32,
+      "mark": 48931.2,
+      "pnlPct": 0.0047,
+      "notional": 1285.56,
       "stop": 48300.1713,
       "tp": 49207.8228,
       "since": "2026-12-28T21:10:57.385Z",
-      "bars": 2
+      "bars": 3
+     },
+     {
+      "asset": "ETH",
+      "label": "ETH",
+      "side": "long",
+      "entry": 1570.571,
+      "mark": 1570.1,
+      "pnlPct": -0.0003,
+      "notional": 1273.12,
+      "stop": 1555.6348,
+      "tp": 1589.4902,
+      "since": "2026-12-29T00:10:58.739Z",
+      "bars": 0
      }
     ],
     "closed": [
@@ -4468,38 +4455,51 @@
      "HL_CRYPTO"
     ],
     "assets": 21,
-    "equity": 9775.51,
+    "equity": 9761.54,
     "capital": 10000,
-    "trades": 10,
+    "trades": 11,
     "open": [
      {
       "asset": "INIT",
       "label": "INIT",
       "side": "long",
       "entry": 0.2216,
-      "mark": 0.2106,
-      "pnlPct": -0.0497,
-      "notional": 720.99,
+      "mark": 0.2048,
+      "pnlPct": -0.0756,
+      "notional": 701.37,
       "stop": 0.1956,
       "tp": 0.2679,
       "since": "2026-12-27T22:11:02.753Z",
-      "bars": 27
+      "bars": 28
      },
+     {
+      "asset": "BTC",
+      "label": "BTC",
+      "side": "long",
+      "entry": 48945.8794,
+      "mark": 48931.2,
+      "pnlPct": -0.0003,
+      "notional": 1244.49,
+      "stop": 48598.8705,
+      "tp": 49565.5381,
+      "since": "2026-12-29T00:10:58.739Z",
+      "bars": 0
+     }
+    ],
+    "closed": [
      {
       "asset": "ETH",
       "label": "ETH",
       "side": "long",
       "entry": 1544.9634,
-      "mark": 1561,
-      "pnlPct": 0.0104,
-      "notional": 1276.71,
-      "stop": 1530.9886,
-      "tp": 1569.9183,
-      "since": "2026-12-28T17:11:08.890Z",
+      "exit": 1569.4473,
+      "pnlPct": 0.0158,
+      "pnlUsd": 19.13,
+      "reason": "objectif",
+      "opened": "2026-12-28T17:11:08.890Z",
+      "closed": "2026-12-28T23:35:22.498Z",
       "bars": 6
-     }
-    ],
-    "closed": [
+     },
      {
       "asset": "SOL",
       "label": "SOL",
@@ -4652,38 +4652,51 @@
      "HL_CRYPTO"
     ],
     "assets": 21,
-    "equity": 9856.15,
+    "equity": 9844.03,
     "capital": 10000,
-    "trades": 17,
+    "trades": 18,
     "open": [
      {
       "asset": "INIT",
       "label": "INIT",
       "side": "long",
       "entry": 0.2094,
-      "mark": 0.2106,
-      "pnlPct": 0.0055,
-      "notional": 730.42,
+      "mark": 0.2048,
+      "pnlPct": -0.0218,
+      "notional": 710.55,
       "stop": 0.1841,
       "tp": 0.2591,
       "since": "2026-12-27T21:10:58.198Z",
-      "bars": 28
+      "bars": 29
      },
+     {
+      "asset": "BTC",
+      "label": "BTC",
+      "side": "long",
+      "entry": 48945.8794,
+      "mark": 48931.2,
+      "pnlPct": -0.0003,
+      "notional": 1255.43,
+      "stop": 48598.8705,
+      "tp": 49627.504,
+      "since": "2026-12-29T00:10:58.739Z",
+      "bars": 0
+     }
+    ],
+    "closed": [
      {
       "asset": "ETH",
       "label": "ETH",
       "side": "long",
       "entry": 1544.9634,
-      "mark": 1561,
-      "pnlPct": 0.0104,
-      "notional": 1288.02,
-      "stop": 1530.9886,
-      "tp": 1572.4138,
-      "since": "2026-12-28T17:11:08.890Z",
+      "exit": 1571.9421,
+      "pnlPct": 0.0175,
+      "pnlUsd": 21.36,
+      "reason": "objectif",
+      "opened": "2026-12-28T17:11:08.890Z",
+      "closed": "2026-12-28T23:45:24.789Z",
       "bars": 6
-     }
-    ],
-    "closed": [
+     },
      {
       "asset": "BTC",
       "label": "BTC",
@@ -4826,19 +4839,6 @@
       "opened": "2026-12-28T00:10:49.468Z",
       "closed": "2026-12-28T04:11:02.465Z",
       "bars": 5
-     },
-     {
-      "asset": "BIGTIME",
-      "label": "BIGTIME",
-      "side": "long",
-      "entry": 0.0049,
-      "exit": 0.0045,
-      "pnlPct": -0.0762,
-      "pnlUsd": -89.41,
-      "reason": "stop",
-      "opened": "2026-12-27T17:11:08.458Z",
-      "closed": "2026-12-28T02:55:20.626Z",
-      "bars": 10
      }
     ]
    },
@@ -4869,51 +4869,64 @@
      "AAVE"
     ],
     "assets": 20,
-    "equity": 9919.58,
+    "equity": 9930.55,
     "capital": 10000,
-    "trades": 14,
+    "trades": 15,
     "open": [
-     {
-      "asset": "ETH",
-      "label": "ETH",
-      "side": "long",
-      "entry": 1544.9634,
-      "mark": 1561,
-      "pnlPct": 0.0104,
-      "notional": 1501.32,
-      "stop": 1528.9922,
-      "tp": 1565.9255,
-      "since": "2026-12-28T17:11:08.890Z",
-      "bars": 6
-     },
      {
       "asset": "BTC",
       "label": "BTC",
       "side": "long",
       "entry": 48700.6058,
-      "mark": 48732,
-      "pnlPct": 0.0006,
-      "notional": 1487.25,
+      "mark": 48931.2,
+      "pnlPct": 0.0047,
+      "notional": 1493.33,
       "stop": 48273.4757,
       "tp": 49261.2141,
       "since": "2026-12-28T21:10:57.385Z",
-      "bars": 2
+      "bars": 3
      },
      {
       "asset": "BNB",
       "label": "BNB",
       "side": "long",
       "entry": 460.228,
-      "mark": 461.18,
-      "pnlPct": 0.0021,
-      "notional": 1489.37,
+      "mark": 461.83,
+      "pnlPct": 0.0035,
+      "notional": 1491.46,
       "stop": 456.5427,
       "tp": 465.065,
       "since": "2026-12-28T21:10:57.385Z",
-      "bars": 2
+      "bars": 3
+     },
+     {
+      "asset": "ETH",
+      "label": "ETH",
+      "side": "long",
+      "entry": 1570.571,
+      "mark": 1570.1,
+      "pnlPct": -0.0003,
+      "notional": 1489.63,
+      "stop": 1554.6391,
+      "tp": 1591.4817,
+      "since": "2026-12-29T00:10:58.739Z",
+      "bars": 0
      }
     ],
     "closed": [
+     {
+      "asset": "ETH",
+      "label": "ETH",
+      "side": "long",
+      "entry": 1544.9634,
+      "exit": 1565.4557,
+      "pnlPct": 0.0133,
+      "pnlUsd": 18.66,
+      "reason": "objectif",
+      "opened": "2026-12-28T17:11:08.890Z",
+      "closed": "2026-12-28T23:35:22.498Z",
+      "bars": 6
+     },
      {
       "asset": "BTC",
       "label": "BTC",
@@ -5056,19 +5069,6 @@
       "opened": "2026-12-26T05:10:49.595Z",
       "closed": "2026-12-26T18:10:48.057Z",
       "bars": 13
-     },
-     {
-      "asset": "ETH",
-      "label": "ETH",
-      "side": "short",
-      "entry": 1591.2225,
-      "exit": 1558.7677,
-      "pnlPct": 0.0204,
-      "pnlUsd": 29.47,
-      "reason": "objectif",
-      "opened": "2026-12-25T14:11:03.322Z",
-      "closed": "2026-12-26T04:35:36.120Z",
-      "bars": 14
      }
     ]
    },
@@ -5080,38 +5080,51 @@
      "ALL_HL"
     ],
     "assets": 25,
-    "equity": 9960.6,
+    "equity": 9972.51,
     "capital": 10000,
-    "trades": 5,
+    "trades": 6,
     "open": [
-     {
-      "asset": "ETH",
-      "label": "ETH",
-      "side": "long",
-      "entry": 1553.1658,
-      "mark": 1561,
-      "pnlPct": 0.005,
-      "notional": 1279.77,
-      "stop": 1536.6701,
-      "tp": 1571.208,
-      "since": "2026-12-28T20:11:04.475Z",
-      "bars": 3
-     },
      {
       "asset": "BTC",
       "label": "BTC",
       "side": "long",
       "entry": 48700.6058,
-      "mark": 48732,
-      "pnlPct": 0.0006,
-      "notional": 1274.36,
+      "mark": 48931.2,
+      "pnlPct": 0.0047,
+      "notional": 1279.57,
       "stop": 48273.4757,
       "tp": 49167.7794,
       "since": "2026-12-28T21:10:57.385Z",
-      "bars": 2
+      "bars": 3
+     },
+     {
+      "asset": "ETH",
+      "label": "ETH",
+      "side": "long",
+      "entry": 1570.571,
+      "mark": 1570.1,
+      "pnlPct": -0.0003,
+      "notional": 1270.17,
+      "stop": 1554.6391,
+      "tp": 1587.9966,
+      "since": "2026-12-29T00:10:58.739Z",
+      "bars": 0
      }
     ],
     "closed": [
+     {
+      "asset": "ETH",
+      "label": "ETH",
+      "side": "long",
+      "entry": 1553.1658,
+      "exit": 1570.7367,
+      "pnlPct": 0.0113,
+      "pnlUsd": 13.51,
+      "reason": "objectif",
+      "opened": "2026-12-28T20:11:04.475Z",
+      "closed": "2026-12-28T23:45:24.789Z",
+      "bars": 3
+     },
      {
       "asset": "BTC",
       "label": "BTC",
@@ -5205,38 +5218,51 @@
      "HL_CRYPTO"
     ],
     "assets": 25,
-    "equity": 10139.13,
+    "equity": 10153.22,
     "capital": 10000,
-    "trades": 10,
+    "trades": 11,
     "open": [
-     {
-      "asset": "ETH",
-      "label": "ETH",
-      "side": "long",
-      "entry": 1553.1658,
-      "mark": 1561,
-      "pnlPct": 0.005,
-      "notional": 1285.65,
-      "stop": 1537.1856,
-      "tp": 1573.7855,
-      "since": "2026-12-28T20:11:04.475Z",
-      "bars": 3
-     },
      {
       "asset": "BTC",
       "label": "BTC",
       "side": "long",
       "entry": 48700.6058,
-      "mark": 48732,
-      "pnlPct": 0.0006,
-      "notional": 1280.32,
+      "mark": 48931.2,
+      "pnlPct": 0.0047,
+      "notional": 1285.56,
       "stop": 48286.8235,
       "tp": 49234.5184,
       "since": "2026-12-28T21:10:57.385Z",
-      "bars": 2
+      "bars": 3
+     },
+     {
+      "asset": "ETH",
+      "label": "ETH",
+      "side": "long",
+      "entry": 1570.571,
+      "mark": 1570.1,
+      "pnlPct": -0.0003,
+      "notional": 1273.12,
+      "stop": 1555.1369,
+      "tp": 1590.486,
+      "since": "2026-12-29T00:10:58.739Z",
+      "bars": 0
      }
     ],
     "closed": [
+     {
+      "asset": "ETH",
+      "label": "ETH",
+      "side": "long",
+      "entry": 1553.1658,
+      "exit": 1573.3134,
+      "pnlPct": 0.013,
+      "pnlUsd": 15.69,
+      "reason": "objectif",
+      "opened": "2026-12-28T20:11:04.475Z",
+      "closed": "2026-12-28T23:45:24.789Z",
+      "bars": 3
+     },
      {
       "asset": "SOL",
       "label": "SOL",
@@ -5372,7 +5398,7 @@
   ]
  },
  "compile": {
-  "at": "2026-12-28T23:11:06.904Z",
+  "at": "2026-12-29T00:10:58.739Z",
   "quota": 6,
   "made": 0,
   "posts": 0,
@@ -5393,15 +5419,15 @@
   }
  },
  "regime": {
-  "at": "2026-12-28T23:11:06.904Z",
+  "at": "2026-12-29T00:10:58.739Z",
   "regime": "RANGE_COMPRESSION",
   "label": "Range, volatilité comprimée",
   "source": "règles",
   "confidence": 70,
   "hard": false,
   "reasons": [
-   "volatilité comprimée 0.65 × la normale",
-   "force de tendance -0.42"
+   "volatilité comprimée 0.68 × la normale",
+   "force de tendance -0.25"
   ],
   "llm": null,
   "calendar": {
@@ -5411,7 +5437,7 @@
     "t": "2026-12-30T19:00:00.000Z",
     "impact": "High",
     "critical": true,
-    "inMin": 2629
+    "inMin": 2569
    },
    "inWindow": [],
    "upcoming": [
@@ -5421,7 +5447,7 @@
      "t": "2026-12-30T19:00:00.000Z",
      "impact": "High",
      "critical": true,
-     "inMin": 2629
+     "inMin": 2569
     }
    ],
    "refreshedAt": "2026-12-28T23:11:06.904Z"
@@ -5476,46 +5502,46 @@
   "metrics": {
    "BTC": {
     "bars": 720,
-    "ret4": 0.0062,
-    "ret24": -0.0114,
-    "ret72": -0.0266,
-    "rv24": 0.0039,
+    "ret4": 0.0055,
+    "ret24": -0.0035,
+    "ret72": -0.0182,
+    "rv24": 0.004,
     "rvBase": 0.0067,
-    "volRatio": 0.5905,
-    "trend": -0.477,
+    "volRatio": 0.5948,
+    "trend": -0.3241,
     "funding": 0
    },
    "ETH": {
     "bars": 720,
-    "ret4": 0.0135,
-    "ret24": -0.0111,
-    "ret72": -0.0205,
-    "rv24": 0.0044,
+    "ret4": 0.0112,
+    "ret24": -0.0026,
+    "ret72": -0.0105,
+    "rv24": 0.0046,
     "rvBase": 0.0068,
-    "volRatio": 0.6535,
-    "trend": -0.3601,
+    "volRatio": 0.6756,
+    "trend": -0.1842,
     "funding": 0
    },
    "NVDA": {
     "bars": 720,
-    "ret4": 0.0097,
-    "ret24": -0.007,
-    "ret72": 0.0139,
-    "rv24": 0.005,
+    "ret4": -0.0006,
+    "ret24": -0.0007,
+    "ret72": 0.0133,
+    "rv24": 0.0048,
     "rvBase": 0.0047,
-    "volRatio": 1.0743,
-    "trend": 0.3496,
+    "volRatio": 1.0329,
+    "trend": 0.3331,
     "funding": 0
    },
    "BRENTOIL": {
     "bars": 720,
-    "ret4": 0.0015,
-    "ret24": 0.0024,
-    "ret72": -0.0031,
-    "rv24": 0.0039,
+    "ret4": -0.0021,
+    "ret24": 0.0079,
+    "ret72": -0.0036,
+    "rv24": 0.0037,
     "rvBase": 0.0032,
-    "volRatio": 1.2221,
-    "trend": -0.113,
+    "volRatio": 1.1543,
+    "trend": -0.13,
     "funding": 0
    }
   },
@@ -5523,7 +5549,7 @@
    "squeeze": false,
    "hot": false,
    "velocity": 0,
-   "bias": 0.165
+   "bias": 0
   }
  }
 }
