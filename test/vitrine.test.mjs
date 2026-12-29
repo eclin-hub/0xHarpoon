@@ -128,3 +128,13 @@ test("descent: cover motion is finite, opt-in and does not change the evidence d
  assert.match(j,/IntersectionObserver/);assert.match(j,/clearProps:"transform"/);
  assert.doesNotMatch(j,/data-n|fetch\(/);assert.match(survey,/core.sounder\(ledger\)/);
 });
+
+test("preuves : page publiée, reliée à la vitrine, chiffres repris à l'identique, sources figées, aucune adresse", () => {
+  const h = rd("public/vitrine.html"), p = rd("public/preuves.html");
+  assert.match(h, /href="preuves\.html"/); assert.ok(rd("scripts/snapshot.mjs").includes('"preuves.html"'));
+  const own = h.match(/<section class="proof-section" id="controles"[\s\S]*?<\/section>/)[0];
+  for (const [, v] of own.matchAll(/<dd><b>(.+?)<\/b>/g)) assert.ok(p.includes(`<b>${v}</b>`), v);
+  const src = [...p.matchAll(/href="(https:[^"]+)"/g)].map((m) => m[1]);
+  assert.equal(src.length, 4); for (const u of src) assert.match(u, /\/blob\/[0-9a-f]{40}\/docs\/research\/\w+\.md$/);
+  assert.doesNotMatch(h + p, /0x[0-9a-f]{40}/i); assert.match(p, /aucun ordre réel/); assert.match(p, /Aucun avantage de marché/);
+});

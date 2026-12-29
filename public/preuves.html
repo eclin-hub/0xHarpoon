@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="fr" data-theme="descent">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="theme-color" content="#090909">
+<title>Quatre contrôles et leurs sources · 0xHarpoon</title>
+<meta name="description" content="Biais de simulation, puissance statistique, test sans signal, agent IA : mesures, décisions et limites.">
+<link rel="preload" href="fonts/archivo.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="vitrine.css"><link rel="stylesheet" href="descent.css">
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="vitrine.html" aria-label="0xHarpoon, présentation"><svg viewBox="0 0 36 36" aria-hidden="true"><path d="M5 31 21 15M21 15 31 4 25 19 20 17 13 20 18 11 31 4" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="square" stroke-linejoin="miter"/><path d="M3 32q0-5 5-5" stroke="currentColor" stroke-width="1"/></svg><b><span>0x</span>HARPOON</b></a>
+  <nav aria-label="Accès rapides"><a href="agentic-trading.html">Labo agents</a><a href="ledger.html">Registre</a></nav>
+  <a class="go" href="index.html">Terminal <span aria-hidden="true">↗</span></a>
+</header>
+<main>
+  <section class="limits"><h1>Ce que les tests ont réfuté</h1><p>Quatre contrôles menés en décembre 2026 sur des stratégies simulées. Chacun donne la mesure, la décision prise et sa limite. Aucun avantage de marché n’est démontré. Capital fictif, aucun ordre réel.</p></section>
+  <section class="proof-section" aria-labelledby="c1">
+    <div class="section-head"><div><small>01 / PRIX DE SORTIE</small><h2 id="c1">Les stops simulés étaient trop favorables</h2></div><a href="https://github.com/eclin-hub/0xHarpoon/blob/b369a01883963b299ab2f038119a4eefc8ed14f7/docs/research/AUDIT_SORTIES.md">Rapport complet ↗</a></div>
+    <dl class="rollup">
+      <div><dt>Stops</dt><dd><b>+43 pb</b></dd><small>Écart moyen sur 92 sorties en 17 jours, intervalle à 95 % : 26 à 60 pb</small></div>
+      <div><dt>Objectifs</dt><dd><b>−25 pb</b></dd><small>Écart moyen sur 70 sorties, intervalle à 95 % : −33 à −16 pb</small></div>
+      <div><dt>Effet net</dt><dd><b>334 $</b></dd><small>Capital fictif inscrit en trop sur les 162 sorties</small></div>
+    </dl>
+    <p>Le simulateur inscrivait le niveau du stop, alors qu’il ne le voyait franchi qu’au relevé suivant. Un écart positif signifie un prix inscrit meilleur que le marché.</p>
+    <p><b>Décision.</b> La nouvelle cohorte sort les stops au prix observé.</p>
+    <p class="note">Limite : La profondeur du carnet n’est pas prise en compte, et la période ne compte que 17 jours.</p>
+  </section>
+  <section class="proof-section" aria-labelledby="c2">
+    <div class="section-head"><div><small>02 / PUISSANCE DU TEST</small><h2 id="c2">Un an de collecte ne certifie presque rien</h2></div><a href="https://github.com/eclin-hub/0xHarpoon/blob/b369a01883963b299ab2f038119a4eefc8ed14f7/docs/research/LIMITE_UN_AN.md">Rapport complet ↗</a></div>
+    <dl class="rollup">
+      <div><dt>Sharpe, en un an</dt><dd><b>≈ 5</b></dd><small>Avantage annuel net nécessaire pour avoir 80 % de chances de conclure</small></div>
+      <div><dt>Sharpe de 3</dt><dd><b>872 j</b></dd><small>Durée nécessaire avec la même règle</small></div>
+      <div><dt>Sharpe de 2</dt><dd><b>2 042 j</b></dd><small>Plus de cinq ans de données</small></div>
+    </dl>
+    <p>Ce Sharpe est un seuil de détection, pas un résultat obtenu.</p>
+    <p><b>Décision.</b> Une collecte courte sert à écarter des idées, pas à les certifier.</p>
+    <p class="note">Limite : Le calcul suppose des jours indépendants et un avantage constant.</p>
+  </section>
+  <section class="proof-section" aria-labelledby="c3">
+    <div class="section-head"><div><small>03 / TEST SANS SIGNAL</small><h2 id="c3">Le hasard faisait aussi bien</h2></div><a href="https://github.com/eclin-hub/0xHarpoon/blob/b369a01883963b299ab2f038119a4eefc8ed14f7/docs/research/NULL_N1.md">Rapport complet ↗</a></div>
+    <dl class="rollup">
+      <div><dt>Recherche réelle</dt><dd><b>2,01</b></dd><small>Meilleur Sharpe pendant la phase de choix</small></div>
+      <div><dt>Sans signal</dt><dd><b>2,41</b></dd><small>Médiane de la même recherche refaite dans 600 mondes</small></div>
+      <div><dt>Probabilité</dt><dd><b>p = 0,71</b></dd><small>0,72 après correction du nombre de tests</small></div>
+    </dl>
+    <p>Chaque monde garde l’ampleur des mouvements et tire leur sens au hasard. Toute la recherche est ensuite refaite.</p>
+    <p><b>Décision.</b> Aucune promotion. La période réservée reste fermée.</p>
+    <p class="note">Limite : Un cas isolé sur le bitcoin passait seul sous 5 % (p = 0,017), mais plus après correction (p = 0,067). La règle fixée d’avance l’a refusé.</p>
+  </section>
+  <section class="proof-section" aria-labelledby="c4">
+    <div class="section-head"><div><small>04 / AGENT IA</small><h2 id="c4">L’agent n’a pas su trier les paris</h2></div><a href="https://github.com/eclin-hub/0xHarpoon/blob/b369a01883963b299ab2f038119a4eefc8ed14f7/docs/research/BACKTEST_B6.md">Rapport complet ↗</a></div>
+    <dl class="rollup">
+      <div><dt>Classement</dt><dd><b>−0,031</b></dd><small>Corrélation de rang sur 74 dates, t = −0,9 : aucun tri démontré</small></div>
+      <div><dt>Agent</dt><dd><b>−10,7 %</b></dd><small>Par rapport au bon du Trésor, frais et financement compris</small></div>
+      <div><dt>Modèle simple</dt><dd><b>−14,2 %</b></dd><small>Même période, mêmes sources</small></div>
+    </dl>
+    <p>L’agent devait garder six paris sur douze, à risque égal. Rester en liquidités battait tous les comptes.</p>
+    <p><b>Décision.</b> Rejeté à la première étape. Les 73 dates suivantes n’ont pas été lues.</p>
+    <p class="note">Limite : Une seule période de cinq mois et un seul modèle. Le rejet vise ce plan, pas tout tri par agent.</p>
+  </section>
+</main>
+<footer><span>0xHarpoon · Code et textes préparés avec l’aide d’une IA.</span><a href="vitrine.html">Présentation ↗</a></footer>
+</body></html>
