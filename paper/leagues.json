@@ -2055,25 +2055,11 @@
     "since": "2026-12-03T15:10:45.040Z",
     "book": {
      "capital": 10000,
-     "cash": 10072.347907317318,
-     "equity": 10066.830407571353,
+     "cash": 10062.444792962038,
+     "equity": 10062.444792962038,
      "peak": 10580.084498571641,
      "maxDD": 0.050041318501340415,
-     "positions": {
-      "NVDA": {
-       "dir": -1,
-       "qty": 9.994438519871819,
-       "entry": 140.147943,
-       "fee": 0.490245,
-       "exec0": 0.420336100830247,
-       "stop": 141.04711007024707,
-       "tp": 139.00899804435372,
-       "bars": 10,
-       "t0": 1798600264184,
-       "equity0": 10071.653864606955,
-       "theme": "NVDA"
-      }
-     },
+     "positions": {},
      "trades": [
       {
        "T": "BTC",
@@ -6163,6 +6149,20 @@
        "tClose": 1798632667730,
        "fees": 0.9605727182185186,
        "exec": 0.8233484507018671
+      },
+      {
+       "T": "NVDA",
+       "side": "short",
+       "entry": 140.147943,
+       "exit": 141.08942420326815,
+       "pnl": -10.393359355279795,
+       "ret": -0.0010319416746243984,
+       "bars": 10,
+       "reason": "stop",
+       "tOpen": 1798600264184,
+       "tClose": 1798638324581,
+       "fees": 0.9837833516012875,
+       "exec": 0.8432421018311057
       }
      ],
      "curve": [
@@ -25636,6 +25636,10 @@
  },
  "log": [
   {
+   "at": "2026-12-30T13:45:24.581Z",
+   "msg": "tick rapide : 1 sortie(s) D2/D3 (Gen-3 · Lead-lag cross-venue & filtre spectral NVDA stop)"
+  },
+  {
    "at": "2026-12-30T10:10:48.484Z",
    "msg": "Hybride 4 · Edge Polymarket & Compression ATR : 1 marché(s) Polymarket résolu(s) ou figé(s) remplacé(s) par des marchés vivants du même thème (SOL)"
   },
@@ -25950,10 +25954,6 @@
   {
    "at": "2026-12-27T23:11:06.447Z",
    "msg": "Prediction Market Arbitrage (Gen-1) éliminé en D1 : 3 trades < 12, PF 0.54 < 1.15"
-  },
-  {
-   "at": "2026-12-27T23:11:06.447Z",
-   "msg": "StatArb_Spread_ZScore (Gen-1) éliminé en D1 : PF 0.764 < 1.15"
   }
  ],
  "regime": {
