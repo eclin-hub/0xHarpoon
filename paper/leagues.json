@@ -1,6 +1,6 @@
 {
  "version": 1,
- "updatedAt": "2026-12-30T00:11:07.475Z",
+ "updatedAt": "2026-12-30T01:10:48.062Z",
  "lastMutationAt": "2026-12-29T17:11:10.798Z",
  "entries": [
   {
@@ -2056,9 +2056,9 @@
     "book": {
      "capital": 10000,
      "cash": 10069.041320166993,
-     "equity": 10071.107156218872,
+     "equity": 10066.733489114213,
      "peak": 10580.084498571641,
-     "maxDD": 0.048465919843281635,
+     "maxDD": 0.04852050184728984,
      "positions": {
       "BTC": {
        "dir": 1,
@@ -2068,7 +2068,7 @@
        "exec0": 0.3943516944915609,
        "stop": 47673.130626785234,
        "tp": 48646.201046072034,
-       "bars": 6,
+       "bars": 7,
        "t0": 1798567858943,
        "equity0": 10068.585152075877,
        "theme": "BTC"
@@ -8755,6 +8755,10 @@
       [
        1798589467475,
        10071.11
+      ],
+      [
+       1798593048062,
+       10066.73
       ]
      ],
      "returns": [
@@ -11389,9 +11393,13 @@
       [
        1798589467475,
        -0.000008142658914467304
+      ],
+      [
+       1798593048062,
+       -0.0004342786782839392
       ]
      ],
-     "lastT": 1798589467475,
+     "lastT": 1798593048062,
      "capped": 75
     },
     "metrics": {
@@ -11399,13 +11407,13 @@
      "winRate": 0.413,
      "profitFactor": 1.036,
      "psr": 0.6,
-     "sharpe": -3.989,
-     "maxDrawdown": 0.048,
-     "equity": 10071.107,
+     "sharpe": -4.033,
+     "maxDrawdown": 0.049,
+     "equity": 10066.733,
      "totalReturn": 0.007,
-     "sortino": -5.956,
+     "sortino": -6.021,
      "calmar": null,
-     "recovery": 0.147,
+     "recovery": 0.138,
      "expectancy": 0.229,
      "expectancyPct": 0,
      "payoff": 1.475
@@ -11413,29 +11421,29 @@
    },
    "assets": [
     "BTC",
-    "ETH",
     "HYPE",
+    "ETH",
     "ZEC",
     "xyz:ANT",
-    "xyz:SP500",
     "xyz:DRAM",
+    "xyz:SP500",
     "xyz:XYZ100",
     "xyz:SKHX",
     "SOL",
     "SOXL",
-    "xyz:SMSN",
     "xyz:KORU",
-    "xyz:SILVER",
-    "xyz:MU",
     "xyz:GOOGL",
+    "xyz:SILVER",
+    "xyz:SMSN",
     "xyz:GOLD",
-    "PUMP",
+    "xyz:MU",
     "xyz:SPCX",
-    "xyz:SKHY",
+    "PUMP",
     "NVDA",
+    "xyz:SKHY",
+    "NEAR",
     "LIT",
     "VVV",
-    "NEAR",
     "xyz:SNDK"
    ],
    "regimeWeight": 1.25,
@@ -14829,439 +14837,6 @@
    }
   },
   {
-   "id": "bp-medium:1q4u0j4",
-   "name": "RoundNumberDrop",
-   "gen": "Gen-1",
-   "family": "defensive_hedge",
-   "src": "medium",
-   "author": "Jamesadams",
-   "url": "https://medium.com/@jamesadams2998/why-14b-in-crypto-perp-open-interest-clusters-around-the-same-liquidation-levels-and-how-to-16df2e98f715?source=rss------quantitative_finance-5",
-   "badge": "Medium / TDS · Quant",
-   "excerpt": "Why $14B+ in Crypto Perp Open Interest Clusters Around the Same Liquidation Levels (And How to…. Every few weeks the same story plays out. Price drifts toward a round number, then drops through it much faster than it approached. Within&#x2026; Continue reading on Medium »",
-   "fingerprint": "eoice4",
-   "testability": 7,
-   "parents": [],
-   "blueprint": {
-    "name": "RoundNumberDrop",
-    "thesis": "Les prix des perp crypto franchissent souvent des niveaux ronds puis chutent rapidement, créant une opportunité de short.",
-    "universe": [
-     "ALL_HL"
-    ],
-    "side": "short",
-    "horizon_hours": 24,
-    "blocks": [
-     {
-      "type": "atr_breakout",
-      "weight": -0.8,
-      "params": {
-       "period": 20,
-       "mult": 2
-      }
-     },
-     {
-      "type": "volatility_regime",
-      "weight": 0.3,
-      "params": {
-       "lookback": 50,
-       "max_atr_pct": 0.05
-      }
-     }
-    ],
-    "entry": {
-     "score_above": 0.3
-    },
-    "exit": {
-     "stop_atr": 2,
-     "take_profit_atr": 4,
-     "max_hold_hours": 48
-    }
-   },
-   "createdAt": "2026-12-20T23:10:55.019Z",
-   "division": "OUT",
-   "d1": {
-    "trades": 204,
-    "profitFactor": 1.574,
-    "winRate": 0.505,
-    "maxDrawdown": 0.033,
-    "sharpe": 5.402,
-    "psr": 0.997,
-    "stressSurvivalRate": 1,
-    "at": "2026-12-20T23:10:55.019Z",
-    "costV": 3,
-    "progress": 1
-   },
-   "outReason": "D2 : faux départ : PF 0.788 < 0.8 et -2,5 pb nets par trade après 24 trades (observation écourtée)",
-   "d1Stats": {
-    "trades": 204,
-    "profitFactor": 1.574,
-    "winRate": 0.505,
-    "maxDrawdown": 0.033,
-    "sharpe": 5.402,
-    "psr": 0.997,
-    "stressSurvivalRate": 1,
-    "evaluatedAt": "2026-12-20T23:10:55.019Z"
-   },
-   "familyV": 2,
-   "universeV": 2,
-   "d2": {
-    "since": "2026-12-22T06:11:02.599Z",
-    "metrics": {
-     "trades": 24,
-     "winRate": 0.375,
-     "profitFactor": 0.788,
-     "psr": 0.328,
-     "sharpe": 5.334,
-     "maxDrawdown": 0.015,
-     "equity": 9935.666,
-     "totalReturn": -0.006,
-     "sortino": 8.999,
-     "calmar": null,
-     "recovery": -0.429,
-     "expectancy": -2.462,
-     "expectancyPct": 0,
-     "payoff": 1.313
-    },
-    "curve": [
-     [
-      1797919862599,
-      9997.4
-     ],
-     [
-      1797923467810,
-      9988.64
-     ],
-     [
-      1797927058159,
-      9984.37
-     ],
-     [
-      1797930659560,
-      9986.19
-     ],
-     [
-      1797934246843,
-      9975.51
-     ],
-     [
-      1797937866534,
-      9976.74
-     ],
-     [
-      1797941449908,
-      9960.16
-     ],
-     [
-      1797945052178,
-      9971.67
-     ],
-     [
-      1797948647766,
-      9975.21
-     ],
-     [
-      1797952273234,
-      9991.27
-     ],
-     [
-      1797955856904,
-      10014.31
-     ],
-     [
-      1797959476187,
-      10034.96
-     ],
-     [
-      1797963056934,
-      10036.04
-     ],
-     [
-      1797966656802,
-      10038.7
-     ],
-     [
-      1797970267126,
-      10014.95
-     ],
-     [
-      1797973866277,
-      9941.22
-     ],
-     [
-      1797977448590,
-      9896.8
-     ],
-     [
-      1797981070852,
-      9905.11
-     ],
-     [
-      1797984656805,
-      9942.21
-     ],
-     [
-      1797988246346,
-      9979.11
-     ],
-     [
-      1797991851838,
-      10002.55
-     ],
-     [
-      1797995465481,
-      9992.88
-     ],
-     [
-      1797999066206,
-      10012.49
-     ],
-     [
-      1798002646680,
-      10028.94
-     ],
-     [
-      1798006256513,
-      10022.89
-     ],
-     [
-      1798009847574,
-      10013.25
-     ],
-     [
-      1798013454291,
-      10008.12
-     ],
-     [
-      1798017066249,
-      9999.33
-     ],
-     [
-      1798020672273,
-      10015.36
-     ],
-     [
-      1798024256796,
-      10012.84
-     ],
-     [
-      1798027868398,
-      10007.53
-     ],
-     [
-      1798031463236,
-      9978.68
-     ],
-     [
-      1798035054616,
-      10045.8
-     ],
-     [
-      1798038652076,
-      10087.09
-     ],
-     [
-      1798042259828,
-      10081.99
-     ],
-     [
-      1798045850849,
-      10049.06
-     ],
-     [
-      1798049447573,
-      10026.33
-     ],
-     [
-      1798053066613,
-      10034.47
-     ],
-     [
-      1798056647331,
-      10036.8
-     ],
-     [
-      1798060248961,
-      10048.49
-     ],
-     [
-      1798063866532,
-      10034.82
-     ],
-     [
-      1798068921794,
-      10004.94
-     ],
-     [
-      1798071057519,
-      10031.41
-     ],
-     [
-      1798074666699,
-      10045.27
-     ],
-     [
-      1798078246930,
-      10037.6
-     ],
-     [
-      1798081852411,
-      10037.12
-     ],
-     [
-      1798085462294,
-      10037.93
-     ],
-     [
-      1798089047025,
-      10035.35
-     ],
-     [
-      1798092658573,
-      10000.31
-     ],
-     [
-      1798096259679,
-      9980.88
-     ],
-     [
-      1798099870205,
-      9968.78
-     ],
-     [
-      1798103460420,
-      9957.7
-     ],
-     [
-      1798107047718,
-      9942.96
-     ],
-     [
-      1798110668868,
-      9945.13
-     ],
-     [
-      1798115741189,
-      9942.56
-     ],
-     [
-      1798117875023,
-      9935.67
-     ]
-    ]
-   },
-   "assets": [
-    "BTC",
-    "ETH",
-    "xyz:ANT",
-    "ZEC",
-    "HYPE",
-    "xyz:XYZ100",
-    "xyz:SP500",
-    "NVDA",
-    "SOL",
-    "xyz:SKHX",
-    "SOXL",
-    "xyz:SPCX",
-    "xyz:GOOGL",
-    "xyz:SMSN",
-    "xyz:GOLD",
-    "xyz:SILVER",
-    "XRP",
-    "xyz:CL",
-    "PUMP",
-    "xyz:SNDK",
-    "xyz:MU",
-    "xyz:KORU",
-    "xyz:SKHY",
-    "xyz:META",
-    "ENA"
-   ],
-   "regimeWeight": 1,
-   "capsV": 4,
-   "verdict": {
-    "n": 24,
-    "trades": 24,
-    "priorStdBp": 100,
-    "status": "INDETERMINE",
-    "meanNetBp": -2.462,
-    "csLowBp": -23.6656,
-    "csHighBp": 18.7416,
-    "eValueZero": 0.678,
-    "promotable": false,
-    "demote": false,
-    "tradesToCertify": 1099,
-    "perDay": 10.4721,
-    "daysToCertify": 105,
-    "netUsd": -59.0882,
-    "feesUsd": 24.0718,
-    "execUsd": 20.633,
-    "text": "pas encore prouvé : ~1 099 trades (≈ 105 j) pour confirmer la perte",
-    "tone": "muted"
-   },
-   "outAt": "2026-12-24T13:11:15.023Z",
-   "autopsy": {
-    "at": "2026-12-24T13:11:15.023Z",
-    "trades": [
-     {
-      "T": "ZEC",
-      "side": "short",
-      "entry": 693.271956,
-      "exit": 717.0499035429444,
-      "pnl": -52.515235868961966,
-      "tOpen": 1797970267126,
-      "tClose": 1797972329864,
-      "reason": "stop"
-     },
-     {
-      "T": "PUMP",
-      "side": "short",
-      "entry": 0.0028051582,
-      "exit": 0.002871633897742772,
-      "pnl": -36.391181708884986,
-      "tOpen": 1798056647331,
-      "tClose": 1798097721357,
-      "reason": "stop"
-     },
-     {
-      "T": "xyz:ANT",
-      "side": "short",
-      "entry": 150.584811,
-      "exit": 153.92801254475148,
-      "pnl": -34.36383467312792,
-      "tOpen": 1798045850849,
-      "tClose": 1798060248961,
-      "reason": "stop"
-     },
-     {
-      "T": "ETH",
-      "side": "short",
-      "entry": 1530.5407,
-      "exit": 1552.6614714811155,
-      "pnl": -22.61406359601962,
-      "tOpen": 1797973866277,
-      "tClose": 1797976524638,
-      "reason": "stop"
-     },
-     {
-      "T": "BTC",
-      "side": "short",
-      "entry": 47280.8115,
-      "exit": 47947.830415796016,
-      "pnl": -22.09871791840247,
-      "tOpen": 1797973866277,
-      "tClose": 1797976524638,
-      "reason": "stop"
-     }
-    ]
-   },
-   "vaccinatedAt": "2026-12-24T13:11:15.023Z",
-   "vaccine": {
-    "antigen": "SURGE",
-    "support": 4,
-    "child": "gen4-bp-medium:1q4u0j4",
-    "reason": null
-   }
-  },
-  {
    "id": "gen2-ectral-alibre-tqecmg",
    "name": "Hybride 2 · Prob-Perp Divergence & Crowding Fade",
    "gen": "Gen-2",
@@ -15395,9 +14970,9 @@
     "book": {
      "capital": 10000,
      "cash": 9999.036668082956,
-     "equity": 10001.867196910622,
+     "equity": 9992.460855716801,
      "peak": 10001.867196910622,
-     "maxDD": 0.00008900517819654397,
+     "maxDD": 0.0009404585172582136,
      "positions": {
       "BTC": {
        "dir": 1,
@@ -15407,7 +14982,7 @@
        "exec0": 0.41072678196540113,
        "stop": 47692.78604838339,
        "tp": 48806.061527886806,
-       "bars": 3,
+       "bars": 4,
        "t0": 1798578665246,
        "equity0": 10000,
        "theme": "BTC"
@@ -15420,7 +14995,7 @@
        "exec0": 0.41473865015644096,
        "stop": 1525.9532193923044,
        "tp": 1564.1412967994565,
-       "bars": 2,
+       "bars": 3,
        "t0": 1798582262234,
        "equity0": 9999.109948218034,
        "theme": "ETH"
@@ -15447,6 +15022,10 @@
       [
        1798589467475,
        10001.87
+      ],
+      [
+       1798593048062,
+       9992.46
       ]
      ],
      "returns": [
@@ -15469,19 +15048,23 @@
       [
        1798589467475,
        0.00012168370811505014
+      ],
+      [
+       1798593048062,
+       -0.0009404585172582136
       ]
      ],
-     "lastT": 1798589467475
+     "lastT": 1798593048062
     },
     "metrics": {
      "trades": 0,
      "winRate": null,
      "profitFactor": null,
      "psr": null,
-     "sharpe": 37.631,
-     "maxDrawdown": 0,
-     "equity": 10001.867,
-     "totalReturn": 0,
+     "sharpe": -28.836,
+     "maxDrawdown": 0.001,
+     "equity": 9992.461,
+     "totalReturn": -0.001,
      "sortino": null,
      "calmar": null,
      "recovery": null,
@@ -15505,9 +15088,9 @@
     "ZEC",
     "TAO",
     "PUMP",
+    "NEAR",
     "LIT",
     "VVV",
-    "NEAR",
     "STRK",
     "UNI",
     "XMR",
@@ -16567,7 +16150,7 @@
     "book": {
      "capital": 10000,
      "cash": 9994.848955930933,
-     "equity": 10010.503791115105,
+     "equity": 10010.756135000962,
      "peak": 10063.08018898059,
      "maxDD": 0.010998625566096876,
      "positions": {
@@ -16579,7 +16162,7 @@
        "exec0": 0.3863440967708519,
        "stop": 0.05641824278262522,
        "tp": 0.06166268142698616,
-       "bars": 9,
+       "bars": 10,
        "t0": 1798557070627,
        "equity0": 10012.76822329908,
        "theme": "STRK"
@@ -16592,7 +16175,7 @@
        "exec0": 0.39566870061020104,
        "stop": 65.23829070662022,
        "tp": 61.209944231638836,
-       "bars": 5,
+       "bars": 6,
        "t0": 1798571465828,
        "equity0": 10063.08018898059,
        "theme": "HYPE"
@@ -16605,7 +16188,7 @@
        "exec0": 0.41426489615576534,
        "stop": 47751.742973498855,
        "tp": 48874.293744912946,
-       "bars": 2,
+       "bars": 3,
        "t0": 1798582262234,
        "equity0": 9987.688012165407,
        "theme": "BTC"
@@ -16618,7 +16201,7 @@
        "exec0": 0.4093089965757465,
        "stop": 1526.2722358642827,
        "tp": 1564.3317647308736,
-       "bars": 1,
+       "bars": 2,
        "t0": 1798585858574,
        "equity0": 9952.400137940385,
        "theme": "ETH"
@@ -16814,6 +16397,10 @@
       [
        1798589467475,
        10010.5
+      ],
+      [
+       1798593048062,
+       10010.76
       ]
      ],
      "returns": [
@@ -16892,22 +16479,26 @@
       [
        1798589467475,
        0.0032716366568237287
+      ],
+      [
+       1798593048062,
+       0.00002520791072280204
       ]
      ],
-     "lastT": 1798589467475
+     "lastT": 1798593048062
     },
     "metrics": {
      "trades": 8,
      "winRate": 0.375,
      "profitFactor": 0.839,
      "psr": 0.43,
-     "sharpe": 2.444,
+     "sharpe": 2.44,
      "maxDrawdown": 0.011,
-     "equity": 10010.504,
+     "equity": 10010.756,
      "totalReturn": 0.001,
      "sortino": null,
      "calmar": null,
-     "recovery": 0.096,
+     "recovery": 0.098,
      "expectancy": -0.41,
      "expectancyPct": 0,
      "payoff": 1.398
@@ -16926,9 +16517,9 @@
     "ZEC",
     "TAO",
     "PUMP",
+    "NEAR",
     "LIT",
     "VVV",
-    "NEAR",
     "STRK",
     "UNI",
     "XMR",
@@ -17063,165 +16654,6 @@
     "psr": 0.999,
     "stressSurvivalRate": 1,
     "evaluatedAt": "2026-12-23T14:10:54.616Z"
-   },
-   "familyV": 2,
-   "universeV": 2
-  },
-  {
-   "id": "bp-arxiv:2612.19340v1",
-   "name": "AI Impact Misjudgment",
-   "gen": "Gen-1",
-   "family": "stat_arb_leadlag",
-   "src": "arxiv",
-   "author": "Victoria Ruojie Li",
-   "url": "https://arxiv.org/abs/2612.19340v1",
-   "badge": null,
-   "excerpt": "The Missing Response Rule: How AI Informed Traders Misjudge Their Own Price Impact. An informed trader earns its information rent only if it understands how its own orders move the price. In Kyle (1985) that impact exists because the market maker reads order flow as a signal. We ",
-   "fingerprint": null,
-   "testability": null,
-   "parents": [],
-   "blueprint": {
-    "name": "AI Impact Misjudgment",
-    "thesis": "Les traders IA surestiment leur impact de prix, créant des sur‑transactions; détecter les écarts d'impact via lead‑lag améliore les entrées.",
-    "universe": [
-     "BTC",
-     "ETH"
-    ],
-    "side": "both",
-    "horizon_hours": 12,
-    "blocks": [
-     {
-      "type": "levy_leadlag",
-      "weight": 0.8,
-      "params": {
-       "lookback": 60,
-       "window": 6,
-       "min_score": 0.2,
-       "horizon": 4
-      }
-     },
-     {
-      "type": "momentum",
-      "weight": 0.3,
-      "params": {
-       "lookback": 20
-      }
-     }
-    ],
-    "entry": {
-     "score_above": 0.25
-    },
-    "exit": {
-     "stop_atr": 1.5,
-     "take_profit_atr": 3,
-     "max_hold_hours": 24
-    }
-   },
-   "createdAt": "2026-12-24T04:11:02.294Z",
-   "division": "OUT",
-   "d1": {
-    "trades": 351,
-    "profitFactor": 0.875,
-    "winRate": 0.416,
-    "maxDrawdown": 0.043,
-    "sharpe": -2.277,
-    "psr": 0.179,
-    "stressSurvivalRate": 1,
-    "at": "2026-12-24T04:11:02.294Z",
-    "costV": 3,
-    "progress": 0.761
-   },
-   "outReason": "D1 : PF 0.875 < 1.15",
-   "outAt": "2026-12-24T04:11:02.294Z",
-   "d1Stats": {
-    "trades": 351,
-    "profitFactor": 0.875,
-    "winRate": 0.416,
-    "maxDrawdown": 0.043,
-    "sharpe": -2.277,
-    "psr": 0.179,
-    "stressSurvivalRate": 1,
-    "evaluatedAt": "2026-12-24T04:11:02.294Z"
-   },
-   "familyV": 2,
-   "universeV": 2
-  },
-  {
-   "id": "bp-arxiv:2612.04137v1",
-   "name": "ActiveWeightRL",
-   "gen": "Gen-1",
-   "family": "trend_breakout",
-   "src": "arxiv",
-   "author": "Joshua Rosaler et al.",
-   "url": "https://arxiv.org/abs/2612.04137v1",
-   "badge": null,
-   "excerpt": "Reinforcement Learning of Active Weights for Portfolio Optimization. While most work on reinforcement learning for portfolio optimization assumes an action space of next-timestep portfolio weights, this study explores a novel approach in which the action space consists of recomme",
-   "fingerprint": null,
-   "testability": null,
-   "parents": [],
-   "blueprint": {
-    "name": "ActiveWeightRL",
-    "thesis": "Utiliser un agent RL pour ajuster les poids actifs par rapport à un indice de référence améliore le ratio d'information sur les ETFs sectoriels.",
-    "universe": [
-     "HL_TRADFI"
-    ],
-    "side": "both",
-    "horizon_hours": 24,
-    "blocks": [
-     {
-      "type": "linear_ml_score",
-      "weight": 1,
-      "params": {
-       "intercept": 0,
-       "features": [
-        "momentum",
-        "rsi",
-        "zscore",
-        "atr_pct"
-       ],
-       "coefs": [
-        0.4,
-        -0.3,
-        0.5,
-        0.2
-       ]
-      }
-     }
-    ],
-    "entry": {
-     "score_above": 0.2
-    },
-    "exit": {
-     "stop_atr": 2,
-     "take_profit_atr": 5,
-     "max_hold_hours": 48
-    }
-   },
-   "createdAt": "2026-12-24T05:10:47.025Z",
-   "division": "OUT",
-   "d1": {
-    "trades": 389,
-    "profitFactor": 0.802,
-    "winRate": 0.314,
-    "maxDrawdown": 0.041,
-    "sharpe": -2.877,
-    "psr": 0.074,
-    "stressSurvivalRate": 1,
-    "at": "2026-12-24T05:10:47.025Z",
-    "costV": 3,
-    "progress": 0.697
-   },
-   "outReason": "D1 : PF 0.802 < 1.15",
-   "outAt": "2026-12-24T05:10:47.025Z",
-   "d1Stats": {
-    "trades": 389,
-    "profitFactor": 0.802,
-    "winRate": 0.314,
-    "maxDrawdown": 0.041,
-    "sharpe": -2.877,
-    "psr": 0.074,
-    "stressSurvivalRate": 1,
-    "evaluatedAt": "2026-12-24T05:10:47.025Z"
    },
    "familyV": 2,
    "universeV": 2
@@ -18891,6 +18323,10 @@
       [
        1798589467475,
        9933.98
+      ],
+      [
+       1798593048062,
+       9933.98
       ]
      ],
      "returns": [
@@ -19133,20 +18569,24 @@
       [
        1798589467475,
        0
+      ],
+      [
+       1798593048062,
+       0
       ]
      ],
-     "lastT": 1798589467475
+     "lastT": 1798593048062
     },
     "metrics": {
      "trades": 14,
      "winRate": 0.286,
      "profitFactor": 0.326,
      "psr": 0.063,
-     "sharpe": -15.343,
+     "sharpe": -15.216,
      "maxDrawdown": 0.007,
      "equity": 9933.983,
      "totalReturn": -0.007,
-     "sortino": -18.326,
+     "sortino": -18.175,
      "calmar": null,
      "recovery": -0.919,
      "expectancy": -4.715,
@@ -19156,29 +18596,29 @@
    },
    "assets": [
     "BTC",
-    "ETH",
     "HYPE",
+    "ETH",
     "ZEC",
     "xyz:ANT",
-    "xyz:SP500",
     "xyz:DRAM",
+    "xyz:SP500",
     "xyz:XYZ100",
     "xyz:SKHX",
     "SOL",
     "SOXL",
-    "xyz:SMSN",
     "xyz:KORU",
-    "xyz:SILVER",
-    "xyz:MU",
     "xyz:GOOGL",
+    "xyz:SILVER",
+    "xyz:SMSN",
     "xyz:GOLD",
-    "PUMP",
+    "xyz:MU",
     "xyz:SPCX",
-    "xyz:SKHY",
+    "PUMP",
     "NVDA",
+    "xyz:SKHY",
+    "NEAR",
     "LIT",
     "VVV",
-    "NEAR",
     "xyz:SNDK"
    ],
    "regimeWeight": 1,
@@ -19933,7 +19373,7 @@
     "book": {
      "capital": 10000,
      "cash": 10126.886256483625,
-     "equity": 10128.119075773633,
+     "equity": 10122.59481572323,
      "peak": 10177.77573873542,
      "maxDD": 0.00677020751902524,
      "positions": {
@@ -19945,7 +19385,7 @@
        "exec0": 0.3945883765129698,
        "stop": 4.6356838989342295,
        "tp": 4.4170809020203485,
-       "bars": 6,
+       "bars": 7,
        "t0": 1798567858943,
        "equity0": 10108.87008490208,
        "theme": "UNI"
@@ -19958,7 +19398,7 @@
        "exec0": 0.41477556732967025,
        "stop": 47711.168849230875,
        "tp": 48671.423123573055,
-       "bars": 2,
+       "bars": 3,
        "t0": 1798582262234,
        "equity0": 10132.433745702647,
        "theme": "BTC"
@@ -20502,6 +19942,10 @@
       [
        1798589467475,
        10128.12
+      ],
+      [
+       1798593048062,
+       10122.59
       ]
      ],
      "returns": [
@@ -20732,22 +20176,26 @@
       [
        1798589467475,
        0.00021457331418317516
+      ],
+      [
+       1798593048062,
+       -0.0005454379050120473
       ]
      ],
-     "lastT": 1798589467475
+     "lastT": 1798593048062
     },
     "metrics": {
      "trades": 22,
      "winRate": 0.545,
      "profitFactor": 2.222,
      "psr": 0.91,
-     "sharpe": 13.946,
+     "sharpe": 13.192,
      "maxDrawdown": 0.007,
-     "equity": 10128.119,
-     "totalReturn": 0.013,
-     "sortino": 33.744,
+     "equity": 10122.595,
+     "totalReturn": 0.012,
+     "sortino": 31.766,
      "calmar": null,
-     "recovery": 1.892,
+     "recovery": 1.811,
      "expectancy": 5.81,
      "expectancyPct": 0.001,
      "payoff": 1.852
@@ -22480,9 +21928,9 @@
     "book": {
      "capital": 10000,
      "cash": 10010.605102072836,
-     "equity": 10011.838020642705,
+     "equity": 10006.314447531324,
      "peak": 10027.226593489593,
-     "maxDD": 0.0019923001761564807,
+     "maxDD": 0.0020855363906752133,
      "positions": {
       "UNI": {
        "dir": -1,
@@ -22492,7 +21940,7 @@
        "exec0": 0.394295895051414,
        "stop": 4.6356838989342295,
        "tp": 4.4170809020203485,
-       "bars": 6,
+       "bars": 7,
        "t0": 1798567858943,
        "equity0": 9992.587681772573,
        "theme": "UNI"
@@ -22505,7 +21953,7 @@
        "exec0": 0.41477556732967025,
        "stop": 47711.168849230875,
        "tp": 48671.423123573055,
-       "bars": 2,
+       "bars": 3,
        "t0": 1798582262234,
        "equity0": 10016.150136017237,
        "theme": "BTC"
@@ -22605,6 +22053,10 @@
       [
        1798589467475,
        10011.84
+      ],
+      [
+       1798593048062,
+       10006.31
       ]
      ],
      "returns": [
@@ -22643,22 +22095,26 @@
       [
        1798589467475,
        0.00021689867009899721
+      ],
+      [
+       1798593048062,
+       -0.0005517042025642294
       ]
      ],
-     "lastT": 1798589467475
+     "lastT": 1798593048062
     },
     "metrics": {
      "trades": 4,
      "winRate": 0.25,
      "profitFactor": 1.926,
      "psr": 0.647,
-     "sharpe": 10.449,
+     "sharpe": 5.248,
      "maxDrawdown": 0.002,
-     "equity": 10011.838,
+     "equity": 10006.314,
      "totalReturn": 0.001,
      "sortino": null,
      "calmar": null,
-     "recovery": 0.594,
+     "recovery": 0.303,
      "expectancy": 2.887,
      "expectancyPct": 0,
      "payoff": 5.778
@@ -22685,8 +22141,8 @@
     "STRK",
     "ONDO",
     "WLD",
-    "ADA",
-    "TAO"
+    "TAO",
+    "ADA"
    ],
    "regimeWeight": 1,
    "capsV": 4,
@@ -24718,7 +24174,8 @@
     "stressSurvivalRate": 0.8,
     "evaluatedAt": "2026-12-30T00:11:07.475Z"
    },
-   "familyV": 2
+   "familyV": 2,
+   "universeV": 2
   },
   {
    "id": "bp-ghi:7063513976",
@@ -24794,7 +24251,8 @@
     "stressSurvivalRate": 1,
     "evaluatedAt": "2026-12-30T00:11:07.475Z"
    },
-   "familyV": 2
+   "familyV": 2,
+   "universeV": 2
   },
   {
    "id": "bp-medium:539cbv",
@@ -24863,7 +24321,8 @@
     "stressSurvivalRate": 1,
     "evaluatedAt": "2026-12-30T00:11:07.475Z"
    },
-   "familyV": 2
+   "familyV": 2,
+   "universeV": 2
   },
   {
    "id": "bp-ghi:7182441992",
@@ -24930,7 +24389,8 @@
     "stressSurvivalRate": 1,
     "evaluatedAt": "2026-12-30T00:11:07.475Z"
    },
-   "familyV": 2
+   "familyV": 2,
+   "universeV": 2
   },
   {
    "id": "bp-ghi:7159866470",
@@ -25000,7 +24460,8 @@
     "stressSurvivalRate": 1,
     "evaluatedAt": "2026-12-30T00:11:07.475Z"
    },
-   "familyV": 2
+   "familyV": 2,
+   "universeV": 2
   },
   {
    "id": "bp-gh:nafeesahassanin/pairs-trading",
@@ -25078,16 +24539,277 @@
     "stressSurvivalRate": 1,
     "evaluatedAt": "2026-12-30T00:11:07.475Z"
    },
+   "familyV": 2,
+   "universeV": 2
+  },
+  {
+   "id": "bp-ghi:7233876423",
+   "name": "VolBreakoutMidCapMemecoins",
+   "gen": "Gen-1",
+   "family": "trend_breakout",
+   "src": "github",
+   "author": "jesuisjony",
+   "url": "https://github.com/jesuisjony/fomo/issues/42",
+   "badge": "GitHub",
+   "excerpt": "[Sprint 3/5] H2 — Multi-hour volume-breakout momentum on mid-cap liquid memecoins (Solana + Base). ## Why Third step of the memecoin strategy sprint. Tests whether multi-hour momentum after a volume expansion persists long enough to survive realistic delay and costs. ## What - Un",
+   "fingerprint": "9iwngb",
+   "testability": 8,
+   "parents": [],
+   "blueprint": {
+    "name": "VolBreakoutMidCapMemecoins",
+    "thesis": "Après une explosion de volume, les memecoins à moyenne capitalisation continuent de monter tant que la chaîne sous‑jacent ne chute pas de plus de 6 %.",
+    "universe": [
+     "SOL",
+     "ONDO",
+     "LIT",
+     "VVV",
+     "WLD"
+    ],
+    "side": "long",
+    "horizon_hours": 48,
+    "blocks": [
+     {
+      "type": "momentum",
+      "weight": 0.6,
+      "params": {
+       "lookback": 20
+      }
+     },
+     {
+      "type": "atr_breakout",
+      "weight": 0.4,
+      "params": {
+       "period": 14,
+       "mult": 2
+      }
+     }
+    ],
+    "entry": {
+     "score_above": 0.3
+    },
+    "exit": {
+     "stop_atr": 2,
+     "take_profit_atr": 4,
+     "max_hold_hours": 48
+    }
+   },
+   "createdAt": "2026-12-30T01:10:48.062Z",
+   "division": "OUT",
+   "d1": {
+    "trades": 165,
+    "profitFactor": 0.811,
+    "winRate": 0.279,
+    "maxDrawdown": 0.073,
+    "sharpe": -2.527,
+    "psr": 0.15,
+    "stressSurvivalRate": 1,
+    "at": "2026-12-30T01:10:48.062Z",
+    "costV": 3,
+    "progress": 0.705
+   },
+   "outReason": "D1 : PF 0.811 < 1.15",
+   "outAt": "2026-12-30T01:10:48.062Z",
+   "d1Stats": {
+    "trades": 165,
+    "profitFactor": 0.811,
+    "winRate": 0.279,
+    "maxDrawdown": 0.073,
+    "sharpe": -2.527,
+    "psr": 0.15,
+    "stressSurvivalRate": 1,
+    "evaluatedAt": "2026-12-30T01:10:48.062Z"
+   },
+   "familyV": 2
+  },
+  {
+   "id": "bp-arxiv:2612.26164v1",
+   "name": "TickSSM Order-Flow Imbalance",
+   "gen": "Gen-1",
+   "family": "stat_arb_leadlag",
+   "src": "arxiv",
+   "author": "Anubhav Pandey",
+   "url": "https://arxiv.org/abs/2612.26164v1",
+   "badge": null,
+   "excerpt": "TickSSM 3: Nested Multi-Horizon Order-Flow Forecasting with Fused Continuous-Time Scans. Continuous-time state-space models such as TickSSM v2 learn compact representations from raw asynchronous trade streams with O(1) per-tick inference, but still need a separate downstream prob",
+   "fingerprint": null,
+   "testability": null,
+   "parents": [],
+   "blueprint": {
+    "name": "TickSSM Order-Flow Imbalance",
+    "thesis": "Exploitation du déséquilibre du flux d'ordres (order-flow imbalance) et de la microstructure pour anticiper les retours à court terme sur BTC et ETH, en s'appuyant sur la capacité du modèle à capturer les signaux microscopiques avant les mouvements de prix.",
+    "universe": [
+     "BTC",
+     "ETH"
+    ],
+    "side": "both",
+    "horizon_hours": 1,
+    "blocks": [
+     {
+      "type": "micro_price",
+      "weight": 0.6,
+      "params": {
+       "lookback": 60,
+       "smooth": 3,
+       "slope_weight": 0.8,
+       "min_z": 1.2
+      }
+     },
+     {
+      "type": "levy_leadlag",
+      "weight": 0.4,
+      "params": {
+       "lookback": 120,
+       "window": 6,
+       "min_score": 0.3,
+       "horizon": 5
+      }
+     },
+     {
+      "type": "volatility_regime",
+      "weight": 0.2,
+      "params": {
+       "lookback": 50,
+       "max_atr_pct": 0.02
+      }
+     }
+    ],
+    "entry": {
+     "score_above": 0.4
+    },
+    "exit": {
+     "stop_atr": 1.5,
+     "take_profit_atr": 2.5,
+     "max_hold_hours": 4
+    }
+   },
+   "createdAt": "2026-12-30T01:10:48.062Z",
+   "division": "OUT",
+   "d1": {
+    "trades": 199,
+    "profitFactor": 1.063,
+    "winRate": 0.497,
+    "maxDrawdown": 0.014,
+    "sharpe": 0.52,
+    "psr": 0.631,
+    "stressSurvivalRate": 1,
+    "at": "2026-12-30T01:10:48.062Z",
+    "costV": 3,
+    "progress": 0.924
+   },
+   "outReason": "D1 : PF 1.063 < 1.15",
+   "outAt": "2026-12-30T01:10:48.062Z",
+   "d1Stats": {
+    "trades": 199,
+    "profitFactor": 1.063,
+    "winRate": 0.497,
+    "maxDrawdown": 0.014,
+    "sharpe": 0.52,
+    "psr": 0.631,
+    "stressSurvivalRate": 1,
+    "evaluatedAt": "2026-12-30T01:10:48.062Z"
+   },
+   "familyV": 2
+  },
+  {
+   "id": "bp-ghi:7233877556",
+   "name": "memecoin_flush_reversion",
+   "gen": "Gen-1",
+   "family": "volatility_squeeze",
+   "src": "github",
+   "author": "jesuisjony",
+   "url": "https://github.com/jesuisjony/fomo/issues/43",
+   "badge": "GitHub",
+   "excerpt": "[Sprint 4/5] H3 — Panic-flush mean reversion on established liquid memecoins (Solana + Base). ## Why Fourth step of the memecoin strategy sprint. Tests whether sharp flushes on established liquid memecoins mean-revert over a multi-hour horizon once selling climaxes. ## What - Uni",
+   "fingerprint": "fnv0ak",
+   "testability": 7,
+   "parents": [],
+   "blueprint": {
+    "name": "memecoin_flush_reversion",
+    "thesis": "Après un flush de 18‑30% sur 4‑12h, les memecoins liquides rebondissent.",
+    "universe": [
+     "SOL",
+     "DOGE",
+     "BNB",
+     "XRP",
+     "ETH"
+    ],
+    "side": "both",
+    "horizon_hours": 24,
+    "blocks": [
+     {
+      "type": "atr_breakout",
+      "weight": 0.6,
+      "params": {
+       "period": 12,
+       "mult": 2
+      }
+     },
+     {
+      "type": "volatility_regime",
+      "weight": -0.2,
+      "params": {
+       "lookback": 30,
+       "max_atr_pct": 0.05
+      }
+     }
+    ],
+    "entry": {
+     "score_above": 0.3
+    },
+    "exit": {
+     "stop_atr": 2,
+     "take_profit_atr": 4,
+     "max_hold_hours": 48
+    }
+   },
+   "createdAt": "2026-12-30T01:10:48.062Z",
+   "division": "OUT",
+   "d1": {
+    "trades": 334,
+    "profitFactor": 0.905,
+    "winRate": 0.344,
+    "maxDrawdown": 0.084,
+    "sharpe": -1.705,
+    "psr": 0.253,
+    "stressSurvivalRate": 1,
+    "at": "2026-12-30T01:10:48.062Z",
+    "costV": 3,
+    "progress": 0.787
+   },
+   "outReason": "D1 : PF 0.905 < 1.15",
+   "outAt": "2026-12-30T01:10:48.062Z",
+   "d1Stats": {
+    "trades": 334,
+    "profitFactor": 0.905,
+    "winRate": 0.344,
+    "maxDrawdown": 0.084,
+    "sharpe": -1.705,
+    "psr": 0.253,
+    "stressSurvivalRate": 1,
+    "evaluatedAt": "2026-12-30T01:10:48.062Z"
+   },
    "familyV": 2
   }
  ],
  "meta": {
-  "at": "2026-12-30T00:11:07.475Z",
+  "at": "2026-12-30T01:10:48.062Z",
   "regime": "RANGE_COMPRESSION",
   "mainBook": "retiré",
   "champions": []
  },
  "log": [
+  {
+   "at": "2026-12-30T01:10:48.062Z",
+   "msg": "memecoin_flush_reversion (Gen-1) éliminé en D1 : PF 0.905 < 1.15"
+  },
+  {
+   "at": "2026-12-30T01:10:48.062Z",
+   "msg": "TickSSM Order-Flow Imbalance (Gen-1) éliminé en D1 : PF 1.063 < 1.15"
+  },
+  {
+   "at": "2026-12-30T01:10:48.062Z",
+   "msg": "VolBreakoutMidCapMemecoins (Gen-1) éliminé en D1 : PF 0.811 < 1.15"
+  },
   {
    "at": "2026-12-30T00:11:07.475Z",
    "msg": "KalmanPairs (Gen-1) éliminé en D1 : PF 0.875 < 1.15"
@@ -25395,29 +25117,17 @@
   {
    "at": "2026-12-27T21:10:58.198Z",
    "msg": "Hybride 2 · Crowding-PM Fusion · Gen-4 vacciné (Gen-4) éliminé en D1 : protocole 35 graines : PF hors Labo 1.064 ≤ 1.2, protocole 35 graines : DD max 10.4 % ≥ 10 %"
-  },
-  {
-   "at": "2026-12-27T21:10:58.198Z",
-   "msg": "Hybride 2 · Crowding-PM Fusion éliminé de D2 (PF 0.954 < 1 après 139 trades et 11.2 jours)"
-  },
-  {
-   "at": "2026-12-27T20:35:22.081Z",
-   "msg": "tick rapide : 2 sortie(s) D2/D3 (Hybride 2 · Crowding-PM Fusion INIT stop, Hybride 2 · Crowding-PM Fusion INIT stop)"
-  },
-  {
-   "at": "2026-12-27T20:10:56.808Z",
-   "msg": "Cross-Venue Shadow Arb (Gen-1) éliminé en D1 : 0 trades < 12, PF null < 1.15"
   }
  ],
  "regime": {
   "regime": "RANGE_COMPRESSION",
-  "at": "2026-12-30T00:11:07.475Z"
+  "at": "2026-12-30T01:10:48.062Z"
  },
  "d1Queue": {
-  "at": "2026-12-30T00:11:07.475Z",
+  "at": "2026-12-30T01:10:48.062Z",
   "admitted24h": 15,
   "cap": 15,
-  "waiting": 2,
+  "waiting": 5,
   "vault": 0,
   "x": 0
  },
