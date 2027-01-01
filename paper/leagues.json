@@ -1,6 +1,6 @@
 {
  "version": 1,
- "updatedAt": "2027-01-01T16:11:00.345Z",
+ "updatedAt": "2027-01-01T17:11:05.969Z",
  "lastMutationAt": "2026-12-31T18:11:04.766Z",
  "entries": [
   {
@@ -3097,9 +3097,9 @@
     "book": {
      "capital": 10000,
      "cash": 9999.016360000001,
-     "equity": 9998.172986988098,
+     "equity": 9986.907626454695,
      "peak": 10000,
-     "maxDD": 0.00018270130119013572,
+     "maxDD": 0.0013092373545304792,
      "positions": {
       "BTC": {
        "dir": -1,
@@ -3109,7 +3109,7 @@
        "exec0": 0.42168650595175555,
        "stop": 49482.60385056725,
        "tp": 48347.896481129916,
-       "bars": 1,
+       "bars": 2,
        "t0": 1798819723606,
        "equity0": 10000,
        "theme": "BTC"
@@ -3122,7 +3122,7 @@
        "exec0": 0.42168650595167706,
        "stop": 1631.6876865381703,
        "tp": 1591.0915654675532,
-       "bars": 1,
+       "bars": 2,
        "t0": 1798819723606,
        "equity0": 10000,
        "theme": "ETH"
@@ -3137,6 +3137,10 @@
       [
        1798819860345,
        9998.17
+      ],
+      [
+       1798823465969,
+       9986.91
       ]
      ],
      "returns": [
@@ -3147,19 +3151,23 @@
       [
        1798819860345,
        0
+      ],
+      [
+       1798823465969,
+       -0.0011267419105535081
       ]
      ],
-     "lastT": 1798819860345
+     "lastT": 1798823465969
     },
     "metrics": {
      "trades": 0,
      "winRate": null,
      "profitFactor": null,
      "psr": null,
-     "sharpe": null,
-     "maxDrawdown": 0,
-     "equity": 9998.173,
-     "totalReturn": 0,
+     "sharpe": -67.556,
+     "maxDrawdown": 0.001,
+     "equity": 9986.908,
+     "totalReturn": -0.001,
      "sortino": null,
      "calmar": null,
      "recovery": null,
@@ -3183,8 +3191,8 @@
     "WLD",
     "NEAR",
     "PUMP",
-    "STRK",
     "VVV",
+    "STRK",
     "XMR",
     "LIT",
     "FARTCOIN",
@@ -6789,7 +6797,7 @@
     "book": {
      "capital": 10000,
      "cash": 10001.644326430289,
-     "equity": 10006.849010238435,
+     "equity": 10006.026132955569,
      "peak": 10177.77573873542,
      "maxDD": 0.01774477168927946,
      "positions": {
@@ -6801,7 +6809,7 @@
        "exec0": 0.4183744876536223,
        "stop": 59.481617451191426,
        "tp": 61.48882070394654,
-       "bars": 8,
+       "bars": 9,
        "t0": 1798794644632,
        "equity0": 10070.836386370454,
        "theme": "SOL"
@@ -6814,7 +6822,7 @@
        "exec0": 0.4216573149524515,
        "stop": 49507.69576029172,
        "tp": 48418.85382220424,
-       "bars": 2,
+       "bars": 3,
        "t0": 1798816247063,
        "equity0": 9997.173431946872,
        "theme": "BTC"
@@ -6827,7 +6835,7 @@
        "exec0": 0.42168650595167706,
        "stop": 1633.2490758101171,
        "tp": 1596.2961963740424,
-       "bars": 1,
+       "bars": 2,
        "t0": 1798819723606,
        "equity0": 10006.031783315688,
        "theme": "ETH"
@@ -8041,6 +8049,10 @@
       [
        1798819860345,
        10006.85
+      ],
+      [
+       1798823465969,
+       10006.03
       ]
      ],
      "returns": [
@@ -8535,9 +8547,13 @@
       [
        1798819860345,
        0
+      ],
+      [
+       1798823465969,
+       -0.00008223140791119299
       ]
      ],
-     "lastT": 1798819860345,
+     "lastT": 1798823465969,
      "gated": 6,
      "capped": 4
     },
@@ -8546,13 +8562,13 @@
      "winRate": 0.373,
      "profitFactor": 1.009,
      "psr": 0.514,
-     "sharpe": 2.812,
+     "sharpe": 2.757,
      "maxDrawdown": 0.018,
-     "equity": 10006.849,
+     "equity": 10006.026,
      "totalReturn": 0.001,
-     "sortino": 5.319,
+     "sortino": 5.214,
      "calmar": null,
-     "recovery": 0.039,
+     "recovery": 0.034,
      "expectancy": 0.061,
      "expectancyPct": 0,
      "payoff": 1.699
@@ -8578,11 +8594,11 @@
     "UNI",
     "AAVE",
     "PUMP",
-    "STRK",
     "VVV",
+    "STRK",
     "WLD",
-    "TAO",
     "LIT",
+    "TAO",
     "FARTCOIN",
     "ONDO",
     "kPEPE"
@@ -9240,155 +9256,6 @@
    }
   },
   {
-   "id": "bp-arxiv:2612.23417v1",
-   "name": "LEXICON Factor Model",
-   "gen": "Gen-1",
-   "family": "trend_breakout",
-   "src": "arxiv",
-   "author": "Namhyoung Kim et al.",
-   "url": "https://arxiv.org/abs/2612.23417v1",
-   "badge": null,
-   "excerpt": "LEXICON: Making Factors Talk with Language-Grounded Anchors in Stock Return Prediction. Modern neural architectures improve cross-sectional stock-return prediction, but their latent representations lack stable financial identities across stocks and dates. We propose LEXICON, an i",
-   "fingerprint": null,
-   "testability": null,
-   "parents": [],
-   "blueprint": {
-    "name": "LEXICON Factor Model",
-    "thesis": "Utiliser un modèle factoriel basé sur le langage pour prédire les rendements actions, en combinant des ancres sémantiques avec des signaux de marché.",
-    "universe": [
-     "BTC",
-     "ETH"
-    ],
-    "side": "both",
-    "horizon_hours": 24,
-    "blocks": [
-     {
-      "type": "linear_ml_score",
-      "weight": 1,
-      "params": {
-       "intercept": 0,
-       "features": [
-        "momentum",
-        "rsi",
-        "zscore",
-        "atr_pct"
-       ],
-       "coefs": [
-        0.3,
-        0.2,
-        -0.25,
-        0.15
-       ]
-      }
-     }
-    ],
-    "entry": {
-     "score_above": 0.2
-    },
-    "exit": {
-     "stop_atr": 2,
-     "take_profit_atr": 5,
-     "max_hold_hours": 48
-    }
-   },
-   "createdAt": "2026-12-29T01:10:46.931Z",
-   "division": "OUT",
-   "d1": {
-    "trades": 114,
-    "profitFactor": 0.655,
-    "winRate": 0.281,
-    "maxDrawdown": 0.046,
-    "sharpe": -4.216,
-    "psr": 0.042,
-    "stressSurvivalRate": 1,
-    "at": "2026-12-29T01:10:46.931Z",
-    "costV": 3,
-    "progress": 0.57
-   },
-   "outReason": "D1 : PF 0.655 < 1.15",
-   "outAt": "2026-12-29T01:10:46.931Z",
-   "d1Stats": {
-    "trades": 114,
-    "profitFactor": 0.655,
-    "winRate": 0.281,
-    "maxDrawdown": 0.046,
-    "sharpe": -4.216,
-    "psr": 0.042,
-    "stressSurvivalRate": 1,
-    "evaluatedAt": "2026-12-29T01:10:46.931Z"
-   },
-   "familyV": 2,
-   "universeV": 2
-  },
-  {
-   "id": "bp-ghi:7154359671",
-   "name": "PM_Kalshi_Arb",
-   "gen": "Gen-1",
-   "family": "stat_arb_leadlag",
-   "src": "github",
-   "author": "8W9aG",
-   "url": "https://github.com/8W9aG/open-familyoffice/issues/3789",
-   "badge": "GitHub",
-   "excerpt": "Daily prediction markets research digest: 21 December 2026. ## Quantitative techniques **Gross 4.0%, net 2.06%: matching Polymarket and Kalshi when half the spread is fees** - Geonyeop Kim, DEV, 20 December 2026. A 41-second scan on 20 December compared 233,889 candidate pairs an",
-   "fingerprint": "426637",
-   "testability": 7,
-   "parents": [],
-   "blueprint": {
-    "name": "PM_Kalshi_Arb",
-    "thesis": "Exploiter les écarts nets entre Polymarket et Kalshi après prise en compte des frais.",
-    "universe": [
-     "ALL_PM"
-    ],
-    "side": "both",
-    "horizon_hours": 24,
-    "blocks": [
-     {
-      "type": "polymarket_edge",
-      "weight": 1,
-      "params": {
-       "min_move": 0.02
-      }
-     }
-    ],
-    "entry": {
-     "score_above": 0.3
-    },
-    "exit": {
-     "stop_atr": 2,
-     "take_profit_atr": 4,
-     "max_hold_hours": 48
-    }
-   },
-   "createdAt": "2026-12-29T01:10:46.931Z",
-   "division": "OUT",
-   "d1": {
-    "trades": 51,
-    "profitFactor": 0.255,
-    "winRate": 0.196,
-    "maxDrawdown": 0.021,
-    "sharpe": -7.197,
-    "psr": 0.001,
-    "stressSurvivalRate": 1,
-    "at": "2026-12-29T01:10:46.931Z",
-    "costV": 3,
-    "progress": 0.222
-   },
-   "outReason": "D1 : PF 0.255 < 1.15",
-   "outAt": "2026-12-29T01:10:46.931Z",
-   "d1Stats": {
-    "trades": 51,
-    "profitFactor": 0.255,
-    "winRate": 0.196,
-    "maxDrawdown": 0.021,
-    "sharpe": -7.197,
-    "psr": 0.001,
-    "stressSurvivalRate": 1,
-    "evaluatedAt": "2026-12-29T01:10:46.931Z"
-   },
-   "familyV": 2,
-   "universeV": 2
-  },
-  {
    "id": "bp-ghi:7166707998",
    "name": "Polymarket YES premium short",
    "gen": "Gen-1",
@@ -10038,7 +9905,7 @@
     "book": {
      "capital": 10000,
      "cash": 9930.961915693446,
-     "equity": 9927.097005396006,
+     "equity": 9926.215675854899,
      "peak": 10029.15479762371,
      "maxDD": 0.011125657640242759,
      "positions": {
@@ -10050,7 +9917,7 @@
        "exec0": 0.4152790690452822,
        "stop": 59.88023572457294,
        "tp": 62.06019691314058,
-       "bars": 7,
+       "bars": 8,
        "t0": 1798798252114,
        "equity0": 9962.435013696831,
        "theme": "SOL"
@@ -10063,7 +9930,7 @@
        "exec0": 0.4182999915902889,
        "stop": 49492.359958346824,
        "tp": 48342.17481247977,
-       "bars": 2,
+       "bars": 3,
        "t0": 1798816247063,
        "equity0": 9917.57385492435,
        "theme": "BTC"
@@ -10076,7 +9943,7 @@
        "exec0": 0.41857885525613886,
        "stop": 1632.7286127194682,
        "tp": 1593.693880920798,
-       "bars": 1,
+       "bars": 2,
        "t0": 1798819723606,
        "equity0": 9926.304241381291,
        "theme": "ETH"
@@ -10342,6 +10209,10 @@
       [
        1798819860345,
        9927.1
+      ],
+      [
+       1798823465969,
+       9926.22
       ]
      ],
      "returns": [
@@ -10448,22 +10319,26 @@
       [
        1798819860345,
        0
+      ],
+      [
+       1798823465969,
+       -0.00008878018826941059
       ]
      ],
-     "lastT": 1798819860345
+     "lastT": 1798823465969
     },
     "metrics": {
      "trades": 11,
      "winRate": 0.273,
      "profitFactor": 0.11,
      "psr": 0.004,
-     "sharpe": -9.059,
+     "sharpe": -9.189,
      "maxDrawdown": 0.011,
-     "equity": 9927.097,
+     "equity": 9926.216,
      "totalReturn": -0.007,
-     "sortino": -12.985,
+     "sortino": -13.158,
      "calmar": null,
-     "recovery": -0.655,
+     "recovery": -0.663,
      "expectancy": -6.143,
      "expectancyPct": -0.001,
      "payoff": 0.293
@@ -10484,11 +10359,11 @@
     "UNI",
     "AAVE",
     "PUMP",
-    "STRK",
     "VVV",
+    "STRK",
     "WLD",
-    "TAO",
     "LIT",
+    "TAO",
     "FARTCOIN",
     "ONDO",
     "kPEPE",
@@ -11955,7 +11830,7 @@
     "book": {
      "capital": 10000,
      "cash": 9976.811072093466,
-     "equity": 9984.175826929742,
+     "equity": 9995.472535796553,
      "peak": 10012.557549171674,
      "maxDD": 0.005283960594058779,
      "positions": {
@@ -11967,7 +11842,7 @@
        "exec0": 0.4183364810172267,
        "stop": 59.49575268536576,
        "tp": 61.46055023559787,
-       "bars": 8,
+       "bars": 9,
        "t0": 1798794644632,
        "equity0": 9999.09156419626,
        "theme": "SOL"
@@ -11980,7 +11855,7 @@
        "exec0": 0.4165838227923993,
        "stop": 1596.387947637775,
        "tp": 1640.130979577927,
-       "bars": 7,
+       "bars": 8,
        "t0": 1798798252114,
        "equity0": 9993.735710945157,
        "theme": "ETH"
@@ -11993,7 +11868,7 @@
        "exec0": 0.42007473169644155,
        "stop": 49500.02785931927,
        "tp": 48434.189624149134,
-       "bars": 2,
+       "bars": 3,
        "t0": 1798816247063,
        "equity0": 9959.651589636105,
        "theme": "BTC"
@@ -12083,6 +11958,10 @@
       [
        1798819860345,
        9984.18
+      ],
+      [
+       1798823465969,
+       9995.47
       ]
      ],
      "returns": [
@@ -12125,22 +12004,26 @@
       [
        1798819860345,
        0
+      ],
+      [
+       1798823465969,
+       0.0011314613306729893
       ]
      ],
-     "lastT": 1798819860345
+     "lastT": 1798823465969
     },
     "metrics": {
      "trades": 3,
      "winRate": 0,
      "profitFactor": 0,
      "psr": 0.002,
-     "sharpe": 32.988,
+     "sharpe": 41.479,
      "maxDrawdown": 0.005,
-     "equity": 9984.176,
-     "totalReturn": -0.002,
+     "equity": 9995.473,
+     "totalReturn": 0,
      "sortino": null,
      "calmar": null,
-     "recovery": -0.299,
+     "recovery": -0.086,
      "expectancy": -7.242,
      "expectancyPct": -0.001,
      "payoff": null
@@ -12161,11 +12044,11 @@
     "UNI",
     "AAVE",
     "PUMP",
-    "STRK",
     "VVV",
+    "STRK",
     "WLD",
-    "TAO",
     "LIT",
+    "TAO",
     "FARTCOIN",
     "ONDO",
     "kPEPE",
@@ -12425,8 +12308,8 @@
     "since": "2026-12-31T02:11:06.892Z",
     "book": {
      "capital": 10000,
-     "cash": 10067.830143235922,
-     "equity": 10067.428163190862,
+     "cash": 10051.212281559745,
+     "equity": 10034.395227385772,
      "peak": 10094.326076946805,
      "maxDD": 0.007193739965760226,
      "positions": {
@@ -12438,7 +12321,7 @@
        "exec0": 0.30245891421851623,
        "stop": 90.69502539353182,
        "tp": 89.03579711293632,
-       "bars": 16,
+       "bars": 17,
        "t0": 1798765863836,
        "equity0": 10057.680112141019,
        "theme": "OIL"
@@ -12451,23 +12334,10 @@
        "exec0": 0.4501350405122025,
        "stop": 396.13412938400245,
        "tp": 388.20749223199516,
-       "bars": 7,
+       "bars": 8,
        "t0": 1798798252114,
        "equity0": 10072.071224422054,
        "theme": "TSLA"
-      },
-      "HYPE": {
-       "dir": -1,
-       "qty": 20.852618095205507,
-       "entry": 71.9334135,
-       "fee": 0.525,
-       "exec0": 0.450135040512111,
-       "stop": 72.65792120436927,
-       "tp": 70.48439809126145,
-       "bars": 6,
-       "t0": 1798801864102,
-       "equity0": 10070.539174244032,
-       "theme": "HYPE"
       },
       "NEAR": {
        "dir": -1,
@@ -12477,10 +12347,23 @@
        "exec0": 0.450135040512077,
        "stop": 2.72840572703191,
        "tp": 2.5912733959361804,
-       "bars": 6,
+       "bars": 7,
        "t0": 1798801864102,
        "equity0": 10070.539174244032,
        "theme": "NEAR"
+      },
+      "SOL": {
+       "dir": -1,
+       "qty": 24.547241473055415,
+       "entry": 61.1066625,
+       "fee": 0.525,
+       "exec0": 0.45013504051218384,
+       "stop": 61.65237976175089,
+       "tp": 60.01522797649821,
+       "bars": 0,
+       "t0": 1798823465969,
+       "equity0": 10067.428163190862,
+       "theme": "SOL"
       }
      },
      "trades": [
@@ -12651,6 +12534,20 @@
        "tClose": 1798801864102,
        "fees": 1.0476269839953218,
        "exec": 0.8979666773025551
+      },
+      {
+       "T": "HYPE",
+       "side": "short",
+       "entry": 71.9334135,
+       "exit": 72.67971858073058,
+       "pnl": -16.617861676177125,
+       "ret": -0.0016501461727767503,
+       "bars": 7,
+       "reason": "stop",
+       "tOpen": 1798801864102,
+       "tClose": 1798823465969,
+       "fees": 1.0554468451908452,
+       "exec": 0.9046674052518846
       }
      ],
      "curve": [
@@ -12813,6 +12710,10 @@
       [
        1798819860345,
        10067.43
+      ],
+      [
+       1798823465969,
+       10034.4
       ]
      ],
      "returns": [
@@ -12975,34 +12876,38 @@
       [
        1798819860345,
        0
+      ],
+      [
+       1798823465969,
+       -0.003281169258884442
       ]
      ],
-     "lastT": 1798819860345,
-     "capped": 227
+     "lastT": 1798823465969,
+     "capped": 236
     },
     "metrics": {
-     "trades": 12,
-     "winRate": 0.667,
-     "profitFactor": 1.575,
-     "psr": 0.734,
-     "sharpe": 6.909,
+     "trades": 13,
+     "winRate": 0.615,
+     "profitFactor": 1.385,
+     "psr": 0.684,
+     "sharpe": 2.952,
      "maxDrawdown": 0.007,
-     "equity": 10067.428,
-     "totalReturn": 0.007,
-     "sortino": 14.817,
+     "equity": 10034.395,
+     "totalReturn": 0.003,
+     "sortino": 5.738,
      "calmar": null,
-     "recovery": 0.937,
-     "expectancy": 5.813,
-     "expectancyPct": 0.001,
-     "payoff": 0.788
+     "recovery": 0.478,
+     "expectancy": 4.088,
+     "expectancyPct": 0,
+     "payoff": 0.866
     }
    },
    "assets": [
     "BTC",
     "ETH",
     "ZEC",
-    "xyz:XYZ100",
     "HYPE",
+    "xyz:XYZ100",
     "xyz:SP500",
     "xyz:ANT",
     "SOL",
@@ -13010,40 +12915,40 @@
     "NEAR",
     "xyz:CL",
     "BRENTOIL",
-    "xyz:SPCX",
     "PUMP",
+    "xyz:SPCX",
+    "VVV",
     "NVDA",
     "xyz:SKHX",
     "STRK",
-    "VVV",
     "ENA",
     "xyz:DRAM",
     "xyz:TSLA",
+    "xyz:SNDK",
     "xyz:SILVER",
     "WLD",
-    "xyz:SNDK",
-    "xyz:MU"
+    "xyz:AAPL"
    ],
    "regimeWeight": 1,
    "capsV": 4,
    "verdict": {
-    "n": 12,
-    "trades": 12,
+    "n": 13,
+    "trades": 13,
     "priorStdBp": 100,
     "status": "INDETERMINE",
-    "meanNetBp": 5.8132,
-    "csLowBp": -48.2624,
-    "csHighBp": 59.8887,
-    "eValueZero": 0.7971,
+    "meanNetBp": 4.0877,
+    "csLowBp": -42.3053,
+    "csHighBp": 50.4807,
+    "eValueZero": 0.7516,
     "promotable": false,
     "demote": false,
-    "tradesToCertify": 246,
-    "perDay": 8.7275,
-    "daysToCertify": 29,
-    "netUsd": 69.7579,
-    "feesUsd": 12.5286,
-    "execUsd": 10.7388,
-    "text": "pas encore prouvé : ~246 trades (≈ 29 j) pour confirmer le gain",
+    "tradesToCertify": 502,
+    "perDay": 8.0001,
+    "daysToCertify": 63,
+    "netUsd": 53.14,
+    "feesUsd": 13.584,
+    "execUsd": 11.6434,
+    "text": "pas encore prouvé : ~502 trades (≈ 63 j) pour confirmer le gain",
     "tone": "muted"
    }
   },
@@ -14158,7 +14063,7 @@
     "book": {
      "capital": 10000,
      "cash": 9950.257885168867,
-     "equity": 9945.965716593875,
+     "equity": 9944.358708957083,
      "peak": 10021.934304649929,
      "maxDD": 0.008320965212853082,
      "positions": {
@@ -14170,7 +14075,7 @@
        "exec0": 0.41609386049651337,
        "stop": 59.88023572457294,
        "tp": 61.856733868874265,
-       "bars": 7,
+       "bars": 8,
        "t0": 1798798252114,
        "equity0": 9981.981645077189,
        "theme": "SOL"
@@ -14183,7 +14088,7 @@
        "exec0": 0.4191843845613425,
        "stop": 49492.359958346824,
        "tp": 48449.52542609403,
-       "bars": 2,
+       "bars": 3,
        "t0": 1798816247063,
        "equity0": 9938.542137935437,
        "theme": "BTC"
@@ -14196,7 +14101,7 @@
        "exec0": 0.4194127803889941,
        "stop": 1632.7286127194682,
        "tp": 1597.3371225553403,
-       "bars": 1,
+       "bars": 2,
        "t0": 1798819723606,
        "equity0": 9946.080191550082,
        "theme": "ETH"
@@ -14209,7 +14114,7 @@
        "exec0": 0.41941278038901686,
        "stop": 135.86931960067014,
        "tp": 134.62281703915122,
-       "bars": 1,
+       "bars": 2,
        "t0": 1798819723606,
        "equity0": 9946.080191550082,
        "theme": "NVDA"
@@ -14461,6 +14366,10 @@
       [
        1798819860345,
        9945.97
+      ],
+      [
+       1798823465969,
+       9944.36
       ]
      ],
      "returns": [
@@ -14567,9 +14476,13 @@
       [
        1798819860345,
        0
+      ],
+      [
+       1798823465969,
+       -0.0001615738162168423
       ]
      ],
-     "lastT": 1798819860345,
+     "lastT": 1798823465969,
      "capped": 1
     },
     "metrics": {
@@ -14577,13 +14490,13 @@
      "winRate": 0.1,
      "profitFactor": 0.094,
      "psr": 0.01,
-     "sharpe": -12.239,
+     "sharpe": -12.902,
      "maxDrawdown": 0.008,
-     "equity": 9945.966,
-     "totalReturn": -0.005,
-     "sortino": -21.137,
+     "equity": 9944.359,
+     "totalReturn": -0.006,
+     "sortino": -22.192,
      "calmar": null,
-     "recovery": -0.649,
+     "recovery": -0.669,
      "expectancy": -4.779,
      "expectancyPct": 0,
      "payoff": 0.842
@@ -14593,8 +14506,8 @@
     "BTC",
     "ETH",
     "ZEC",
-    "xyz:XYZ100",
     "HYPE",
+    "xyz:XYZ100",
     "xyz:SP500",
     "xyz:ANT",
     "SOL",
@@ -14602,19 +14515,19 @@
     "NEAR",
     "xyz:CL",
     "BRENTOIL",
-    "xyz:SPCX",
     "PUMP",
+    "xyz:SPCX",
+    "VVV",
     "NVDA",
     "xyz:SKHX",
     "STRK",
-    "VVV",
     "ENA",
     "xyz:DRAM",
     "xyz:TSLA",
+    "xyz:SNDK",
     "xyz:SILVER",
     "WLD",
-    "xyz:SNDK",
-    "xyz:MU"
+    "xyz:AAPL"
    ],
    "regimeWeight": 1.25,
    "capsV": 4,
@@ -16409,15 +16322,192 @@
    },
    "familyV": 2,
    "universeV": 2
+  },
+  {
+   "id": "bp-arxiv:2612.30973v1",
+   "name": "MeanFieldKyleBack",
+   "gen": "Gen-1",
+   "family": "trend_breakout",
+   "src": "arxiv",
+   "author": "Pierpaolo Armilio et al.",
+   "url": "https://arxiv.org/abs/2612.30973v1",
+   "badge": null,
+   "excerpt": "A Kyle-Back mean-field model with a large population of insiders. In this paper, we study a continuous-time Kyle-Back model with a large number $N$ of insiders, who receive correlated private Gaussian signals and face quadratic trading costs. The demand from noise traders include",
+   "fingerprint": null,
+   "testability": null,
+   "parents": [],
+   "blueprint": {
+    "name": "MeanFieldKyleBack",
+    "thesis": "Le modèle montre que les insiders profitent d'un signal privé corrélé grâce à une stratégie linéaire, suggérant une opportunité de suivi de la dynamique de prix lorsqu'un actif montre un régime de filtrage Kalman.",
+    "universe": [
+     "BTC",
+     "ETH"
+    ],
+    "side": "both",
+    "horizon_hours": 24,
+    "blocks": [
+     {
+      "type": "kalman_regime",
+      "weight": 0.8,
+      "params": {
+       "ratio_log10": -4,
+       "noise_lookback": 120,
+       "trend_z": 1.5,
+       "mr_weight": 0.3
+      }
+     },
+     {
+      "type": "linear_ml_score",
+      "weight": 0.4,
+      "params": {
+       "intercept": 0,
+       "features": [
+        "momentum",
+        "zscore",
+        "atr_pct"
+       ],
+       "coefs": [
+        0.3,
+        0.5,
+        -0.2
+       ]
+      }
+     }
+    ],
+    "entry": {
+     "score_above": 0.2
+    },
+    "exit": {
+     "stop_atr": 2,
+     "take_profit_atr": 5,
+     "max_hold_hours": 48
+    }
+   },
+   "createdAt": "2027-01-01T17:11:05.969Z",
+   "division": "OUT",
+   "d1": {
+    "trades": 94,
+    "profitFactor": 1.038,
+    "winRate": 0.362,
+    "maxDrawdown": 0.03,
+    "sharpe": -0.261,
+    "psr": 0.56,
+    "stressSurvivalRate": 1,
+    "at": "2027-01-01T17:11:05.969Z",
+    "costV": 3,
+    "progress": 0.903
+   },
+   "outReason": "D1 : PF 1.038 < 1.15",
+   "outAt": "2027-01-01T17:11:05.969Z",
+   "d1Stats": {
+    "trades": 94,
+    "profitFactor": 1.038,
+    "winRate": 0.362,
+    "maxDrawdown": 0.03,
+    "sharpe": -0.261,
+    "psr": 0.56,
+    "stressSurvivalRate": 1,
+    "evaluatedAt": "2027-01-01T17:11:05.969Z"
+   },
+   "familyV": 2
+  },
+  {
+   "id": "bp-arxiv:2612.31148v1",
+   "name": "Mid-Price Prediction LOB",
+   "gen": "Gen-1",
+   "family": "stat_arb_leadlag",
+   "src": "arxiv",
+   "author": "Sreraman Muralidharan",
+   "url": "https://arxiv.org/abs/2612.31148v1",
+   "badge": null,
+   "excerpt": "Beyond DeepLOB: Novel Deep Learning Architectures for Mid-Price Prediction of Limit Order Book. The prediction of short-term mid-price movements from the limit order book (LOB) data is a central problem in market microstructure. DeepLOB, a widely used reference architecture, proc",
+   "fingerprint": null,
+   "testability": null,
+   "parents": [],
+   "blueprint": {
+    "name": "Mid-Price Prediction LOB",
+    "thesis": "Utiliser les micro‑prix du carnet d'ordres pour capter les mouvements à très court terme du prix moyen.",
+    "universe": [
+     "BTC",
+     "ETH"
+    ],
+    "side": "both",
+    "horizon_hours": 2,
+    "blocks": [
+     {
+      "type": "micro_price",
+      "weight": 0.8,
+      "params": {
+       "lookback": 60,
+       "smooth": 4,
+       "slope_weight": 0.3,
+       "min_z": 1
+      }
+     },
+     {
+      "type": "levy_leadlag",
+      "weight": 0.4,
+      "params": {
+       "lookback": 120,
+       "window": 6,
+       "min_score": 0.2,
+       "horizon": 3
+      }
+     }
+    ],
+    "entry": {
+     "score_above": 0.2
+    },
+    "exit": {
+     "stop_atr": 1.5,
+     "take_profit_atr": 3,
+     "max_hold_hours": 6
+    }
+   },
+   "createdAt": "2027-01-01T17:11:05.969Z",
+   "division": "OUT",
+   "d1": {
+    "trades": 570,
+    "profitFactor": 0.903,
+    "winRate": 0.467,
+    "maxDrawdown": 0.044,
+    "sharpe": -2.33,
+    "psr": 0.181,
+    "stressSurvivalRate": 1,
+    "at": "2027-01-01T17:11:05.969Z",
+    "costV": 3,
+    "progress": 0.785
+   },
+   "outReason": "D1 : PF 0.903 < 1.15",
+   "outAt": "2027-01-01T17:11:05.969Z",
+   "d1Stats": {
+    "trades": 570,
+    "profitFactor": 0.903,
+    "winRate": 0.467,
+    "maxDrawdown": 0.044,
+    "sharpe": -2.33,
+    "psr": 0.181,
+    "stressSurvivalRate": 1,
+    "evaluatedAt": "2027-01-01T17:11:05.969Z"
+   },
+   "familyV": 2
   }
  ],
  "meta": {
-  "at": "2027-01-01T16:11:00.345Z",
+  "at": "2027-01-01T17:11:05.969Z",
   "regime": "RANGE_COMPRESSION",
   "mainBook": "retiré",
   "champions": []
  },
  "log": [
+  {
+   "at": "2027-01-01T17:11:05.969Z",
+   "msg": "Mid-Price Prediction LOB (Gen-1) éliminé en D1 : PF 0.903 < 1.15"
+  },
+  {
+   "at": "2027-01-01T17:11:05.969Z",
+   "msg": "MeanFieldKyleBack (Gen-1) éliminé en D1 : PF 1.038 < 1.15"
+  },
   {
    "at": "2027-01-01T16:08:43.606Z",
    "msg": "Hybride 2 · PM-Edge & Crowding Fade entre en D2 (stat_arb_leadlag, paramètres gelés, 10000 $ virtuels)"
@@ -16729,25 +16819,17 @@
   {
    "at": "2026-12-30T01:45:24.205Z",
    "msg": "tick rapide : 1 sortie(s) D2/D3 (Hybride 2 · Crowding-PM Lead-Lag HYPE stop)"
-  },
-  {
-   "at": "2026-12-30T01:10:48.062Z",
-   "msg": "memecoin_flush_reversion (Gen-1) éliminé en D1 : PF 0.905 < 1.15"
-  },
-  {
-   "at": "2026-12-30T01:10:48.062Z",
-   "msg": "TickSSM Order-Flow Imbalance (Gen-1) éliminé en D1 : PF 1.063 < 1.15"
   }
  ],
  "regime": {
   "regime": "RANGE_COMPRESSION",
-  "at": "2027-01-01T16:11:00.345Z"
+  "at": "2027-01-01T17:11:05.969Z"
  },
  "d1Queue": {
-  "at": "2027-01-01T16:11:00.345Z",
+  "at": "2027-01-01T17:11:05.969Z",
   "admitted24h": 15,
   "cap": 15,
-  "waiting": 13,
+  "waiting": 11,
   "vault": 0,
   "x": 0
  },
