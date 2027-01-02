@@ -15180,24 +15180,11 @@
     "since": "2027-01-02T06:10:54.994Z",
     "book": {
      "capital": 10000,
-     "cash": 9998.95005119459,
-     "equity": 10010.767088573966,
+     "cash": 9963.537074694581,
+     "equity": 9963.76946720427,
      "peak": 10010.767088573966,
-     "maxDD": 0.001483870504882856,
+     "maxDD": 0.0046947073040324305,
      "positions": {
-      "LIT": {
-       "dir": -1,
-       "qty": 625.6567988660296,
-       "entry": 2.39748054,
-       "fee": 0.525,
-       "exec0": 0.45013504051215686,
-       "stop": 2.452487446996437,
-       "tp": 2.2874667260071266,
-       "bars": 2,
-       "t0": 1798902662765,
-       "equity0": 10000,
-       "theme": "LIT"
-      },
       "WLD": {
        "dir": -1,
        "qty": 6824.836559569622,
@@ -15212,7 +15199,22 @@
        "theme": "WLD"
       }
      },
-     "trades": [],
+     "trades": [
+      {
+       "T": "LIT",
+       "side": "short",
+       "entry": 2.39748054,
+       "exit": 2.4532231932305355,
+       "pnl": -35.9379765000091,
+       "ret": -0.00359379765000091,
+       "bars": 2,
+       "reason": "stop",
+       "tOpen": 1798902662765,
+       "tClose": 1798912518914,
+       "fees": 1.0622065194931807,
+       "exec": 0.9104596741160649
+      }
+     ],
      "curve": [
       [
        1798870254994,
@@ -16640,6 +16642,10 @@
  },
  "log": [
   {
+   "at": "2027-01-02T17:55:18.914Z",
+   "msg": "tick rapide : 1 sortie(s) D2/D3 (PremiumFade_Binance LIT stop)"
+  },
+  {
    "at": "2027-01-02T15:35:17.696Z",
    "msg": "tick rapide : 4 sortie(s) D2/D3 (Hybride 2 · PM-Edge & Crowding Fade SOL stop, Hybrid PM-Edge & Funding-Compression Gen-6 · Gen-5 vacciné SOL objectif, Hybrid PM-Edge & Funding-Compression Gen-7 · Gen-6/Gen-3 Fusion SOL objectif, Hyb)"
   },
@@ -16954,10 +16960,6 @@
   {
    "at": "2026-12-31T04:11:11.619Z",
    "msg": "LLM Crowding Fragility (Gen-1) éliminé en D1 : PF 1.111 < 1.15"
-  },
-  {
-   "at": "2026-12-31T02:11:06.892Z",
-   "msg": "RoundNumberDrop entre en D2 (defensive_hedge, paramètres gelés, 10000 $ virtuels)"
   }
  ],
  "regime": {
