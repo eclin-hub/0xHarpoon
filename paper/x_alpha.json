@@ -1,5 +1,5 @@
 {
- "at": "2027-01-02T08:11:03.999Z",
+ "at": "2027-01-02T09:11:01.642Z",
  "collectedAt": null,
  "source": null,
  "status": "X coupé (CONFIG.x.enabled = false ; --with-x pour réactiver) → RSS et arXiv seuls",
@@ -7,17 +7,17 @@
  "notes": [
   "RSS CoinDesk : HTTP 429",
   "Blueprints : 6 post(s) ∞ en attente, aucun au seuil (max 54, seuils X 75 / arXiv 60)",
-  "Builders : repli de compilation — deepseek/deepseek-flash : HTTP 402 : {\"error\":{\"message\":\"Insufficient Balance (request_id: ca37a2f3-72ac-462b-b23d-83e89e05abb6)\",\"type\":\"insufficient_balance_error\",\"param\":null,\"code\":\"insufficient_balance_error\"}} | deepseek/deepseek-chat : HTTP 402 : {\"error\":{\"message\":\"Insufficient Balance (request_id: 2fa496c0-c566-44dd-acdc-632799e5972d)\",\"type\":\"insuffic",
-  "Builders : 1 noté(s) par openai/gpt-oss-120b, 1 sous 6/10, 0 compilé(s), 0 invalide(s) ; 0 en attente"
+  "Builders : repli de compilation — deepseek/deepseek-flash : HTTP 402 : {\"error\":{\"message\":\"Insufficient Balance (request_id: df86de58-e65a-4464-a179-91b940df2637)\",\"type\":\"insufficient_balance_error\",\"param\":null,\"code\":\"insufficient_balance_error\"}} | deepseek/deepseek-chat : HTTP 402 : {\"error\":{\"message\":\"Insufficient Balance (request_id: bbc2df63-83c4-422a-a87c-6c71961dbbf1)\",\"type\":\"insuffic",
+  "Builders : 2 noté(s) par openai/gpt-oss-120b, 2 sous 6/10, 0 compilé(s), 0 invalide(s) ; 0 en attente"
  ],
  "stats": {
   "raw": 103,
   "spam": 0,
   "dup": 0,
   "known": 13,
-  "epsilon": 29,
+  "epsilon": 28,
   "infinity": 0,
-  "ignored": 61,
+  "ignored": 62,
   "free": {
    "rss": 95,
    "arxiv": 8
@@ -28,13 +28,11 @@
   "arxiv": 8
  },
  "ssrn": {
-  "status": "ok",
+  "status": "cached",
   "topic": "quant-validation",
   "archive": false,
-  "topics": {
-   "quant-validation": 2
-  },
-  "uniqueFetched": 2,
+  "topics": {},
+  "uniqueFetched": 0,
   "recordCount": 434,
   "records": [
    {
@@ -907,37 +905,37 @@
   }
  },
  "builders": {
-  "at": "2027-01-02T08:11:03.999Z",
+  "at": "2027-01-02T09:11:01.642Z",
   "counts": {
-   "x": 0,
-   "substack": 50,
+   "x": 40,
+   "substack": 40,
    "medium": 20,
    "reddit": 0,
    "hn": 100,
    "github": 88
   },
   "filter": {
-   "raw": 258,
+   "raw": 288,
    "promo": 5,
-   "short": 0,
-   "noMech": 198,
-   "dup": 54,
-   "kept": 1
+   "short": 11,
+   "noMech": 218,
+   "dup": 52,
+   "kept": 2
   },
   "queued": 0,
   "notes": [
-   "Blog tds-algotrading : HTTP 403",
+   "Blog quantitativo : HTTP 403",
+   "Google News gn-fxtwitter : aucun résultat",
+   "Google News gn-vxtwitter : aucun résultat",
+   "Blog robotjames : HTTP 403",
+   "Blog unexpectedcorrelations : HTTP 403",
    "Blog tds-quantfin : HTTP 403",
-   "Google News gn-x-quant : HTTP 503",
-   "Google News gn-fxtwitter : HTTP 503",
-   "Google News gn-substack : HTTP 503",
-   "Google News gn-vxtwitter : HTTP 503",
-   "Google News gn-x : HTTP 503",
-   "Google News gn-reddit : HTTP 503"
+   "Blog tds-algotrading : HTTP 403",
+   "Google News gn-reddit : aucun résultat"
   ],
   "compile": {
-   "scored": 1,
-   "rejected": 1,
+   "scored": 2,
+   "rejected": 2,
    "compiled": 0,
    "invalid": 0,
    "pending": 0,
@@ -946,8 +944,38 @@
   }
  },
  "flash": {
-  "at": "2027-01-02T08:11:03.999Z",
+  "at": "2027-01-02T09:11:01.642Z",
   "items": [
+   {
+    "id": "hn:51157896",
+    "fp": "f82wij",
+    "t": "2027-01-02T08:49:50.000Z",
+    "title": "Polymarket is a great corruption facilitator for those with decision making power with essentially no oversight.",
+    "src": "hn",
+    "via": "athelstan24",
+    "cat": "géopolitique",
+    "url": "https://news.ycombinator.com/item?id=51157896"
+   },
+   {
+    "id": "ghi:7445582402",
+    "fp": "1oxmi69",
+    "t": "2027-01-02T08:35:36.000Z",
+    "title": "Integration proposal: BNB Chain 50x Pyth perps & ours-mcp (56 tools).",
+    "src": "github",
+    "via": "oursmemeg-dev",
+    "cat": "quant",
+    "url": "https://github.com/keel-trade/keel-trade/issues/4"
+   },
+   {
+    "id": "gn:1yk54y0",
+    "fp": "l9hqav",
+    "t": "2027-01-02T08:32:23.000Z",
+    "title": "Ed Yardeni Sees Too Many Red Flags For Wall Street In 2027",
+    "src": "news",
+    "via": "TradingView",
+    "cat": "taux",
+    "url": "https://news.google.com/rss/articles/CBMimwJBVV95cUxPWm05RUxrcmh3QWNzUlh3bHlfdUxDM1ItNTh2bUNGQzY5cWFOTEZqWUdNTUhSaWRwWEJiNjV2SHpmc3kxZ09ldmYxakxpaDYxaFp2eWMwV2E2OXptTlJVdFpqeGVfejc4TGtOTHU0LS1Tek1SQWk5TXNuTjBMdWplVUpnUG14ekRhMlBSdnJBNzI1TGlpMWtZLTMxelZQVE9SV3hYeWRjcmxIRmN1R2R3QXVmblhURDZiUG1jZnVrZlphbzNXaXgxdHZvcUpGOTVZOGt5RjVQb1FaQ1RrT2gtdERPV1hmZkJPT3R5TDN0QTVMaHFRQV9iS0tEbEtHZUVoQmd2TjFrT3ZDV2hmN1FTLVNyVXRzZW82b0kw?oc=5"
+   },
    {
     "id": "ghi:5510908306",
     "fp": "1femgnm",
@@ -957,6 +985,16 @@
     "via": "Donh91",
     "cat": "régulation",
     "url": "https://github.com/Donh91/Investering-Framework-Archive-v1/issues/1156"
+   },
+   {
+    "id": "gn:hj0fnb",
+    "fp": "1vspwd3",
+    "t": "2027-01-02T07:37:29.000Z",
+    "title": "EXPLAINED | Iran-US War: Brent Crude Closed 2026 Above $90.",
+    "src": "news",
+    "via": "Open Magazine",
+    "cat": "énergie",
+    "url": "https://news.google.com/rss/articles/CBMi3wFBVV95cUxObWNPaUxYel9MTU9RMTRnNnNCejYxelV1ejY5bDZjY2ptS09NRlg0UjBuVEEyLU9SUml2NFhVYkV1Qm1WcGY2eU9zOVV6a2V1UlRSaGJoWGFPdVZJNXlBOWFTZFRjaHN5a1RHTTh1ZzEyc1hESll5WU5QSnpLaHJvbC0tbmE4SXROS0FyVDRlcXNJTXUydWZjem11aXlPdXJlenRETldMQUlXSTFiaFJhU0d1ZzR6dmhDUC13US1OdFdVWW9pV211cFZpeV82bVE2ZFJwZVVFMFl3U1daemIw?oc=5"
    },
    {
     "id": "ghi:5500408726",
@@ -997,6 +1035,16 @@
     "via": "peter_d_sherman",
     "cat": "régulation",
     "url": "https://news.ycombinator.com/item?id=51156826"
+   },
+   {
+    "id": "gn:10qg775",
+    "fp": "1bno98r",
+    "t": "2027-01-02T05:34:36.000Z",
+    "title": "Oil Prices May Exceed $100 as U.S.",
+    "src": "news",
+    "via": "조선일보",
+    "cat": "géopolitique",
+    "url": "https://news.google.com/rss/articles/CBMiiAFBVV95cUxNYTlnaXBFOE10R2hFcnhNODh2TkNwLXltRDVJQ2cxZkwzZkJNNHFiSXZlekpHLUdHbmhhTDlhZ3FjUTR0LTVMQzFGU19wTVNPclFoQ0Zqb1poeXlublVQck42RGhkZTZLS3Z2SnA0UGlSYjRsb2pkeG0zMzhCMzhvYURJNWJ1UUJx?oc=5"
    },
    {
     "id": "gn:1fmmc7c",
@@ -1097,6 +1145,16 @@
     "via": "kypro",
     "cat": "régulation",
     "url": "https://news.ycombinator.com/item?id=51156248"
+   },
+   {
+    "id": "gn:1qbgnwh",
+    "fp": "uc9r2r",
+    "t": "2027-01-02T04:11:00.000Z",
+    "title": "𝗧𝗥𝗘𝗡𝗗𝗜𝗡𝗚: Ray Lewis says fame changed Shannon Sharpe and that they are no longer friends because of it.",
+    "src": "x",
+    "via": "google-news",
+    "cat": "quant",
+    "url": "https://news.google.com/rss/articles/CBMiZkFVX3lxTFA0cXBpQ2o3REpucjAyLW5IWFJURG1sZ0o0SS1TVUpfLXVhOXJuOGFiTXJFb3FzdzR2eUhlWW1sTWQ3eEYyMzVSVUxqdTJqLVo3UjhUU2RGbzFCakFSV2ZzR3lHY1FBZw?oc=5"
    },
    {
     "id": "gn:geonmf",
@@ -1287,83 +1345,17 @@
     "via": "jamesmad07",
     "cat": "quant",
     "url": "https://github.com/BYTEX-TRADE/bytex/issues/7452"
-   },
-   {
-    "id": "gn:t9zr65",
-    "fp": "1oeoqds",
-    "t": "2027-01-02T01:22:44.000Z",
-    "title": "[Exclusive] “I Took on Debt to Invest Without Realizing It”; Stock Apps Let Users Buy More Than They Have in Cash; Zero Sanctions in 3 Years",
-    "src": "news",
-    "via": "매일경제",
-    "cat": "géopolitique",
-    "url": "https://news.google.com/rss/articles/CBMiT0FVX3lxTE8xSDI0TU85d2N6am40cFZRMkpKQUQ1LW9ob0MwT1Z6RVM0dlBvZ3EtSXdHdkxWc1VreVhub1Z1cS11QU9EbzJ6aEV6bEROZDg?oc=5"
-   },
-   {
-    "id": "gn:1v8x786",
-    "fp": "595e09",
-    "t": "2027-01-02T01:08:12.000Z",
-    "title": "NCPL 8-K/A & SEC Filings - Yahoo Finance",
-    "src": "news",
-    "via": "Yahoo! Finance Canada",
-    "cat": "régulation",
-    "url": "https://news.google.com/rss/articles/CBMifkFVX3lxTFBpQlZZeFBjRmFKcTRDT2xuM3o4NkpGcjlwMkptaklRTTljd212M0NVV3NpUnZtNFlIUGl5VG1hOXhpX0JVUzktcmlKYnVKWXNpV3J1OGZzZE1PZDdKMUZOa3JpQUR0MkpjMlVaMVFnZHRhZ3hmZXQ3NEtoaklrZw?oc=5"
-   },
-   {
-    "id": "hn:51154711",
-    "fp": "om4k1o",
-    "t": "2027-01-02T01:01:39.000Z",
-    "title": "> How often does Google ban accounts?",
-    "src": "hn",
-    "via": "ImPostingOnHN",
-    "cat": "régulation",
-    "url": "https://news.ycombinator.com/item?id=51154711"
-   },
-   {
-    "id": "ghi:7440241439",
-    "fp": "53m0zm",
-    "t": "2027-01-02T00:54:13.000Z",
-    "title": "Daily Swing Trade Ticket: 2027-01-02.",
-    "src": "github",
-    "via": "github-actions[bot]",
-    "cat": "quant",
-    "url": "https://github.com/cmejo/R_SwingTrading/issues/77"
-   },
-   {
-    "id": "gn:1gpqit6",
-    "fp": "1a17zh0",
-    "t": "2027-01-01T23:48:39.000Z",
-    "title": "BREAKING: Missile alerts issued in Kyiv minutes after Russia & Ukraine's New Year ceasefire expires.",
-    "src": "x",
-    "via": "google-news",
-    "cat": "géopolitique",
-    "url": "https://news.google.com/rss/articles/CBMiYEFVX3lxTE84ellqa1R3MnRqNjB3V2FaRzdIQUdybmpmZEJuTElYRUNqbnR1OWQwWnFoMlZaOVRGYXVGOGtmTXVLS1FodGI4d21obTE1RnhmSUk1Znh6Z25MZ0F3d0t6Yg?oc=5"
-   },
-   {
-    "id": "gn:1jwz2fj",
-    "fp": "qx6ylg",
-    "t": "2027-01-01T23:46:31.000Z",
-    "title": "Tariffs Strike Again: Trump Raises Canadian Auto Tariffs to 35%.",
-    "src": "news",
-    "via": "Yahoo Finance",
-    "cat": "géopolitique",
-    "url": "https://news.google.com/rss/articles/CBMinwFBVV95cUxQT1JIZ29vLTFnRjNEVjZoeHdJc1dweEotUFBMbkVpNmRxLUJ2X1MwekVxWGV1MEI1X3gzWmd5akZjNzVSRjNCeW85M2ZCU0ZMODgzNGZoZnFzLWpqTVdHUVdxa0w1YjhtaTdIdmtCb1RtYUtjOWMtTGxta2pWbHNsdnBTcEF5cGVnU2FRUlh0SmJHUm5TOEJ0U3dZRFJXRlE?oc=5"
    }
   ],
   "stats": {
-   "read": 258,
-   "kept": 16,
-   "clickbait": 2,
+   "read": 348,
+   "kept": 47,
+   "clickbait": 9,
    "promo": 5,
-   "offTopic": 185,
-   "dup": 23
+   "offTopic": 221,
+   "dup": 38
   },
-  "notes": [
-   "Flash energy : HTTP 503",
-   "Flash rates : HTTP 503",
-   "Flash regul : HTTP 503",
-   "Flash geo : HTTP 503",
-   "Flash market : HTTP 503"
-  ]
+  "notes": []
  },
  "infinity": {
   "interestMin": 75,
@@ -4623,7 +4615,7 @@
   "translator": "deepseek-flash → deepseek-chat → gpt-oss-120b → qwen3.8 (après le vote)"
  },
  "leagues": {
-  "at": "2027-01-02T08:11:03.999Z",
+  "at": "2027-01-02T09:11:01.642Z",
   "strategies": [
    {
     "id": "gen2-ectral-alibre-tq6sei",
@@ -4645,7 +4637,7 @@
      "HL_CRYPTO"
     ],
     "assets": 22,
-    "equity": 10053.22,
+    "equity": 10047.71,
     "capital": 10000,
     "trades": 8,
     "open": [
@@ -4654,26 +4646,26 @@
       "label": "HYPE",
       "side": "short",
       "entry": 68.6579,
-      "mark": 67.676,
-      "pnlPct": 0.0143,
-      "notional": 1390.43,
+      "mark": 67.888,
+      "pnlPct": 0.0112,
+      "notional": 1394.78,
       "stop": 69.87,
       "tp": 66.4934,
       "since": "2027-01-02T04:10:45.666Z",
-      "bars": 4
+      "bars": 5
      },
      {
       "asset": "BTC",
       "label": "BTC",
       "side": "short",
       "entry": 46963.9066,
-      "mark": 46978,
-      "pnlPct": -0.0003,
-      "notional": 1416.73,
+      "mark": 47016.3,
+      "pnlPct": -0.0011,
+      "notional": 1417.88,
       "stop": 47478.124,
       "tp": 46045.6612,
       "since": "2027-01-02T08:11:03.999Z",
-      "bars": 0
+      "bars": 1
      }
     ],
     "closed": [
@@ -4809,7 +4801,7 @@
      "HL_CRYPTO"
     ],
     "assets": 26,
-    "equity": 10078.9,
+    "equity": 10074.64,
     "capital": 10000,
     "trades": 60,
     "open": [
@@ -4818,39 +4810,39 @@
       "label": "SOL",
       "side": "short",
       "entry": 58.1805,
-      "mark": 57.479,
-      "pnlPct": 0.0121,
-      "notional": 1381.74,
+      "mark": 57.573,
+      "pnlPct": 0.0104,
+      "notional": 1384,
       "stop": 59.292,
       "tp": 56.7464,
       "since": "2027-01-02T00:11:06.050Z",
-      "bars": 8
+      "bars": 9
      },
      {
       "asset": "HYPE",
       "label": "HYPE",
       "side": "short",
       "entry": 68.6579,
-      "mark": 67.676,
-      "pnlPct": 0.0143,
-      "notional": 1390.43,
+      "mark": 67.888,
+      "pnlPct": 0.0112,
+      "notional": 1394.78,
       "stop": 69.9999,
       "tp": 66.9263,
       "since": "2027-01-02T04:10:45.666Z",
-      "bars": 4
+      "bars": 5
      },
      {
       "asset": "FARTCOIN",
       "label": "FARTCOIN",
       "side": "short",
       "entry": 0.0659,
-      "mark": 0.065,
-      "pnlPct": 0.0129,
-      "notional": 1392.4,
+      "mark": 0.0649,
+      "pnlPct": 0.0146,
+      "notional": 1390.04,
       "stop": 0.0693,
       "tp": 0.0615,
       "since": "2027-01-02T04:10:45.666Z",
-      "bars": 4
+      "bars": 5
      }
     ],
     "closed": [
@@ -5033,7 +5025,7 @@
      "HL_CRYPTO"
     ],
     "assets": 21,
-    "equity": 10046.85,
+    "equity": 10042.59,
     "capital": 10000,
     "trades": 13,
     "open": [
@@ -5042,39 +5034,39 @@
       "label": "SOL",
       "side": "short",
       "entry": 58.1805,
-      "mark": 57.479,
-      "pnlPct": 0.0121,
-      "notional": 1381.74,
+      "mark": 57.573,
+      "pnlPct": 0.0104,
+      "notional": 1384,
       "stop": 59.2741,
       "tp": 56.7823,
       "since": "2027-01-02T00:11:06.050Z",
-      "bars": 8
+      "bars": 9
      },
      {
       "asset": "HYPE",
       "label": "HYPE",
       "side": "short",
       "entry": 68.6579,
-      "mark": 67.676,
-      "pnlPct": 0.0143,
-      "notional": 1390.43,
+      "mark": 67.888,
+      "pnlPct": 0.0112,
+      "notional": 1394.78,
       "stop": 69.9782,
       "tp": 66.9696,
       "since": "2027-01-02T04:10:45.666Z",
-      "bars": 4
+      "bars": 5
      },
      {
       "asset": "FARTCOIN",
       "label": "FARTCOIN",
       "side": "short",
       "entry": 0.0659,
-      "mark": 0.065,
-      "pnlPct": 0.0129,
-      "notional": 1392.4,
+      "mark": 0.0649,
+      "pnlPct": 0.0146,
+      "notional": 1390.04,
       "stop": 0.0692,
       "tp": 0.0616,
       "since": "2027-01-02T04:10:45.666Z",
-      "bars": 4
+      "bars": 5
      }
     ],
     "closed": [
@@ -5244,38 +5236,51 @@
      "ALL_HL"
     ],
     "assets": 25,
-    "equity": 10158.7,
+    "equity": 10154.6,
     "capital": 10000,
-    "trades": 26,
+    "trades": 27,
     "open": [
-     {
-      "asset": "xyz:CL",
-      "label": "xyz:CL",
-      "side": "short",
-      "entry": 87.3598,
-      "mark": 88.08,
-      "pnlPct": -0.0082,
-      "notional": 1512.37,
-      "stop": 88.323,
-      "tp": 85.4335,
-      "since": "2027-01-02T02:10:54.281Z",
-      "bars": 6
-     },
      {
       "asset": "BRENTOIL",
       "label": "BRENTOIL",
       "side": "short",
       "entry": 97.0129,
-      "mark": 97.194,
-      "pnlPct": -0.0019,
-      "notional": 989.24,
+      "mark": 96.994,
+      "pnlPct": 0.0002,
+      "notional": 987.2,
       "stop": 98.0243,
       "tp": 94.99,
       "since": "2027-01-02T06:10:54.994Z",
-      "bars": 2
+      "bars": 3
+     },
+     {
+      "asset": "xyz:CL",
+      "label": "xyz:CL",
+      "side": "short",
+      "entry": 87.7687,
+      "mark": 87.795,
+      "pnlPct": -0.0003,
+      "notional": 1500.45,
+      "stop": 88.8033,
+      "tp": 85.6994,
+      "since": "2027-01-02T09:11:01.642Z",
+      "bars": 0
      }
     ],
     "closed": [
+     {
+      "asset": "xyz:CL",
+      "label": "xyz:CL",
+      "side": "short",
+      "entry": 87.3598,
+      "exit": 88.3494,
+      "pnlPct": -0.0113,
+      "pnlUsd": -18.05,
+      "reason": "stop",
+      "opened": "2027-01-02T02:10:54.281Z",
+      "closed": "2027-01-02T08:35:17.059Z",
+      "bars": 6
+     },
      {
       "asset": "FARTCOIN",
       "label": "FARTCOIN",
@@ -5418,19 +5423,6 @@
       "opened": "2027-01-01T17:11:05.969Z",
       "closed": "2027-01-01T21:11:01.336Z",
       "bars": 4
-     },
-     {
-      "asset": "VVV",
-      "label": "VVV",
-      "side": "short",
-      "entry": 38.2185,
-      "exit": 39.0244,
-      "pnlPct": -0.0211,
-      "pnlUsd": -32.69,
-      "reason": "stop",
-      "opened": "2027-01-01T19:10:53.658Z",
-      "closed": "2027-01-01T19:45:22.503Z",
-      "bars": 0
      }
     ]
    },
@@ -5467,7 +5459,7 @@
   ]
  },
  "compile": {
-  "at": "2027-01-02T08:11:03.999Z",
+  "at": "2027-01-02T09:11:01.642Z",
   "quota": 6,
   "made": 0,
   "posts": 0,
@@ -5488,22 +5480,22 @@
   }
  },
  "regime": {
-  "at": "2027-01-02T08:11:03.999Z",
+  "at": "2027-01-02T09:11:01.642Z",
   "regime": "RANGE_COMPRESSION",
   "label": "Range, volatilité comprimée",
   "source": "règles",
   "confidence": 50,
   "hard": false,
   "reasons": [
-   "pas de tendance nette (-0.65)",
-   "volatilité 0.95 × la normale"
+   "pas de tendance nette (-0.71)",
+   "volatilité 0.93 × la normale"
   ],
   "llm": null,
   "calendar": {
    "next": null,
    "inWindow": [],
    "upcoming": [],
-   "refreshedAt": "2027-01-02T07:11:05.776Z"
+   "refreshedAt": "2027-01-02T09:11:01.642Z"
   },
   "policy": {
    "families": [
@@ -5555,47 +5547,47 @@
   "metrics": {
    "BTC": {
     "bars": 720,
-    "ret4": -0.0036,
-    "ret24": -0.0487,
-    "ret72": -0.0321,
+    "ret4": 0.0006,
+    "ret24": -0.0503,
+    "ret72": -0.0358,
     "rv24": 0.005,
     "rvBase": 0.0056,
-    "volRatio": 0.8929,
-    "trend": -0.6835,
+    "volRatio": 0.8832,
+    "trend": -0.7638,
     "funding": 0
    },
    "ETH": {
     "bars": 720,
-    "ret4": -0.0092,
-    "ret24": -0.0465,
-    "ret72": -0.0291,
-    "rv24": 0.0054,
-    "rvBase": 0.0056,
-    "volRatio": 0.9529,
-    "trend": -0.6179,
+    "ret4": -0.0032,
+    "ret24": -0.0494,
+    "ret72": -0.0305,
+    "rv24": 0.0053,
+    "rvBase": 0.0057,
+    "volRatio": 0.9307,
+    "trend": -0.6468,
     "funding": 0
    },
    "NVDA": {
     "bars": 720,
-    "ret4": -0.0139,
-    "ret24": -0.0321,
-    "ret72": -0.0648,
+    "ret4": -0.0132,
+    "ret24": -0.0333,
+    "ret72": -0.0694,
     "rv24": 0.0038,
     "rvBase": 0.0036,
-    "volRatio": 1.0731,
-    "trend": -2.2096,
+    "volRatio": 1.0687,
+    "trend": -2.3718,
     "funding": 0
    },
    "BRENTOIL": {
     "bars": 720,
-    "ret4": 0.0195,
-    "ret24": 0.0785,
-    "ret72": 0.1254,
-    "rv24": 0.0065,
+    "ret4": 0.0117,
+    "ret24": 0.0768,
+    "ret72": 0.1269,
+    "rv24": 0.0066,
     "rvBase": 0.0034,
-    "volRatio": 1.9277,
-    "trend": 4.1072,
-    "funding": 0.0001
+    "volRatio": 1.9421,
+    "trend": 4.1539,
+    "funding": -0.0001
    }
   },
   "eps": {
