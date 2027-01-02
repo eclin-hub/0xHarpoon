@@ -1,5 +1,5 @@
 {
- "at": "2027-01-02T07:11:05.776Z",
+ "at": "2027-01-02T08:11:03.999Z",
  "collectedAt": null,
  "source": null,
  "status": "X coupé (CONFIG.x.enabled = false ; --with-x pour réactiver) → RSS et arXiv seuls",
@@ -7,17 +7,17 @@
  "notes": [
   "RSS CoinDesk : HTTP 429",
   "Blueprints : 6 post(s) ∞ en attente, aucun au seuil (max 54, seuils X 75 / arXiv 60)",
-  "Builders : repli de compilation — deepseek/deepseek-flash : HTTP 402 : {\"error\":{\"message\":\"Insufficient Balance (request_id: 515204f0-a3d6-424c-86d7-9db0f258996e)\",\"type\":\"insufficient_balance_error\",\"param\":null,\"code\":\"insufficient_balance_error\"}} | deepseek/deepseek-chat : HTTP 402 : {\"error\":{\"message\":\"Insufficient Balance (request_id: a37b7f23-9a60-47b3-a840-0136026a3e59)\",\"type\":\"insuffic",
-  "Builders : 3 noté(s) par openai/gpt-oss-120b, 2 sous 6/10, 1 compilé(s), 0 invalide(s) ; 0 en attente"
+  "Builders : repli de compilation — deepseek/deepseek-flash : HTTP 402 : {\"error\":{\"message\":\"Insufficient Balance (request_id: ca37a2f3-72ac-462b-b23d-83e89e05abb6)\",\"type\":\"insufficient_balance_error\",\"param\":null,\"code\":\"insufficient_balance_error\"}} | deepseek/deepseek-chat : HTTP 402 : {\"error\":{\"message\":\"Insufficient Balance (request_id: 2fa496c0-c566-44dd-acdc-632799e5972d)\",\"type\":\"insuffic",
+  "Builders : 1 noté(s) par openai/gpt-oss-120b, 1 sous 6/10, 0 compilé(s), 0 invalide(s) ; 0 en attente"
  ],
  "stats": {
   "raw": 103,
   "spam": 0,
   "dup": 0,
   "known": 13,
-  "epsilon": 30,
+  "epsilon": 29,
   "infinity": 0,
-  "ignored": 60,
+  "ignored": 61,
   "free": {
    "rss": 95,
    "arxiv": 8
@@ -28,13 +28,31 @@
   "arxiv": 8
  },
  "ssrn": {
-  "status": "cached",
-  "topic": "prop-evaluation",
-  "archive": true,
-  "topics": {},
-  "uniqueFetched": 0,
-  "recordCount": 433,
+  "status": "ok",
+  "topic": "quant-validation",
+  "archive": false,
+  "topics": {
+   "quant-validation": 2
+  },
+  "uniqueFetched": 2,
+  "recordCount": 434,
   "records": [
+   {
+    "id": "ssrn:10.2139/ssrn.7841700",
+    "title": "The Cost of Selling after a Market Decline: A backtest of weekly investing in three Canadian-listed ETFs",
+    "author": "Mahan Heidari",
+    "url": "https://doi.org/10.2139/ssrn.7841700",
+    "publishedAt": "2027",
+    "discoveredAt": "2027-01-02T08:11:03.999Z"
+   },
+   {
+    "id": "ssrn:10.2139/ssrn.7058418",
+    "title": "Regime-conditional Distributional Comparison of Trading Strategies: A GAMLSS/ZAGA Framework Applied to the S&P 500",
+    "author": "Krzysztof Ozimek",
+    "url": "https://doi.org/10.2139/ssrn.7058418",
+    "publishedAt": "2026-07-24",
+    "discoveredAt": "2027-01-02T08:11:03.999Z"
+   },
    {
     "id": "ssrn:10.2139/ssrn.3050474",
     "title": "Sustainable Investments and Strategies for the Proprietary Trading of German Savings Banks",
@@ -113,14 +131,6 @@
     "author": "George Xiang",
     "url": "https://doi.org/10.2139/ssrn.7837958",
     "publishedAt": "2027",
-    "discoveredAt": "2027-01-02T00:11:06.050Z"
-   },
-   {
-    "id": "ssrn:10.2139/ssrn.7058418",
-    "title": "Regime-conditional Distributional Comparison of Trading Strategies: A GAMLSS/ZAGA Framework Applied to the S&P 500",
-    "author": "Krzysztof Ozimek",
-    "url": "https://doi.org/10.2139/ssrn.7058418",
-    "publishedAt": "2026-07-24",
     "discoveredAt": "2027-01-02T00:11:06.050Z"
    },
    {
@@ -826,14 +836,6 @@
     "url": "https://doi.org/10.2139/ssrn.7065258",
     "publishedAt": "2026",
     "discoveredAt": "2026-12-30T04:10:43.758Z"
-   },
-   {
-    "id": "ssrn:10.2139/ssrn.7301919",
-    "title": "Every Asset Its Own Benchmark: Market-Neutral Alpha in Perpetual Futures",
-    "author": "Dhanya MD",
-    "url": "https://doi.org/10.2139/ssrn.7301919",
-    "publishedAt": "2026",
-    "discoveredAt": "2026-12-30T04:10:43.758Z"
    }
   ],
   "propRecords": [
@@ -905,36 +907,38 @@
   }
  },
  "builders": {
-  "at": "2027-01-02T07:11:05.776Z",
+  "at": "2027-01-02T08:11:03.999Z",
   "counts": {
-   "x": 20,
-   "substack": 70,
+   "x": 0,
+   "substack": 50,
    "medium": 20,
    "reddit": 0,
    "hn": 100,
-   "github": 87
+   "github": 88
   },
   "filter": {
-   "raw": 297,
+   "raw": 258,
    "promo": 5,
-   "short": 8,
-   "noMech": 224,
-   "dup": 57,
-   "kept": 3
+   "short": 0,
+   "noMech": 198,
+   "dup": 54,
+   "kept": 1
   },
   "queued": 0,
   "notes": [
    "Blog tds-algotrading : HTTP 403",
    "Blog tds-quantfin : HTTP 403",
-   "Google News gn-fxtwitter : aucun résultat",
-   "Google News gn-vxtwitter : aucun résultat",
-   "Google News gn-x-quant : HTTP 429",
-   "Google News gn-reddit : aucun résultat"
+   "Google News gn-x-quant : HTTP 503",
+   "Google News gn-fxtwitter : HTTP 503",
+   "Google News gn-substack : HTTP 503",
+   "Google News gn-vxtwitter : HTTP 503",
+   "Google News gn-x : HTTP 503",
+   "Google News gn-reddit : HTTP 503"
   ],
   "compile": {
-   "scored": 3,
-   "rejected": 2,
-   "compiled": 1,
+   "scored": 1,
+   "rejected": 1,
+   "compiled": 0,
    "invalid": 0,
    "pending": 0,
    "pendingX": 0,
@@ -942,8 +946,28 @@
   }
  },
  "flash": {
-  "at": "2027-01-02T07:11:05.776Z",
+  "at": "2027-01-02T08:11:03.999Z",
   "items": [
+   {
+    "id": "ghi:5510908306",
+    "fp": "1femgnm",
+    "t": "2027-01-02T08:07:34.000Z",
+    "title": "Framework Reliability Self-Healing Router",
+    "src": "github",
+    "via": "Donh91",
+    "cat": "régulation",
+    "url": "https://github.com/Donh91/Investering-Framework-Archive-v1/issues/1156"
+   },
+   {
+    "id": "ghi:5500408726",
+    "fp": "zlv94l",
+    "t": "2027-01-02T07:28:46.000Z",
+    "title": "zTrader Polymarket",
+    "src": "github",
+    "via": "cvsz",
+    "cat": "quant",
+    "url": "https://github.com/cvsz/zworkforce/issues/226"
+   },
    {
     "id": "ghi:7429857427",
     "fp": "iypza6",
@@ -1323,38 +1347,22 @@
     "via": "Yahoo Finance",
     "cat": "géopolitique",
     "url": "https://news.google.com/rss/articles/CBMinwFBVV95cUxQT1JIZ29vLTFnRjNEVjZoeHdJc1dweEotUFBMbkVpNmRxLUJ2X1MwekVxWGV1MEI1X3gzWmd5akZjNzVSRjNCeW85M2ZCU0ZMODgzNGZoZnFzLWpqTVdHUVdxa0w1YjhtaTdIdmtCb1RtYUtjOWMtTGxta2pWbHNsdnBTcEF5cGVnU2FRUlh0SmJHUm5TOEJ0U3dZRFJXRlE?oc=5"
-   },
-   {
-    "id": "gn:tqxcmk",
-    "fp": "13o78gj",
-    "t": "2027-01-01T23:44:53.000Z",
-    "title": "Bitcoin Slides After US Strikes on Iran, Putting $47,000 Level at Risk",
-    "src": "news",
-    "via": "bloomingbit",
-    "cat": "géopolitique",
-    "url": "https://news.google.com/rss/articles/CBMiVEFVX3lxTE9ycFNpbkU3d1d1dTZPN0RkQ1h1OFB1NmdVRURicmlDeDk2MHdKUjJlV2FaLUpRcFNnaFdNNl9WSEJqbWNfTVo4cHN6b3A0UU1mWGptVA?oc=5"
-   },
-   {
-    "id": "gn:9ktm66",
-    "fp": "1qm8rv0",
-    "t": "2027-01-01T23:26:57.000Z",
-    "title": "Bitcoin Crashes Below $48K, Wiping Out $150M in Longs as US-Iran Tensions Escalate",
-    "src": "news",
-    "via": "CryptoRank",
-    "cat": "géopolitique",
-    "url": "https://news.google.com/rss/articles/CBMiuAFBVV95cUxQc0RWRFBZUlhWWDhIcHBVRXdOUWhTZnl6em9aMU9ZQUZibk5CM0dyakVibzVHdmtFcmc4QUNfaUhhSnN4b3BmLWFxUE01ajdiTnRnR29OMWd3OUhGMHpJMTc5elM2S3ZRRmJycEwyS3JqNnBWLUlHMU5Ya2N3cmdzVkdKMm8wb25WWkFaWjNkSjJRR3NjNXZBb1lNajNoUllGdFYzWDlhTFpZVUZ1aS15MnN6bHZOSnA0?oc=5"
    }
   ],
   "stats": {
-   "read": 345,
-   "kept": 41,
+   "read": 258,
+   "kept": 16,
    "clickbait": 2,
    "promo": 5,
-   "offTopic": 232,
-   "dup": 34
+   "offTopic": 185,
+   "dup": 23
   },
   "notes": [
-   "Flash energy : HTTP 429"
+   "Flash energy : HTTP 503",
+   "Flash rates : HTTP 503",
+   "Flash regul : HTTP 503",
+   "Flash geo : HTTP 503",
+   "Flash market : HTTP 503"
   ]
  },
  "infinity": {
@@ -4615,7 +4623,7 @@
   "translator": "deepseek-flash → deepseek-chat → gpt-oss-120b → qwen3.8 (après le vote)"
  },
  "leagues": {
-  "at": "2027-01-02T07:11:05.776Z",
+  "at": "2027-01-02T08:11:03.999Z",
   "strategies": [
    {
     "id": "gen2-ectral-alibre-tq6sei",
@@ -4637,7 +4645,7 @@
      "HL_CRYPTO"
     ],
     "assets": 22,
-    "equity": 10039.9,
+    "equity": 10053.22,
     "capital": 10000,
     "trades": 8,
     "open": [
@@ -4646,13 +4654,26 @@
       "label": "HYPE",
       "side": "short",
       "entry": 68.6579,
-      "mark": 68.369,
-      "pnlPct": 0.0042,
-      "notional": 1404.66,
+      "mark": 67.676,
+      "pnlPct": 0.0143,
+      "notional": 1390.43,
       "stop": 69.87,
       "tp": 66.4934,
       "since": "2027-01-02T04:10:45.666Z",
-      "bars": 3
+      "bars": 4
+     },
+     {
+      "asset": "BTC",
+      "label": "BTC",
+      "side": "short",
+      "entry": 46963.9066,
+      "mark": 46978,
+      "pnlPct": -0.0003,
+      "notional": 1416.73,
+      "stop": 47478.124,
+      "tp": 46045.6612,
+      "since": "2027-01-02T08:11:03.999Z",
+      "bars": 0
      }
     ],
     "closed": [
@@ -4788,7 +4809,7 @@
      "HL_CRYPTO"
     ],
     "assets": 26,
-    "equity": 10079.4,
+    "equity": 10078.9,
     "capital": 10000,
     "trades": 60,
     "open": [
@@ -4797,39 +4818,39 @@
       "label": "SOL",
       "side": "short",
       "entry": 58.1805,
-      "mark": 57.436,
-      "pnlPct": 0.0128,
-      "notional": 1380.7,
+      "mark": 57.479,
+      "pnlPct": 0.0121,
+      "notional": 1381.74,
       "stop": 59.292,
       "tp": 56.7464,
       "since": "2027-01-02T00:11:06.050Z",
-      "bars": 7
+      "bars": 8
      },
      {
       "asset": "HYPE",
       "label": "HYPE",
       "side": "short",
       "entry": 68.6579,
-      "mark": 68.369,
-      "pnlPct": 0.0042,
-      "notional": 1404.66,
+      "mark": 67.676,
+      "pnlPct": 0.0143,
+      "notional": 1390.43,
       "stop": 69.9999,
       "tp": 66.9263,
       "since": "2027-01-02T04:10:45.666Z",
-      "bars": 3
+      "bars": 4
      },
      {
       "asset": "FARTCOIN",
       "label": "FARTCOIN",
       "side": "short",
       "entry": 0.0659,
-      "mark": 0.0644,
-      "pnlPct": 0.0226,
-      "notional": 1378.69,
+      "mark": 0.065,
+      "pnlPct": 0.0129,
+      "notional": 1392.4,
       "stop": 0.0693,
       "tp": 0.0615,
       "since": "2027-01-02T04:10:45.666Z",
-      "bars": 3
+      "bars": 4
      }
     ],
     "closed": [
@@ -5012,7 +5033,7 @@
      "HL_CRYPTO"
     ],
     "assets": 21,
-    "equity": 10047.35,
+    "equity": 10046.85,
     "capital": 10000,
     "trades": 13,
     "open": [
@@ -5021,39 +5042,39 @@
       "label": "SOL",
       "side": "short",
       "entry": 58.1805,
-      "mark": 57.436,
-      "pnlPct": 0.0128,
-      "notional": 1380.7,
+      "mark": 57.479,
+      "pnlPct": 0.0121,
+      "notional": 1381.74,
       "stop": 59.2741,
       "tp": 56.7823,
       "since": "2027-01-02T00:11:06.050Z",
-      "bars": 7
+      "bars": 8
      },
      {
       "asset": "HYPE",
       "label": "HYPE",
       "side": "short",
       "entry": 68.6579,
-      "mark": 68.369,
-      "pnlPct": 0.0042,
-      "notional": 1404.66,
+      "mark": 67.676,
+      "pnlPct": 0.0143,
+      "notional": 1390.43,
       "stop": 69.9782,
       "tp": 66.9696,
       "since": "2027-01-02T04:10:45.666Z",
-      "bars": 3
+      "bars": 4
      },
      {
       "asset": "FARTCOIN",
       "label": "FARTCOIN",
       "side": "short",
       "entry": 0.0659,
-      "mark": 0.0644,
-      "pnlPct": 0.0226,
-      "notional": 1378.69,
+      "mark": 0.065,
+      "pnlPct": 0.0129,
+      "notional": 1392.4,
       "stop": 0.0692,
       "tp": 0.0616,
       "since": "2027-01-02T04:10:45.666Z",
-      "bars": 3
+      "bars": 4
      }
     ],
     "closed": [
@@ -5223,51 +5244,51 @@
      "ALL_HL"
     ],
     "assets": 25,
-    "equity": 10184.69,
+    "equity": 10158.7,
     "capital": 10000,
-    "trades": 25,
+    "trades": 26,
     "open": [
-     {
-      "asset": "FARTCOIN",
-      "label": "FARTCOIN",
-      "side": "short",
-      "entry": 0.0672,
-      "mark": 0.0644,
-      "pnlPct": 0.0412,
-      "notional": 1438.14,
-      "stop": 0.0696,
-      "tp": 0.0622,
-      "since": "2027-01-02T01:10:54.737Z",
-      "bars": 6
-     },
      {
       "asset": "xyz:CL",
       "label": "xyz:CL",
       "side": "short",
       "entry": 87.3598,
-      "mark": 87.703,
-      "pnlPct": -0.0039,
-      "notional": 1505.89,
+      "mark": 88.08,
+      "pnlPct": -0.0082,
+      "notional": 1512.37,
       "stop": 88.323,
       "tp": 85.4335,
       "since": "2027-01-02T02:10:54.281Z",
-      "bars": 5
+      "bars": 6
      },
      {
       "asset": "BRENTOIL",
       "label": "BRENTOIL",
       "side": "short",
       "entry": 97.0129,
-      "mark": 96.774,
-      "pnlPct": 0.0025,
-      "notional": 984.96,
+      "mark": 97.194,
+      "pnlPct": -0.0019,
+      "notional": 989.24,
       "stop": 98.0243,
       "tp": 94.99,
       "since": "2027-01-02T06:10:54.994Z",
-      "bars": 1
+      "bars": 2
      }
     ],
     "closed": [
+     {
+      "asset": "FARTCOIN",
+      "label": "FARTCOIN",
+      "side": "short",
+      "entry": 0.0672,
+      "exit": 0.065,
+      "pnlPct": 0.0314,
+      "pnlUsd": 46.1,
+      "reason": "signal contraire",
+      "opened": "2027-01-02T01:10:54.737Z",
+      "closed": "2027-01-02T08:11:03.999Z",
+      "bars": 7
+     },
      {
       "asset": "BRENTOIL",
       "label": "BRENTOIL",
@@ -5410,19 +5431,6 @@
       "opened": "2027-01-01T19:10:53.658Z",
       "closed": "2027-01-01T19:45:22.503Z",
       "bars": 0
-     },
-     {
-      "asset": "BRENTOIL",
-      "label": "BRENTOIL",
-      "side": "short",
-      "entry": 90.1419,
-      "exit": 90.7222,
-      "pnlPct": -0.0064,
-      "pnlUsd": -7.2,
-      "reason": "stop",
-      "opened": "2027-01-01T01:11:03.836Z",
-      "closed": "2027-01-01T19:10:53.658Z",
-      "bars": 19
      }
     ]
    },
@@ -5459,11 +5467,11 @@
   ]
  },
  "compile": {
-  "at": "2027-01-02T07:11:05.776Z",
+  "at": "2027-01-02T08:11:03.999Z",
   "quota": 6,
-  "made": 1,
+  "made": 0,
   "posts": 0,
-  "builders": 1,
+  "builders": 0,
   "x": {
    "compiled": 0,
    "pending": 0
@@ -5472,9 +5480,7 @@
    "posts": 0,
    "builders": 0
   },
-  "models": {
-   "openai/gpt-oss-120b": 1
-  },
+  "models": {},
   "errors": [],
   "available": {
    "posts": true,
@@ -5482,7 +5488,7 @@
   }
  },
  "regime": {
-  "at": "2027-01-02T07:11:05.776Z",
+  "at": "2027-01-02T08:11:03.999Z",
   "regime": "RANGE_COMPRESSION",
   "label": "Range, volatilité comprimée",
   "source": "règles",
@@ -5549,47 +5555,47 @@
   "metrics": {
    "BTC": {
     "bars": 720,
-    "ret4": -0.009,
-    "ret24": -0.0496,
-    "ret72": -0.0345,
+    "ret4": -0.0036,
+    "ret24": -0.0487,
+    "ret72": -0.0321,
     "rv24": 0.005,
-    "rvBase": 0.0057,
-    "volRatio": 0.8842,
-    "trend": -0.7316,
+    "rvBase": 0.0056,
+    "volRatio": 0.8929,
+    "trend": -0.6835,
     "funding": 0
    },
    "ETH": {
     "bars": 720,
-    "ret4": -0.0143,
-    "ret24": -0.0471,
-    "ret72": -0.0269,
+    "ret4": -0.0092,
+    "ret24": -0.0465,
+    "ret72": -0.0291,
     "rv24": 0.0054,
-    "rvBase": 0.0057,
-    "volRatio": 0.9458,
-    "trend": -0.5665,
+    "rvBase": 0.0056,
+    "volRatio": 0.9529,
+    "trend": -0.6179,
     "funding": 0
    },
    "NVDA": {
     "bars": 720,
-    "ret4": -0.0196,
-    "ret24": -0.0328,
-    "ret72": -0.0697,
+    "ret4": -0.0139,
+    "ret24": -0.0321,
+    "ret72": -0.0648,
     "rv24": 0.0038,
     "rvBase": 0.0036,
-    "volRatio": 1.0672,
-    "trend": -2.3763,
-    "funding": -0.0002
+    "volRatio": 1.0731,
+    "trend": -2.2096,
+    "funding": 0
    },
    "BRENTOIL": {
     "bars": 720,
-    "ret4": 0.0133,
-    "ret24": 0.0739,
-    "ret72": 0.1258,
-    "rv24": 0.0066,
+    "ret4": 0.0195,
+    "ret24": 0.0785,
+    "ret72": 0.1254,
+    "rv24": 0.0065,
     "rvBase": 0.0034,
-    "volRatio": 1.9354,
-    "trend": 4.122,
-    "funding": 0
+    "volRatio": 1.9277,
+    "trend": 4.1072,
+    "funding": 0.0001
    }
   },
   "eps": {
