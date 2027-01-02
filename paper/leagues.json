@@ -1,6 +1,6 @@
 {
  "version": 1,
- "updatedAt": "2027-01-02T17:11:04.681Z",
+ "updatedAt": "2027-01-02T18:10:46.948Z",
  "lastMutationAt": "2027-01-01T19:10:53.658Z",
  "entries": [
   {
@@ -2652,10 +2652,10 @@
     "since": "2027-01-01T16:08:43.606Z",
     "book": {
      "capital": 10000,
-     "cash": 9978.55915142659,
-     "equity": 9972.459007932788,
+     "cash": 9967.914335762498,
+     "equity": 9946.205794102669,
      "peak": 10085.656732779848,
-     "maxDD": 0.011663324218317617,
+     "maxDD": 0.013826659222293647,
      "positions": {
       "HYPE": {
        "dir": -1,
@@ -2665,23 +2665,23 @@
        "exec0": 0.4233069920977142,
        "stop": 69.87000513433145,
        "tp": 66.49341665655098,
-       "bars": 13,
+       "bars": 14,
        "t0": 1798863045666,
        "equity0": 10057.845989547297,
        "theme": "HYPE"
       },
-      "ETH": {
-       "dir": -1,
-       "qty": 0.9460011308307904,
-       "entry": 1500.9495800000002,
-       "fee": 0.49696500000000005,
-       "exec0": 0.4260978293487049,
-       "stop": 1520.2442383680354,
-       "tp": 1466.4948329142233,
-       "bars": 2,
-       "t0": 1798902662765,
-       "equity0": 10026.056869947162,
-       "theme": "ETH"
+      "BTC": {
+       "dir": 1,
+       "qty": 0.02965084552914781,
+       "entry": 47392.2134,
+       "fee": 0.49182671958273316,
+       "exec0": 0.42143932784400573,
+       "stop": 46874.99106478863,
+       "tp": 48315.824712877446,
+       "bars": 0,
+       "t0": 1798913446948,
+       "equity0": 9972.459007932788,
+       "theme": "BTC"
       }
      },
      "trades": [
@@ -2866,6 +2866,20 @@
        "tClose": 1798906244284,
        "fees": 0.9972634786132639,
        "exec": 0.8547964871341271
+      },
+      {
+       "T": "ETH",
+       "side": "short",
+       "entry": 1500.9495800000002,
+       "exit": 1511.15321,
+       "pnl": -10.649953944510242,
+       "ret": -0.0010622275619075327,
+       "bars": 3,
+       "reason": "signal contraire",
+       "tOpen": 1798902662765,
+       "tClose": 1798913446948,
+       "fees": 0.9973084259315026,
+       "exec": 0.854835001852432
       }
      ],
      "curve": [
@@ -2976,6 +2990,10 @@
       [
        1798909864681,
        9972.46
+      ],
+      [
+       1798913446948,
+       9946.21
       ]
      ],
      "returns": [
@@ -3086,26 +3104,30 @@
       [
        1798909864681,
        0.0004448784816879492
+      ],
+      [
+       1798913446948,
+       -0.0026325717467713394
       ]
      ],
-     "lastT": 1798909864681,
+     "lastT": 1798913446948,
      "capped": 9
     },
     "metrics": {
-     "trades": 13,
-     "winRate": 0.308,
-     "profitFactor": 0.774,
-     "psr": 0.357,
-     "sharpe": -10.72,
-     "maxDrawdown": 0.012,
-     "equity": 9972.459,
-     "totalReturn": -0.003,
-     "sortino": -12.816,
+     "trades": 14,
+     "winRate": 0.286,
+     "profitFactor": 0.693,
+     "psr": 0.293,
+     "sharpe": -14.609,
+     "maxDrawdown": 0.014,
+     "equity": 9946.206,
+     "totalReturn": -0.005,
+     "sortino": -17.149,
      "calmar": null,
-     "recovery": -0.236,
-     "expectancy": -1.573,
+     "recovery": -0.389,
+     "expectancy": -2.221,
      "expectancyPct": 0,
-     "payoff": 1.742
+     "payoff": 1.732
     }
    },
    "assets": [
@@ -3127,31 +3149,31 @@
     "STRK",
     "LIT",
     "XMR",
-    "FARTCOIN",
     "UNI",
     "ADA",
+    "FARTCOIN",
     "ONDO"
    ],
    "regimeWeight": 1.25,
    "capsV": 4,
    "verdict": {
-    "n": 13,
-    "trades": 13,
+    "n": 14,
+    "trades": 14,
     "priorStdBp": 100,
     "status": "INDETERMINE",
-    "meanNetBp": -1.5731,
-    "csLowBp": -34.8932,
-    "csHighBp": 31.747,
-    "eValueZero": 0.9103,
+    "meanNetBp": -2.2214,
+    "csLowBp": -31.6836,
+    "csHighBp": 27.2407,
+    "eValueZero": 0.926,
     "promotable": false,
     "demote": false,
-    "tradesToCertify": 769,
-    "perDay": 12.9819,
-    "daysToCertify": 60,
-    "netUsd": -20.4502,
-    "feesUsd": 12.7874,
-    "execUsd": 10.9606,
-    "text": "pas encore prouvé : ~769 trades (≈ 60 j) pour confirmer la perte",
+    "tradesToCertify": 357,
+    "perDay": 12.9061,
+    "daysToCertify": 28,
+    "netUsd": -31.1001,
+    "feesUsd": 13.7847,
+    "execUsd": 11.8154,
+    "text": "pas encore prouvé : ~357 trades (≈ 28 j) pour confirmer la perte",
     "tone": "muted"
    }
   },
@@ -5409,8 +5431,8 @@
     "since": "2026-12-27T18:10:52.947Z",
     "book": {
      "capital": 10000,
-     "cash": 10047.783576130169,
-     "equity": 10107.250731716564,
+     "cash": 10035.212064675972,
+     "equity": 10073.245599820984,
      "peak": 10177.77573873542,
      "maxDD": 0.01774477168927946,
      "positions": {
@@ -5422,7 +5444,7 @@
        "exec0": 0.4233069920977142,
        "stop": 69.99987392193839,
        "tp": 66.92631261524078,
-       "bars": 13,
+       "bars": 14,
        "t0": 1798863045666,
        "equity0": 10035.190329586056,
        "theme": "HYPE"
@@ -5435,23 +5457,23 @@
        "exec0": 0.4233069920976782,
        "stop": 0.06926930019514045,
        "tp": 0.06150723619981877,
-       "bars": 13,
+       "bars": 14,
        "t0": 1798863045666,
        "equity0": 10035.190329586056,
        "theme": "FARTCOIN"
       },
-      "ETH": {
-       "dir": -1,
-       "qty": 0.948663950925974,
-       "entry": 1498.95018,
-       "fee": 0.4977,
-       "exec0": 0.4267280184055645,
-       "stop": 1519.2291272508116,
-       "tp": 1472.7837964505657,
-       "bars": 1,
-       "t0": 1798906244284,
-       "equity0": 10169.81590058377,
-       "theme": "ETH"
+      "BTC": {
+       "dir": 1,
+       "qty": 0.02973273242393021,
+       "entry": 47392.2134,
+       "fee": 0.493185,
+       "exec0": 0.4226032190343059,
+       "stop": 46819.574386015986,
+       "tp": 48131.10245030196,
+       "bars": 0,
+       "t0": 1798913446948,
+       "equity0": 10107.250731716564,
+       "theme": "BTC"
       }
      },
      "trades": [
@@ -6322,6 +6344,20 @@
        "tClose": 1798904117696,
        "fees": 0.9670969363631372,
        "exec": 0.8289433717039023
+      },
+      {
+       "T": "ETH",
+       "side": "short",
+       "entry": 1498.95018,
+       "exit": 1511.15321,
+       "pnl": -12.576026454196667,
+       "ret": -0.0012366031575335376,
+       "bars": 2,
+       "reason": "signal contraire",
+       "tOpen": 1798906244284,
+       "tClose": 1798913446948,
+       "fees": 0.9994518011285738,
+       "exec": 0.8566720076046295
       }
      ],
      "curve": [
@@ -6916,6 +6952,10 @@
       [
        1798909864681,
        10107.25
+      ],
+      [
+       1798913446948,
+       10073.25
       ]
      ],
      "returns": [
@@ -7510,27 +7550,31 @@
       [
        1798909864681,
        0.00037618171244746534
+      ],
+      [
+       1798913446948,
+       -0.003364429437658134
       ]
      ],
-     "lastT": 1798909864681,
+     "lastT": 1798913446948,
      "gated": 6,
      "capped": 15
     },
     "metrics": {
-     "trades": 62,
-     "winRate": 0.387,
-     "profitFactor": 1.116,
-     "psr": 0.627,
-     "sharpe": 4.537,
+     "trades": 63,
+     "winRate": 0.381,
+     "profitFactor": 1.084,
+     "psr": 0.596,
+     "sharpe": 3.066,
      "maxDrawdown": 0.018,
-     "equity": 10107.251,
-     "totalReturn": 0.011,
-     "sortino": 7.574,
+     "equity": 10073.246,
+     "totalReturn": 0.007,
+     "sortino": 4.98,
      "calmar": null,
-     "recovery": 0.604,
-     "expectancy": 0.795,
+     "recovery": 0.413,
+     "expectancy": 0.582,
      "expectancyPct": 0,
-     "payoff": 1.767
+     "payoff": 1.761
     }
    },
    "assets": [
@@ -7564,23 +7608,23 @@
    "regimeWeight": 1,
    "capsV": 4,
    "verdict": {
-    "n": 62,
-    "trades": 62,
+    "n": 63,
+    "trades": 63,
     "priorStdBp": 100,
     "status": "INDETERMINE",
-    "meanNetBp": 0.7947,
-    "csLowBp": -8.3068,
-    "csHighBp": 9.8962,
-    "eValueZero": 0.5321,
+    "meanNetBp": 0.5824,
+    "csLowBp": -8.3876,
+    "csHighBp": 9.5524,
+    "eValueZero": 0.5233,
     "promotable": false,
     "demote": false,
-    "tradesToCertify": 8554,
-    "perDay": 10.5228,
-    "daysToCertify": 813,
-    "netUsd": 49.2687,
-    "feesUsd": 58.2663,
-    "execUsd": 49.9426,
-    "text": "pas encore prouvé : ~8 554 trades (≈ plus d'un an) pour confirmer le gain",
+    "tradesToCertify": 16651,
+    "perDay": 10.5001,
+    "daysToCertify": 1586,
+    "netUsd": 36.6927,
+    "feesUsd": 59.2658,
+    "execUsd": 50.7992,
+    "text": "pas encore prouvé : ~16 651 trades (≈ plus d'un an) pour confirmer le gain",
     "tone": "muted"
    }
   },
@@ -8722,145 +8766,6 @@
    ]
   },
   {
-   "id": "bp-ghi:7182441992",
-   "name": "PM Odds Edge",
-   "gen": "Gen-1",
-   "family": "stat_arb_leadlag",
-   "src": "github",
-   "author": "8W9aG",
-   "url": "https://github.com/8W9aG/open-familyoffice/issues/3831",
-   "badge": "GitHub",
-   "excerpt": "Daily prediction markets research digest: 22 December 2026. ## Quantitative techniques **How Accurate Are Prediction Market Odds? Our Data** - PolyGround, updated 21 December 2026. Across 720 finished yes/no questions resolved from 4 July to 16 December 2026, the side favoured on",
-   "fingerprint": "11xnv0m",
-   "testability": 7,
-   "parents": [],
-   "blueprint": {
-    "name": "PM Odds Edge",
-    "thesis": "Exploiter les marchés de prédiction où les cotes extrêmes prédisent correctement les résultats.",
-    "universe": [
-     "ALL_PM"
-    ],
-    "side": "both",
-    "horizon_hours": 168,
-    "blocks": [
-     {
-      "type": "polymarket_edge",
-      "weight": 1,
-      "params": {
-       "min_move": 0.1
-      }
-     }
-    ],
-    "entry": {
-     "score_above": 0.3
-    },
-    "exit": {
-     "stop_atr": 2,
-     "take_profit_atr": 4,
-     "max_hold_hours": 48
-    }
-   },
-   "createdAt": "2026-12-30T00:11:07.475Z",
-   "division": "OUT",
-   "d1": {
-    "trades": 0,
-    "profitFactor": null,
-    "winRate": null,
-    "maxDrawdown": 0,
-    "sharpe": null,
-    "psr": null,
-    "stressSurvivalRate": 1,
-    "at": "2026-12-30T00:11:07.475Z",
-    "costV": 3,
-    "progress": 0
-   },
-   "outReason": "D1 : 0 trades < 12, PF null < 1.15",
-   "outAt": "2026-12-30T00:11:07.475Z",
-   "d1Stats": {
-    "trades": 0,
-    "profitFactor": null,
-    "winRate": null,
-    "maxDrawdown": 0,
-    "sharpe": null,
-    "psr": null,
-    "stressSurvivalRate": 1,
-    "evaluatedAt": "2026-12-30T00:11:07.475Z"
-   },
-   "familyV": 2,
-   "universeV": 2
-  },
-  {
-   "id": "bp-ghi:7159866470",
-   "name": "cross_venue_gap",
-   "gen": "Gen-1",
-   "family": "stat_arb_leadlag",
-   "src": "github",
-   "author": "dipankar",
-   "url": "https://github.com/esploro-group/sigc/issues/127",
-   "badge": "GitHub",
-   "excerpt": "Research: cross-venue price gaps for matched event contracts, as a sigc example. ## Research question When the same event is listed on two venues, how large are the price gaps after fees, how long do they last, and how much of an apparent gap is really a difference in contract te",
-   "fingerprint": "8j3zc",
-   "testability": 7,
-   "parents": [],
-   "blueprint": {
-    "name": "cross_venue_gap",
-    "thesis": "Exploiter les écarts de prix entre deux plateformes d'événements identiques.",
-    "universe": [
-     "ALL_PM"
-    ],
-    "side": "both",
-    "horizon_hours": 24,
-    "blocks": [
-     {
-      "type": "levy_leadlag",
-      "weight": 0.8,
-      "params": {
-       "lookback": 120,
-       "window": 6,
-       "min_score": 0.25,
-       "horizon": 12
-      }
-     }
-    ],
-    "entry": {
-     "score_above": 0.3
-    },
-    "exit": {
-     "stop_atr": 2,
-     "take_profit_atr": 4,
-     "max_hold_hours": 48
-    }
-   },
-   "createdAt": "2026-12-30T00:11:07.475Z",
-   "division": "OUT",
-   "d1": {
-    "trades": 0,
-    "profitFactor": null,
-    "winRate": null,
-    "maxDrawdown": 0,
-    "sharpe": null,
-    "psr": null,
-    "stressSurvivalRate": 1,
-    "at": "2026-12-30T00:11:07.475Z",
-    "costV": 3,
-    "progress": 0
-   },
-   "outReason": "D1 : 0 trades < 12, PF null < 1.15",
-   "outAt": "2026-12-30T00:11:07.475Z",
-   "d1Stats": {
-    "trades": 0,
-    "profitFactor": null,
-    "winRate": null,
-    "maxDrawdown": 0,
-    "sharpe": null,
-    "psr": null,
-    "stressSurvivalRate": 1,
-    "evaluatedAt": "2026-12-30T00:11:07.475Z"
-   },
-   "familyV": 2,
-   "universeV": 2
-  },
-  {
    "id": "bp-gh:nafeesahassanin/pairs-trading",
    "name": "KalmanPairs",
    "gen": "Gen-1",
@@ -9555,10 +9460,10 @@
     "since": "2027-01-01T08:11:12.841Z",
     "book": {
      "capital": 10000,
-     "cash": 10097.504166987808,
-     "equity": 10089.09345413021,
+     "cash": 10069.761578005333,
+     "equity": 10048.474475673347,
      "peak": 10127.95914570656,
-     "maxDD": 0.005283960594058779,
+     "maxDD": 0.007848044101452345,
      "positions": {
       "HYPE": {
        "dir": -1,
@@ -9568,36 +9473,10 @@
        "exec0": 0.4233069920977142,
        "stop": 69.9782291240039,
        "tp": 66.96960221110976,
-       "bars": 13,
+       "bars": 14,
        "t0": 1798863045666,
        "equity0": 10003.139725553545,
        "theme": "HYPE"
-      },
-      "ETH": {
-       "dir": -1,
-       "qty": 0.948663950925974,
-       "entry": 1498.95018,
-       "fee": 0.4977,
-       "exec0": 0.4267280184055645,
-       "stop": 1518.9020474564438,
-       "tp": 1473.4379560393015,
-       "bars": 1,
-       "t0": 1798906244284,
-       "equity0": 10127.95914570656,
-       "theme": "ETH"
-      },
-      "BTC": {
-       "dir": -1,
-       "qty": 0.030305855496895514,
-       "entry": 46891.9282,
-       "fee": 0.49738499999999997,
-       "exec0": 0.42645793738115045,
-       "stop": 47387.93132399795,
-       "tp": 46257.694697182946,
-       "bars": 0,
-       "t0": 1798909864681,
-       "equity0": 10085.574216461278,
-       "theme": "BTC"
       }
      },
      "trades": [
@@ -9824,6 +9703,34 @@
        "tClose": 1798904117696,
        "fees": 0.9556063620367709,
        "exec": 0.8190994218287517
+      },
+      {
+       "T": "BTC",
+       "side": "short",
+       "entry": 46891.9282,
+       "exit": 47392.2134,
+       "pnl": -16.16164752827788,
+       "ret": -0.0016024518962836516,
+       "bars": 1,
+       "reason": "signal contraire",
+       "tOpen": 1798909864681,
+       "tClose": 1798913446948,
+       "fees": 1.0000765498424524,
+       "exec": 0.8572071839007418
+      },
+      {
+       "T": "ETH",
+       "side": "short",
+       "entry": 1498.95018,
+       "exit": 1511.15321,
+       "pnl": -12.576026454196667,
+       "ret": -0.0012417137819446963,
+       "bars": 2,
+       "reason": "signal contraire",
+       "tOpen": 1798906244284,
+       "tClose": 1798913446948,
+       "fees": 0.9994518011285738,
+       "exec": 0.8566720076046295
       }
      ],
      "curve": [
@@ -9966,6 +9873,10 @@
       [
        1798909864681,
        10089.09
+      ],
+      [
+       1798913446948,
+       10048.47
       ]
      ],
      "returns": [
@@ -10108,26 +10019,30 @@
       [
        1798909864681,
        0.00034893775935818105
+      ],
+      [
+       1798913446948,
+       -0.004026028566544326
       ]
      ],
-     "lastT": 1798909864681,
+     "lastT": 1798913446948,
      "capped": 11
     },
     "metrics": {
-     "trades": 16,
-     "winRate": 0.375,
-     "profitFactor": 1.959,
-     "psr": 0.852,
-     "sharpe": 20.016,
-     "maxDrawdown": 0.005,
-     "equity": 10089.093,
-     "totalReturn": 0.009,
-     "sortino": 32.204,
+     "trades": 18,
+     "winRate": 0.333,
+     "profitFactor": 1.533,
+     "psr": 0.755,
+     "sharpe": 11.201,
+     "maxDrawdown": 0.008,
+     "equity": 10048.474,
+     "totalReturn": 0.005,
+     "sortino": 16.148,
      "calmar": null,
-     "recovery": 1.686,
-     "expectancy": 6.187,
-     "expectancyPct": 0.001,
-     "payoff": 3.265
+     "recovery": 0.618,
+     "expectancy": 3.903,
+     "expectancyPct": 0,
+     "payoff": 3.065
     }
    },
    "assets": [
@@ -10156,23 +10071,23 @@
    "regimeWeight": 1,
    "capsV": 4,
    "verdict": {
-    "n": 16,
-    "trades": 16,
+    "n": 18,
+    "trades": 18,
     "priorStdBp": 100,
     "status": "INDETERMINE",
-    "meanNetBp": 6.1871,
-    "csLowBp": -27.7575,
-    "csHighBp": 40.1316,
-    "eValueZero": 0.838,
+    "meanNetBp": 3.9031,
+    "csLowBp": -25.2242,
+    "csHighBp": 33.0304,
+    "eValueZero": 0.7424,
     "promotable": false,
     "demote": false,
-    "tradesToCertify": 181,
-    "perDay": 12.2288,
-    "daysToCertify": 15,
-    "netUsd": 98.993,
-    "feesUsd": 15.5954,
-    "execUsd": 13.3675,
-    "text": "pas encore prouvé : ~181 trades (≈ 15 j) pour confirmer le gain",
+    "tradesToCertify": 460,
+    "perDay": 12.7086,
+    "daysToCertify": 37,
+    "netUsd": 70.2553,
+    "feesUsd": 17.5949,
+    "execUsd": 15.0813,
+    "text": "pas encore prouvé : ~460 trades (≈ 37 j) pour confirmer le gain",
     "tone": "muted"
    }
   },
@@ -10408,7 +10323,7 @@
     "book": {
      "capital": 10000,
      "cash": 10091.996395054995,
-     "equity": 10090.147829749529,
+     "equity": 10119.86221447835,
      "peak": 10200.882950684088,
      "maxDD": 0.011439941115314767,
      "positions": {
@@ -10420,7 +10335,7 @@
        "exec0": 0.44796292982836605,
        "stop": 92.35807217112232,
        "tp": 88.54085395775535,
-       "bars": 5,
+       "bars": 6,
        "t0": 1798891845198,
        "equity0": 10096.541244444172,
        "theme": "OIL"
@@ -10433,7 +10348,7 @@
        "exec0": 0.30205393788734336,
        "stop": 100.90287524440204,
        "tp": 97.99328281119591,
-       "bars": 2,
+       "bars": 3,
        "t0": 1798902662765,
        "equity0": 10088.475516153117,
        "theme": "OIL"
@@ -11135,6 +11050,10 @@
       [
        1798909864681,
        10090.15
+      ],
+      [
+       1798913446948,
+       10119.86
       ]
      ],
      "returns": [
@@ -11397,9 +11316,13 @@
       [
        1798909864681,
        0.0005912603823887697
+      ],
+      [
+       1798913446948,
+       0.0029448909203502183
       ]
      ],
-     "lastT": 1798909864681,
+     "lastT": 1798913446948,
      "capped": 276
     },
     "metrics": {
@@ -11407,13 +11330,13 @@
      "winRate": 0.452,
      "profitFactor": 1.297,
      "psr": 0.732,
-     "sharpe": 11.66,
+     "sharpe": 13.312,
      "maxDrawdown": 0.011,
-     "equity": 10090.148,
-     "totalReturn": 0.009,
-     "sortino": 23.002,
+     "equity": 10119.862,
+     "totalReturn": 0.012,
+     "sortino": 26.543,
      "calmar": null,
-     "recovery": 0.788,
+     "recovery": 1.048,
      "expectancy": 2.996,
      "expectancyPct": 0,
      "payoff": 1.574
@@ -11433,13 +11356,13 @@
     "NEAR",
     "PUMP",
     "NVDA",
-    "VVV",
     "xyz:SPCX",
+    "VVV",
     "SOXL",
     "xyz:SILVER",
     "XRP",
-    "xyz:GOLD",
     "xyz:SKHX",
+    "xyz:GOLD",
     "xyz:MU",
     "xyz:GOOGL",
     "ENA",
@@ -15180,10 +15103,10 @@
     "since": "2027-01-02T06:10:54.994Z",
     "book": {
      "capital": 10000,
-     "cash": 9963.537074694581,
-     "equity": 9963.76946720427,
+     "cash": 9962.490878900524,
+     "equity": 9961.758014690065,
      "peak": 10010.767088573966,
-     "maxDD": 0.0046947073040324305,
+     "maxDD": 0.004895636213516408,
      "positions": {
       "WLD": {
        "dir": -1,
@@ -15193,10 +15116,36 @@
        "exec0": 0.450091146266933,
        "stop": 0.22258528164999178,
        "tp": 0.21412158970001652,
-       "bars": 1,
+       "bars": 2,
        "t0": 1798906244284,
        "equity0": 9999.024864959489,
        "theme": "WLD"
+      },
+      "BTC": {
+       "dir": -1,
+       "qty": 0.03155502394060361,
+       "entry": 47363.7866,
+       "fee": 0.5230978970282242,
+       "exec0": 0.4485041772773926,
+       "stop": 47733.231125150975,
+       "tp": 46624.89754969804,
+       "bars": 0,
+       "t0": 1798913446948,
+       "equity0": 9963.76946720427,
+       "theme": "BTC"
+      },
+      "HYPE": {
+       "dir": -1,
+       "qty": 21.451113786809735,
+       "entry": 69.67309180000001,
+       "fee": 0.5230978970282242,
+       "exec0": 0.44850417727724284,
+       "stop": 70.56265724290957,
+       "tp": 67.8939609141809,
+       "bars": 0,
+       "t0": 1798913446948,
+       "equity0": 9963.76946720427,
+       "theme": "HYPE"
       }
      },
      "trades": [
@@ -15263,6 +15212,10 @@
       [
        1798909864681,
        10010.77
+      ],
+      [
+       1798913446948,
+       9961.76
       ]
      ],
      "returns": [
@@ -15313,19 +15266,24 @@
       [
        1798909864681,
        0.002564384576916323
+      ],
+      [
+       1798913446948,
+       -0.00020187666132043258
       ]
      ],
-     "lastT": 1798909864681
+     "lastT": 1798913446948,
+     "capped": 4
     },
     "metrics": {
-     "trades": 0,
-     "winRate": null,
-     "profitFactor": null,
+     "trades": 1,
+     "winRate": 0,
+     "profitFactor": 0,
      "psr": null,
-     "sharpe": 9.637,
-     "maxDrawdown": 0.001,
-     "equity": 10010.767,
-     "totalReturn": 0.001,
+     "sharpe": 7.52,
+     "maxDrawdown": 0.005,
+     "equity": 9961.758,
+     "totalReturn": -0.004,
      "sortino": null,
      "calmar": null,
      "recovery": null,
@@ -15350,32 +15308,32 @@
     "LIT",
     "WLD",
     "XMR",
-    "FARTCOIN",
     "UNI",
     "ADA",
+    "FARTCOIN",
     "DOGE",
     "ONDO"
    ],
    "regimeWeight": 1,
    "capsV": 4,
    "verdict": {
-    "n": 0,
-    "trades": 0,
+    "n": 1,
+    "trades": 1,
     "priorStdBp": 100,
     "status": "ECHANTILLON_INSUFFISANT",
-    "meanNetBp": null,
+    "meanNetBp": -35.938,
     "csLowBp": null,
     "csHighBp": null,
-    "eValueZero": 1,
+    "eValueZero": 0.9965,
     "promotable": false,
     "demote": false,
     "tradesToCertify": null,
-    "perDay": null,
+    "perDay": 8.7661,
     "daysToCertify": null,
-    "netUsd": 0,
-    "feesUsd": 0,
-    "execUsd": 0,
-    "text": "trop tôt : 0 trade avec coûts",
+    "netUsd": -35.938,
+    "feesUsd": 1.0622,
+    "execUsd": 0.9105,
+    "text": "trop tôt : 1 trade avec coûts",
     "tone": "muted"
    }
   },
@@ -16429,23 +16387,23 @@
     "since": "2027-01-02T06:10:54.994Z",
     "book": {
      "capital": 10000,
-     "cash": 9987.453726008853,
-     "equity": 9991.944381780555,
+     "cash": 9976.813490723158,
+     "equity": 9976.391227937143,
      "peak": 10000,
-     "maxDD": 0.0012972139261906435,
+     "maxDD": 0.0023608772062856387,
      "positions": {
-      "ETH": {
-       "dir": -1,
-       "qty": 0.9454848158578302,
-       "entry": 1500.9495800000002,
-       "fee": 0.4966937630403657,
-       "exec0": 0.4258652707585842,
-       "stop": 1521.6224282514663,
-       "tp": 1474.7639722148097,
-       "bars": 2,
-       "t0": 1798902662765,
-       "equity0": 9994.542131545797,
-       "theme": "ETH"
+      "BTC": {
+       "dir": 1,
+       "qty": 0.029708780869827405,
+       "entry": 47392.2134,
+       "fee": 0.4927877089928443,
+       "exec0": 0.4222627860152211,
+       "stop": 46838.04661227353,
+       "tp": 48094.15799778686,
+       "bars": 0,
+       "t0": 1798913446948,
+       "equity0": 9991.944381780555,
+       "theme": "BTC"
       }
      },
      "trades": [
@@ -16462,6 +16420,20 @@
        "tClose": 1798902662765,
        "fees": 0.9900591676288326,
        "exec": 0.848621224700728
+      },
+      {
+       "T": "ETH",
+       "side": "short",
+       "entry": 1500.9495800000002,
+       "exit": 1511.15321,
+       "pnl": -10.644141339742996,
+       "ret": -0.0010649953944510241,
+       "bars": 3,
+       "reason": "signal contraire",
+       "tOpen": 1798902662765,
+       "tClose": 1798913446948,
+       "fees": 0.9967641081118023,
+       "exec": 0.8543684441534161
       }
      ],
      "curve": [
@@ -16512,6 +16484,10 @@
       [
        1798909864681,
        9991.94
+      ],
+      [
+       1798913446948,
+       9976.39
       ]
      ],
      "returns": [
@@ -16562,19 +16538,23 @@
       [
        1798909864681,
        0.0003028907794850877
+      ],
+      [
+       1798913446948,
+       -0.001556569297140098
       ]
      ],
-     "lastT": 1798909864681
+     "lastT": 1798913446948
     },
     "metrics": {
-     "trades": 1,
+     "trades": 2,
      "winRate": 0,
      "profitFactor": 0,
      "psr": null,
-     "sharpe": -23.997,
-     "maxDrawdown": 0.001,
-     "equity": 9991.944,
-     "totalReturn": -0.001,
+     "sharpe": -35.195,
+     "maxDrawdown": 0.002,
+     "equity": 9976.391,
+     "totalReturn": -0.002,
      "sortino": null,
      "calmar": null,
      "recovery": null,
@@ -16597,13 +16577,13 @@
     "NEAR",
     "PUMP",
     "NVDA",
-    "VVV",
     "xyz:SPCX",
+    "VVV",
     "SOXL",
     "xyz:SILVER",
     "XRP",
-    "xyz:GOLD",
     "xyz:SKHX",
+    "xyz:GOLD",
     "xyz:MU",
     "xyz:GOOGL",
     "ENA",
@@ -16613,34 +16593,194 @@
    "regimeWeight": 1.25,
    "capsV": 4,
    "verdict": {
-    "n": 1,
-    "trades": 1,
+    "n": 2,
+    "trades": 2,
     "priorStdBp": 100,
     "status": "ECHANTILLON_INSUFFISANT",
-    "meanNetBp": -12.0496,
+    "meanNetBp": -11.3469,
     "csLowBp": null,
     "csHighBp": null,
-    "eValueZero": 0.9999,
+    "eValueZero": 1.0124,
     "promotable": false,
     "demote": false,
     "tradesToCertify": null,
-    "perDay": 7.987,
+    "perDay": 7.9994,
     "daysToCertify": null,
-    "netUsd": -12.0496,
-    "feesUsd": 0.9901,
-    "execUsd": 0.8486,
-    "text": "trop tôt : 1 trade avec coûts",
+    "netUsd": -22.6937,
+    "feesUsd": 1.9868,
+    "execUsd": 1.703,
+    "text": "trop tôt : 2 trades avec coûts",
     "tone": "muted"
    }
+  },
+  {
+   "id": "bp-medium:2mlulb",
+   "name": "52WkHighBreakoutRF",
+   "gen": "Gen-1",
+   "family": "trend_breakout",
+   "src": "medium",
+   "author": "Nayab Bhutta",
+   "url": "https://medium.com/@nayabbhutta/can-a-random-forest-model-identify-which-stocks-are-most-likely-to-break-their-52-week-high-309168a924dd?source=rss------algorithmic_trading-5",
+   "badge": "Medium / TDS · Quant",
+   "excerpt": "Can a Random Forest Model Identify Which Stocks Are Most Likely to Break Their 52-Week High?. I designed a machine learning experiment to identify stocks approaching their 52-week highs, predict potential breakouts within the next&#x2026; Continue reading on Medium »",
+   "fingerprint": "11b88jt",
+   "testability": 7,
+   "parents": [],
+   "blueprint": {
+    "name": "52WkHighBreakoutRF",
+    "thesis": "Utiliser un modèle Random Forest pour repérer les actions proches de leur plus haut annuel et profiter de la cassure imminente.",
+    "universe": [
+     "ALL_HL"
+    ],
+    "side": "long",
+    "horizon_hours": 48,
+    "blocks": [
+     {
+      "type": "linear_ml_score",
+      "weight": 1,
+      "params": {
+       "intercept": 0,
+       "features": [
+        "momentum",
+        "rsi"
+       ],
+       "coefs": [
+        0.4,
+        0.3
+       ]
+      }
+     }
+    ],
+    "entry": {
+     "score_above": 0.3
+    },
+    "exit": {
+     "stop_atr": 2,
+     "take_profit_atr": 4,
+     "max_hold_hours": 48
+    }
+   },
+   "createdAt": "2027-01-02T18:10:46.948Z",
+   "division": "OUT",
+   "d1": {
+    "trades": 202,
+    "profitFactor": 0.642,
+    "winRate": 0.252,
+    "maxDrawdown": 0.068,
+    "sharpe": -5.053,
+    "psr": 0.015,
+    "stressSurvivalRate": 1,
+    "at": "2027-01-02T18:10:46.948Z",
+    "costV": 3,
+    "progress": 0.558
+   },
+   "outReason": "D1 : PF 0.642 < 1.15",
+   "outAt": "2027-01-02T18:10:46.948Z",
+   "d1Stats": {
+    "trades": 202,
+    "profitFactor": 0.642,
+    "winRate": 0.252,
+    "maxDrawdown": 0.068,
+    "sharpe": -5.053,
+    "psr": 0.015,
+    "stressSurvivalRate": 1,
+    "evaluatedAt": "2027-01-02T18:10:46.948Z"
+   },
+   "familyV": 2
+  },
+  {
+   "id": "bp-ghi:7438529944",
+   "name": "Polymarket Large-Trade Lead",
+   "gen": "Gen-1",
+   "family": "stat_arb_leadlag",
+   "src": "github",
+   "author": "8W9aG",
+   "url": "https://github.com/8W9aG/open-familyoffice/issues/5216",
+   "badge": "GitHub",
+   "excerpt": "Review Zhou, Tao, Peng and Ng on large trades and price discovery across prediction markets. From #5205. The [AEA programme abstract](https://www.aeaweb.org/conference/2027/program/1722) for Price Discovery and Trading in Modern Prediction Markets reports that Polymarket led Kals",
+   "fingerprint": "1i5u5c0",
+   "testability": 7,
+   "parents": [],
+   "blueprint": {
+    "name": "Polymarket Large-Trade Lead",
+    "thesis": "Les gros ordres sur Polymarket anticipent les mouvements de prix, offrant un avantage directionnel.",
+    "universe": [
+     "ALL_PM"
+    ],
+    "side": "both",
+    "horizon_hours": 48,
+    "blocks": [
+     {
+      "type": "polymarket_edge",
+      "weight": 1,
+      "params": {
+       "min_move": 0.05
+      }
+     },
+     {
+      "type": "levy_leadlag",
+      "weight": 0.5,
+      "params": {
+       "lookback": 60,
+       "window": 6,
+       "min_score": 0.3,
+       "horizon": 12
+      }
+     }
+    ],
+    "entry": {
+     "score_above": 0.3
+    },
+    "exit": {
+     "stop_atr": 2,
+     "take_profit_atr": 4,
+     "max_hold_hours": 48
+    }
+   },
+   "createdAt": "2027-01-02T18:10:46.948Z",
+   "division": "OUT",
+   "d1": {
+    "trades": 3,
+    "profitFactor": 0,
+    "winRate": 0,
+    "maxDrawdown": 0,
+    "sharpe": -3.965,
+    "psr": 0.062,
+    "stressSurvivalRate": 1,
+    "at": "2027-01-02T18:10:46.948Z",
+    "costV": 3,
+    "progress": 0
+   },
+   "outReason": "D1 : 3 trades < 12, PF 0 < 1.15",
+   "outAt": "2027-01-02T18:10:46.948Z",
+   "d1Stats": {
+    "trades": 3,
+    "profitFactor": 0,
+    "winRate": 0,
+    "maxDrawdown": 0,
+    "sharpe": -3.965,
+    "psr": 0.062,
+    "stressSurvivalRate": 1,
+    "evaluatedAt": "2027-01-02T18:10:46.948Z"
+   },
+   "familyV": 2
   }
  ],
  "meta": {
-  "at": "2027-01-02T17:11:04.681Z",
+  "at": "2027-01-02T18:10:46.948Z",
   "regime": "RANGE_COMPRESSION",
   "mainBook": "retiré",
   "champions": []
  },
  "log": [
+  {
+   "at": "2027-01-02T18:10:46.948Z",
+   "msg": "Polymarket Large-Trade Lead (Gen-1) éliminé en D1 : 3 trades < 12, PF 0 < 1.15"
+  },
+  {
+   "at": "2027-01-02T18:10:46.948Z",
+   "msg": "52WkHighBreakoutRF (Gen-1) éliminé en D1 : PF 0.642 < 1.15"
+  },
   {
    "at": "2027-01-02T17:55:18.914Z",
    "msg": "tick rapide : 1 sortie(s) D2/D3 (PremiumFade_Binance LIT stop)"
@@ -16952,25 +17092,17 @@
   {
    "at": "2026-12-31T12:55:18.371Z",
    "msg": "tick rapide : 5 sortie(s) D2/D3 (Gen-3 · Lead-lag cross-venue & filtre spectral SOL stop, Hybride 2 · Prob-Perp Divergence & Crowding Fade SOL stop, Hybride 2 · Crowding-PM Lead-Lag SOL stop, Hybrid PM-Edge & Funding-Compression Gen-)"
-  },
-  {
-   "at": "2026-12-31T04:55:20.350Z",
-   "msg": "tick rapide : 1 sortie(s) D2/D3 (RoundNumberDrop ZEC stop)"
-  },
-  {
-   "at": "2026-12-31T04:11:11.619Z",
-   "msg": "LLM Crowding Fragility (Gen-1) éliminé en D1 : PF 1.111 < 1.15"
   }
  ],
  "regime": {
   "regime": "RANGE_COMPRESSION",
-  "at": "2027-01-02T17:11:04.681Z"
+  "at": "2027-01-02T18:10:46.948Z"
  },
  "d1Queue": {
-  "at": "2027-01-02T17:11:04.681Z",
+  "at": "2027-01-02T18:10:46.948Z",
   "admitted24h": 15,
   "cap": 15,
-  "waiting": 10,
+  "waiting": 8,
   "vault": 0,
   "x": 0
  },
